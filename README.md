@@ -14,12 +14,15 @@ Application de communication par pictogrammes (CAA) pour enfants et adultes non 
 | Archive v9 | https://chadinhooo.github.io/Je-Parle-avec-Toi/versions/v9/ | Écran sans défilement, pages à l'étape 3, en-tête compact, réglages en onglets, « Montrer à l'enfant » côté parent. |
 | Archive v9.1 | https://chadinhooo.github.io/Je-Parle-avec-Toi/versions/v9.1/ | Rubriques des réglages en menus déroulants, texte lisible en mode sombre. |
 | Archive v9.2 | https://chadinhooo.github.io/Je-Parle-avec-Toi/versions/v9.2/ | Écriture intelligente : mot suivant et phrases proposées, qui apprennent des phrases de l'enfant. |
+| Ensemble (nouvelle appli) | https://chadinhooo.github.io/Je-Parle-avec-Toi/ensemble/ | Appli repensée de zéro : grille qui ne bouge jamais, corps à toucher, émotions et respiration, journée avec minuteur, mode face à face avec interprète, écriture prédictive, pictogrammes maison. |
 
 ## Organisation des dossiers
 
 - `index.html`, `manifest.webmanifest`, `service-worker.js`, icônes : appli principale.
 - `test/` : toujours la version la plus récente, à tester.
 - `versions/v6` à `versions/v9.2` : une copie figée de chaque version. Rien n'est jamais effacé.
+- `ensemble/` : la nouvelle appli Ensemble, prête à installer (un seul `index.html`, polices et icônes à côté).
+- `sources-ensemble/` : ses sources. Après une modification : `python3 sources-ensemble/build.py`, puis `node sources-ensemble/test_grammar.js` pour vérifier la grammaire (77 phrases).
 
 ## Données
 
@@ -28,3 +31,4 @@ Chaque version a sa propre mémoire sur le téléphone. Les versions test et arc
 ## Crédits
 
 Pictogrammes : ARASAAC (Sergio Palao, Gouvernement d'Aragon), licence CC BY-NC-SA.
+Ensemble : pictogrammes dessinés pour l'appli (utilisables dans une version payante), police Atkinson Hyperlegible (SIL OFL).

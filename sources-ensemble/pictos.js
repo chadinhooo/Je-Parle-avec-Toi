@@ -1,0 +1,297 @@
+/* ---------- Pictogrammes dessinés pour l'appli (aucune licence tierce) ----------
+   Grille 64×64, trait d'encre arrondi, aplats de couleur. PICTO(id) → <svg>. */
+
+const PICTO = (() => {
+  const K = '#1F2329', W = '#FFFFFF', SK = '#F5C9A4', HB = '#6B4A35', HD = '#2E2725', HY = '#E7B64A', HG = '#C9CED6',
+    R = '#E5484D', O = '#F28C28', Y = '#F7CE46', G = '#4CAF50', GD = '#2F8A4E', B = '#3D7FE0', LB = '#A9D3F5', P = '#9A6AD6',
+    PK = '#F59AB8', BR = '#A8683A', BB = '#E3B072', CR = '#FFF4DA', GY = '#C8CDD5', DK = '#545B66', SB = '#DCEFFC';
+  const n = ' stroke="none"';
+  const c = (x, y, r, f = W, k = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"${k}/>`;
+  const e = (x, y, rx, ry, f = W, k = '') => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}"${k}/>`;
+  const r = (x, y, w, h, rr, f = W, k = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rr}" fill="${f}"${k}/>`;
+  const p = (d, f = 'none', k = '') => `<path d="${d}" fill="${f}"${k}/>`;
+  const g = (t, inner, k = '') => `<g transform="${t}"${k}>${inner}</g>`;
+  const dot = (x, y, rr = 1.9) => c(x, y, rr, K, n);
+  const thick = (inner, w = 4) => `<g stroke-width="${w}">${inner}</g>`;
+
+  /* ---------- Éléments réutilisables ---------- */
+  function face(cx, cy, Rr, mood, fill) {
+    const ex = Rr * 0.36, ey = cy - Rr * 0.1, er = Math.max(1.5, Rr * 0.09), m = cy + Rr * 0.36;
+    const eyes = dot(cx - ex, ey, er) + dot(cx + ex, ey, er);
+    const arc = (y1, y2, w = 0.36) => p(`M${cx - Rr * w} ${y1} Q${cx} ${y2} ${cx + Rr * w} ${y1}`);
+    const brow = (o, i) => p(`M${cx - ex - Rr * 0.2} ${ey - Rr * 0.3 + o} L${cx - ex + Rr * 0.16} ${ey - Rr * 0.3 + i} M${cx + ex + Rr * 0.2} ${ey - Rr * 0.3 + o} L${cx + ex - Rr * 0.16} ${ey - Rr * 0.3 + i}`);
+    const lid = (dy) => p(`M${cx - ex - Rr * 0.15} ${ey} q${Rr * 0.15} ${dy} ${Rr * 0.3} 0 M${cx + ex - Rr * 0.15} ${ey} q${Rr * 0.15} ${dy} ${Rr * 0.3} 0`);
+    const wav = p(`M${cx - Rr * 0.34} ${m} q${Rr * 0.17} -${Rr * 0.14} ${Rr * 0.34} 0 q${Rr * 0.17} ${Rr * 0.14} ${Rr * 0.34} 0`);
+    const big = (rr) => c(cx - ex, ey, rr) + c(cx + ex, ey, rr) + dot(cx - ex, ey, rr * 0.45) + dot(cx + ex, ey, rr * 0.45);
+    const base = (f) => c(cx, cy, Rr, f || fill || SK);
+    switch (mood) {
+      case 'happy': return base() + eyes + arc(m - Rr * 0.1, m + Rr * 0.3) + c(cx - Rr * 0.6, cy + Rr * 0.18, Rr * 0.11, PK, n) + c(cx + Rr * 0.6, cy + Rr * 0.18, Rr * 0.11, PK, n);
+      case 'sad': return base() + eyes + arc(m + Rr * 0.14, m - Rr * 0.16) + brow(Rr * 0.08, -Rr * 0.1) + p(`M${cx + ex + Rr * 0.05} ${ey + Rr * 0.18} q-${Rr * 0.06} ${Rr * 0.14} 0 ${Rr * 0.2} q${Rr * 0.06} -${Rr * 0.06} 0 -${Rr * 0.2}Z`, LB);
+      case 'angry': return base('#F6A79C') + eyes + brow(-Rr * 0.1, Rr * 0.1) + arc(m + Rr * 0.08, m - Rr * 0.1, 0.3);
+      case 'scared': return base() + big(Rr * 0.16) + brow(-Rr * 0.12, -Rr * 0.04) + e(cx, m + Rr * 0.04, Rr * 0.14, Rr * 0.18, '#8A2A2F');
+      case 'tired': return base() + p(`M${cx - ex - Rr * 0.16} ${ey} h${Rr * 0.32} M${cx + ex - Rr * 0.16} ${ey} h${Rr * 0.32}`) + lid(Rr * 0.12) + e(cx, m + Rr * 0.02, Rr * 0.1, Rr * 0.08, '#8A2A2F');
+      case 'calm': return base() + lid(Rr * 0.14) + arc(m - Rr * 0.06, m + Rr * 0.16, 0.26);
+      case 'surprised': return base() + big(Rr * 0.13) + brow(-Rr * 0.16, -Rr * 0.16) + c(cx, m + Rr * 0.04, Rr * 0.14, '#8A2A2F');
+      case 'sick': return base('#CFE8B4') + lid(Rr * 0.1) + wav + c(cx + Rr * 0.62, cy - Rr * 0.5, Rr * 0.08, LB, n);
+      case 'worried': return base() + eyes + brow(Rr * 0.1, -Rr * 0.1) + wav;
+      case 'pain': return base() + p(`M${cx - ex - Rr * 0.16} ${ey - Rr * 0.12} l${Rr * 0.24} ${Rr * 0.12} l-${Rr * 0.24} ${Rr * 0.12} M${cx + ex + Rr * 0.16} ${ey - Rr * 0.12} l-${Rr * 0.24} ${Rr * 0.12} l${Rr * 0.24} ${Rr * 0.12}`) + r(cx - Rr * 0.32, m - Rr * 0.1, Rr * 0.64, Rr * 0.24, Rr * 0.1, W) + p(`M${cx - Rr * 0.32} ${m + Rr * 0.02} h${Rr * 0.64}`);
+      case 'yum': return base() + lid(-Rr * 0.14) + arc(m - Rr * 0.12, m + Rr * 0.26) + e(cx + Rr * 0.12, m + Rr * 0.12, Rr * 0.1, Rr * 0.08, '#F07C8E');
+      case 'open': return base() + eyes + e(cx, m + Rr * 0.02, Rr * 0.2, Rr * 0.16, '#8A2A2F');
+      case 'p1': return base() + eyes + arc(m, m + Rr * 0.04, 0.26);
+      case 'p2': return base() + eyes + brow(Rr * 0.06, -Rr * 0.06) + arc(m + Rr * 0.08, m - Rr * 0.08, 0.3);
+      default: return base() + eyes + p(`M${cx - Rr * 0.24} ${m} h${Rr * 0.48}`);
+    }
+  }
+  function hair(style, hc, cx, cy, Rr) {
+    const cap = p(`M${cx - Rr} ${cy + 1} C${cx - Rr - 1} ${cy - Rr * 1.25} ${cx + Rr + 1} ${cy - Rr * 1.25} ${cx + Rr} ${cy + 1} C${cx + Rr * 0.6} ${cy - Rr * 0.55} ${cx - Rr * 0.4} ${cy - Rr * 0.75} ${cx - Rr} ${cy + 1}Z`, hc);
+    switch (style) {
+      case 'long': return { back: p(`M${cx - Rr - 1} ${cy} C${cx - Rr - 3} ${cy + Rr * 1.2} ${cx - Rr - 2} ${cy + Rr * 1.6} ${cx - Rr + 2} ${cy + Rr * 1.7} L${cx + Rr - 2} ${cy + Rr * 1.7} C${cx + Rr + 2} ${cy + Rr * 1.6} ${cx + Rr + 3} ${cy + Rr * 1.2} ${cx + Rr + 1} ${cy}Z`, hc), front: cap };
+      case 'bun': return { back: c(cx, cy - Rr * 1.05, Rr * 0.42, hc), front: cap };
+      case 'pig': return { back: c(cx - Rr - 1.5, cy - 1, Rr * 0.42, hc) + c(cx + Rr + 1.5, cy - 1, Rr * 0.42, hc), front: cap };
+      case 'curly': return { back: '', front: [-0.8, -0.4, 0, 0.4, 0.8].map((k, i) => c(cx + Rr * k, cy - Rr * (i % 4 === 0 ? 0.55 : 0.85), Rr * 0.34, hc)).join('') };
+      case 'bald': return { back: '', front: p(`M${cx - Rr} ${cy + 2} q-1 -${Rr * 0.5} ${Rr * 0.25} -${Rr * 0.7} M${cx + Rr} ${cy + 2} q1 -${Rr * 0.5} -${Rr * 0.25} -${Rr * 0.7}`, 'none', ` stroke="${hc}" stroke-width="3.4"`) };
+      case 'curl': return { back: '', front: p(`M${cx - 1} ${cy - Rr + 0.5} q-1 -5 3 -6 q3 0 2 3`) };
+      case 'pony': return { back: p(`M${cx + Rr * 0.6} ${cy - Rr * 0.7} q${Rr * 1.1} 0 ${Rr * 0.9} ${Rr * 1.4} q-${Rr * 0.2} -${Rr * 0.6} -${Rr * 0.8} -${Rr * 0.8}Z`, hc), front: cap };
+      default: return { back: '', front: cap };
+    }
+  }
+  /* Portrait en buste. o : x, y, s, hair, hc, shirt, mood, skin, glasses, extra */
+  function bust(o = {}) {
+    const hcx = 32, hcy = 22, Rr = 11.5, hs = hair(o.hair, o.hc || HB, hcx, hcy, Rr);
+    let s = hs.back + p('M13 62 v-10 q0 -13 19 -13 q19 0 19 13 v10Z', o.shirt || B) + (o.collar || '') + face(hcx, hcy, Rr, o.mood || 'happy', o.skin) + hs.front;
+    if (o.glasses) s += c(hcx - 4.2, hcy - 1.2, 3.4) + c(hcx + 4.2, hcy - 1.2, 3.4) + p(`M${hcx - 0.8} ${hcy - 1.2} h1.6`);
+    s += o.extra || '';
+    const sc = o.s || 1;
+    return sc === 1 && !o.x && !o.y ? s : g(`translate(${(o.x || 32) - 32 * sc} ${o.y || 0}) scale(${sc})`, s, ` stroke-width="${(2.4 / sc).toFixed(2)}"`);
+  }
+  function hand(t, f = SK) {
+    return g(t, r(21, 13, 5.6, 22, 2.8, f) + r(27.4, 9, 5.6, 26, 2.8, f) + r(33.8, 10, 5.6, 25, 2.8, f) + r(40.2, 15, 5.6, 20, 2.8, f) +
+      g('rotate(-38 17 38)', r(14, 30, 5.6, 16, 2.8, f)) + p('M20 30 h26 v12 q0 12 -13 12 q-13 0 -13 -12Z', f));
+  }
+  const heart = (x, y, s, f = R) => p(`M${x} ${y + 17 * s} C${x - 26 * s} ${y + 1 * s} ${x - 16 * s} ${y - 19 * s} ${x} ${y - 7 * s} C${x + 16 * s} ${y - 19 * s} ${x + 26 * s} ${y + 1 * s} ${x} ${y + 17 * s}Z`, f);
+  const star = (cx, cy, Rr, f = Y) => {
+    let d = '';
+    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? Rr * 0.45 : Rr; d += (i ? 'L' : 'M') + (cx + rr * Math.cos(a)).toFixed(1) + ' ' + (cy + rr * Math.sin(a)).toFixed(1); }
+    return p(d + 'Z', f);
+  };
+  const qmark = (x, y, s = 1, f = P) => g(`translate(${x} ${y}) scale(${s})`, p('M-7 -8 q0 -9 8 -9 q9 0 9 8 q0 6 -6 8 q-3 1 -3 5 v2', 'none', ` stroke="${f}" stroke-width="5.5"`) + c(1, 14, 3.2, f, n));
+  const sun = (cx, cy, rr, rays = 1) => {
+    let s = '';
+    if (rays) for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; s += p(`M${(cx + Math.cos(a) * (rr + 3)).toFixed(1)} ${(cy + Math.sin(a) * (rr + 3)).toFixed(1)} L${(cx + Math.cos(a) * (rr + 8)).toFixed(1)} ${(cy + Math.sin(a) * (rr + 8)).toFixed(1)}`, 'none', ` stroke="${O}" stroke-width="3"`); }
+    return s + c(cx, cy, rr, Y);
+  };
+  const cloud = (x, y, s = 1, f = W) => g(`translate(${x} ${y}) scale(${s})`, p('M-14 6 q-7 0 -7 -6 q0 -7 8 -6 q2 -9 12 -8 q8 1 9 8 q8 -1 8 6 q0 6 -7 6Z', f));
+  const drop = (x, y, s = 1, f = LB) => p(`M${x} ${y - 9 * s} C${x + 7 * s} ${y} ${x + 6 * s} ${y + 6 * s} ${x} ${y + 6 * s} C${x - 6 * s} ${y + 6 * s} ${x - 7 * s} ${y} ${x} ${y - 9 * s}Z`, f);
+  const clock = (cx, cy, rr, f = W) => c(cx, cy, rr, f) + p(`M${cx} ${cy - rr * 0.6} V${cy} L${cx + rr * 0.45} ${cy + rr * 0.3}`);
+  const bowl = (f = W) => p('M8 33 H56 Q56 55 32 55 Q8 55 8 33Z', f) + p('M24 55 h16');
+  const plate = (cx = 32, cy = 36) => e(cx, cy, 25, 15, W) + e(cx, cy, 16, 9, '#F3F5F8');
+  const zz = (x, y, s = 1) => g(`translate(${x} ${y}) scale(${s})`, p('M0 0 h7 l-7 8 h7', 'none', ` stroke="${B}" stroke-width="2.6"`));
+  const bed = (f = B) => r(6, 40, 52, 12, 3, f) + p('M6 52 v6 M58 52 v6') + r(6, 26, 7, 26, 3, BR) + r(14, 33, 15, 8, 4, W);
+  const tshirt = (f = B) => p('M22 12 L10 20 L15 30 L20 27 V54 H44 V27 L49 30 L54 20 L42 12 Q32 20 22 12Z', f);
+  const tub = () => p('M6 34 H58 V40 Q58 54 44 54 H20 Q6 54 6 40Z', W) + p('M14 54 l-3 5 M50 54 l3 5') + p('M10 34 V16 q0 -6 6 -6 q5 0 6 5');
+  const car = (f, x = 0, y = 0, s = 1) => g(`translate(${x} ${y}) scale(${s})`, p('M6 42 V34 Q6 30 10 29 L18 27 L25 18 H43 L52 28 Q58 29 58 34 V42Z', f) + p('M26 21 H34 V28 H20Z M37 21 H42 L48 28 H37Z', SB) + c(18, 43, 6, DK) + c(46, 43, 6, DK) + c(18, 43, 2, GY, n) + c(46, 43, 2, GY, n));
+  const house = (f = R) => p('M10 30 L32 11 L54 30', 'none') + r(14, 28, 36, 28, 1, W) + p('M8 31 L32 10 L56 31', 'none', ` stroke-width="3.4"`) + p('M8 31 L32 10 L56 31 Z', f) + r(27, 40, 10, 16, 1.5, B) + r(17, 34, 7, 7, 1, SB) + r(40, 34, 7, 7, 1, SB);
+  const tree = (x, y, s = 1) => g(`translate(${x} ${y}) scale(${s})`, r(-3, 0, 6, 18, 1, BR) + c(0, -6, 13, G) + c(-7, -1, 7, G, n) + c(6, -12, 6, '#5CBF60', n));
+  const arrowR = (x, y, len, col = K) => p(`M${x} ${y} h${len} m-7 -7 l7 7 l-7 7`, 'none', ` stroke="${col}" stroke-width="4"`);
+  const note = (x, y, s = 1, f = P) => g(`translate(${x} ${y}) scale(${s})`, e(0, 0, 5, 3.8, f) + p('M4.6 0 V-20 L13 -16', 'none', ` stroke-width="3"`));
+  const sock = (f) => p('M24 8 H38 V36 L44 42 Q48 48 42 52 Q38 55 33 50 L24 41Z', f);
+  const crayon = (x, f) => g(`translate(${x} 0)`, p('M-4 54 V20 L0 10 L4 20 V54Z', f) + p('M-4 20 h8'));
+  const bust_me = (o = {}) => bust(Object.assign({ hair: 'short', hc: HB, shirt: '#56B6A6' }, o));
+  const ringHelp = () => p('M32 9a23 23 0 1 0 .01 0Z M32 20a12 12 0 1 0 .01 0Z', W, ' fill-rule="evenodd"') +
+    `<circle cx="32" cy="32" r="17.5" fill="none" stroke="${R}" stroke-width="10" stroke-dasharray="13.7 13.8" transform="rotate(-22 32 32)"/>` + c(32, 32, 23, 'none') + c(32, 32, 12, 'none');
+
+  /* ---------- Les pictogrammes ---------- */
+  const I = {
+    /* mots essentiels */
+    oui: () => c(32, 32, 25, G) + thick(p('M20 33 L28 41 L45 23', 'none', ` stroke="${W}"`), 6),
+    non: () => c(32, 32, 25, R) + thick(p('M22 22 L42 42 M42 22 L22 42', 'none', ` stroke="${W}"`), 6),
+    stop: () => p('M22 6 H42 L58 22 V42 L42 58 H22 L6 42 V22Z', R) + hand('translate(15.5 13) scale(.52)', W),
+    aide: ringHelp,
+    toilettes: () => r(14, 6, 16, 24, 3, W) + p('M10 32 H52 Q52 40 44 44 L42 58 H22 L20 44 Q10 40 10 32Z', W) + e(31, 32, 21, 4, SB),
+    mal: () => face(32, 34, 24, 'pain') + g('rotate(-28 40 14)', r(28, 9, 26, 10, 4, '#F2D3A6') + r(37, 9, 8, 10, 0, '#E8BE86')),
+    encore: () => thick(p('M48 22 A19 19 0 1 0 51 36', 'none', ` stroke="${G}"`), 6) + p('M54 12 V25 H41', 'none', ` stroke="${G}" stroke-width="6"`) + thick(p('M32 24 V40 M24 32 H40'), 4.5),
+    fini: () => hand('rotate(-35 32 34) translate(4 2) scale(.78)') + hand('rotate(35 32 34) translate(10 2) scale(.78)'),
+
+    /* débuts de phrase */
+    st_want: () => bust_me({ x: 24, s: 0.8, y: 12 }) + hand('translate(30 2) scale(.55)') + c(55, 12, 6, Y),
+    st_notwant: () => bust_me({ x: 24, s: 0.8, y: 12, mood: 'p2' }) + c(48, 18, 13, R) + thick(p('M42 12 L54 24 M54 12 L42 24', 'none', ` stroke="${W}"`), 4),
+    st_am: () => bust_me({ mood: 'happy' }) + star(32, 52, 6, Y),
+    st_need: () => bust_me({ x: 24, s: 0.8, y: 12 }) + r(44, 6, 10, 30, 5, R) + c(49, 44, 5, R),
+    st_like: () => heart(32, 30, 1.25, R),
+    st_dislike: () => heart(32, 30, 1.25, GY) + thick(p('M14 14 L50 50', 'none', ` stroke="${R}"`), 6),
+    st_where: () => c(27, 27, 15, SB) + thick(p('M38 38 L54 54'), 7) + qmark(27, 28, 0.75),
+    st_can: () => bust_me({ x: 24, s: 0.8, y: 12 }) + qmark(48, 22, 0.9),
+    st_itis: () => r(40, 14, 20, 20, 4, O) + r(6, 30, 22, 22, 9, SK) + r(20, 31, 22, 8, 4, SK) + p('M12 30 q2 -6 8 -4', 'none') + p('M10 40 h12 M10 46 h12', 'none', ' stroke-width="1.8"'),
+
+    /* manger, boire */
+    eau: () => p('M19 30 L45 30 L42 55 H22Z', LB, n) + p('M17 10 H47 L42 56 H22Z') + p('M20 30 H44', 'none', ` stroke="${B}"`),
+    lait: () => p('M20 24 L26 12 H38 L44 24Z', W) + r(26, 6, 12, 6, 1, W) + r(20, 24, 24, 34, 2, W) + r(20, 33, 24, 14, 0, LB) + drop(32, 41, 0.55, W),
+    jus: () => p('M20 26 L44 26 L41 55 H23Z', O, n) + p('M17 12 H47 L42 56 H22Z') + p('M34 34 L44 4 H52', 'none', ` stroke="${R}" stroke-width="3"`) + c(16, 14, 7, Y) + p('M16 7 V21 M9 14 H23', 'none', ' stroke-width="1.5"'),
+    gouter: () => r(30, 14, 20, 36, 3, O) + r(30, 24, 20, 14, 0, Y) + p('M44 14 V4 H50', 'none', ' stroke-width="3"') + c(22, 42, 15, BB) + dot(17, 38, 2.4) + dot(25, 36, 2.2) + dot(22, 46, 2.4) + dot(29, 44, 2),
+    pain: () => g('rotate(-32 32 32)', e(32, 32, 28, 9, BB) + p('M18 27 l5 9 M28 26 l5 10 M38 26 l5 10', 'none', ' stroke-width="2.4"')),
+    pates: () => p('M14 33 q3 -14 7 -2 q3 -14 7 -2 q3 -14 7 -2 q3 -14 7 -2 q3 -14 7 -2', 'none', ` stroke="${HY}" stroke-width="5"`) + bowl(W) + r(18, 40, 28, 3, 1.5, R, n),
+    riz: () => p('M12 33 Q14 16 32 16 Q50 16 52 33Z', W) + [20, 27, 34, 41, 24, 31, 38, 30].map((x, i) => e(x, i < 4 ? 28 : 22, 1.8, 1, K, n)).join('') + bowl(B) + p('M40 6 L54 30 M46 4 L58 26', 'none', ` stroke="${BR}" stroke-width="3"`),
+    pomme: () => p('M32 20 C24 13 11 18 12 32 C13 46 23 57 32 52 C41 57 51 46 52 32 C53 18 40 13 32 20Z', R) + p('M32 20 q0 -7 4 -11') + p('M35 13 q8 -7 14 -1 q-7 6 -14 1Z', G) + p('M20 28 q2 -5 6 -6', 'none', ` stroke="${W}" stroke-width="3"`),
+    banane: () => p('M12 16 Q14 46 46 52 Q55 52 55 47 Q30 44 22 14Z', Y) + p('M12 16 L11 11 M22 14 L23 10', 'none', ' stroke-width="3"') + p('M18 22 Q22 40 44 47', 'none', ` stroke="${HY}"`),
+    fraise: () => p('M32 56 C16 48 10 30 16 22 C22 16 42 16 48 22 C54 30 48 48 32 56Z', R) + p('M20 20 L26 12 L32 18 L38 12 L44 20 Q32 26 20 20Z', G) + [[24, 30], [32, 28], [40, 30], [28, 38], [36, 38], [32, 46]].map(([x, y]) => e(x, y, 1.2, 1.8, Y, n)).join(''),
+    yaourt: () => p('M16 22 H48 L44 56 H20Z', W) + r(17, 32, 30, 12, 0, PK, n) + p('M16 22 H48 L44 56 H20Z') + e(32, 22, 17, 4, '#E9EDF2') + p('M40 18 L52 4', 'none', ` stroke="${GY}" stroke-width="4"`),
+    gateau: () => p('M8 34 L46 24 L56 34 L56 52 L8 56Z', CR) + p('M8 42 L56 40 M8 49 L56 46', 'none', ` stroke="${PK}" stroke-width="4"`) + p('M8 34 L46 24 L56 34 Z', PK) + p('M8 34 L56 34', 'none') + p('M8 34 L8 56 L56 52 L56 34') + c(46, 20, 5, R),
+    chocolat: () => g('rotate(-14 32 32)', r(14, 8, 34, 48, 3, BR) + p('M14 24 H48 M14 40 H48 M31 8 V56', 'none', ` stroke="#7A4524"`) + p('M12 34 H50 V58 H12Z', R) + p('M12 34 l6 4 l6 -4 l6 4 l6 -4 l6 4 l6 -4 l2 1', 'none')),
+    soupe: () => p('M22 8 q-4 5 0 10 q4 5 0 10 M32 6 q-4 5 0 10 q4 5 0 10 M42 8 q-4 5 0 10 q4 5 0 10', 'none', ` stroke="${GY}" stroke-width="2.6"`) + e(32, 33, 24, 4, O) + bowl(W),
+    fromage: () => p('M6 40 L44 16 L58 30 V50 H6Z', Y) + p('M6 40 H58') + c(20, 46, 3.4, HY) + c(38, 45, 4, HY) + c(50, 34, 3, HY) + c(34, 32, 2.5, HY),
+    poulet: () => g('rotate(-40 32 32)', e(26, 32, 17, 13, '#D9894A') + r(40, 28, 16, 8, 3, CR) + c(58, 27, 4.5, CR) + c(58, 37, 4.5, CR) + p('M16 26 q4 -4 9 -4', 'none', ` stroke="${W}" stroke-width="3"`)),
+    frites: () => [16, 22, 28, 34, 40, 46].map((x, i) => r(x, 8 + (i % 3) * 4, 5, 30, 1.5, Y)).join('') + p('M12 26 H52 L46 58 H18Z', R) + p('M24 26 q8 10 16 0', 'none', ` stroke="${W}"`),
+    pizza: () => p('M8 14 Q32 2 56 14 L32 58Z', Y) + p('M8 14 Q32 2 56 14 Q58 20 54 20 Q32 10 10 20 Q6 20 8 14Z', BB) + c(26, 26, 4.5, R) + c(38, 28, 4, R) + c(32, 40, 3.5, R) + c(42, 20, 1.5, G, n),
+    cereales: () => e(32, 33, 24, 5, W) + [[18, 30, Y], [26, 27, R], [34, 29, G], [42, 27, O], [30, 31, P]].map(([x, y, f]) => c(x, y, 3.6, f) + c(x, y, 1, W, n)).join('') + bowl(LB),
+    biscuit: () => c(32, 32, 24, BB) + [[22, 24], [36, 20], [42, 34], [28, 38], [20, 40], [36, 46]].map(([x, y]) => c(x, y, 3, BR, n)).join(''),
+    bonbon: () => p('M18 32 L6 20 V44Z', PK) + p('M46 32 L58 20 V44Z', PK) + c(32, 32, 15, '#EE6A9A') + p('M22 26 q10 4 6 14 M34 20 q6 8 0 22', 'none', ` stroke="${W}" stroke-width="3"`),
+    carotte: () => p('M38 24 L10 56 Q6 56 8 52 L30 18 Q36 14 40 18 Q42 21 38 24Z', O) + p('M14 46 l4 3 M20 38 l4 3 M26 30 l3 3', 'none') + p('M38 18 q2 -12 10 -12 M40 20 q10 -6 16 0 M41 22 q8 2 10 10', 'none', ` stroke="${G}" stroke-width="4"`),
+    oeuf: () => p('M12 34 Q8 20 22 18 Q30 8 42 16 Q56 18 54 34 Q56 50 38 50 Q26 56 18 48 Q8 44 12 34Z', W) + c(33, 33, 10, Y) + p('M29 29 q2 -3 5 -3', 'none', ` stroke="${W}" stroke-width="2.6"`),
+
+    /* faire */
+    manger: () => plate(32, 38) + p('M10 6 V22 M6 6 V16 q0 6 4 6 q4 0 4 -6 V6 M10 22 V54', 'none', ` stroke="${DK}" stroke-width="3"`) + p('M54 6 q-6 6 -6 18 H54 M54 6 V54', 'none', ` stroke="${DK}" stroke-width="3"`) + c(30, 36, 6, O) + c(38, 38, 4, G),
+    boire: () => face(24, 28, 17, 'calm') + g('rotate(-22 46 40)', p('M37 26 H55 L52 56 H40Z', W) + p('M38.4 38 H53.6 L52 56 H40Z', LB, n) + p('M37 26 H55 L52 56 H40Z')) + p('M30 34 L46 30', 'none', ` stroke="${R}" stroke-width="2.6"`),
+    jouer: () => r(8, 36, 20, 20, 3, R) + r(30, 36, 20, 20, 3, B) + r(18, 15, 20, 20, 3, Y) + c(52, 20, 9, G) + p('M43 20 h18', 'none', ' stroke-width="1.6"'),
+    dormir: () => bed(B) + c(22, 31, 7, SK) + p('M16 29 q6 -7 13 -1', 'none', ` stroke="${HB}" stroke-width="3"`) + p('M19 32 q1.5 1.5 3 0', 'none', ' stroke-width="1.8"') + p('M28 40 Q40 32 58 40', B) + zz(40, 10, 1) + zz(50, 4, 0.7),
+    tele: () => r(6, 16, 52, 36, 4, DK) + r(11, 21, 42, 26, 2, SB) + p('M28 28 L38 34 L28 40Z', R) + p('M24 4 L32 16 L40 4') + p('M20 52 l-4 6 M44 52 l4 6'),
+    dessiner: () => g('rotate(-6 30 34)', r(8, 12, 40, 46, 2, W)) + sun(22, 26, 5, 0) + p('M14 50 q8 -12 16 -2 q6 -6 12 0', 'none', ` stroke="${G}" stroke-width="3"`) + g('rotate(40 44 30)', p('M40 6 h8 v34 l-4 8 l-4 -8Z', Y) + p('M40 40 h8')),
+    livre: () => p('M32 16 Q20 8 6 12 V52 Q20 48 32 56 Q44 48 58 52 V12 Q44 8 32 16Z', W) + p('M32 16 V56') + p('M12 22 q8 -2 14 2 M12 30 q8 -2 14 2 M12 38 q8 -2 14 2 M38 24 q6 -4 14 -2 M38 32 q6 -4 14 -2 M38 40 q6 -4 14 -2', 'none', ` stroke="${GY}" stroke-width="2"`) + p('M6 52 Q20 48 32 56 Q44 48 58 52 V57 Q44 53 32 60 Q20 53 6 57Z', B),
+    sortir: () => r(8, 6, 28, 52, 2, '#F1E3C8') + p('M8 6 L24 12 V56 L8 58Z', BR) + c(20, 34, 1.8, Y, n) + arrowR(32, 32, 24, G),
+    bain: () => c(28, 26, 7, SK) + p('M22 24 q6 -7 12 0', 'none', ` stroke="${HB}" stroke-width="3"`) + tub() + c(40, 30, 4, W) + c(48, 28, 3, W) + c(18, 32, 3, W) + c(44, 22, 2.4, W),
+    musique: () => note(18, 46, 1.25) + note(40, 40, 1.25) + p('M23.6 21 L46 15', 'none', ' stroke-width="3"'),
+    danser: () => c(32, 11, 7, SK) + thick(p('M32 18 L32 38 M32 24 L18 12 M32 24 L46 14 M32 38 L22 56 M32 38 L44 50 L52 46', 'none', ` stroke="${P}"`), 5) + p('M12 40 q-4 4 0 8 M52 22 q4 4 0 8', 'none', ` stroke="${GY}"`),
+    reposer: () => r(6, 30, 52, 18, 5, P) + r(12, 18, 40, 18, 5, '#B48BE4') + r(4, 26, 10, 24, 4, P) + r(50, 26, 10, 24, 4, P) + p('M10 50 v6 M54 50 v6') + zz(42, 6, 0.8),
+    calin: () => bust({ x: 38, s: 0.95, y: 3, hair: 'long', hc: HB, shirt: PK }) + bust({ x: 22, s: 0.7, y: 18, hair: 'short', hc: HY, shirt: '#56B6A6' }) + p('M14 50 q10 6 22 -2', 'none', ` stroke="${SK}" stroke-width="6"`) + heart(52, 10, 0.32, R),
+    chanter: () => face(26, 34, 20, 'open') + note(48, 22, 0.9) + note(54, 44, 0.7),
+    velo: () => c(15, 42, 11) + c(49, 42, 11) + c(15, 42, 1.5, K, n) + c(49, 42, 1.5, K, n) + p('M15 42 L26 24 H44 L49 42 M26 24 L32 42 L44 24 M32 42 H15 M22 18 H30 M44 24 L42 16 H50', 'none', ` stroke="${R}" stroke-width="3.2"`),
+    nager: () => p('M4 40 q7 -6 14 0 t14 0 t14 0 t14 0 V60 H4Z', LB) + c(34, 30, 8, SK) + r(29, 26, 11, 4, 2, B) + p('M10 34 Q16 14 30 18', 'none', ` stroke="${SK}" stroke-width="6"`) + p('M4 40 q7 -6 14 0 t14 0 t14 0 t14 0', 'none', ` stroke="${B}"`),
+    mains: () => p('M10 14 H34 Q40 14 40 20 V24 H32 V22 H10Z', GY) + r(14, 8, 6, 6, 1, GY) + drop(36, 32, 0.4) + drop(36, 42, 0.4) + hand('rotate(-90 32 32) translate(-18 18) scale(.7)') + c(50, 18, 4, W) + c(56, 26, 3, W),
+    rentrer: () => house(R) + arrowR(2, 50, 22, G),
+
+    /* objets */
+    tablette: () => r(12, 6, 40, 52, 5, DK) + r(16, 11, 32, 40, 2, SB) + [[19, 14, R], [29, 14, G], [39, 14, Y], [19, 24, B], [29, 24, O], [39, 24, P]].map(([x, y, f]) => r(x, y, 7, 7, 2, f, n)).join('') + c(32, 54, 1.6, GY, n),
+    ballon: () => c(32, 32, 24, W) + p('M32 8 Q18 32 32 56 Q46 32 32 8Z', R) + p('M8 32 Q32 22 56 32', 'none') + p('M8 32 Q32 22 56 32 Q32 42 8 32Z', Y) + c(32, 32, 24, 'none'),
+    doudou: () => c(18, 14, 7, BR) + c(46, 14, 7, BR) + c(18, 14, 3, BB, n) + c(46, 14, 3, BB, n) + e(32, 50, 17, 12, BR) + c(32, 26, 15, BR) + e(32, 31, 7, 5, BB) + dot(32, 29, 2.2) + dot(26, 22) + dot(38, 22) + e(32, 51, 8, 6, BB) + p('M30 33 q2 2 4 0', 'none', ' stroke-width="1.8"'),
+    casque: () => p('M12 38 V30 Q12 10 32 10 Q52 10 52 30 V38', 'none', ` stroke="${DK}" stroke-width="5"`) + r(6, 32, 14, 22, 6, P) + r(44, 32, 14, 22, 6, P),
+    puzzle: () => p('M12 18 H26 Q24 10 31 10 Q38 10 36 18 H50 V30 Q58 28 58 35 Q58 42 50 40 V54 H36 Q38 46 31 46 Q24 46 26 54 H12 V40 Q4 42 4 35 Q4 28 12 30Z', G),
+    crayons: () => g('rotate(-18 32 56)', crayon(22, R)) + crayon(32, B) + g('rotate(18 32 56)', crayon(42, Y)),
+    cubes: () => r(8, 36, 22, 20, 3, R) + r(32, 36, 22, 20, 3, G) + r(20, 14, 22, 20, 3, B) + p('M14 46 h8 M37 46 h12 M26 24 h10', 'none', ` stroke="${W}" stroke-width="3"`),
+    bulles: () => c(40, 22, 12, SB) + c(20, 18, 7, SB) + c(48, 46, 6, SB) + p('M36 16 q3 -3 7 -2', 'none', ` stroke="${W}" stroke-width="2.4"`) + p('M8 58 L24 40', 'none', ` stroke="${P}" stroke-width="4"`) + c(28, 36, 6, 'none', ` stroke="${P}" stroke-width="3.4"`),
+    petitevoiture: () => car(R, 0, 6, 1) + r(28, 10, 6, 6, 1, Y),
+    velo_t: () => I.velo(),
+    telephone: () => r(18, 4, 28, 56, 5, DK) + r(21, 10, 22, 40, 2, SB) + c(32, 55, 2, GY, n) + r(27, 6.5, 10, 2, 1, GY, n),
+    manteau: () => p('M22 8 L8 18 L10 54 H22 V58 H42 V54 H54 L56 18 L42 8 Q32 16 22 8Z', O) + p('M32 14 V58') + c(28, 26, 1.8, K, n) + c(28, 36, 1.8, K, n) + c(28, 46, 1.8, K, n) + p('M22 8 L32 20 L42 8', 'none'),
+    chaussures: () => p('M6 42 V30 Q6 24 12 24 H24 Q30 34 44 36 Q58 38 58 46 V48 H6Z', B) + r(4, 48, 56, 7, 3, W) + p('M20 28 l6 -2 M24 32 l6 -2', 'none', ` stroke="${W}" stroke-width="2.6"`),
+    pyjama: () => tshirt('#8FB8F0') + c(26, 32, 4, Y, n) + c(28, 30.5, 3.4, '#8FB8F0', n) + star(40, 42, 4, Y) + star(30, 46, 3, Y),
+    tshirt: () => tshirt(R) + p('M24 13 Q32 22 40 13', 'none'),
+    pantalon: () => p('M16 6 H48 L52 58 H36 L32 26 L28 58 H12Z', B) + p('M16 14 H48', 'none'),
+    chaussettes: () => g('translate(-8 0)', sock(G)) + g('translate(8 4)', sock(Y)) + p('M24 12 H38 M24 16 H38', 'none', ` stroke="${W}" stroke-width="2"`),
+    bonnet: () => p('M10 44 Q10 14 32 14 Q54 14 54 44Z', R) + r(8, 40, 48, 12, 4, '#C73A3E') + c(32, 10, 6, W),
+    mouchoir: () => r(8, 30, 48, 26, 3, LB) + e(32, 30, 10, 3, DK) + p('M22 30 Q24 10 32 12 Q40 8 44 30', W) + p('M8 42 H56', 'none', ` stroke="${W}" stroke-width="2.4"`),
+    lunettes: () => c(18, 34, 11, SB) + c(46, 34, 11, SB) + p('M29 32 q3 -3 6 0 M7 32 L2 24 M57 32 L62 24', 'none', ' stroke-width="3"'),
+
+    /* gens */
+    maman: () => bust({ hair: 'long', hc: HB, shirt: PK }),
+    papa: () => bust({ hair: 'short', hc: HD, shirt: B }),
+    frere: () => bust({ hair: 'short', hc: HY, shirt: G, s: 0.84, y: 10 }),
+    soeur: () => bust({ hair: 'pig', hc: HB, shirt: P, s: 0.84, y: 10 }),
+    mamie: () => bust({ hair: 'bun', hc: HG, shirt: '#C59BE0', glasses: 1 }),
+    papi: () => bust({ hair: 'bald', hc: HG, shirt: '#5AA9A0', glasses: 1 }),
+    bebe: () => bust({ hair: 'curl', hc: HB, shirt: Y, s: 0.7, y: 18, extra: c(32, 31, 3.4, B) }),
+    maitresse: () => r(36, 34, 24, 18, 2, GD) + bust({ hair: 'bun', hc: HD, shirt: O, glasses: 1, x: 26, s: 0.9, y: 6 }),
+    copain: () => bust({ hair: 'curly', hc: HD, shirt: O, s: 0.84, y: 10 }),
+    copine: () => bust({ hair: 'pony', hc: HY, shirt: R, s: 0.84, y: 10 }),
+    docteur: () => bust({ hair: 'short', hc: HB, shirt: W, extra: p('M24 40 q-2 12 8 12 q10 0 8 -12', 'none', ` stroke="${DK}" stroke-width="2.4"`) + c(40, 52, 3, GY) + r(40, 44, 8, 8, 1, R, n) + p('M44 45.5 v5 M41.5 48 h5', 'none', ` stroke="${W}" stroke-width="1.8"`) }),
+    chien: () => e(14, 30, 7, 15, BR) + e(50, 30, 7, 15, BR) + c(32, 34, 19, BB) + e(32, 44, 9, 7, CR) + e(32, 40, 4, 3, K) + dot(24, 30, 2.4) + dot(40, 30, 2.4) + p('M32 43 v4 q-3 3 -6 1 M32 47 q3 3 6 1', 'none', ' stroke-width="1.8"'),
+    chat: () => p('M14 26 L12 6 L28 16Z M50 26 L52 6 L36 16Z', '#F0A65A') + c(32, 34, 20, '#F0A65A') + p('M18 10 L16 18 M46 10 L48 18', 'none', ' stroke-width="1.6"') + e(25, 30, 2.4, 3.4, K, n) + e(39, 30, 2.4, 3.4, K, n) + p('M30 38 h4 l-2 2.5Z', PK) + p('M32 40.5 q-3 4 -6 2 M32 40.5 q3 4 6 2 M10 36 h10 M10 42 l10 -3 M54 36 h-10 M54 42 l-10 -3', 'none', ' stroke-width="1.6"'),
+
+    /* lieux */
+    maison: () => house(R),
+    ecole: () => r(8, 22, 48, 34, 1, Y) + p('M4 24 L32 8 L60 24Z', R) + clock(32, 18, 5) + r(26, 38, 12, 18, 1, BR) + r(13, 30, 8, 8, 1, SB) + r(43, 30, 8, 8, 1, SB) + r(13, 42, 8, 8, 1, SB) + r(43, 42, 8, 8, 1, SB) + p('M32 8 V0 M32 0 h8 v4 h-8', 'none', ' stroke-width="2"'),
+    parc: () => tree(18, 36, 1.1) + p('M34 42 H60 M36 42 V52 M58 42 V52 M34 36 H60', 'none', ` stroke="${BR}" stroke-width="3.4"`) + p('M2 56 H62', 'none', ` stroke="${G}" stroke-width="3"`),
+    dehors: () => sun(18, 18, 8) + cloud(42, 22, 1, W) + p('M2 50 Q16 42 32 48 Q48 54 62 46 V62 H2Z', G),
+    chambre: () => bed(P) + c(52, 16, 0) + r(46, 10, 12, 8, 2, Y) + p('M52 18 V26 M46 26 H58', 'none') + p('M16 40 Q32 34 58 40', '#B48BE4'),
+    cuisine: () => r(10, 26, 44, 32, 3, W) + r(16, 38, 32, 14, 2, DK) + c(22, 31, 2.4, K, n) + c(32, 31, 2.4, K, n) + c(42, 31, 2.4, K, n) + p('M18 22 H46 V12 Q46 8 42 8 H22 Q18 8 18 12Z', GY) + p('M12 14 H18 M46 14 H52', 'none', ' stroke-width="3"'),
+    sdb: () => p('M10 58 V12 Q10 6 16 6 H30 V12', 'none', ` stroke="${GY}" stroke-width="4"`) + p('M22 12 H38 L34 20 H26Z', GY) + [[24, 28], [30, 34], [36, 28], [26, 42], [34, 44], [30, 52]].map(([x, y]) => drop(x, y, 0.38)).join(''),
+    voiture: () => car(B, 0, 6, 1),
+    magasin: () => p('M4 10 H12 L18 42 H50 L56 18 H14', 'none', ' stroke-width="3.2"') + p('M16 20 H54 L50 38 H19Z', O) + c(22, 50, 4.5, DK) + c(46, 50, 4.5, DK),
+    piscine: () => p('M2 36 q7 -5 15 0 t15 0 t15 0 t15 0 V60 H2Z', LB) + p('M38 6 V44 M52 6 V44 M38 16 H52 M38 26 H52', 'none', ` stroke="${GY}" stroke-width="3.4"`) + p('M2 36 q7 -5 15 0 t15 0 t15 0 t15 0', 'none', ` stroke="${B}"`),
+    plage: () => sun(50, 12, 6) + p('M2 52 Q32 42 62 52 V62 H2Z', '#F3D38A') + p('M8 26 Q24 6 40 26Z', R) + p('M16 26 Q24 10 32 26', 'none') + p('M24 26 L28 52', 'none', ' stroke-width="3"'),
+    jardin: () => p('M2 58 H62', 'none', ` stroke="${G}" stroke-width="3"`) + [10, 22, 34, 46, 58].map((x) => p(`M${x - 4} 58 V30 L${x} 24 L${x + 4} 30 V58Z`, '#F1E3C8')).join('') + p('M2 38 H62 M2 50 H62', 'none') + [[20, 14, PK], [42, 16, Y]].map(([x, y, f]) => p(`M${x} ${y + 6} V36`, 'none', ` stroke="${G}" stroke-width="3"`) + c(x, y, 6, f) + c(x, y, 2.4, Y, n)).join(''),
+
+    /* comment */
+    content: () => face(32, 32, 26, 'happy'),
+    triste: () => face(32, 32, 26, 'sad'),
+    colere: () => face(32, 32, 26, 'angry'),
+    peur: () => face(32, 32, 26, 'scared'),
+    fatigue: () => face(32, 34, 24, 'tired') + zz(44, 4, 0.9),
+    malade: () => face(32, 32, 26, 'sick'),
+    calme: () => face(32, 32, 26, 'calm'),
+    surpris: () => face(32, 32, 26, 'surprised'),
+    inquiet: () => face(32, 32, 26, 'worried'),
+    faim: () => face(26, 32, 20, 'open') + e(52, 40, 9, 5, W) + p('M52 6 V22 M48 6 V14 q0 4 4 4 q4 0 4 -4 V6 M52 22 V32', 'none', ` stroke="${DK}" stroke-width="2.6"`),
+    soif: () => face(26, 32, 20, 'neutral') + drop(50, 30, 1.2) + drop(54, 50, 0.6),
+    chaud: () => face(30, 34, 22, 'tired', '#F6B08F') + drop(52, 22, 0.6) + drop(10, 24, 0.5) + sun(50, 10, 5, 0),
+    froid: () => r(8, 46, 44, 10, 5, B) + face(30, 30, 20, 'worried', '#D9E8F8') + g('translate(52 14)', p('M0 -9 V9 M-8 -4.5 L8 4.5 M-8 4.5 L8 -4.5', 'none', ` stroke="${B}" stroke-width="3"`)),
+    bon: () => face(32, 32, 26, 'yum'),
+    grand: () => r(8, 6, 22, 52, 4, B) + r(36, 38, 18, 20, 4, W) + p('M19 18 V12 m-4 4 l4 -4 l4 4', 'none', ` stroke="${W}" stroke-width="3"`),
+    petit: () => r(8, 6, 22, 52, 4, W) + r(36, 38, 18, 20, 4, B),
+
+    /* dire */
+    bonjour: () => hand('rotate(-14 32 34) translate(4 2) scale(.85)') + p('M8 18 q-4 6 0 12 M14 14 q-4 8 0 16 M56 18 q4 6 0 12', 'none', ` stroke="${O}" stroke-width="3"`),
+    aurevoir: () => hand('rotate(12 30 34) translate(-4 4) scale(.8)') + arrowR(40, 56, 20, B),
+    merci: () => hand('rotate(-90 32 32) translate(-14 4) scale(.85)') + heart(34, 20, 0.6, R),
+    svp: () => g('rotate(-8 32 40)', r(20, 10, 12, 46, 6, SK)) + g('rotate(8 32 40)', r(32, 10, 12, 46, 6, SK)) + p('M8 24 l4 2 M8 34 h5 M56 24 l-4 2 M56 34 h-5', 'none', ` stroke="${O}" stroke-width="2.6"`),
+    pardon: () => face(32, 34, 24, 'worried') + heart(52, 10, 0.32, PK),
+    jetaime: () => heart(28, 30, 1.05, R) + heart(50, 16, 0.42, PK),
+    bravo: () => star(32, 32, 26, Y) + p('M6 12 l4 4 M58 12 l-4 4 M6 50 l5 -2 M58 50 l-5 -2', 'none', ` stroke="${O}" stroke-width="3"`),
+    regarde: () => p('M4 32 Q32 6 60 32 Q32 58 4 32Z', W) + c(32, 32, 11, B) + dot(32, 32, 5) + c(28, 28, 2.4, W, n),
+    attends: () => p('M16 6 H48 M16 58 H48', 'none', ' stroke-width="4"') + p('M19 6 Q19 24 32 32 Q19 40 19 58 H45 Q45 40 32 32 Q45 24 45 6Z', SB) + p('M24 52 Q32 42 40 52Z', Y) + p('M26 14 H38 Q36 22 32 24 Q28 22 26 14Z', Y),
+    amoi: () => bust_me({}) + p('M56 8 Q58 34 40 46', 'none', ` stroke="${O}" stroke-width="4"`) + p('M38 38 L39 47 L47 44', 'none', ` stroke="${O}" stroke-width="4"`),
+    atoi: () => bust_me({ x: 20, s: 0.75, y: 16 }) + arrowR(34, 32, 24, O),
+    jsp: () => bust_me({ mood: 'worried' }) + qmark(52, 16, 0.7),
+    quoi: () => r(8, 30, 26, 26, 4, O) + qmark(46, 26, 1.1),
+    qui: () => bust({ x: 22, s: 0.7, y: 18, hair: 'short', hc: GY, shirt: GY, mood: 'neutral', skin: '#E3E6EA' }) + qmark(48, 26, 1.1),
+    quand: () => clock(22, 38, 16) + qmark(48, 26, 1.1),
+    pourquoi: () => qmark(32, 30, 1.7),
+
+    /* besoins et ressentis */
+    pause: () => c(32, 32, 26, B) + r(21, 18, 8, 28, 2, W) + r(35, 18, 8, 28, 2, W),
+    bruit: () => p('M6 24 H16 L30 12 V52 L16 40 H6Z', DK) + p('M38 22 q6 10 0 20 M44 14 q12 18 0 36 M51 8 q16 24 0 48', 'none', ` stroke="${R}" stroke-width="3.4"`),
+    lumiere: () => sun(32, 28, 12) + p('M24 44 h16 v6 q0 4 -4 4 h-8 q-4 0 -4 -4Z', GY),
+    seul: () => c(32, 34, 28, '#EEF2F7', ' stroke-dasharray="4 5"') + bust_me({ s: 0.74, y: 12, mood: 'calm' }) + p('M44 36 v-7', 'none', ` stroke="${SK}" stroke-width="4"`),
+    bouger: () => c(36, 10, 7, SK) + thick(p('M34 18 L28 36 M32 24 L44 30 M32 24 L20 22 M28 36 L40 44 L38 58 M28 36 L18 46 L8 44', 'none', ` stroke="${O}"`), 5) + p('M4 22 H14 M2 30 H12', 'none', ` stroke="${GY}"`),
+    respirer: () => c(32, 32, 24, SB) + c(32, 32, 14, LB) + p('M10 52 q10 -8 20 0 t20 0', 'none', ` stroke="${B}" stroke-width="3"`) + p('M14 14 q10 -6 20 0 t20 0', 'none', ` stroke="${B}" stroke-width="3"`),
+
+    /* journée */
+    reveil: () => c(16, 12, 6, Y) + c(48, 12, 6, Y) + c(32, 34, 21, R) + clock(32, 34, 15, W) + p('M20 54 l-4 6 M44 54 l4 6', 'none', ' stroke-width="3"'),
+    petitdej: () => sun(52, 12, 5, 0) + p('M4 36 H34 Q34 52 19 52 Q4 52 4 36Z', W) + e(19, 36, 15, 3, CR) + r(38, 30, 18, 22, 3, B) + p('M56 36 q6 0 6 6 q0 6 -6 6', 'none'),
+    repas: () => plate(32, 36) + c(26, 34, 6, O) + c(36, 32, 5, G) + e(36, 40, 5, 3, BB) + p('M6 20 V54 M58 20 V54', 'none', ` stroke="${DK}" stroke-width="3"`),
+    diner: () => plate(32, 38) + c(28, 36, 6, O) + c(38, 38, 4, G) + p('M48 4 a10 10 0 1 0 10 13 a8 8 0 0 1 -10 -13Z', Y),
+    dents: () => g('rotate(-35 32 32)', r(10, 26, 40, 8, 4, B) + r(42, 18, 12, 10, 2, W) + p('M44 18 v-5 M48 18 v-5 M52 18 v-5', 'none', ` stroke="${GY}" stroke-width="2.4"`)) + p('M10 50 q4 -6 8 0 q4 -6 8 0', 'none', ` stroke="${LB}" stroke-width="4"`),
+    seance: () => p('M6 10 H38 Q42 10 42 14 V30 Q42 34 38 34 H18 L10 42 V34 H10 Q6 34 6 30 V14 Q6 10 10 10Z', Y) + p('M26 26 H54 Q58 26 58 30 V46 Q58 50 54 50 H52 V58 L44 50 H30 Q26 50 26 46Z', LB),
+    histoire: () => I.livre(),
+    dodo: () => bed(B) + p('M44 6 a11 11 0 1 0 12 15 a9 9 0 0 1 -12 -15Z', Y) + c(22, 31, 7, SK) + p('M16 29 q6 -7 13 -1', 'none', ` stroke="${HB}" stroke-width="3"`) + p('M28 40 Q40 32 58 40', B),
+    habiller: () => tshirt(G),
+    mamie_l: () => house(PK),
+    etoile: () => star(32, 32, 26, Y),
+    bulle: () => p('M8 12 H56 Q60 12 60 16 V40 Q60 44 56 44 H26 L14 56 V44 H8 Q4 44 4 40 V16 Q4 12 8 12Z', W) + p('M14 24 H50 M14 32 H40', 'none', ` stroke="${GY}" stroke-width="3"`),
+    vide: () => ''
+  };
+  I.calin_n = I.calin;
+  I.aide_n = I.aide;
+  I.casque_n = I.casque;
+
+  const cache = {};
+  function PICTO(id) {
+    if (cache[id]) return cache[id];
+    const f = I[id] || I.etoile;
+    return (cache[id] = `<svg viewBox="0 0 64 64" class="pk" aria-hidden="true" fill="none" stroke="${K}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${f()}</svg>`);
+  }
+  PICTO.has = (id) => !!I[id];
+  PICTO.ids = () => Object.keys(I);
+  PICTO.face = (mood, fill) => `<svg viewBox="0 0 64 64" class="pk" aria-hidden="true" fill="none" stroke="${K}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${face(32, 32, 26, mood, fill)}</svg>`;
+  return PICTO;
+})();
+
+if (typeof module !== 'undefined') module.exports = PICTO;
