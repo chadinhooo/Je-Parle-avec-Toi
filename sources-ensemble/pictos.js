@@ -352,6 +352,23 @@ const PICTO = (() => {
     ventreva: () => I.toilettes() + p('M44 16 q6 -6 12 0 M46 24 q6 -6 12 0', 'none', ` stroke="${O}" stroke-width="2.6"`),
     maldormi: () => face(30, 36, 22, 'tired') + p('M48 4 a10 10 0 1 0 10 13 a8 8 0 0 1 -10 -13Z', Y),
     /* questions (écran Questions) */
+    /* verbes en plus */
+    ecouter: () => p('M24 8 C40 8 46 20 44 32 C42 42 34 42 32 50 C30 58 20 58 18 50', SK) + p('M26 22 q6 -4 10 2 q2 6 -4 10', 'none') + p('M50 20 q6 8 0 16 M56 14 q10 14 0 28', 'none', ` stroke="${B}" stroke-width="3"`),
+    parler: () => face(22, 36, 16, 'open') + p('M40 10 H58 Q62 10 62 14 V28 Q62 32 58 32 H48 L42 38 V32 H40 Q36 32 36 28 V14 Q36 10 40 10Z', Y) + p('M42 18 h14 M42 24 h9', 'none', ' stroke-width="2.4"'),
+    donner: () => hand('rotate(-90 32 32) translate(-16 6) scale(.78)') + r(40, 10, 18, 18, 3, R) + p('M49 10 v18 M40 19 h18', 'none', ` stroke="${Y}" stroke-width="3"`) + arrowR(30, 50, 22, G),
+    prendre: () => bust({ x: 24, s: 0.86, y: 8, hair: 'long', hc: HB, shirt: PK }) + bust_me({ x: 46, s: 0.55, y: 8 }) + p('M30 46 Q42 52 52 40', 'none', ` stroke="${SK}" stroke-width="6"`),
+    ranger: () => r(18, 8, 12, 18, 2, R) + c(42, 18, 8, B) + p('M8 30 H56 L52 58 H12Z', BB) + p('M8 30 L14 24 H50 L56 30', BB) + p('M24 42 h16', 'none', ' stroke-width="3"'),
+    cuisiner: () => p('M10 30 H54 V48 Q54 56 46 56 H18 Q10 56 10 48Z', GY) + p('M4 34 h6 M54 34 h6', 'none', ' stroke-width="4"') + e(32, 30, 22, 4, DK) + p('M24 20 q-3 -5 0 -10 M32 18 q-3 -5 0 -10 M40 20 q-3 -5 0 -10', 'none', ` stroke="${GY}" stroke-width="2.6"`),
+    bisou: () => face(26, 34, 22, 'calm') + heart(50, 14, 0.38, R) + heart(56, 34, 0.24, PK),
+    peindre: () => p('M32 8 C14 8 6 22 8 34 C10 46 22 50 26 44 C30 38 22 34 28 30 C34 26 44 32 50 28 C58 22 52 8 32 8Z', '#F1E3C8') + c(20, 22, 4, R, n) + c(32, 16, 4, B, n) + c(44, 18, 4, Y, n) + c(18, 34, 4, G, n) + g('rotate(35 46 44)', r(42, 30, 8, 28, 3, BR) + p('M42 30 q4 -10 8 0Z', DK)),
+    cachecache: () => tree(24, 34, 1.15) + c(48, 30, 7, SK) + p('M41 28 h14', 'none', ` stroke="${HB}" stroke-width="3"`) + dot(46, 31, 1.6) + p('M44 38 v18 M52 38 v18', 'none', ` stroke="${B}" stroke-width="5"`),
+    sauter: () => c(32, 10, 7, SK) + thick(p('M32 18 V36 M32 24 L20 14 M32 24 L44 14 M32 36 L24 46 L28 52 M32 36 L40 46 L36 52', 'none', ` stroke="${O}"`), 5) + p('M14 60 H50', 'none', ' stroke-width="3"') + p('M22 56 q10 -4 20 0', 'none', ` stroke="${GY}" stroke-width="2.4"`),
+    st_youcan: () => bust({ x: 24, s: 0.8, y: 12, hair: 'short', hc: HD, shirt: B }) + qmark(50, 22, 0.9),
+    st_go: () => bust_me({ x: 20, s: 0.7, y: 18 }) + arrowR(34, 28, 22, G) + p('M44 52 V40 L52 34 L60 40 V52Z', R),
+    st_did: () => bust_me({ x: 22, s: 0.7, y: 18 }) + clock(48, 22, 12) + p('M30 10 a18 18 0 0 1 8 -4', 'none', ` stroke="${B}" stroke-width="3"`) + p('M33 4 l5 2 l-3 5', 'none', ` stroke="${B}" stroke-width="3"`),
+    lire_v: () => I.livre() + p('M22 4 Q32 -4 42 4 Q32 12 22 4Z', W) + c(32, 4, 3, B, n),
+    mesmots: () => r(8, 10, 34, 44, 4, W) + p('M14 22 h20 M14 30 h20 M14 38 h12', 'none', ` stroke="${GY}" stroke-width="3"`) + g('rotate(40 46 34)', p('M42 10 h8 v34 l-4 8 l-4 -8Z', Y) + p('M42 44 h8')) + star(20, 48, 0, Y),
+    st_see: () => bust_me({ x: 22, s: 0.7, y: 18 }) + p('M30 22 Q46 4 62 22 Q46 40 30 22Z', W) + c(46, 22, 6, B) + dot(46, 22, 2.6),
     q_yesno: () => c(20, 32, 15, G) + p('M13 32 l5 5 l10 -10', 'none', ` stroke="${W}" stroke-width="3.6"`) + c(44, 32, 15, R) + p('M38 26 l12 12 M50 26 l-12 12', 'none', ` stroke="${W}" stroke-width="3.6"`),
     q_choice: () => r(4, 16, 24, 30, 5, O) + r(36, 16, 24, 30, 5, B) + qmark(32, 54, 0.4),
     q_said: () => p('M8 10 H56 Q60 10 60 14 V40 Q60 44 56 44 H26 L14 56 V44 H8 Q4 44 4 40 V14 Q4 10 8 10Z', Y) + I.mic_s()

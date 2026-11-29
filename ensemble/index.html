@@ -605,6 +605,46 @@ button.drow { width: 100%; border: 0; border-bottom: 1px solid var(--line); back
   .tab-ic { height: 24px; }
   .toast { top: 12px; }
 }
+
+/* ---------- v1.2 ---------- */
+/* Défilement : les listes ne se tassent plus, l'écran défile */
+.day-edit > *, .write > *, .p-body > *, .sheet-card > *, .sheet-in > *, .ask:not(.answer):not(.result) > * { flex-shrink: 0; }
+.day-edit, .scr-ask, .p-body, .sheet-card { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+/* Accueil : 3 colonnes, autant de rangées que de dossiers */
+.grid.home { grid-template-rows: repeat(var(--rows, var(--n)), minmax(0, 1fr)); }
+@media (min-width: 760px) and (orientation: landscape) { .grid.home.many { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); } }
+/* Couleurs des cases : pleines, contour, neutres */
+body[data-cm="edge"] .cell, body[data-cm="edge"] .tok, body[data-cm="edge"] .emos .emo { background: var(--surface); }
+body[data-cm="neutral"] .cell, body[data-cm="neutral"] .tok, body[data-cm="neutral"] .emos .emo { background: var(--surface); border-color: var(--line); box-shadow: 0 1px 2px rgba(16, 18, 22, .06), 0 3px 10px rgba(16, 18, 22, .05); }
+body[data-cm="neutral"] .cell.folder::before { background: var(--ink-2); border-color: var(--ink-2); }
+body[data-cm] .cell.empty, body[data-cm] .cell.add { background: transparent; box-shadow: none; }
+body[data-cm] .cell.empty { border-color: transparent; }
+.cm-demo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
+.cm-sample { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; justify-items: center; padding: 8px 4px; border-radius: 12px; background: var(--bg); }
+.cm-sample small { grid-column: 1 / -1; font-weight: 700; color: var(--ink-2); }
+.cm-sample .cell { width: 100%; height: 70px; font-size: 11px; padding: 4px 2px; border-radius: 10px; }
+.cm-sample[data-cm="full"] .cell { background: var(--tint); border-color: var(--edge); box-shadow: none; }
+.cm-sample[data-cm="edge"] .cell { background: var(--surface); border-color: var(--edge); box-shadow: none; }
+.cm-sample[data-cm="neutral"] .cell { background: var(--surface); border-color: var(--line); box-shadow: 0 1px 2px rgba(16, 18, 22, .06), 0 3px 10px rgba(16, 18, 22, .05); }
+/* Photo de profil */
+.ava { overflow: hidden; }
+.ava img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Choix du pictogramme */
+.ic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 6px; }
+.ic-grid p { grid-column: 1 / -1; margin: 0; }
+.ic-b { aspect-ratio: 1; padding: 4px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); }
+.ic-b svg { width: 100%; height: 100%; }
+.ic-b.on { border: 3px solid var(--focus); box-shadow: 0 0 0 2px var(--surface) inset; }
+details summary { cursor: pointer; font-weight: 700; min-height: 40px; display: flex; align-items: center; }
+/* Questions gardées */
+.mini2 { display: flex; gap: 2px; width: 100%; height: 100%; align-items: center; }
+.mini2 svg, .mini2 img { width: 50%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 6px; }
+.ask-tile { position: relative; }
+.ask-tile.mine { border-color: var(--ink-2); }
+.ask-tile.add { border: 2px dashed var(--ink-2); background: transparent; }
+.ask-tile.add .ui { width: 32px; height: 32px; margin: 0 12px 0 10px; }
+.ask-tile.ghost { opacity: .5; border-style: dashed; }
+.pick-actions .btn { flex: 1; }
 </style>
 </head>
 <body>
@@ -734,7 +774,34 @@ const I18N = {
     q_pick: 'Qu’est-ce que tu choisis ?',
     tab_ask: 'Questions',
     turn_screen: 'Tourner l\'écran',
-    which_days: 'Quels jours ?'
+    which_days: 'Quels jours ?',
+    edit_saved: "Modifications enregistrées",
+    change_picto: "Changer le pictogramme",
+    picto_find: "Chercher un pictogramme (ex. : pomme)",
+    picto_reset: "Revenir au pictogramme d'origine",
+    all_pictos: "Tous les pictogrammes",
+    picto_set: "Pictogramme changé",
+    picto: "Pictogramme",
+    picto_type: "Écrivez le mot : des pictogrammes proches s'affichent ici.",
+    picto_none: "Aucun pictogramme proche. Choisissez-en un dans la liste, ou ajoutez une photo.",
+    photo_over: "Une photo remplace le pictogramme.",
+    ask_create: "Créer une question",
+    ask_q_ph: "Votre question (facultatif), ex. : Tu veux aller où ?",
+    ask_save: "Enregistrer la question",
+    ask_save_later: "Garder pour plus tard",
+    ask_save_help: "Une question gardée apparaît sur l'écran Questions, prête à être posée. Sans image, elle se répond par oui ou non.",
+    ask_need: "Écrivez une question ou choisissez au moins une image.",
+    ask_saved: "Question enregistrée",
+    avatar: "Photo de profil",
+    avatar_help: "Elle s'affiche en haut de l'écran, à la place de l'initiale.",
+    color_mode: "Couleurs des cases",
+    cm_full: "Pleines",
+    cm_edge: "Contour",
+    cm_neutral: "Neutres",
+    color_mode_help: "Les couleurs aident à repérer la nature des mots (personnes en jaune, actions en vert…). En neutre, les cases sont blanches et seuls les pictogrammes sont en couleur.",
+    lvl_desc_1: "4 grandes cases, une image dit une phrase entière (« eau » → « Je veux de l’eau »), {n} mots essentiels.",
+    lvl_desc_2: "9 cases, phrases en deux appuis (« Je veux » + « eau »), {n} mots, Décrire, Lieux et Discuter.",
+    lvl_desc_3: "16 cases, tout le vocabulaire ({n} mots) : questions, passé (« J’ai fait »), futur (« Je vais »)."
   },
   en: {
     tab_talk: 'Talk', tab_body: 'Body', tab_feel: 'Feelings', tab_day: 'My day', tab_together: 'Together', tab_write: 'Write',
@@ -853,7 +920,34 @@ const I18N = {
     q_pick: 'Which one do you want?',
     tab_ask: 'Questions',
     turn_screen: 'Turn screen',
-    which_days: 'Which days?'
+    which_days: 'Which days?',
+    edit_saved: "Changes saved",
+    change_picto: "Change pictogram",
+    picto_find: "Search a pictogram (e.g. apple)",
+    picto_reset: "Back to the original pictogram",
+    all_pictos: "All pictograms",
+    picto_set: "Pictogram changed",
+    picto: "Pictogram",
+    picto_type: "Type the word: matching pictograms appear here.",
+    picto_none: "No matching pictogram. Pick one from the list, or add a photo.",
+    photo_over: "A photo replaces the pictogram.",
+    ask_create: "Create a question",
+    ask_q_ph: "Your question (optional), e.g. Where do you want to go?",
+    ask_save: "Save the question",
+    ask_save_later: "Keep for later",
+    ask_save_help: "A saved question appears on the Questions screen, ready to ask. Without pictures, it is answered yes or no.",
+    ask_need: "Type a question or choose at least one picture.",
+    ask_saved: "Question saved",
+    avatar: "Profile photo",
+    avatar_help: "It shows at the top of the screen instead of the initial.",
+    color_mode: "Cell colours",
+    cm_full: "Filled",
+    cm_edge: "Outline",
+    cm_neutral: "Neutral",
+    color_mode_help: "Colours help spot the kind of word (people in yellow, actions in green…). In neutral, cells are white and only the pictograms are in colour.",
+    lvl_desc_1: "4 big cells, one picture says a whole sentence (\"water\" → \"I want some water\"), {n} core words.",
+    lvl_desc_2: "9 cells, sentences in two taps (\"I want\" + \"water\"), {n} words, Describe, Places and Chat.",
+    lvl_desc_3: "16 cells, the whole vocabulary ({n} words): questions, past (\"I did\"), future (\"I'm going to\")."
   }
 };
 
@@ -872,6 +966,7 @@ const STARTERS = [
   { id: 'dislike', lvl: 2, col: 'red', fr: "Je n'aime pas", en: "I don't like", next: 'food' },
   { id: 'where', lvl: 2, col: 'purple', fr: 'Où est… ?', en: 'Where is…?', next: 'people' },
   { id: 'youcan', lvl: 2, col: 'purple', fr: 'Tu peux… ?', en: 'Can you…?', next: 'do' },
+  { id: 'see', lvl: 2, col: 'green', fr: 'Je vois', en: 'I see', next: 'people' },
   { id: 'can', lvl: 3, col: 'purple', fr: 'Je peux… ?', en: 'Can I…?', next: 'do' },
   { id: 'itis', lvl: 3, col: 'blue', fr: "C'est", en: "It's", next: 'feel' },
   { id: 'go', lvl: 3, col: 'green', fr: 'Je vais', en: "I'm going to", next: 'places' },
@@ -881,14 +976,15 @@ const STARTERS = [
 const CATS = [
   { id: 'start', lvl: 2, fr: 'Je veux, je suis…', en: 'I want, I am…', ic: 'st_want' },
   { id: 'food', lvl: 1, fr: 'Manger, boire', en: 'Food, drinks', ic: 'pomme' },
-  { id: 'do', lvl: 1, fr: 'Faire', en: 'Actions', ic: 'jouer' },
-  { id: 'things', lvl: 1, fr: 'Objets', en: 'Things', ic: 'ballon' },
+  { id: 'do', lvl: 1, fr: 'Faire', en: 'Actions', ic: 'aller' },
+  { id: 'play', lvl: 1, fr: 'Jouer', en: 'Play', ic: 'jouer' },
+  { id: 'things', lvl: 2, fr: 'Mes affaires', en: 'My things', ic: 'doudou' },
   { id: 'people', lvl: 1, fr: 'Personnes', en: 'People', ic: 'maman' },
   { id: 'places', lvl: 2, fr: 'Lieux', en: 'Places', ic: 'maison' },
   { id: 'feel', lvl: 2, fr: 'Décrire', en: 'Describe', ic: 'content' },
   { id: 'talk', lvl: 2, fr: 'Discuter', en: 'Chat', ic: 'bulle' },
   { id: 'saved', lvl: 2, fr: 'Mes phrases', en: 'My phrases', ic: 'etoile' },
-  { id: 'mine', lvl: 9, fr: 'Mes mots', en: 'My words', ic: 'etoile' }
+  { id: 'mine', lvl: 1, fr: 'Mes mots', en: 'My words', ic: 'mesmots' }
 ];
 
 const WORDS = [];
@@ -922,45 +1018,67 @@ W('oeuf', 'food', 'food', { w: 'œuf', g: 'm', a: 'ind' }, { w: 'egg', t: 'count
 /* Faire (actions). pp : participe passé (« J'ai fait »), etre : auxiliaire être, you : forme après « Tu peux… ? » */
 W('manger', 'do', 'verb', { inf: 'manger', pp: 'mangé', you: 'me donner à manger' }, { v: 'eat', past: 'ate', you: 'give me something to eat' });
 W('boire', 'do', 'verb', { inf: 'boire', pp: 'bu', you: 'me donner à boire' }, { v: 'drink', past: 'drank', you: 'give me something to drink' });
-W('jouer', 'do', 'verb', { inf: 'jouer', pp: 'joué', you: 'jouer avec moi' }, { v: 'play', past: 'played', you: 'play with me' });
 W('aller', 'do', 'verb', { inf: 'aller', pp: 'allé', etre: 1, you: 'venir avec moi' }, { v: 'go', past: 'went', you: 'come with me' });
 W('aider', 'do', 'verb', { inf: 'aider', pp: 'aidé', you: "m'aider" }, { v: 'help', past: 'helped', you: 'help me' });
+W('voir', 'do', 'verb', { inf: 'voir', pp: 'vu', you: 'venir voir' }, { v: 'see', past: 'saw', you: 'come and see' }, 'regarde');
+W('regard', 'do', 'verb', { inf: 'regarder', pp: 'regardé', you: 'regarder' }, { v: 'look', past: 'looked', you: 'look' }, 'regarde');
+W('ecouter', 'do', 'verb', { inf: 'écouter', pp: 'écouté', you: "m'écouter" }, { v: 'listen', past: 'listened', you: 'listen to me' });
+W('parler', 'do', 'verb', { inf: 'parler', pp: 'parlé', you: 'parler avec moi' }, { v: 'talk', past: 'talked', you: 'talk with me' });
+W('donner', 'do', 'verb', { inf: 'donner', pp: 'donné', you: 'me le donner' }, { v: 'give', past: 'gave', you: 'give it to me' });
+W('prendre', 'do', 'verb', { inf: 'prendre', pp: 'pris', you: 'me prendre dans tes bras' }, { v: 'take', past: 'took', you: 'pick me up' });
 W('ouvrir', 'do', 'verb', { inf: 'ouvrir', pp: 'ouvert', you: 'ouvrir, s’il te plaît' }, { v: 'open', past: 'opened', you: 'open it' });
 W('fermer', 'do', 'verb', { inf: 'fermer', pp: 'fermé', you: 'fermer, s’il te plaît' }, { v: 'close', past: 'closed', you: 'close it' });
 W('arreter', 'do', 'verb', { inf: 'arrêter', pp: 'arrêté', you: 'arrêter' }, { v: 'stop', past: 'stopped', you: 'stop' });
+W('attendre', 'do', 'verb', { inf: 'attendre', pp: 'attendu', you: "m'attendre" }, { v: 'wait', past: 'waited', you: 'wait for me' }, 'attends');
+W('chercher', 'do', 'verb', { inf: 'chercher', pp: 'cherché', you: "m'aider à chercher" }, { v: 'look for it', past: 'looked for it', you: 'help me look for it' }, 'ou');
 W('dormir', 'do', 'verb', { inf: 'dormir', pp: 'dormi', you: 'rester avec moi' }, { v: 'sleep', past: 'slept', you: 'stay with me' });
-W('regarder', 'do', 'verb', { inf: 'regarder la télé', w: 'la télé', pp: 'regardé la télé', you: 'allumer la télé' }, { v: 'watch TV', w: 'TV', past: 'watched TV', you: 'turn on the TV' }, 'tele');
-W('jeuvideo', 'do', 'verb', { inf: 'jouer aux jeux vidéo', w: 'jeux vidéo', pp: 'joué aux jeux vidéo' }, { v: 'play video games', w: 'video games', past: 'played video games' });
-W('dessiner', 'do', 'verb', { inf: 'dessiner', pp: 'dessiné', you: 'dessiner avec moi' }, { v: 'draw', past: 'drew', you: 'draw with me' });
-W('lire', 'do', 'verb', { inf: 'lire', pp: 'lu', you: 'me lire une histoire' }, { v: 'read', past: 'read', you: 'read me a story' }, 'livre');
 W('sortir', 'do', 'verb', { inf: 'sortir', pp: 'sorti', etre: 1, you: 'sortir avec moi' }, { v: 'go out', past: 'went out', you: 'go out with me' });
 W('promener', 'do', 'verb', { inf: 'promener', refl: 1, w: 'promenade', pp: 'promené' }, { v: 'go for a walk', w: 'walk', past: 'went for a walk' });
 W('bain', 'do', 'verb', { inf: 'prendre le bain', w: 'bain', pp: 'pris mon bain', you: 'me donner le bain' }, { v: 'take a bath', w: 'bath', past: 'took a bath', you: 'give me a bath', gb: { v: 'have a bath', past: 'had a bath' } });
 W('mains', 'do', 'verb', { inf: 'laver les mains', refl: 1, w: 'les mains', pp: 'lavé les mains', inv: 1 }, { v: 'wash my hands', w: 'wash hands', past: 'washed my hands' });
-W('changer', 'do', 'verb', { inf: 'changer', refl: 1, w: 'me changer', pp: 'changé' }, { v: 'get changed', past: 'got changed' }, 'tshirt');
+W('brosser', 'do', 'verb', { inf: 'brosser les dents', refl: 1, w: 'les dents', pp: 'brossé les dents', inv: 1 }, { v: 'brush my teeth', w: 'brush teeth', past: 'brushed my teeth' }, 'dents');
+W('habiller', 'do', 'verb', { inf: 'habiller', refl: 1, w: "m'habiller", pp: 'habillé', you: "m'aider à m'habiller" }, { v: 'get dressed', past: 'got dressed', you: 'help me get dressed' }, 'tshirt');
+W('changer', 'do', 'verb', { inf: 'changer', refl: 1, w: 'me changer', pp: 'changé' }, { v: 'get changed', past: 'got changed' }, 'pyjama');
 W('asseoir', 'do', 'verb', { inf: 'asseoir', refl: 1, w: "m'asseoir", pp: 'assis', pf: 'assise' }, { v: 'sit down', past: 'sat down' });
+W('lever', 'do', 'verb', { inf: 'lever', refl: 1, w: 'me lever', pp: 'levé' }, { v: 'get up', past: 'got up' }, 'reveil');
+W('coucher', 'do', 'verb', { inf: 'coucher', refl: 1, w: 'me coucher', pp: 'couché' }, { v: 'go to bed', past: 'went to bed' }, 'dodo');
 W('reposer', 'do', 'verb', { inf: 'reposer', refl: 1, w: 'me reposer', pp: 'reposé' }, { v: 'rest', past: 'rested' });
-W('musique', 'do', 'verb', { inf: 'écouter de la musique', w: 'musique', pp: 'écouté de la musique', you: 'mettre de la musique' }, { v: 'listen to music', w: 'music', past: 'listened to music', you: 'put some music on' });
-W('danser', 'do', 'verb', { inf: 'danser', pp: 'dansé', you: 'danser avec moi' }, { v: 'dance', past: 'danced', you: 'dance with me' });
-W('chanter', 'do', 'verb', { inf: 'chanter', pp: 'chanté', you: 'chanter avec moi' }, { v: 'sing', past: 'sang', you: 'sing with me' });
 W('calin', 'do', 'verb', { inf: 'faire un câlin', w: 'câlin', pp: 'fait un câlin', you: 'me faire un câlin' }, { v: 'cuddle', w: 'cuddle', past: 'had a cuddle', you: 'give me a cuddle' });
-W('pedaler', 'do', 'verb', { inf: 'faire du vélo', w: 'vélo', pp: 'fait du vélo' }, { v: 'ride my bike', w: 'bike', past: 'rode my bike' }, 'velo');
-W('nager', 'do', 'verb', { inf: 'nager', pp: 'nagé' }, { v: 'swim', past: 'swam' });
-W('attendre', 'do', 'verb', { inf: 'attendre', pp: 'attendu', you: "m'attendre" }, { v: 'wait', past: 'waited', you: 'wait for me' }, 'attends');
+W('bisou', 'do', 'verb', { inf: 'faire un bisou', w: 'bisou', pp: 'fait un bisou', you: 'me faire un bisou' }, { v: 'give a kiss', w: 'kiss', past: 'gave a kiss', you: 'give me a kiss' });
+W('ranger', 'do', 'verb', { inf: 'ranger', pp: 'rangé', you: "m'aider à ranger" }, { v: 'tidy up', past: 'tidied up', you: 'help me tidy up' });
+W('cuisiner', 'do', 'verb', { inf: 'cuisiner', pp: 'cuisiné', you: 'cuisiner avec moi' }, { v: 'cook', past: 'cooked', you: 'cook with me' });
+W('telephoner', 'do', 'verb', { inf: 'téléphoner', pp: 'téléphoné' }, { v: 'make a call', w: 'phone call', past: 'made a call' }, 'telephone');
 W('rentrer', 'do', 'verb', { inf: 'rentrer', pp: 'rentré', etre: 1, you: 'me ramener à la maison' }, { v: 'go home', past: 'went home', you: 'take me home' });
 
+/* Jouer (activités et jouets) */
+W('jouer', 'play', 'verb', { inf: 'jouer', pp: 'joué', you: 'jouer avec moi' }, { v: 'play', past: 'played', you: 'play with me' });
+W('regarder', 'play', 'verb', { inf: 'regarder la télé', w: 'la télé', pp: 'regardé la télé', you: 'allumer la télé' }, { v: 'watch TV', w: 'TV', past: 'watched TV', you: 'turn on the TV' }, 'tele');
+W('jeuvideo', 'play', 'verb', { inf: 'jouer aux jeux vidéo', w: 'jeux vidéo', pp: 'joué aux jeux vidéo' }, { v: 'play video games', w: 'video games', past: 'played video games' });
+W('lire', 'play', 'verb', { inf: 'lire', pp: 'lu', you: 'me lire une histoire' }, { v: 'read', past: 'read', you: 'read me a story' }, 'lire_v');
+W('dessiner', 'play', 'verb', { inf: 'dessiner', pp: 'dessiné', you: 'dessiner avec moi' }, { v: 'draw', past: 'drew', you: 'draw with me' });
+W('peindre', 'play', 'verb', { inf: 'faire de la peinture', w: 'peinture', pp: 'fait de la peinture' }, { v: 'paint', w: 'painting', past: 'painted' });
+W('musique', 'play', 'verb', { inf: 'écouter de la musique', w: 'musique', pp: 'écouté de la musique', you: 'mettre de la musique' }, { v: 'listen to music', w: 'music', past: 'listened to music', you: 'put some music on' });
+W('danser', 'play', 'verb', { inf: 'danser', pp: 'dansé', you: 'danser avec moi' }, { v: 'dance', past: 'danced', you: 'dance with me' });
+W('chanter', 'play', 'verb', { inf: 'chanter', pp: 'chanté', you: 'chanter avec moi' }, { v: 'sing', past: 'sang', you: 'sing with me' });
+W('construire', 'play', 'verb', { inf: 'construire', pp: 'construit', you: 'construire avec moi' }, { v: 'build', past: 'built', you: 'build with me' }, 'cubes');
+W('cachecache', 'play', 'verb', { inf: 'jouer à cache-cache', w: 'cache-cache', pp: 'joué à cache-cache', you: 'jouer à cache-cache' }, { v: 'play hide and seek', w: 'hide and seek', past: 'played hide and seek' });
+W('courir', 'play', 'verb', { inf: 'courir', pp: 'couru', you: 'courir avec moi' }, { v: 'run', past: 'ran', you: 'run with me' }, 'bouger');
+W('sauter', 'play', 'verb', { inf: 'sauter', pp: 'sauté' }, { v: 'jump', past: 'jumped' });
+W('pedaler', 'play', 'verb', { inf: 'faire du vélo', w: 'vélo', pp: 'fait du vélo' }, { v: 'ride my bike', w: 'bike', past: 'rode my bike' }, 'velo');
+W('nager', 'play', 'verb', { inf: 'nager', pp: 'nagé' }, { v: 'swim', past: 'swam' });
+
 /* Objets */
-W('tablette', 'things', 'thing', { w: 'tablette', g: 'f', a: 'def' }, { w: 'tablet', t: 'the' });
+W('tablette', 'play', 'thing', { w: 'tablette', g: 'f', a: 'def' }, { w: 'tablet', t: 'the' });
 W('tele', 'things', 'thing', { w: 'télé', g: 'f', a: 'def' }, { w: 'TV', t: 'the' });
-W('ballon', 'things', 'thing', { w: 'ballon', g: 'm', a: 'def' }, { w: 'ball', t: 'the' });
-W('livre', 'things', 'thing', { w: 'livre', g: 'm', a: 'ind' }, { w: 'book', t: 'count' });
+W('ballon', 'play', 'thing', { w: 'ballon', g: 'm', a: 'def' }, { w: 'ball', t: 'the' });
+W('livre', 'play', 'thing', { w: 'livre', g: 'm', a: 'ind' }, { w: 'book', t: 'count' });
 W('doudou', 'things', 'thing', { w: 'doudou', g: 'm', a: 'poss' }, { w: 'teddy', t: 'my' });
 W('casque', 'things', 'thing', { w: 'casque', g: 'm', a: 'poss' }, { w: 'headphones', t: 'my', pl: 1 });
-W('puzzle', 'things', 'thing', { w: 'puzzle', g: 'm', a: 'ind' }, { w: 'puzzle', t: 'count' });
-W('crayons', 'things', 'thing', { w: 'crayons', g: 'm', a: 'poss', pl: 1 }, { w: 'crayons', t: 'my', pl: 1 });
-W('cubes', 'things', 'thing', { w: 'cubes', g: 'm', a: 'def', pl: 1 }, { w: 'blocks', t: 'the', pl: 1 });
-W('bulles', 'things', 'thing', { w: 'bulles', g: 'f', a: 'def', pl: 1 }, { w: 'bubbles', t: 'pl' });
-W('petitevoiture', 'things', 'thing', { w: 'petite voiture', g: 'f', a: 'poss' }, { w: 'toy car', t: 'my' });
+W('puzzle', 'play', 'thing', { w: 'puzzle', g: 'm', a: 'ind' }, { w: 'puzzle', t: 'count' });
+W('crayons', 'play', 'thing', { w: 'crayons', g: 'm', a: 'poss', pl: 1 }, { w: 'crayons', t: 'my', pl: 1 });
+W('cubes', 'play', 'thing', { w: 'cubes', g: 'm', a: 'def', pl: 1 }, { w: 'blocks', t: 'the', pl: 1 });
+W('bulles', 'play', 'thing', { w: 'bulles', g: 'f', a: 'def', pl: 1 }, { w: 'bubbles', t: 'pl' });
+W('petitevoiture', 'play', 'thing', { w: 'petite voiture', g: 'f', a: 'poss' }, { w: 'toy car', t: 'my' });
 W('velo', 'things', 'thing', { w: 'vélo', g: 'm', a: 'poss' }, { w: 'bike', t: 'my' });
 W('telephone', 'things', 'thing', { w: 'téléphone', g: 'm', a: 'def' }, { w: 'phone', t: 'the' });
 W('manteau', 'things', 'thing', { w: 'manteau', g: 'm', a: 'poss' }, { w: 'coat', t: 'my' });
@@ -1069,6 +1187,21 @@ W('perdu', 'emo', 'feel', { m: 'perdu' }, { w: 'confused' });
 W('jaloux', 'emo', 'feel', { m: 'jaloux', f: 'jalouse' }, { w: 'jealous' });
 W('enerve', 'emo', 'feel', { m: 'énervé' }, { w: 'annoyed' });
 W('seule', 'emo', 'feel', { m: 'seul' }, { w: 'lonely' });
+
+/* Ordre d'affichage de certains dossiers (sinon : ordre ci-dessus) */
+const FOLDER_ORDER = {
+  play: ['jouer', 'ballon', 'tablette', 'regarder', 'livre', 'lire', 'dessiner', 'bulles', 'musique', 'jeuvideo', 'crayons', 'peindre', 'danser', 'chanter', 'cubes', 'construire', 'puzzle', 'petitevoiture', 'cachecache', 'courir', 'sauter', 'pedaler', 'nager']
+};
+
+/* Niveaux de vocabulaire : 1 = premiers mots, 2 = (par défaut), 3 = avancé */
+const LVL1 = ['eau', 'lait', 'jus', 'gouter', 'pain', 'pomme', 'banane', 'gateau', 'manger', 'boire', 'dormir', 'aider', 'sortir', 'calin', 'bain', 'arreter',
+  'jouer', 'ballon', 'tablette', 'regarder', 'livre', 'dessiner', 'bulles', 'musique', 'maman', 'papa', 'frere', 'soeur', 'mamie', 'papi', 'maitresse', 'chien',
+  'doudou', 'casque', 'manteau', 'chaussures', 'maison', 'ecole', 'parc', 'dehors', 'content', 'triste', 'colere', 'fatigue', 'faim', 'soif', 'malade', 'peur',
+  'bonjour', 'aurevoir', 'merci', 'svp', 'jsp', 'regarde', 'amoi', 'atoi'];
+const LVL3 = ['telephoner', 'cuisiner', 'ranger', 'lever', 'coucher', 'chercher', 'promener', 'asseoir', 'changer', 'construire', 'cachecache', 'peindre', 'sauter',
+  'jeuvideo', 'pourquoi', 'quand', 'comment', 'pasdire', 'peutetre', 'moiaussi', 'drole', 'beurk', 'grand', 'petit', 'bon', 'sdb', 'cuisine', 'magasin', 'jardin',
+  'lunettes', 'mouchoir', 'telephone', 'velo', 'tele', 'surpris', 'inquiet'];
+WORDS.forEach((w) => { w.lvl = LVL1.includes(w.id) ? 1 : LVL3.includes(w.id) ? 3 : 2; });
 
 /* Mots essentiels : toujours visibles, à la même place, parlent en un appui */
 const CORE = [
@@ -1184,7 +1317,7 @@ const DEFAULT_DAY = [
   ['diner', '19:00'], ['histoire', '19:45'], ['dodo', '20:00']
 ];
 
-if (false) module.exports = { STARTERS, CATS, WORDS, CORE, BODY, PAIN_KIND, EMOTIONS, EMO_BANK, NEEDS, NEEDS_DEFAULT, SYMPTOMS, PAIN_SINCE, ACTIVITIES, DEFAULT_DAY };
+if (false) module.exports = { FOLDER_ORDER, STARTERS, CATS, WORDS, CORE, BODY, PAIN_KIND, EMOTIONS, EMO_BANK, NEEDS, NEEDS_DEFAULT, SYMPTOMS, PAIN_SINCE, ACTIVITIES, DEFAULT_DAY };
 
 /* ---------- Grammaire ----------
    compose(tokens, lang, opts) → phrase écrite.
@@ -1333,6 +1466,7 @@ const GRAMMAR = (() => {
       case 'did': return it.length ? it.map((i) => pastFR(i, g)).join(' et ') : "j'ai fini";
       case 'go': return it.length ? 'je vais ' + join(it.map((i) => goFR(i, g)), 'et') : "j'y vais";
       case 'youcan': return (it.length ? 'tu peux ' + join(it.map(youFR), 'et') : "tu peux m'aider") + ' ?';
+      case 'see': return it.length ? 'je vois ' + join(o('where'), 'et') : 'je vois';
       case 'want': return it.length ? 'je veux' + more + ' ' + join(o('direct'), 'et') : 'je veux' + more;
       case 'notwant': return it.length ? 'je ne veux pas ' + join(o('neg'), 'ni') : 'je ne veux pas';
       case 'need': return it.length ? "j'ai" + more + ' besoin ' + join(o('de'), 'et') : "j'ai besoin d'aide";
@@ -1448,6 +1582,7 @@ const GRAMMAR = (() => {
     const it = c.items, m = c.more, o = (mode) => it.map((i) => objEN(i, mode, lang, m));
     if (c.st === 'did') return it.length ? it.map((i) => pastEN(i, lang)).join(' and ') : "I'm done";
     if (c.st === 'go') return it.length ? "I'm going " + join(it.map((i) => goEN(i, lang)), 'and') : "I'm going";
+    if (c.st === 'see') return it.length ? 'I see ' + join(it.map((i) => (i.w.k === 'person' || i.w.k === 'place' ? EN.fixed(data(i.w, lang), data(i.w, lang).w) : npEN(i, lang, 'itis'))), 'and') : 'I see';
     if (c.st === 'youcan') return it.length ? 'Can you ' + join(it.map((i) => youEN(i, lang)), 'and') + '?' : 'Can you help me?';
     const isPl = () => it.length > 1 || (data(it[0].w, lang).pl || data(it[0].w, lang).t === 'pl');
     switch (c.st) {
@@ -1931,6 +2066,23 @@ const PICTO = (() => {
     ventreva: () => I.toilettes() + p('M44 16 q6 -6 12 0 M46 24 q6 -6 12 0', 'none', ` stroke="${O}" stroke-width="2.6"`),
     maldormi: () => face(30, 36, 22, 'tired') + p('M48 4 a10 10 0 1 0 10 13 a8 8 0 0 1 -10 -13Z', Y),
     /* questions (écran Questions) */
+    /* verbes en plus */
+    ecouter: () => p('M24 8 C40 8 46 20 44 32 C42 42 34 42 32 50 C30 58 20 58 18 50', SK) + p('M26 22 q6 -4 10 2 q2 6 -4 10', 'none') + p('M50 20 q6 8 0 16 M56 14 q10 14 0 28', 'none', ` stroke="${B}" stroke-width="3"`),
+    parler: () => face(22, 36, 16, 'open') + p('M40 10 H58 Q62 10 62 14 V28 Q62 32 58 32 H48 L42 38 V32 H40 Q36 32 36 28 V14 Q36 10 40 10Z', Y) + p('M42 18 h14 M42 24 h9', 'none', ' stroke-width="2.4"'),
+    donner: () => hand('rotate(-90 32 32) translate(-16 6) scale(.78)') + r(40, 10, 18, 18, 3, R) + p('M49 10 v18 M40 19 h18', 'none', ` stroke="${Y}" stroke-width="3"`) + arrowR(30, 50, 22, G),
+    prendre: () => bust({ x: 24, s: 0.86, y: 8, hair: 'long', hc: HB, shirt: PK }) + bust_me({ x: 46, s: 0.55, y: 8 }) + p('M30 46 Q42 52 52 40', 'none', ` stroke="${SK}" stroke-width="6"`),
+    ranger: () => r(18, 8, 12, 18, 2, R) + c(42, 18, 8, B) + p('M8 30 H56 L52 58 H12Z', BB) + p('M8 30 L14 24 H50 L56 30', BB) + p('M24 42 h16', 'none', ' stroke-width="3"'),
+    cuisiner: () => p('M10 30 H54 V48 Q54 56 46 56 H18 Q10 56 10 48Z', GY) + p('M4 34 h6 M54 34 h6', 'none', ' stroke-width="4"') + e(32, 30, 22, 4, DK) + p('M24 20 q-3 -5 0 -10 M32 18 q-3 -5 0 -10 M40 20 q-3 -5 0 -10', 'none', ` stroke="${GY}" stroke-width="2.6"`),
+    bisou: () => face(26, 34, 22, 'calm') + heart(50, 14, 0.38, R) + heart(56, 34, 0.24, PK),
+    peindre: () => p('M32 8 C14 8 6 22 8 34 C10 46 22 50 26 44 C30 38 22 34 28 30 C34 26 44 32 50 28 C58 22 52 8 32 8Z', '#F1E3C8') + c(20, 22, 4, R, n) + c(32, 16, 4, B, n) + c(44, 18, 4, Y, n) + c(18, 34, 4, G, n) + g('rotate(35 46 44)', r(42, 30, 8, 28, 3, BR) + p('M42 30 q4 -10 8 0Z', DK)),
+    cachecache: () => tree(24, 34, 1.15) + c(48, 30, 7, SK) + p('M41 28 h14', 'none', ` stroke="${HB}" stroke-width="3"`) + dot(46, 31, 1.6) + p('M44 38 v18 M52 38 v18', 'none', ` stroke="${B}" stroke-width="5"`),
+    sauter: () => c(32, 10, 7, SK) + thick(p('M32 18 V36 M32 24 L20 14 M32 24 L44 14 M32 36 L24 46 L28 52 M32 36 L40 46 L36 52', 'none', ` stroke="${O}"`), 5) + p('M14 60 H50', 'none', ' stroke-width="3"') + p('M22 56 q10 -4 20 0', 'none', ` stroke="${GY}" stroke-width="2.4"`),
+    st_youcan: () => bust({ x: 24, s: 0.8, y: 12, hair: 'short', hc: HD, shirt: B }) + qmark(50, 22, 0.9),
+    st_go: () => bust_me({ x: 20, s: 0.7, y: 18 }) + arrowR(34, 28, 22, G) + p('M44 52 V40 L52 34 L60 40 V52Z', R),
+    st_did: () => bust_me({ x: 22, s: 0.7, y: 18 }) + clock(48, 22, 12) + p('M30 10 a18 18 0 0 1 8 -4', 'none', ` stroke="${B}" stroke-width="3"`) + p('M33 4 l5 2 l-3 5', 'none', ` stroke="${B}" stroke-width="3"`),
+    lire_v: () => I.livre() + p('M22 4 Q32 -4 42 4 Q32 12 22 4Z', W) + c(32, 4, 3, B, n),
+    mesmots: () => r(8, 10, 34, 44, 4, W) + p('M14 22 h20 M14 30 h20 M14 38 h12', 'none', ` stroke="${GY}" stroke-width="3"`) + g('rotate(40 46 34)', p('M42 10 h8 v34 l-4 8 l-4 -8Z', Y) + p('M42 44 h8')) + star(20, 48, 0, Y),
+    st_see: () => bust_me({ x: 22, s: 0.7, y: 18 }) + p('M30 22 Q46 4 62 22 Q46 40 30 22Z', W) + c(46, 22, 6, B) + dot(46, 22, 2.6),
     q_yesno: () => c(20, 32, 15, G) + p('M13 32 l5 5 l10 -10', 'none', ` stroke="${W}" stroke-width="3.6"`) + c(44, 32, 15, R) + p('M38 26 l12 12 M50 26 l-12 12', 'none', ` stroke="${W}" stroke-width="3.6"`),
     q_choice: () => r(4, 16, 24, 30, 5, O) + r(36, 16, 24, 30, 5, B) + qmark(32, 54, 0.4),
     q_said: () => p('M8 10 H56 Q60 10 60 14 V40 Q60 44 56 44 H26 L14 56 V44 H8 Q4 44 4 40 V14 Q4 10 8 10Z', Y) + I.mic_s()
@@ -2054,7 +2206,7 @@ const UI = (n, cls = '') => `<svg class="ui ${cls}" viewBox="0 0 24 24" aria-hid
 
 
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -2086,7 +2238,7 @@ function fillProfile(p) {
     speakWords: true, tabs: ['talk', 'body', 'feel', 'day', 'ask'], voice: '', rate: 1, pitch: 1, hidden: {}, custom: [], media: {}, favs: [], color: COLORS[0],
     day: DEFAULT_DAY.map(([a, t]) => ({ id: uid('d'), a, t })), dayDone: { d: '', ids: [] },
     emos: EMOTIONS.slice(), emoCustom: [], needs: NEEDS_DEFAULT.slice(), needCustom: [],
-    holdMs: 0, repeatMs: 0, autoHome: true, painScale: 3, search: true
+    holdMs: 0, repeatMs: 0, autoHome: true, painScale: 3, search: true, colorMode: 'edge', icons: {}, askSaved: [], askHidden: {}
   };
   Object.keys(d).forEach((k) => { if (p[k] === undefined) p[k] = d[k]; });
   p.tabs = p.tabs.map((x) => (x === 'together' ? 'ask' : x));
@@ -2139,18 +2291,24 @@ function label(w) {
 }
 const KCOL = { person: 'yellow', verb: 'green', feel: 'blue', social: 'pink', q: 'purple' };
 const colOf = (w) => KCOL[w.k] || 'orange';
-const FOLDER_COL = { start: 'green', food: 'orange', do: 'green', things: 'orange', people: 'yellow', places: 'orange', feel: 'blue', talk: 'pink', saved: 'neutral' };
-function catIds(cat) {
-  const p = P();
-  if (cat === 'start') return STARTERS.filter((s) => s.lvl <= p.lvl).map((s) => 'st:' + s.id);
+const FOLDER_COL = { start: 'green', food: 'orange', do: 'green', play: 'green', mine: 'neutral', things: 'orange', people: 'yellow', places: 'orange', feel: 'blue', talk: 'pink', saved: 'neutral' };
+/* Mots d'un dossier, dans l'ordre fixe, selon le niveau (all : tout, pour l'adulte) */
+function catIds(cat, all) {
+  const p = P(), lvl = all ? 9 : p.lvl;
+  if (cat === 'start') return STARTERS.filter((s) => s.lvl <= lvl).map((s) => 'st:' + s.id);
   if (cat === 'mine') return p.custom.map((c) => c.id);
-  return WORDS.filter((w) => w.cat === cat).map((w) => w.id).concat(p.custom.filter((c) => c.cat === cat).map((c) => c.id));
+  let ids = WORDS.filter((w) => w.cat === cat && (w.lvl || 2) <= lvl).map((w) => w.id);
+  const ord = FOLDER_ORDER[cat];
+  if (ord) ids.sort((x, y) => ord.indexOf(x) - ord.indexOf(y));
+  return ids.concat(p.custom.filter((c) => c.cat === cat).map((c) => c.id));
 }
-const homeCats = () => CATS.filter((c) => c.lvl <= P().lvl);
+const homeCats = () => CATS.filter((c) => (c.id === 'mine' ? P().custom.length > 0 : c.lvl <= P().lvl));
+const wordsAtLevel = (l) => WORDS.filter((w) => w.cat !== 'emo' && (w.lvl || 2) <= l).length + STARTERS.filter((s) => s.lvl <= l).length;
 function media(id) { return (P().media || {})[id] || {}; }
 const URLS = {};
 function picFor(id, ic) {
-  const m = media(id);
+  const m = media(id), o = (P().icons || {})[id];
+  if (o) ic = o;
   if (m.photo && URLS[m.photo]) return `<img src="${URLS[m.photo]}" alt="">`;
   return PICTO(ic || 'etoile');
 }
@@ -2235,10 +2393,15 @@ function chime() {
 }
 
 /* ---------- Coque : en-tête, mode modification, onglets ---------- */
-const EDITABLE = ['talk', 'feel', 'day'];
+const EDITABLE = ['talk', 'feel', 'day', 'ask'];
+function avatarHTML(p, cls) {
+  const m = (p.media || {}).avatar || {};
+  return `<span class="ava${cls ? ' ' + cls : ''}" style="background:${p.color}">${m.photo && URLS[m.photo] ? `<img src="${URLS[m.photo]}" alt="">` : esc((p.name || '?').charAt(0).toUpperCase())}</span>`;
+}
 function renderShell() {
   const p = P();
-  $('#who').innerHTML = `<span class="ava" style="background:${p.color}">${esc((p.name || '?').charAt(0).toUpperCase())}</span><span class="who-name">${esc(p.name)}</span><span class="hold-ring" aria-hidden="true"></span>`;
+  document.body.dataset.cm = p.colorMode || 'edge';
+  $('#who').innerHTML = `${avatarHTML(p)}<span class="who-name">${esc(p.name)}</span><span class="hold-ring" aria-hidden="true"></span>`;
   $('#who').setAttribute('aria-label', t('hold_hint'));
   const tabs = p.tabs.filter((x) => TABS.includes(x));
   if (!tabs.includes(U.tab)) U.tab = tabs[0] || 'talk';
@@ -2285,7 +2448,7 @@ function compat(st, w) {
   switch (st) {
     case 'am': return k === 'feel' || k === 'place' || k === 'person';
     case 'itis': return k === 'feel' || noun || k === 'person';
-    case 'where': return noun || k === 'place' || k === 'person';
+    case 'where': case 'see': return noun || k === 'place' || k === 'person';
     case 'did': case 'go': return true;
     default: return k !== 'feel';
   }
@@ -2335,10 +2498,9 @@ function viewTalk() {
   const p = P();
   let head, body;
   if (U.cat === 'home') {
-    const cats = homeCats(), side = cats.length <= 4 ? 2 : 3;
-    U.homeRows = side;
+    const cats = homeCats(), side = cats.length <= 4 ? 2 : 3, rows = Math.ceil(cats.length / side);
     head = `<div class="board-head"><span class="crumb on">${UI('home')}<span>${t('home')}</span></span><span class="grow"></span>${p.search ? `<button class="chip" data-act="search">${UI('search')}<span>${t('search')}</span></button>` : ''}</div>`;
-    body = `<div class="grid home g${side}" style="--n:${side}">${cats.map(folderHTML).join('')}</div>`;
+    body = `<div class="grid home g${side}${cats.length > 9 ? ' many' : ''}" style="--n:${side};--rows:${rows}">${cats.map(folderHTML).join('')}</div>`;
   } else {
     const c = CATS.find((x) => x.id === U.cat) || CATS[0];
     head = `<div class="board-head"><button class="crumb" data-act="folder" data-id="home">${UI('home')}<span>${t('home')}</span></button><span class="crumb-sep">${UI('next')}</span><span class="crumb on cur"><span class="crumb-ic">${PICTO(c.ic)}</span><span>${esc(c[UIL()])}</span></span><span class="grow"></span>${p.search ? `<button class="chip icon" data-act="search" aria-label="${t('search')}">${UI('search')}</button>` : ''}</div>`;
@@ -2437,7 +2599,7 @@ function findWords(q) {
   const out = [];
   STARTERS.filter((s) => s.lvl <= P().lvl).forEach((s) => { if (normS(s[UIL()]).includes(q)) out.push({ id: 'st:' + s.id, cat: 'start', score: normS(s[UIL()]).startsWith(q) ? 0 : 1 }); });
   WORDS.concat(P().custom).forEach((w) => {
-    if (w.cat === 'emo' || P().hidden[w.id]) return;
+    if (w.cat === 'emo' || P().hidden[w.id] || (w.lvl || 2) > P().lvl) return;
     const d = GRAMMAR.data(w, LANG()) || {}, forms = [label(w), d.p, d.inf, d.v].filter(Boolean).map(normS);
     const hit = forms.findIndex((f) => f.includes(q));
     if (hit >= 0) out.push({ id: w.id, cat: w.cat, score: forms[hit].startsWith(q) ? 0 : 1 });
@@ -2676,12 +2838,19 @@ function askCell(id) {
   return `<button class="cell c-${colOf(w)}" data-act="answer" data-id="${id}"><span class="pic">${pic(w)}</span><span class="lbl">${esc(label(w))}</span></button>`;
 }
 const ASK_TILES = [['yesno', 'q_yesno', 'q_yesno'], ['choose', 'q_choice', 'q_choose'], ['want', 'st_want', 'q_want'], ['pain', 'mal', 'q_pain'], ['feel', 'content', 'q_feel']];
+function savedPic(s) {
+  if (!s.ids.length) return PICTO('q_yesno');
+  return `<span class="mini2">${s.ids.slice(0, 2).map((i) => (word(i) ? pic(word(i)) : '')).join('')}</span>`;
+}
 function viewAsk() {
-  const A = U.ask, name = esc(P().name);
+  const A = U.ask, name = esc(P().name), p = P();
   if (A.step === 'menu') {
+    const tiles = ASK_TILES.filter(([k]) => U.edit || !p.askHidden[k]).map(([k, ic, l]) => `<button class="ask-tile${p.askHidden[k] ? ' ghost' : ''}" data-act="askGo" data-set="${k}"><span class="pic">${PICTO(ic)}</span><span>${t(l)}</span>${p.askHidden[k] ? `<span class="badge">${UI('eyeoff')}</span>` : ''}</button>`).join('') +
+      p.askSaved.map((s) => `<button class="ask-tile mine" data-act="askSaved" data-id="${s.id}"><span class="pic">${savedPic(s)}</span><span>${esc(s.q || s.ids.map((i) => label(word(i))).join(' / '))}</span></button>`).join('') +
+      (U.edit ? `<button class="ask-tile add" data-act="askNew">${UI('plus')}<span>${t('ask_create')}</span></button>` : '');
     return `<div class="ask">
       <h2 class="ask-title">${t('ask_title', { n: name })}</h2>
-      <div class="ask-tiles">${ASK_TILES.map(([k, ic, l]) => `<button class="ask-tile" data-act="askGo" data-set="${k}"><span class="pic">${PICTO(ic)}</span><span>${t(l)}</span></button>`).join('')}</div>
+      <div class="ask-tiles">${tiles}</div>
       <form class="ask-free card" data-form="ask"><label for="askQ"><b>${t('ask_free')}</b><small class="muted">${t('ask_free_help')}</small></label>
         <div class="row nowrap">${SR ? `<button type="button" class="mic${U.listening ? ' on' : ''}" data-act="listen" aria-label="${t('listen')}">${UI('mic')}</button>` : ''}<input id="askQ" name="q" autocomplete="off" placeholder="${t('ask_ph')}"><button class="btn primary" type="submit">${t('ok')}</button></div></form>
     </div>`;
@@ -2689,11 +2858,14 @@ function viewAsk() {
   if (A.step === 'pick') {
     const ids = A.find ? findWords(A.find).filter((r) => !r.id.startsWith('st:')).map((r) => r.id) : catIds(A.pcat).filter((i) => !P().hidden[i]);
     return `<div class="ask pick">
-      <div class="ask-bar"><button class="btn ghost" data-act="askBack">${UI('left')}<span>${t('back')}</span></button><b class="grow">${t('pick_title', { n: name })}</b></div>
+      <div class="ask-bar"><button class="btn ghost" data-act="askBack">${UI('left')}<span>${t('back')}</span></button><b class="grow">${t(A.saving ? 'ask_create' : 'pick_title', { n: name })}</b></div>
+      <input class="big-input" id="pickQ" autocomplete="off" placeholder="${t('ask_q_ph')}" value="${esc(A.qdraft || '')}" aria-label="${t('ask_q_ph')}">
       <input class="big-input" id="pickFind" type="search" autocomplete="off" placeholder="${t('search_ph')}" value="${esc(A.find || '')}" aria-label="${t('search_ph')}">
       ${A.find ? '' : `<div class="pk-cats">${CATS.filter((c) => !['start', 'saved'].includes(c.id) && (c.id !== 'mine' || P().custom.length)).map((c) => `<button class="chip${A.pcat === c.id ? ' on' : ''}" data-act="pickCat" data-id="${c.id}">${esc(c[UIL()])}</button>`).join('')}</div>`}
       <div class="pk-words">${ids.map((i) => { const w = word(i); return w ? `<button class="pk-w${A.pick.includes(i) ? ' on' : ''}" data-act="pickWord" data-id="${i}"><span class="pic">${pic(w)}</span><span>${esc(label(w))}</span></button>` : ''; }).join('')}</div>
-      <button class="btn primary big" data-act="pickGo" ${A.pick.length >= 1 ? '' : 'disabled'}>${t('show_child', { n: name, c: A.pick.length })}</button></div>`;
+      <div class="row pick-actions">${A.saving ? '' : `<button class="btn primary big" data-act="pickGo" ${A.pick.length >= 1 ? '' : 'disabled'}>${t('show_child', { n: name, c: A.pick.length })}</button>`}
+        <button class="btn${A.saving ? ' primary big' : ''}" data-act="askSaveQ">${UI('save')}<span>${t(A.saving ? 'ask_save' : 'ask_save_later')}</span></button></div>
+      <small class="muted">${t('ask_save_help')}</small></div>`;
   }
   if (A.step === 'answer') {
     const ch = askChoices();
@@ -2832,6 +3004,7 @@ function wordSheet(id) {
     const core = id.startsWith('core:'), c = core && CORE.find((x) => 'core:' + x.id === id), w = !core && word(id), hid = P().hidden[id];
     return sheetHead(core ? picFor(id, c.id) : pic(w), core ? c[UIL()].w : label(w)) +
       (core ? `<p class="muted">${t('core_locked')}</p>` : `<button class="btn" data-act="eHide" data-id="${esc(id)}">${UI(hid ? 'eye' : 'eyeoff')}<span>${t(hid ? 'show_word' : 'hide_word')}</span></button>`) +
+      `<button class="btn" data-act="icOpen" data-k="${esc(id)}">${UI('grid')}<span>${t('change_picto')}</span></button>` +
       mediaButtons(id) + (w && w.custom ? `<button class="btn danger" data-act="eDelWord" data-id="${esc(id)}">${UI('trash')}<span>${t('delete')}</span></button>` : '');
   };
 }
@@ -2841,6 +3014,7 @@ function listSheet(kind, id) {
     if (!it) return '';
     return sheetHead(it.html, it.label) +
       `<div class="row"><button class="btn" data-act="eMove" data-kind="${kind}" data-id="${id}" data-d="-1" ${arr.indexOf(id) ? '' : 'disabled'}>${UI('prev')}<span>${t('move_before')}</span></button><button class="btn" data-act="eMove" data-kind="${kind}" data-id="${id}" data-d="1" ${arr.indexOf(id) < arr.length - 1 ? '' : 'disabled'}><span>${t('move_after')}</span>${UI('next')}</button></div>` +
+      `<button class="btn" data-act="icOpen" data-k="${kind}:${id}">${UI('grid')}<span>${t('change_picto')}</span></button>` +
       mediaButtons(kind + ':' + id) +
       `<button class="btn danger" data-act="eRemove" data-kind="${kind}" data-id="${id}">${UI('eyeoff')}<span>${t('remove_from_screen')}</span></button>`;
   };
@@ -2872,9 +3046,64 @@ function daySheet(itemId) {
       <button class="btn danger" data-act="dDel" data-id="${it.id}">${UI('trash')}<span>${t('delete')}</span></button>`;
   };
 }
+function askTileSheet(kind, id) {
+  return () => {
+    if (kind === 'base') {
+      const tl = ASK_TILES.find((x) => x[0] === id), hid = P().askHidden[id];
+      return sheetHead(PICTO(tl[1]), t(tl[2])) + `<button class="btn" data-act="askHide" data-id="${id}">${UI(hid ? 'eye' : 'eyeoff')}<span>${t(hid ? 'show_word' : 'hide_word')}</span></button>`;
+    }
+    const s = P().askSaved.find((x) => x.id === id);
+    return sheetHead(savedPic(s), s.q || '') + `<button class="btn" data-act="askEdit" data-id="${id}">${UI('pen')}<span>${t('edit')}</span></button><button class="btn danger" data-act="askDel" data-id="${id}">${UI('trash')}<span>${t('delete')}</span></button>`;
+  };
+}
 function dayAddSheet() {
   return `<div class="sheet-head"><h2 class="grow">${t('choose_activity')}</h2><button class="ib" data-act="closeLayer" aria-label="${t('close')}">${UI('clear')}</button></div>
     <div class="act-grid">${Object.keys(ACTIVITIES).map((a) => `<button class="act" data-act="dadd" data-a="${a}"><span class="pic">${actPic(a)}</span><span>${esc(actLabel(a))}</span></button>`).join('')}</div>`;
+}
+
+/* ---------- Pictogrammes : suggestions par mot et liste complète ---------- */
+let PIDX = null;
+function pictoIndex() {
+  if (PIDX) return PIDX;
+  const m = {};
+  const add = (ic, ...ls) => { if (!ic || !PICTO.has(ic)) return; ls.flat().filter(Boolean).forEach((l) => { const k = normS(l); if (k) (m[ic] = m[ic] || new Set()).add(k); }); };
+  WORDS.forEach((w) => ['fr', 'en'].forEach((L) => { const d = w[L] || {}; add(w.ic, d.w, d.p, d.inf, d.v, d.m, d.av, (d.gb || {}).w); }));
+  CORE.forEach((c) => add(c.id, c.fr.w, c.en.w));
+  NEEDS.forEach((n) => add(n.ic || n.id, n.w.fr, n.w.en, n.fr, n.en));
+  SYMPTOMS.forEach((s) => add(s.id, s.w.fr, s.w.en, s.fr, s.en));
+  Object.keys(ACTIVITIES).forEach((a) => add(actIc(a), ACTIVITIES[a].fr, ACTIVITIES[a].en));
+  Object.keys(BODY).forEach((b) => add('mal', BODY[b].fr.w, BODY[b].en.w));
+  PIDX = m;
+  return m;
+}
+const ALL_PICTOS = () => PICTO.ids().filter((i) => !/^(q_|st_|vide$|mic_s$|velo_t$|mamie_l$)|_n$/.test(i));
+function suggestPictos(text) {
+  const q = normS(text), idx = pictoIndex(), out = [];
+  if (q.length < 2) return out;
+  const toks = q.split(' ').filter((x) => x.length > 2);
+  Object.keys(idx).forEach((ic) => {
+    let best = 9;
+    idx[ic].forEach((k) => {
+      if (k === q) best = 0;
+      else if (k.startsWith(q) || q.startsWith(k)) best = Math.min(best, 1);
+      else if (toks.some((tk) => k.split(' ').includes(tk) || k.startsWith(tk))) best = Math.min(best, 2);
+    });
+    if (best < 9) out.push([best, ic]);
+  });
+  return out.sort((x, y) => x[0] - y[0]).map((x) => x[1]).slice(0, 10);
+}
+function pictoGrid(ids, act, extra, cur) {
+  return ids.map((ic) => `<button type="button" class="ic-b${ic === cur ? ' on' : ''}" data-act="${act}" data-ic="${ic}"${extra || ''}>${PICTO(ic)}</button>`).join('');
+}
+function iconSheet(key) {
+  return () => {
+    const cur = (P().icons || {})[key];
+    return `<div class="sheet-head"><h2 class="grow">${t('change_picto')}</h2><button class="ib" data-act="closeLayer" aria-label="${t('close')}">${UI('clear')}</button></div>
+      <input id="icFind" class="big-input" type="search" autocomplete="off" placeholder="${t('picto_find')}" value="${esc(U.icFind || '')}">
+      <div class="ic-grid" id="icSug">${pictoGrid(suggestPictos(U.icFind || ''), 'icSet', ` data-k="${esc(key)}"`, cur)}</div>
+      ${cur ? `<button class="btn ghost" data-act="icReset" data-k="${esc(key)}">${t('picto_reset')}</button>` : ''}
+      <h3>${t('all_pictos')}</h3><div class="ic-grid">${pictoGrid(ALL_PICTOS(), 'icSet', ` data-k="${esc(key)}"`, cur)}</div>`;
+  };
 }
 
 /* ---------- Appui long (prénom → espace parents, crayon → modifier) ---------- */
@@ -2914,7 +3143,7 @@ function accessOk(el, e) {
 
 /* ---------- Actions (délégation des appuis) ---------- */
 const ACT = {
-  tab: (el) => { U.tab = el.dataset.tab; U.flash = ''; if (U.tab === 'ask' && U.ask.step === 'result') U.ask.step = 'menu'; render(); $('#main').scrollTop = 0; },
+  tab: (el) => { if (U.edit) { U.edit = false; U.editDay = null; toast(t('edit_saved')); } U.tab = el.dataset.tab; U.flash = ''; if (U.tab === 'ask' && U.ask.step === 'result') U.ask.step = 'menu'; render(); $('#main').scrollTop = 0; },
   folder: (el) => { const id = el.dataset.id; U.cat = id; U.spot = null; if (id !== 'home') U.page[id] = U.page[id] || 0; buzz(); refreshTalk(); },
   page: (el) => { U.page[U.cat] = (U.page[U.cat] || 0) + +el.dataset.d; refreshTalk(); },
   word: (el) => (U.edit ? openSheet(wordSheet(el.dataset.id)) : tapWord(el.dataset.id)),
@@ -2964,11 +3193,32 @@ const ACT = {
   tstart: (el) => startTimer(+el.dataset.m),
   closeLayer: () => closeLayer(),
   editDone: () => { U.edit = false; U.editDay = null; render(); },
-  askGo: (el) => { const s = el.dataset.set; if (s === 'choose') Object.assign(U.ask, { step: 'pick', pick: [], find: '' }); else Object.assign(U.ask, { step: 'answer', set: s, q: '', ctx: s === 'feel' ? 'am' : 'want' }); render(); },
-  askBack: () => { U.ask.step = U.ask.step === 'pick' ? 'menu' : 'menu'; render(); },
+  askGo: (el) => { const s = el.dataset.set; if (U.edit) return openSheet(askTileSheet('base', s)); if (s === 'choose') Object.assign(U.ask, { step: 'pick', pick: [], find: '' }); else Object.assign(U.ask, { step: 'answer', set: s, q: '', ctx: s === 'feel' ? 'am' : 'want' }); render(); },
+  askBack: () => { Object.assign(U.ask, { step: 'menu', saving: false, editId: null, qdraft: '' }); render(); },
   pickCat: (el) => { U.ask.pcat = el.dataset.id; render(); },
   pickWord: (el) => { const a = U.ask.pick, i = a.indexOf(el.dataset.id); if (i >= 0) a.splice(i, 1); else if (a.length < 6) a.push(el.dataset.id); else toast(t('pick_max')); render(); const f = $('#pickFind'); if (f && U.ask.find) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } },
-  pickGo: () => { Object.assign(U.ask, { step: 'answer', set: 'words', ids: U.ask.pick.slice(), ctx: 'want', q: '' }); render(); },
+  pickGo: () => { Object.assign(U.ask, { step: 'answer', set: 'words', ids: U.ask.pick.slice(), ctx: 'want', q: U.ask.qdraft || '' }); render(); },
+  askSaveQ: () => {
+    const A = U.ask, p = P(), q = (A.qdraft || '').trim();
+    if (!q && !A.pick.length) return toast(t('ask_need'));
+    const s = { id: A.editId || uid('q'), q, ids: A.pick.slice() };
+    const i = p.askSaved.findIndex((x) => x.id === s.id);
+    if (i >= 0) p.askSaved[i] = s; else p.askSaved.push(s);
+    save(); Object.assign(A, { step: 'menu', saving: false, editId: null }); toast(t('ask_saved')); render();
+  },
+  askNew: () => { Object.assign(U.ask, { step: 'pick', pick: [], find: '', qdraft: '', saving: true, editId: null }); render(); },
+  askSaved: (el) => {
+    const s = P().askSaved.find((x) => x.id === el.dataset.id); if (!s) return;
+    if (U.edit) return openSheet(askTileSheet('saved', s.id));
+    Object.assign(U.ask, s.ids.length ? { step: 'answer', set: 'words', ids: s.ids.slice(), ctx: 'want', q: s.q } : { step: 'answer', set: 'yesno', q: s.q });
+    render();
+  },
+  askHide: (el) => { const h = P().askHidden; if (h[el.dataset.id]) delete h[el.dataset.id]; else h[el.dataset.id] = 1; save(); closeLayer(); },
+  askDel: (el) => { P().askSaved = P().askSaved.filter((x) => x.id !== el.dataset.id); save(); closeLayer(); },
+  askEdit: (el) => { const s = P().askSaved.find((x) => x.id === el.dataset.id); closeLayer(); Object.assign(U.ask, { step: 'pick', pick: s.ids.slice(), qdraft: s.q, saving: true, editId: s.id, find: '' }); render(); },
+  icOpen: (el) => { U.icFind = ''; U.icKey = el.dataset.k; const back = U.sheet; U.icBack = back; U.sheet = iconSheet(el.dataset.k); refreshSheet(); },
+  icSet: (el) => { P().icons[el.dataset.k] = el.dataset.ic; save(); if (U.icBack) { U.sheet = U.icBack; U.icBack = null; refreshSheet(); } render(); toast(t('picto_set')); },
+  icReset: (el) => { delete P().icons[el.dataset.k]; save(); if (U.icBack) { U.sheet = U.icBack; U.icBack = null; refreshSheet(); } render(); },
   answer: (el) => askAnswer(el.dataset.id),
   askRepeat: () => U.ask.answer && say(U.ask.answer.text),
   askFlip: () => { U.ask.flip = !U.ask.flip; render(); },
@@ -2994,6 +3244,8 @@ document.addEventListener('keydown', (e) => {
 });
 document.addEventListener('input', (e) => {
   if (e.target.id === 'findIn') { U.find = e.target.value; $('#findRes').innerHTML = findResults(U.find); }
+  if (e.target.id === 'pickQ') U.ask.qdraft = e.target.value;
+  if (e.target.id === 'icFind') { U.icFind = e.target.value; $('#icSug').innerHTML = pictoGrid(suggestPictos(U.icFind), 'icSet', ` data-k="${esc(U.icKey || '')}"`); }
   if (e.target.id === 'pickFind') { U.ask.find = e.target.value; const pos = e.target.selectionStart; render(); const f = $('#pickFind'); if (f) { f.focus(); f.setSelectionRange(pos, pos); } }
 });
 document.addEventListener('submit', (e) => {
@@ -3086,7 +3338,7 @@ const PVIEW = {
         <label class="field"><span>${t('first_name')}</span><input name="name" value="${esc(p.name)}" required maxlength="24" autocomplete="off"></label>
         <div class="field"><span>${t('grammar_g')}</span>${seg('g', p.g, [['f', t('girl')], ['m', t('boy')]])}</div>
         <div class="field"><span>${t('who')}</span>${seg('who', p.who, [['child', t('child')], ['adult', t('adult')]])}</div>
-        <div class="field"><span>${t('level')}</span>${seg('lvl', p.lvl, [[1, t('lvl1')], [2, t('lvl2')], [3, t('lvl3')]])}<small>${t('level_help')}</small></div>
+        <div class="field"><span>${t('level')}</span>${seg('lvl', p.lvl, [[1, t('lvl1')], [2, t('lvl2')], [3, t('lvl3')]])}<small id="lvlHelp">${lvlHelp(p.lvl)}</small></div>
         <div class="field"><span>${t('grid')}</span>${seg('grid', p.grid, [[4, '4'], [9, '9'], [16, '16'], [25, '25']])}</div>
         <div class="field"><span>${t('tabs_shown')}</span><div class="checks">${TABS.map((x) => `<label class="chk"><input type="checkbox" name="tabs" value="${x}" ${p.tabs.includes(x) ? 'checked' : ''}>${UI(TAB_IC[x])}<span>${t('tab_' + x)}</span></label>`).join('')}</div><small>${t('tabs_help')}</small></div>
         ${sw('auto', p.auto, t('auto'))}${sw('speakWords', p.speakWords, t('speak_words'))}${sw('autoHome', p.autoHome, t('auto_home'))}${sw('search', p.search, t('search_on'))}
@@ -3094,12 +3346,12 @@ const PVIEW = {
         <fieldset class="card sub"><legend>${t('access')}</legend><small class="muted">${t('access_help')}</small>
           <div class="field"><span>${t('hold_ms')}</span>${seg('holdMs', p.holdMs, [[0, t('off')], [300, '0,3 s'], [600, '0,6 s'], [1000, '1 s']])}</div>
           <div class="field"><span>${t('repeat_ms')}</span>${seg('repeatMs', p.repeatMs, [[0, t('off')], [500, '0,5 s'], [1000, '1 s'], [2000, '2 s']])}</div></fieldset>
-        <div class="field"><span>${t('color')}</span><div class="swatches">${COLORS.map((c) => `<label style="--c:${c}"><input type="radio" name="color" value="${c}" ${p.color === c ? 'checked' : ''} aria-label="${c}"></label>`).join('')}</div></div>
+        <div class="field"><span>${t('avatar')}</span><div class="row">${avatarHTML(p, 'big')}<label class="btn">${UI('cam')}<span>${t('photo_add')}</span><input type="file" accept="image/*" name="avatar" hidden></label></div><small>${t('avatar_help')}</small></div>
         <div class="row"><button type="button" class="btn ghost" data-act="pcancel">${t('cancel')}</button><button class="btn primary" type="submit">${t('save')}</button></div>
         ${e !== 'new' && S.profiles.length > 1 ? `<button type="button" class="btn danger" data-act="pdel" data-id="${p.id}">${UI('trash')}<span>${t('delete_person')}</span></button>` : ''}
       </form>`;
     }
-    return `<div class="list">${S.profiles.map((p) => `<div class="card prof"><span class="ava big" style="background:${p.color}">${esc(p.name.charAt(0).toUpperCase())}</span><div class="grow"><b>${esc(p.name)}</b><small>${t(p.who)} · ${t('lvl' + p.lvl)} · ${p.grid} ${t('cells')}${p.id === S.cur ? ' · <em>' + t('in_use') + '</em>' : ''}</small></div>${p.id !== S.cur ? `<button class="btn" data-act="puse" data-id="${p.id}">${t('use')}</button>` : ''}<button class="btn ghost" data-act="pedit" data-id="${p.id}">${t('edit')}</button></div>`).join('')}</div>
+    return `<div class="list">${S.profiles.map((p) => `<div class="card prof">${avatarHTML(p, 'big')}<div class="grow"><b>${esc(p.name)}</b><small>${t(p.who)} · ${t('lvl' + p.lvl)} · ${p.grid} ${t('cells')}${p.id === S.cur ? ' · <em>' + t('in_use') + '</em>' : ''}</small></div>${p.id !== S.cur ? `<button class="btn" data-act="puse" data-id="${p.id}">${t('use')}</button>` : ''}<button class="btn ghost" data-act="pedit" data-id="${p.id}">${t('edit')}</button></div>`).join('')}</div>
       <button class="btn" data-act="pedit" data-id="new">${UI('plus')}<span>${t('add_person')}</span></button>`;
   },
   words() {
@@ -3164,7 +3416,9 @@ const PVIEW = {
   lang() {
     const p = P();
     return `<div class="card form"><div class="field"><span>${t('lang_of', { n: esc(p.name) })}</span>${seg('plang', p.lang, [['fr', 'Français'], ['en-US', 'English (US)'], ['en-GB', 'English (UK)']])}<small>${t('lang_help')}</small></div>
-      <div class="field"><span>${t('theme')}</span>${seg('theme', S.theme || 'auto', [['auto', t('th_auto')], ['light', t('th_light')], ['dark', t('th_dark')]])}</div></div>`;
+      <div class="field"><span>${t('theme')}</span>${seg('theme', S.theme || 'auto', [['auto', t('th_auto')], ['light', t('th_light')], ['dark', t('th_dark')]])}</div>
+      <div class="field"><span>${t('color_mode')}</span>${seg('colorMode', p.colorMode || 'edge', [['full', t('cm_full')], ['edge', t('cm_edge')], ['neutral', t('cm_neutral')]])}<small>${t('color_mode_help')}</small>
+        <div class="cm-demo">${['full', 'edge', 'neutral'].map((m) => `<div class="cm-sample" data-cm="${m}"><span class="cell c-orange"><span class="pic">${PICTO('pomme')}</span><span class="lbl">${esc(label(word('pomme')))}</span></span><span class="cell c-green"><span class="pic">${PICTO('jouer')}</span><span class="lbl">${esc(label(word('jouer')))}</span></span><small>${t('cm_' + m)}</small></div>`).join('')}</div></div></div>`;
   },
   backup() {
     return `<div class="card"><h3>${t('export')}</h3><p class="muted">${t('export_help')}</p><button class="btn primary" data-act="bexport">${UI('save')}<span>${t('export')}</span></button></div>
@@ -3196,11 +3450,20 @@ function wordForm() {
     <label class="field"><span>${t(k === 'verb' ? 'word_verb' : k === 'social' ? 'word_phrase' : 'word_label')}</span><input name="w" required maxlength="40" autocomplete="off" data-wprev></label>
     <label class="field"><span>${t('category')}</span><select name="cat">${CATS.filter((c) => !['start', 'saved'].includes(c.id)).map((c) => `<option value="${c.id}" ${c.id === cat ? 'selected' : ''}>${esc(c[UIL()])}</option>`).join('')}</select></label>
     ${dets.length ? `<div class="field"><span>${t('how_say')}</span>${seg('det', 0, dets.map((d, i) => [i, d[0]]))}<small id="wPrev"></small></div>` : ''}
-    <label class="field"><span>${t('photo_opt')}</span><input type="file" accept="image/*" name="photo"></label>
+    <div class="field"><span>${t('picto')}</span><input type="hidden" name="ic" value="etoile"><div class="ic-grid" id="wIcSug"><p class="muted">${t('picto_type')}</p></div>
+      <details><summary>${t('all_pictos')}</summary><div class="ic-grid">${pictoGrid(ALL_PICTOS(), 'icChoose')}</div></details></div>
+    <label class="field"><span>${t('photo_opt')}</span><input type="file" accept="image/*" name="photo"><small>${t('photo_over')}</small></label>
     <div class="row"><button type="button" class="btn ghost" data-act="${U.layer === 'sheet' ? 'closeLayer' : 'wcancel'}">${t('cancel')}</button><button class="btn primary" type="submit">${t('save')}</button></div>
     <small class="muted">${t('add_word_help')}</small></form>`;
 }
+function lvlHelp(l) { return t('lvl_desc_' + l, { n: wordsAtLevel(l) }); }
 function wordPreview(form) {
+  const box = $('#wIcSug', form);
+  if (box) {
+    const lbl = form.w.value.trim(), sug = suggestPictos(lbl);
+    if (!form.dataset.icManual) form.ic.value = sug[0] || 'etoile';
+    box.innerHTML = lbl ? (sug.length ? pictoGrid(sug, 'icChoose', '', form.ic.value) : `<p class="muted">${t('picto_none')}</p>`) : `<p class="muted">${t('picto_type')}</p>`;
+  }
   const el = $('#wPrev', form); if (!el) return;
   const w = buildCustom(form); if (!w) { el.textContent = ''; return; }
   const st = w.k === 'person' ? 'where' : 'want';
@@ -3215,7 +3478,7 @@ function buildCustom(form) {
   else if (k === 'feel') d = fr ? { m: lbl } : { w: lbl };
   else if (k === 'social') d = { p: lbl, w: lbl };
   else d = Object.assign({ w: lbl }, det);
-  return { id: 'u_' + Date.now().toString(36), custom: 1, cat, k, ic: 'etoile', [fr ? 'fr' : 'en']: d };
+  return { id: 'u_' + Date.now().toString(36), custom: 1, cat, k, ic: fd.get('ic') || 'etoile', [fr ? 'fr' : 'en']: d };
 }
 
 /* ---------- Photos et voix ---------- */
@@ -3232,8 +3495,8 @@ function shrink(file, max = 480) {
     img.onerror = rej; img.src = u;
   });
 }
-async function setMedia(id, kind, blob) {
-  const p = P(), key = (kind === 'photo' ? 'ph:' : 'vo:') + p.id + ':' + id;
+async function setMedia(id, kind, blob, prof) {
+  const p = prof || P(), key = (kind === 'photo' ? 'ph:' : 'vo:') + p.id + ':' + id;
   p.media[id] = p.media[id] || {};
   if (URLS[key]) URL.revokeObjectURL(URLS[key]);
   if (blob) { await IDB.put(key, blob); URLS[key] = URL.createObjectURL(blob); p.media[id][kind] = key; }
@@ -3347,17 +3610,20 @@ window.PACT = {
   rprint: () => { document.body.classList.add('printing'); window.print(); setTimeout(() => document.body.classList.remove('printing'), 500); },
   rclear: async () => { if (!(await ask(t('clear_confirm'), t('clear_history')))) return; const pid = P().id; S.log = S.log.filter((l) => l.p !== pid); save(); renderParent(); },
   bexport: () => exportAll(),
-  onb: (el) => onbAct(el)
+  onb: (el) => onbAct(el),
+  icChoose: (el) => { const f = el.closest('form'); f.ic.value = el.dataset.ic; f.dataset.icManual = 1; $$('.ic-b', f).forEach((b) => b.classList.toggle('on', b.dataset.ic === el.dataset.ic)); }
 };
 
 window.PFORM = {
-  profile(f) {
-    const fd = new FormData(f), e = U.editProfile;
+  async profile(f) {
+    const fd = new FormData(f), e = U.editProfile, file = f.avatar && f.avatar.files[0];
     const tabs = fd.getAll('tabs').slice(0, 5);
-    const o = { name: String(fd.get('name')).trim(), g: fd.get('g'), who: fd.get('who'), lvl: +fd.get('lvl'), grid: +fd.get('grid'), tabs: tabs.length ? tabs : ['talk'], auto: !!fd.get('auto'), speakWords: !!fd.get('speakWords'), autoHome: !!fd.get('autoHome'), search: !!fd.get('search'), painScale: +fd.get('painScale') || 3, holdMs: +fd.get('holdMs') || 0, repeatMs: +fd.get('repeatMs') || 0, color: fd.get('color') || COLORS[0] };
+    const o = { name: String(fd.get('name')).trim(), g: fd.get('g'), who: fd.get('who'), lvl: +fd.get('lvl'), grid: +fd.get('grid'), tabs: tabs.length ? tabs : ['talk'], auto: !!fd.get('auto'), speakWords: !!fd.get('speakWords'), autoHome: !!fd.get('autoHome'), search: !!fd.get('search'), painScale: +fd.get('painScale') || 3, holdMs: +fd.get('holdMs') || 0, repeatMs: +fd.get('repeatMs') || 0 };
     if (!o.name) return;
-    if (e === 'new') { const np = newProfile(Object.assign({ lang: P().lang }, o)); np.grid = o.grid; S.profiles.push(np); }
-    else Object.assign(S.profiles.find((x) => x.id === e), o);
+    let target;
+    if (e === 'new') { target = newProfile(Object.assign({ lang: P().lang, color: COLORS[S.profiles.length % COLORS.length] }, o)); target.grid = o.grid; S.profiles.push(target); }
+    else { target = S.profiles.find((x) => x.id === e); Object.assign(target, o); }
+    if (file) { try { await setMedia('avatar', 'photo', await shrink(file, 320), target); } catch (x) { toast(t('photo_bad')); } }
     if (fd.getAll('tabs').length > 5) toast(t('tabs_max'));
     U.editProfile = null; save(); renderParent(); toast(t('saved'));
   },
@@ -3401,6 +3667,16 @@ document.addEventListener('change', async (e) => {
   if (el.dataset.pset) { const k = el.dataset.pset; P()[k] = k === 'voice' ? el.value : +el.value; save(); const o = el.parentElement.querySelector('output'); if (o) o.textContent = (+el.value).toFixed(1); return; }
   if (el.name === 'plang' && U.layer === 'parent') { P().lang = el.value; U.toks = []; save(); return renderParent(); }
   if (el.name === 'theme' && U.layer === 'parent') { S.theme = el.value; save(); applyTheme(); return renderParent(); }
+  if (el.name === 'colorMode' && U.layer === 'parent') { P().colorMode = el.value; save(); document.body.dataset.cm = el.value; return renderParent(); }
+  if (el.name === 'lvl' && el.form && (el.form.dataset.form === 'profile' || el.form.dataset.form === 'onb')) {
+    const L = LEVEL[+el.value], f = el.form, h = $('#lvlHelp', f);
+    if (h) h.textContent = lvlHelp(+el.value);
+    if (f.dataset.form === 'profile') {
+      const g = f.querySelector(`input[name=grid][value="${L.grid}"]`); if (g) { g.checked = true; $$('label', g.closest('.seg')).forEach((l) => l.classList.toggle('on', l.contains(g))); }
+      if (f.auto) f.auto.checked = L.auto;
+    }
+  }
+  if (el.name === 'avatar' && el.files && el.files[0]) { const prev = el.closest('.row').querySelector('.ava'); if (prev) prev.innerHTML = `<img src="${URL.createObjectURL(el.files[0])}" alt="">`; }
   const sg = el.closest('.seg'); if (sg && el.type === 'radio') $$('label', sg).forEach((l) => l.classList.toggle('on', l.contains(el)));
   if (el.form && el.form.dataset.form === 'word') wordPreview(el.form);
 });
@@ -3430,7 +3706,7 @@ function renderOnb() {
       <label class="field"><span>${t('first_name')}</span><input name="name" required maxlength="24" autocomplete="off" value="${esc(o.name || '')}"></label>
       <div class="field"><span>${t('grammar_g')}</span>${seg('g', o.g || 'f', [['f', t('girl')], ['m', t('boy')]])}<small>${t('grammar_help')}</small></div>
       <div class="field"><span>${t('who')}</span>${seg('who', o.who || 'child', [['child', t('child')], ['adult', t('adult')]])}</div>
-      <div class="field"><span>${t('level')}</span>${seg('lvl', o.lvl || 2, [[1, t('lvl1')], [2, t('lvl2')], [3, t('lvl3')]])}<small>${t('level_help')}</small></div>
+      <div class="field"><span>${t('level')}</span>${seg('lvl', o.lvl || 2, [[1, t('lvl1')], [2, t('lvl2')], [3, t('lvl3')]])}<small id="lvlHelp">${lvlHelp(o.lvl || 2)}</small></div>
       <button class="btn primary big" type="submit">${t('continue')}</button></form>`;
   } else {
     inner = `<form class="onb-form" data-form="onb"><h2>${t('onb_pin')}</h2><p class="muted">${t('onb_pin_help')}</p>

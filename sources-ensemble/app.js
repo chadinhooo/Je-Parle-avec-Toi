@@ -1,5 +1,5 @@
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -31,7 +31,7 @@ function fillProfile(p) {
     speakWords: true, tabs: ['talk', 'body', 'feel', 'day', 'ask'], voice: '', rate: 1, pitch: 1, hidden: {}, custom: [], media: {}, favs: [], color: COLORS[0],
     day: DEFAULT_DAY.map(([a, t]) => ({ id: uid('d'), a, t })), dayDone: { d: '', ids: [] },
     emos: EMOTIONS.slice(), emoCustom: [], needs: NEEDS_DEFAULT.slice(), needCustom: [],
-    holdMs: 0, repeatMs: 0, autoHome: true, painScale: 3, search: true
+    holdMs: 0, repeatMs: 0, autoHome: true, painScale: 3, search: true, colorMode: 'edge', icons: {}, askSaved: [], askHidden: {}
   };
   Object.keys(d).forEach((k) => { if (p[k] === undefined) p[k] = d[k]; });
   p.tabs = p.tabs.map((x) => (x === 'together' ? 'ask' : x));
@@ -84,18 +84,24 @@ function label(w) {
 }
 const KCOL = { person: 'yellow', verb: 'green', feel: 'blue', social: 'pink', q: 'purple' };
 const colOf = (w) => KCOL[w.k] || 'orange';
-const FOLDER_COL = { start: 'green', food: 'orange', do: 'green', things: 'orange', people: 'yellow', places: 'orange', feel: 'blue', talk: 'pink', saved: 'neutral' };
-function catIds(cat) {
-  const p = P();
-  if (cat === 'start') return STARTERS.filter((s) => s.lvl <= p.lvl).map((s) => 'st:' + s.id);
+const FOLDER_COL = { start: 'green', food: 'orange', do: 'green', play: 'green', mine: 'neutral', things: 'orange', people: 'yellow', places: 'orange', feel: 'blue', talk: 'pink', saved: 'neutral' };
+/* Mots d'un dossier, dans l'ordre fixe, selon le niveau (all : tout, pour l'adulte) */
+function catIds(cat, all) {
+  const p = P(), lvl = all ? 9 : p.lvl;
+  if (cat === 'start') return STARTERS.filter((s) => s.lvl <= lvl).map((s) => 'st:' + s.id);
   if (cat === 'mine') return p.custom.map((c) => c.id);
-  return WORDS.filter((w) => w.cat === cat).map((w) => w.id).concat(p.custom.filter((c) => c.cat === cat).map((c) => c.id));
+  let ids = WORDS.filter((w) => w.cat === cat && (w.lvl || 2) <= lvl).map((w) => w.id);
+  const ord = FOLDER_ORDER[cat];
+  if (ord) ids.sort((x, y) => ord.indexOf(x) - ord.indexOf(y));
+  return ids.concat(p.custom.filter((c) => c.cat === cat).map((c) => c.id));
 }
-const homeCats = () => CATS.filter((c) => c.lvl <= P().lvl);
+const homeCats = () => CATS.filter((c) => (c.id === 'mine' ? P().custom.length > 0 : c.lvl <= P().lvl));
+const wordsAtLevel = (l) => WORDS.filter((w) => w.cat !== 'emo' && (w.lvl || 2) <= l).length + STARTERS.filter((s) => s.lvl <= l).length;
 function media(id) { return (P().media || {})[id] || {}; }
 const URLS = {};
 function picFor(id, ic) {
-  const m = media(id);
+  const m = media(id), o = (P().icons || {})[id];
+  if (o) ic = o;
   if (m.photo && URLS[m.photo]) return `<img src="${URLS[m.photo]}" alt="">`;
   return PICTO(ic || 'etoile');
 }
@@ -180,10 +186,15 @@ function chime() {
 }
 
 /* ---------- Coque : en-tête, mode modification, onglets ---------- */
-const EDITABLE = ['talk', 'feel', 'day'];
+const EDITABLE = ['talk', 'feel', 'day', 'ask'];
+function avatarHTML(p, cls) {
+  const m = (p.media || {}).avatar || {};
+  return `<span class="ava${cls ? ' ' + cls : ''}" style="background:${p.color}">${m.photo && URLS[m.photo] ? `<img src="${URLS[m.photo]}" alt="">` : esc((p.name || '?').charAt(0).toUpperCase())}</span>`;
+}
 function renderShell() {
   const p = P();
-  $('#who').innerHTML = `<span class="ava" style="background:${p.color}">${esc((p.name || '?').charAt(0).toUpperCase())}</span><span class="who-name">${esc(p.name)}</span><span class="hold-ring" aria-hidden="true"></span>`;
+  document.body.dataset.cm = p.colorMode || 'edge';
+  $('#who').innerHTML = `${avatarHTML(p)}<span class="who-name">${esc(p.name)}</span><span class="hold-ring" aria-hidden="true"></span>`;
   $('#who').setAttribute('aria-label', t('hold_hint'));
   const tabs = p.tabs.filter((x) => TABS.includes(x));
   if (!tabs.includes(U.tab)) U.tab = tabs[0] || 'talk';
@@ -230,7 +241,7 @@ function compat(st, w) {
   switch (st) {
     case 'am': return k === 'feel' || k === 'place' || k === 'person';
     case 'itis': return k === 'feel' || noun || k === 'person';
-    case 'where': return noun || k === 'place' || k === 'person';
+    case 'where': case 'see': return noun || k === 'place' || k === 'person';
     case 'did': case 'go': return true;
     default: return k !== 'feel';
   }
@@ -280,10 +291,9 @@ function viewTalk() {
   const p = P();
   let head, body;
   if (U.cat === 'home') {
-    const cats = homeCats(), side = cats.length <= 4 ? 2 : 3;
-    U.homeRows = side;
+    const cats = homeCats(), side = cats.length <= 4 ? 2 : 3, rows = Math.ceil(cats.length / side);
     head = `<div class="board-head"><span class="crumb on">${UI('home')}<span>${t('home')}</span></span><span class="grow"></span>${p.search ? `<button class="chip" data-act="search">${UI('search')}<span>${t('search')}</span></button>` : ''}</div>`;
-    body = `<div class="grid home g${side}" style="--n:${side}">${cats.map(folderHTML).join('')}</div>`;
+    body = `<div class="grid home g${side}${cats.length > 9 ? ' many' : ''}" style="--n:${side};--rows:${rows}">${cats.map(folderHTML).join('')}</div>`;
   } else {
     const c = CATS.find((x) => x.id === U.cat) || CATS[0];
     head = `<div class="board-head"><button class="crumb" data-act="folder" data-id="home">${UI('home')}<span>${t('home')}</span></button><span class="crumb-sep">${UI('next')}</span><span class="crumb on cur"><span class="crumb-ic">${PICTO(c.ic)}</span><span>${esc(c[UIL()])}</span></span><span class="grow"></span>${p.search ? `<button class="chip icon" data-act="search" aria-label="${t('search')}">${UI('search')}</button>` : ''}</div>`;
@@ -382,7 +392,7 @@ function findWords(q) {
   const out = [];
   STARTERS.filter((s) => s.lvl <= P().lvl).forEach((s) => { if (normS(s[UIL()]).includes(q)) out.push({ id: 'st:' + s.id, cat: 'start', score: normS(s[UIL()]).startsWith(q) ? 0 : 1 }); });
   WORDS.concat(P().custom).forEach((w) => {
-    if (w.cat === 'emo' || P().hidden[w.id]) return;
+    if (w.cat === 'emo' || P().hidden[w.id] || (w.lvl || 2) > P().lvl) return;
     const d = GRAMMAR.data(w, LANG()) || {}, forms = [label(w), d.p, d.inf, d.v].filter(Boolean).map(normS);
     const hit = forms.findIndex((f) => f.includes(q));
     if (hit >= 0) out.push({ id: w.id, cat: w.cat, score: forms[hit].startsWith(q) ? 0 : 1 });
@@ -621,12 +631,19 @@ function askCell(id) {
   return `<button class="cell c-${colOf(w)}" data-act="answer" data-id="${id}"><span class="pic">${pic(w)}</span><span class="lbl">${esc(label(w))}</span></button>`;
 }
 const ASK_TILES = [['yesno', 'q_yesno', 'q_yesno'], ['choose', 'q_choice', 'q_choose'], ['want', 'st_want', 'q_want'], ['pain', 'mal', 'q_pain'], ['feel', 'content', 'q_feel']];
+function savedPic(s) {
+  if (!s.ids.length) return PICTO('q_yesno');
+  return `<span class="mini2">${s.ids.slice(0, 2).map((i) => (word(i) ? pic(word(i)) : '')).join('')}</span>`;
+}
 function viewAsk() {
-  const A = U.ask, name = esc(P().name);
+  const A = U.ask, name = esc(P().name), p = P();
   if (A.step === 'menu') {
+    const tiles = ASK_TILES.filter(([k]) => U.edit || !p.askHidden[k]).map(([k, ic, l]) => `<button class="ask-tile${p.askHidden[k] ? ' ghost' : ''}" data-act="askGo" data-set="${k}"><span class="pic">${PICTO(ic)}</span><span>${t(l)}</span>${p.askHidden[k] ? `<span class="badge">${UI('eyeoff')}</span>` : ''}</button>`).join('') +
+      p.askSaved.map((s) => `<button class="ask-tile mine" data-act="askSaved" data-id="${s.id}"><span class="pic">${savedPic(s)}</span><span>${esc(s.q || s.ids.map((i) => label(word(i))).join(' / '))}</span></button>`).join('') +
+      (U.edit ? `<button class="ask-tile add" data-act="askNew">${UI('plus')}<span>${t('ask_create')}</span></button>` : '');
     return `<div class="ask">
       <h2 class="ask-title">${t('ask_title', { n: name })}</h2>
-      <div class="ask-tiles">${ASK_TILES.map(([k, ic, l]) => `<button class="ask-tile" data-act="askGo" data-set="${k}"><span class="pic">${PICTO(ic)}</span><span>${t(l)}</span></button>`).join('')}</div>
+      <div class="ask-tiles">${tiles}</div>
       <form class="ask-free card" data-form="ask"><label for="askQ"><b>${t('ask_free')}</b><small class="muted">${t('ask_free_help')}</small></label>
         <div class="row nowrap">${SR ? `<button type="button" class="mic${U.listening ? ' on' : ''}" data-act="listen" aria-label="${t('listen')}">${UI('mic')}</button>` : ''}<input id="askQ" name="q" autocomplete="off" placeholder="${t('ask_ph')}"><button class="btn primary" type="submit">${t('ok')}</button></div></form>
     </div>`;
@@ -634,11 +651,14 @@ function viewAsk() {
   if (A.step === 'pick') {
     const ids = A.find ? findWords(A.find).filter((r) => !r.id.startsWith('st:')).map((r) => r.id) : catIds(A.pcat).filter((i) => !P().hidden[i]);
     return `<div class="ask pick">
-      <div class="ask-bar"><button class="btn ghost" data-act="askBack">${UI('left')}<span>${t('back')}</span></button><b class="grow">${t('pick_title', { n: name })}</b></div>
+      <div class="ask-bar"><button class="btn ghost" data-act="askBack">${UI('left')}<span>${t('back')}</span></button><b class="grow">${t(A.saving ? 'ask_create' : 'pick_title', { n: name })}</b></div>
+      <input class="big-input" id="pickQ" autocomplete="off" placeholder="${t('ask_q_ph')}" value="${esc(A.qdraft || '')}" aria-label="${t('ask_q_ph')}">
       <input class="big-input" id="pickFind" type="search" autocomplete="off" placeholder="${t('search_ph')}" value="${esc(A.find || '')}" aria-label="${t('search_ph')}">
       ${A.find ? '' : `<div class="pk-cats">${CATS.filter((c) => !['start', 'saved'].includes(c.id) && (c.id !== 'mine' || P().custom.length)).map((c) => `<button class="chip${A.pcat === c.id ? ' on' : ''}" data-act="pickCat" data-id="${c.id}">${esc(c[UIL()])}</button>`).join('')}</div>`}
       <div class="pk-words">${ids.map((i) => { const w = word(i); return w ? `<button class="pk-w${A.pick.includes(i) ? ' on' : ''}" data-act="pickWord" data-id="${i}"><span class="pic">${pic(w)}</span><span>${esc(label(w))}</span></button>` : ''; }).join('')}</div>
-      <button class="btn primary big" data-act="pickGo" ${A.pick.length >= 1 ? '' : 'disabled'}>${t('show_child', { n: name, c: A.pick.length })}</button></div>`;
+      <div class="row pick-actions">${A.saving ? '' : `<button class="btn primary big" data-act="pickGo" ${A.pick.length >= 1 ? '' : 'disabled'}>${t('show_child', { n: name, c: A.pick.length })}</button>`}
+        <button class="btn${A.saving ? ' primary big' : ''}" data-act="askSaveQ">${UI('save')}<span>${t(A.saving ? 'ask_save' : 'ask_save_later')}</span></button></div>
+      <small class="muted">${t('ask_save_help')}</small></div>`;
   }
   if (A.step === 'answer') {
     const ch = askChoices();
@@ -777,6 +797,7 @@ function wordSheet(id) {
     const core = id.startsWith('core:'), c = core && CORE.find((x) => 'core:' + x.id === id), w = !core && word(id), hid = P().hidden[id];
     return sheetHead(core ? picFor(id, c.id) : pic(w), core ? c[UIL()].w : label(w)) +
       (core ? `<p class="muted">${t('core_locked')}</p>` : `<button class="btn" data-act="eHide" data-id="${esc(id)}">${UI(hid ? 'eye' : 'eyeoff')}<span>${t(hid ? 'show_word' : 'hide_word')}</span></button>`) +
+      `<button class="btn" data-act="icOpen" data-k="${esc(id)}">${UI('grid')}<span>${t('change_picto')}</span></button>` +
       mediaButtons(id) + (w && w.custom ? `<button class="btn danger" data-act="eDelWord" data-id="${esc(id)}">${UI('trash')}<span>${t('delete')}</span></button>` : '');
   };
 }
@@ -786,6 +807,7 @@ function listSheet(kind, id) {
     if (!it) return '';
     return sheetHead(it.html, it.label) +
       `<div class="row"><button class="btn" data-act="eMove" data-kind="${kind}" data-id="${id}" data-d="-1" ${arr.indexOf(id) ? '' : 'disabled'}>${UI('prev')}<span>${t('move_before')}</span></button><button class="btn" data-act="eMove" data-kind="${kind}" data-id="${id}" data-d="1" ${arr.indexOf(id) < arr.length - 1 ? '' : 'disabled'}><span>${t('move_after')}</span>${UI('next')}</button></div>` +
+      `<button class="btn" data-act="icOpen" data-k="${kind}:${id}">${UI('grid')}<span>${t('change_picto')}</span></button>` +
       mediaButtons(kind + ':' + id) +
       `<button class="btn danger" data-act="eRemove" data-kind="${kind}" data-id="${id}">${UI('eyeoff')}<span>${t('remove_from_screen')}</span></button>`;
   };
@@ -817,9 +839,64 @@ function daySheet(itemId) {
       <button class="btn danger" data-act="dDel" data-id="${it.id}">${UI('trash')}<span>${t('delete')}</span></button>`;
   };
 }
+function askTileSheet(kind, id) {
+  return () => {
+    if (kind === 'base') {
+      const tl = ASK_TILES.find((x) => x[0] === id), hid = P().askHidden[id];
+      return sheetHead(PICTO(tl[1]), t(tl[2])) + `<button class="btn" data-act="askHide" data-id="${id}">${UI(hid ? 'eye' : 'eyeoff')}<span>${t(hid ? 'show_word' : 'hide_word')}</span></button>`;
+    }
+    const s = P().askSaved.find((x) => x.id === id);
+    return sheetHead(savedPic(s), s.q || '') + `<button class="btn" data-act="askEdit" data-id="${id}">${UI('pen')}<span>${t('edit')}</span></button><button class="btn danger" data-act="askDel" data-id="${id}">${UI('trash')}<span>${t('delete')}</span></button>`;
+  };
+}
 function dayAddSheet() {
   return `<div class="sheet-head"><h2 class="grow">${t('choose_activity')}</h2><button class="ib" data-act="closeLayer" aria-label="${t('close')}">${UI('clear')}</button></div>
     <div class="act-grid">${Object.keys(ACTIVITIES).map((a) => `<button class="act" data-act="dadd" data-a="${a}"><span class="pic">${actPic(a)}</span><span>${esc(actLabel(a))}</span></button>`).join('')}</div>`;
+}
+
+/* ---------- Pictogrammes : suggestions par mot et liste complète ---------- */
+let PIDX = null;
+function pictoIndex() {
+  if (PIDX) return PIDX;
+  const m = {};
+  const add = (ic, ...ls) => { if (!ic || !PICTO.has(ic)) return; ls.flat().filter(Boolean).forEach((l) => { const k = normS(l); if (k) (m[ic] = m[ic] || new Set()).add(k); }); };
+  WORDS.forEach((w) => ['fr', 'en'].forEach((L) => { const d = w[L] || {}; add(w.ic, d.w, d.p, d.inf, d.v, d.m, d.av, (d.gb || {}).w); }));
+  CORE.forEach((c) => add(c.id, c.fr.w, c.en.w));
+  NEEDS.forEach((n) => add(n.ic || n.id, n.w.fr, n.w.en, n.fr, n.en));
+  SYMPTOMS.forEach((s) => add(s.id, s.w.fr, s.w.en, s.fr, s.en));
+  Object.keys(ACTIVITIES).forEach((a) => add(actIc(a), ACTIVITIES[a].fr, ACTIVITIES[a].en));
+  Object.keys(BODY).forEach((b) => add('mal', BODY[b].fr.w, BODY[b].en.w));
+  PIDX = m;
+  return m;
+}
+const ALL_PICTOS = () => PICTO.ids().filter((i) => !/^(q_|st_|vide$|mic_s$|velo_t$|mamie_l$)|_n$/.test(i));
+function suggestPictos(text) {
+  const q = normS(text), idx = pictoIndex(), out = [];
+  if (q.length < 2) return out;
+  const toks = q.split(' ').filter((x) => x.length > 2);
+  Object.keys(idx).forEach((ic) => {
+    let best = 9;
+    idx[ic].forEach((k) => {
+      if (k === q) best = 0;
+      else if (k.startsWith(q) || q.startsWith(k)) best = Math.min(best, 1);
+      else if (toks.some((tk) => k.split(' ').includes(tk) || k.startsWith(tk))) best = Math.min(best, 2);
+    });
+    if (best < 9) out.push([best, ic]);
+  });
+  return out.sort((x, y) => x[0] - y[0]).map((x) => x[1]).slice(0, 10);
+}
+function pictoGrid(ids, act, extra, cur) {
+  return ids.map((ic) => `<button type="button" class="ic-b${ic === cur ? ' on' : ''}" data-act="${act}" data-ic="${ic}"${extra || ''}>${PICTO(ic)}</button>`).join('');
+}
+function iconSheet(key) {
+  return () => {
+    const cur = (P().icons || {})[key];
+    return `<div class="sheet-head"><h2 class="grow">${t('change_picto')}</h2><button class="ib" data-act="closeLayer" aria-label="${t('close')}">${UI('clear')}</button></div>
+      <input id="icFind" class="big-input" type="search" autocomplete="off" placeholder="${t('picto_find')}" value="${esc(U.icFind || '')}">
+      <div class="ic-grid" id="icSug">${pictoGrid(suggestPictos(U.icFind || ''), 'icSet', ` data-k="${esc(key)}"`, cur)}</div>
+      ${cur ? `<button class="btn ghost" data-act="icReset" data-k="${esc(key)}">${t('picto_reset')}</button>` : ''}
+      <h3>${t('all_pictos')}</h3><div class="ic-grid">${pictoGrid(ALL_PICTOS(), 'icSet', ` data-k="${esc(key)}"`, cur)}</div>`;
+  };
 }
 
 /* ---------- Appui long (prénom → espace parents, crayon → modifier) ---------- */
@@ -859,7 +936,7 @@ function accessOk(el, e) {
 
 /* ---------- Actions (délégation des appuis) ---------- */
 const ACT = {
-  tab: (el) => { U.tab = el.dataset.tab; U.flash = ''; if (U.tab === 'ask' && U.ask.step === 'result') U.ask.step = 'menu'; render(); $('#main').scrollTop = 0; },
+  tab: (el) => { if (U.edit) { U.edit = false; U.editDay = null; toast(t('edit_saved')); } U.tab = el.dataset.tab; U.flash = ''; if (U.tab === 'ask' && U.ask.step === 'result') U.ask.step = 'menu'; render(); $('#main').scrollTop = 0; },
   folder: (el) => { const id = el.dataset.id; U.cat = id; U.spot = null; if (id !== 'home') U.page[id] = U.page[id] || 0; buzz(); refreshTalk(); },
   page: (el) => { U.page[U.cat] = (U.page[U.cat] || 0) + +el.dataset.d; refreshTalk(); },
   word: (el) => (U.edit ? openSheet(wordSheet(el.dataset.id)) : tapWord(el.dataset.id)),
@@ -909,11 +986,32 @@ const ACT = {
   tstart: (el) => startTimer(+el.dataset.m),
   closeLayer: () => closeLayer(),
   editDone: () => { U.edit = false; U.editDay = null; render(); },
-  askGo: (el) => { const s = el.dataset.set; if (s === 'choose') Object.assign(U.ask, { step: 'pick', pick: [], find: '' }); else Object.assign(U.ask, { step: 'answer', set: s, q: '', ctx: s === 'feel' ? 'am' : 'want' }); render(); },
-  askBack: () => { U.ask.step = U.ask.step === 'pick' ? 'menu' : 'menu'; render(); },
+  askGo: (el) => { const s = el.dataset.set; if (U.edit) return openSheet(askTileSheet('base', s)); if (s === 'choose') Object.assign(U.ask, { step: 'pick', pick: [], find: '' }); else Object.assign(U.ask, { step: 'answer', set: s, q: '', ctx: s === 'feel' ? 'am' : 'want' }); render(); },
+  askBack: () => { Object.assign(U.ask, { step: 'menu', saving: false, editId: null, qdraft: '' }); render(); },
   pickCat: (el) => { U.ask.pcat = el.dataset.id; render(); },
   pickWord: (el) => { const a = U.ask.pick, i = a.indexOf(el.dataset.id); if (i >= 0) a.splice(i, 1); else if (a.length < 6) a.push(el.dataset.id); else toast(t('pick_max')); render(); const f = $('#pickFind'); if (f && U.ask.find) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } },
-  pickGo: () => { Object.assign(U.ask, { step: 'answer', set: 'words', ids: U.ask.pick.slice(), ctx: 'want', q: '' }); render(); },
+  pickGo: () => { Object.assign(U.ask, { step: 'answer', set: 'words', ids: U.ask.pick.slice(), ctx: 'want', q: U.ask.qdraft || '' }); render(); },
+  askSaveQ: () => {
+    const A = U.ask, p = P(), q = (A.qdraft || '').trim();
+    if (!q && !A.pick.length) return toast(t('ask_need'));
+    const s = { id: A.editId || uid('q'), q, ids: A.pick.slice() };
+    const i = p.askSaved.findIndex((x) => x.id === s.id);
+    if (i >= 0) p.askSaved[i] = s; else p.askSaved.push(s);
+    save(); Object.assign(A, { step: 'menu', saving: false, editId: null }); toast(t('ask_saved')); render();
+  },
+  askNew: () => { Object.assign(U.ask, { step: 'pick', pick: [], find: '', qdraft: '', saving: true, editId: null }); render(); },
+  askSaved: (el) => {
+    const s = P().askSaved.find((x) => x.id === el.dataset.id); if (!s) return;
+    if (U.edit) return openSheet(askTileSheet('saved', s.id));
+    Object.assign(U.ask, s.ids.length ? { step: 'answer', set: 'words', ids: s.ids.slice(), ctx: 'want', q: s.q } : { step: 'answer', set: 'yesno', q: s.q });
+    render();
+  },
+  askHide: (el) => { const h = P().askHidden; if (h[el.dataset.id]) delete h[el.dataset.id]; else h[el.dataset.id] = 1; save(); closeLayer(); },
+  askDel: (el) => { P().askSaved = P().askSaved.filter((x) => x.id !== el.dataset.id); save(); closeLayer(); },
+  askEdit: (el) => { const s = P().askSaved.find((x) => x.id === el.dataset.id); closeLayer(); Object.assign(U.ask, { step: 'pick', pick: s.ids.slice(), qdraft: s.q, saving: true, editId: s.id, find: '' }); render(); },
+  icOpen: (el) => { U.icFind = ''; U.icKey = el.dataset.k; const back = U.sheet; U.icBack = back; U.sheet = iconSheet(el.dataset.k); refreshSheet(); },
+  icSet: (el) => { P().icons[el.dataset.k] = el.dataset.ic; save(); if (U.icBack) { U.sheet = U.icBack; U.icBack = null; refreshSheet(); } render(); toast(t('picto_set')); },
+  icReset: (el) => { delete P().icons[el.dataset.k]; save(); if (U.icBack) { U.sheet = U.icBack; U.icBack = null; refreshSheet(); } render(); },
   answer: (el) => askAnswer(el.dataset.id),
   askRepeat: () => U.ask.answer && say(U.ask.answer.text),
   askFlip: () => { U.ask.flip = !U.ask.flip; render(); },
@@ -939,6 +1037,8 @@ document.addEventListener('keydown', (e) => {
 });
 document.addEventListener('input', (e) => {
   if (e.target.id === 'findIn') { U.find = e.target.value; $('#findRes').innerHTML = findResults(U.find); }
+  if (e.target.id === 'pickQ') U.ask.qdraft = e.target.value;
+  if (e.target.id === 'icFind') { U.icFind = e.target.value; $('#icSug').innerHTML = pictoGrid(suggestPictos(U.icFind), 'icSet', ` data-k="${esc(U.icKey || '')}"`); }
   if (e.target.id === 'pickFind') { U.ask.find = e.target.value; const pos = e.target.selectionStart; render(); const f = $('#pickFind'); if (f) { f.focus(); f.setSelectionRange(pos, pos); } }
 });
 document.addEventListener('submit', (e) => {

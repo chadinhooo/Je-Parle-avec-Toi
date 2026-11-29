@@ -104,7 +104,19 @@ const cases = [
   ['en-US', 'f', '@did jouer', 'I played.'],
   ['en-GB', 'f', '@did bain', 'I had a bath.'],
   ['en-US', 'f', '@did content', 'I was happy.'],
-  ['en-US', 'f', 'maman @youcan aider', 'Mom, can you help me?']
+  ['en-US', 'f', 'maman @youcan aider', 'Mom, can you help me?'],
+  ['fr', 'f', '@see chien', 'Je vois le chien.'],
+  ['fr', 'f', '@see maman', 'Je vois Maman.'],
+  ['fr', 'f', '@see ballon', 'Je vois le ballon.'],
+  ['fr', 'f', '@want brosser', 'Je veux me brosser les dents.'],
+  ['fr', 'f', '@did brosser', 'Je me suis brossé les dents.'],
+  ['fr', 'f', '@did habiller', "Je me suis habillée."],
+  ['fr', 'f', '@youcan habiller', "Tu peux m'aider à m'habiller ?"],
+  ['fr', 'f', '@youcan prendre', 'Tu peux me prendre dans tes bras ?'],
+  ['fr', 'f', '@want cachecache', 'Je veux jouer à cache-cache.'],
+  ['en-US', 'f', '@see chien', 'I see the dog.'],
+  ['en-US', 'f', '@see livre', 'I see a book.'],
+  ['en-US', 'f', '@want brosser', 'I want to brush my teeth.']
 ];
 let ok = 0;
 for (const [lang, g, src, want] of cases) {

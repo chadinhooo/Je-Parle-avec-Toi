@@ -67,7 +67,7 @@ const PVIEW = {
         <label class="field"><span>${t('first_name')}</span><input name="name" value="${esc(p.name)}" required maxlength="24" autocomplete="off"></label>
         <div class="field"><span>${t('grammar_g')}</span>${seg('g', p.g, [['f', t('girl')], ['m', t('boy')]])}</div>
         <div class="field"><span>${t('who')}</span>${seg('who', p.who, [['child', t('child')], ['adult', t('adult')]])}</div>
-        <div class="field"><span>${t('level')}</span>${seg('lvl', p.lvl, [[1, t('lvl1')], [2, t('lvl2')], [3, t('lvl3')]])}<small>${t('level_help')}</small></div>
+        <div class="field"><span>${t('level')}</span>${seg('lvl', p.lvl, [[1, t('lvl1')], [2, t('lvl2')], [3, t('lvl3')]])}<small id="lvlHelp">${lvlHelp(p.lvl)}</small></div>
         <div class="field"><span>${t('grid')}</span>${seg('grid', p.grid, [[4, '4'], [9, '9'], [16, '16'], [25, '25']])}</div>
         <div class="field"><span>${t('tabs_shown')}</span><div class="checks">${TABS.map((x) => `<label class="chk"><input type="checkbox" name="tabs" value="${x}" ${p.tabs.includes(x) ? 'checked' : ''}>${UI(TAB_IC[x])}<span>${t('tab_' + x)}</span></label>`).join('')}</div><small>${t('tabs_help')}</small></div>
         ${sw('auto', p.auto, t('auto'))}${sw('speakWords', p.speakWords, t('speak_words'))}${sw('autoHome', p.autoHome, t('auto_home'))}${sw('search', p.search, t('search_on'))}
@@ -75,12 +75,12 @@ const PVIEW = {
         <fieldset class="card sub"><legend>${t('access')}</legend><small class="muted">${t('access_help')}</small>
           <div class="field"><span>${t('hold_ms')}</span>${seg('holdMs', p.holdMs, [[0, t('off')], [300, '0,3 s'], [600, '0,6 s'], [1000, '1 s']])}</div>
           <div class="field"><span>${t('repeat_ms')}</span>${seg('repeatMs', p.repeatMs, [[0, t('off')], [500, '0,5 s'], [1000, '1 s'], [2000, '2 s']])}</div></fieldset>
-        <div class="field"><span>${t('color')}</span><div class="swatches">${COLORS.map((c) => `<label style="--c:${c}"><input type="radio" name="color" value="${c}" ${p.color === c ? 'checked' : ''} aria-label="${c}"></label>`).join('')}</div></div>
+        <div class="field"><span>${t('avatar')}</span><div class="row">${avatarHTML(p, 'big')}<label class="btn">${UI('cam')}<span>${t('photo_add')}</span><input type="file" accept="image/*" name="avatar" hidden></label></div><small>${t('avatar_help')}</small></div>
         <div class="row"><button type="button" class="btn ghost" data-act="pcancel">${t('cancel')}</button><button class="btn primary" type="submit">${t('save')}</button></div>
         ${e !== 'new' && S.profiles.length > 1 ? `<button type="button" class="btn danger" data-act="pdel" data-id="${p.id}">${UI('trash')}<span>${t('delete_person')}</span></button>` : ''}
       </form>`;
     }
-    return `<div class="list">${S.profiles.map((p) => `<div class="card prof"><span class="ava big" style="background:${p.color}">${esc(p.name.charAt(0).toUpperCase())}</span><div class="grow"><b>${esc(p.name)}</b><small>${t(p.who)} · ${t('lvl' + p.lvl)} · ${p.grid} ${t('cells')}${p.id === S.cur ? ' · <em>' + t('in_use') + '</em>' : ''}</small></div>${p.id !== S.cur ? `<button class="btn" data-act="puse" data-id="${p.id}">${t('use')}</button>` : ''}<button class="btn ghost" data-act="pedit" data-id="${p.id}">${t('edit')}</button></div>`).join('')}</div>
+    return `<div class="list">${S.profiles.map((p) => `<div class="card prof">${avatarHTML(p, 'big')}<div class="grow"><b>${esc(p.name)}</b><small>${t(p.who)} · ${t('lvl' + p.lvl)} · ${p.grid} ${t('cells')}${p.id === S.cur ? ' · <em>' + t('in_use') + '</em>' : ''}</small></div>${p.id !== S.cur ? `<button class="btn" data-act="puse" data-id="${p.id}">${t('use')}</button>` : ''}<button class="btn ghost" data-act="pedit" data-id="${p.id}">${t('edit')}</button></div>`).join('')}</div>
       <button class="btn" data-act="pedit" data-id="new">${UI('plus')}<span>${t('add_person')}</span></button>`;
   },
   words() {
@@ -145,7 +145,9 @@ const PVIEW = {
   lang() {
     const p = P();
     return `<div class="card form"><div class="field"><span>${t('lang_of', { n: esc(p.name) })}</span>${seg('plang', p.lang, [['fr', 'Français'], ['en-US', 'English (US)'], ['en-GB', 'English (UK)']])}<small>${t('lang_help')}</small></div>
-      <div class="field"><span>${t('theme')}</span>${seg('theme', S.theme || 'auto', [['auto', t('th_auto')], ['light', t('th_light')], ['dark', t('th_dark')]])}</div></div>`;
+      <div class="field"><span>${t('theme')}</span>${seg('theme', S.theme || 'auto', [['auto', t('th_auto')], ['light', t('th_light')], ['dark', t('th_dark')]])}</div>
+      <div class="field"><span>${t('color_mode')}</span>${seg('colorMode', p.colorMode || 'edge', [['full', t('cm_full')], ['edge', t('cm_edge')], ['neutral', t('cm_neutral')]])}<small>${t('color_mode_help')}</small>
+        <div class="cm-demo">${['full', 'edge', 'neutral'].map((m) => `<div class="cm-sample" data-cm="${m}"><span class="cell c-orange"><span class="pic">${PICTO('pomme')}</span><span class="lbl">${esc(label(word('pomme')))}</span></span><span class="cell c-green"><span class="pic">${PICTO('jouer')}</span><span class="lbl">${esc(label(word('jouer')))}</span></span><small>${t('cm_' + m)}</small></div>`).join('')}</div></div></div>`;
   },
   backup() {
     return `<div class="card"><h3>${t('export')}</h3><p class="muted">${t('export_help')}</p><button class="btn primary" data-act="bexport">${UI('save')}<span>${t('export')}</span></button></div>
@@ -177,11 +179,20 @@ function wordForm() {
     <label class="field"><span>${t(k === 'verb' ? 'word_verb' : k === 'social' ? 'word_phrase' : 'word_label')}</span><input name="w" required maxlength="40" autocomplete="off" data-wprev></label>
     <label class="field"><span>${t('category')}</span><select name="cat">${CATS.filter((c) => !['start', 'saved'].includes(c.id)).map((c) => `<option value="${c.id}" ${c.id === cat ? 'selected' : ''}>${esc(c[UIL()])}</option>`).join('')}</select></label>
     ${dets.length ? `<div class="field"><span>${t('how_say')}</span>${seg('det', 0, dets.map((d, i) => [i, d[0]]))}<small id="wPrev"></small></div>` : ''}
-    <label class="field"><span>${t('photo_opt')}</span><input type="file" accept="image/*" name="photo"></label>
+    <div class="field"><span>${t('picto')}</span><input type="hidden" name="ic" value="etoile"><div class="ic-grid" id="wIcSug"><p class="muted">${t('picto_type')}</p></div>
+      <details><summary>${t('all_pictos')}</summary><div class="ic-grid">${pictoGrid(ALL_PICTOS(), 'icChoose')}</div></details></div>
+    <label class="field"><span>${t('photo_opt')}</span><input type="file" accept="image/*" name="photo"><small>${t('photo_over')}</small></label>
     <div class="row"><button type="button" class="btn ghost" data-act="${U.layer === 'sheet' ? 'closeLayer' : 'wcancel'}">${t('cancel')}</button><button class="btn primary" type="submit">${t('save')}</button></div>
     <small class="muted">${t('add_word_help')}</small></form>`;
 }
+function lvlHelp(l) { return t('lvl_desc_' + l, { n: wordsAtLevel(l) }); }
 function wordPreview(form) {
+  const box = $('#wIcSug', form);
+  if (box) {
+    const lbl = form.w.value.trim(), sug = suggestPictos(lbl);
+    if (!form.dataset.icManual) form.ic.value = sug[0] || 'etoile';
+    box.innerHTML = lbl ? (sug.length ? pictoGrid(sug, 'icChoose', '', form.ic.value) : `<p class="muted">${t('picto_none')}</p>`) : `<p class="muted">${t('picto_type')}</p>`;
+  }
   const el = $('#wPrev', form); if (!el) return;
   const w = buildCustom(form); if (!w) { el.textContent = ''; return; }
   const st = w.k === 'person' ? 'where' : 'want';
@@ -196,7 +207,7 @@ function buildCustom(form) {
   else if (k === 'feel') d = fr ? { m: lbl } : { w: lbl };
   else if (k === 'social') d = { p: lbl, w: lbl };
   else d = Object.assign({ w: lbl }, det);
-  return { id: 'u_' + Date.now().toString(36), custom: 1, cat, k, ic: 'etoile', [fr ? 'fr' : 'en']: d };
+  return { id: 'u_' + Date.now().toString(36), custom: 1, cat, k, ic: fd.get('ic') || 'etoile', [fr ? 'fr' : 'en']: d };
 }
 
 /* ---------- Photos et voix ---------- */
@@ -213,8 +224,8 @@ function shrink(file, max = 480) {
     img.onerror = rej; img.src = u;
   });
 }
-async function setMedia(id, kind, blob) {
-  const p = P(), key = (kind === 'photo' ? 'ph:' : 'vo:') + p.id + ':' + id;
+async function setMedia(id, kind, blob, prof) {
+  const p = prof || P(), key = (kind === 'photo' ? 'ph:' : 'vo:') + p.id + ':' + id;
   p.media[id] = p.media[id] || {};
   if (URLS[key]) URL.revokeObjectURL(URLS[key]);
   if (blob) { await IDB.put(key, blob); URLS[key] = URL.createObjectURL(blob); p.media[id][kind] = key; }
@@ -328,17 +339,20 @@ window.PACT = {
   rprint: () => { document.body.classList.add('printing'); window.print(); setTimeout(() => document.body.classList.remove('printing'), 500); },
   rclear: async () => { if (!(await ask(t('clear_confirm'), t('clear_history')))) return; const pid = P().id; S.log = S.log.filter((l) => l.p !== pid); save(); renderParent(); },
   bexport: () => exportAll(),
-  onb: (el) => onbAct(el)
+  onb: (el) => onbAct(el),
+  icChoose: (el) => { const f = el.closest('form'); f.ic.value = el.dataset.ic; f.dataset.icManual = 1; $$('.ic-b', f).forEach((b) => b.classList.toggle('on', b.dataset.ic === el.dataset.ic)); }
 };
 
 window.PFORM = {
-  profile(f) {
-    const fd = new FormData(f), e = U.editProfile;
+  async profile(f) {
+    const fd = new FormData(f), e = U.editProfile, file = f.avatar && f.avatar.files[0];
     const tabs = fd.getAll('tabs').slice(0, 5);
-    const o = { name: String(fd.get('name')).trim(), g: fd.get('g'), who: fd.get('who'), lvl: +fd.get('lvl'), grid: +fd.get('grid'), tabs: tabs.length ? tabs : ['talk'], auto: !!fd.get('auto'), speakWords: !!fd.get('speakWords'), autoHome: !!fd.get('autoHome'), search: !!fd.get('search'), painScale: +fd.get('painScale') || 3, holdMs: +fd.get('holdMs') || 0, repeatMs: +fd.get('repeatMs') || 0, color: fd.get('color') || COLORS[0] };
+    const o = { name: String(fd.get('name')).trim(), g: fd.get('g'), who: fd.get('who'), lvl: +fd.get('lvl'), grid: +fd.get('grid'), tabs: tabs.length ? tabs : ['talk'], auto: !!fd.get('auto'), speakWords: !!fd.get('speakWords'), autoHome: !!fd.get('autoHome'), search: !!fd.get('search'), painScale: +fd.get('painScale') || 3, holdMs: +fd.get('holdMs') || 0, repeatMs: +fd.get('repeatMs') || 0 };
     if (!o.name) return;
-    if (e === 'new') { const np = newProfile(Object.assign({ lang: P().lang }, o)); np.grid = o.grid; S.profiles.push(np); }
-    else Object.assign(S.profiles.find((x) => x.id === e), o);
+    let target;
+    if (e === 'new') { target = newProfile(Object.assign({ lang: P().lang, color: COLORS[S.profiles.length % COLORS.length] }, o)); target.grid = o.grid; S.profiles.push(target); }
+    else { target = S.profiles.find((x) => x.id === e); Object.assign(target, o); }
+    if (file) { try { await setMedia('avatar', 'photo', await shrink(file, 320), target); } catch (x) { toast(t('photo_bad')); } }
     if (fd.getAll('tabs').length > 5) toast(t('tabs_max'));
     U.editProfile = null; save(); renderParent(); toast(t('saved'));
   },
@@ -382,6 +396,16 @@ document.addEventListener('change', async (e) => {
   if (el.dataset.pset) { const k = el.dataset.pset; P()[k] = k === 'voice' ? el.value : +el.value; save(); const o = el.parentElement.querySelector('output'); if (o) o.textContent = (+el.value).toFixed(1); return; }
   if (el.name === 'plang' && U.layer === 'parent') { P().lang = el.value; U.toks = []; save(); return renderParent(); }
   if (el.name === 'theme' && U.layer === 'parent') { S.theme = el.value; save(); applyTheme(); return renderParent(); }
+  if (el.name === 'colorMode' && U.layer === 'parent') { P().colorMode = el.value; save(); document.body.dataset.cm = el.value; return renderParent(); }
+  if (el.name === 'lvl' && el.form && (el.form.dataset.form === 'profile' || el.form.dataset.form === 'onb')) {
+    const L = LEVEL[+el.value], f = el.form, h = $('#lvlHelp', f);
+    if (h) h.textContent = lvlHelp(+el.value);
+    if (f.dataset.form === 'profile') {
+      const g = f.querySelector(`input[name=grid][value="${L.grid}"]`); if (g) { g.checked = true; $$('label', g.closest('.seg')).forEach((l) => l.classList.toggle('on', l.contains(g))); }
+      if (f.auto) f.auto.checked = L.auto;
+    }
+  }
+  if (el.name === 'avatar' && el.files && el.files[0]) { const prev = el.closest('.row').querySelector('.ava'); if (prev) prev.innerHTML = `<img src="${URL.createObjectURL(el.files[0])}" alt="">`; }
   const sg = el.closest('.seg'); if (sg && el.type === 'radio') $$('label', sg).forEach((l) => l.classList.toggle('on', l.contains(el)));
   if (el.form && el.form.dataset.form === 'word') wordPreview(el.form);
 });
@@ -411,7 +435,7 @@ function renderOnb() {
       <label class="field"><span>${t('first_name')}</span><input name="name" required maxlength="24" autocomplete="off" value="${esc(o.name || '')}"></label>
       <div class="field"><span>${t('grammar_g')}</span>${seg('g', o.g || 'f', [['f', t('girl')], ['m', t('boy')]])}<small>${t('grammar_help')}</small></div>
       <div class="field"><span>${t('who')}</span>${seg('who', o.who || 'child', [['child', t('child')], ['adult', t('adult')]])}</div>
-      <div class="field"><span>${t('level')}</span>${seg('lvl', o.lvl || 2, [[1, t('lvl1')], [2, t('lvl2')], [3, t('lvl3')]])}<small>${t('level_help')}</small></div>
+      <div class="field"><span>${t('level')}</span>${seg('lvl', o.lvl || 2, [[1, t('lvl1')], [2, t('lvl2')], [3, t('lvl3')]])}<small id="lvlHelp">${lvlHelp(o.lvl || 2)}</small></div>
       <button class="btn primary big" type="submit">${t('continue')}</button></form>`;
   } else {
     inner = `<form class="onb-form" data-form="onb"><h2>${t('onb_pin')}</h2><p class="muted">${t('onb_pin_help')}</p>
