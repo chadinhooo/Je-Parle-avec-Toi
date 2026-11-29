@@ -6,6 +6,21 @@ function hashPin(pin) {
   return (h >>> 0).toString(36);
 }
 
+/* ---------- Fenêtre de confirmation (remplace confirm, bloqué dans certaines vues) ---------- */
+function ask(msg, okLabel) {
+  return new Promise((res) => {
+    const d = document.createElement('div');
+    d.className = 'dlg';
+    d.innerHTML = `<div class="dlg-box" role="alertdialog" aria-modal="true"><p>${esc(msg)}</p><div class="row"><button class="btn ghost" data-r="0">${t('cancel')}</button><button class="btn primary" data-r="1">${esc(okLabel || t('ok'))}</button></div></div>`;
+    document.body.appendChild(d);
+    const done = (v) => { d.remove(); document.removeEventListener('keydown', key, true); res(v); };
+    const key = (e) => { if (e.key === 'Escape') { e.stopPropagation(); done(false); } };
+    document.addEventListener('keydown', key, true);
+    d.addEventListener('click', (e) => { const b = e.target.closest('[data-r]'); if (b) done(b.dataset.r === '1'); else if (e.target === d) done(false); });
+    d.querySelector('[data-r="1"]').focus();
+  });
+}
+
 /* ---------- Code parent (jamais affiché) ---------- */
 let pinBuf = '', pinFails = 0, pinLockUntil = 0;
 function pinPad(title, sub) {
@@ -213,7 +228,7 @@ async function setMedia(id, kind, blob) {
 async function toggleRecord(id) {
   if (U.recorder && U.recorder.state === 'recording') { U.recorder.stop(); return; }
   if (!navigator.mediaDevices || !window.MediaRecorder) return toast(t('no_rec'));
-  if (!S.micOk && !confirm(t('mic_why'))) return;
+  if (!S.micOk && !(await ask(t('mic_why'), t('continue')))) return;
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { return toast(t('mic_denied')); }
   S.micOk = 1; save();
@@ -247,7 +262,7 @@ async function importAll(file) {
   try {
     const j = JSON.parse(await file.text());
     if (j.app !== 'ensemble' || !j.state || !j.state.profiles) throw new Error('format');
-    if (!confirm(t('import_confirm'))) return;
+    if (!(await ask(t('import_confirm'), t('import')))) return;
     for (const [k, d] of Object.entries(j.media || {})) { const b = await (await fetch(d)).blob(); await IDB.put(k, b); }
     S = j.state; save();
     await loadMedia();
@@ -273,9 +288,9 @@ window.PACT = {
   pedit: (el) => { U.editProfile = el.dataset.id; renderParent(); },
   pcancel: () => { U.editProfile = null; renderParent(); },
   puse: (el) => { S.cur = el.dataset.id; U.toks = []; U.cat = 'start'; save(); renderParent(); toast(t('now_using', { n: P().name })); },
-  pdel: (el) => {
+  pdel: async (el) => {
     const p = S.profiles.find((x) => x.id === el.dataset.id);
-    if (!p || !confirm(t('delete_confirm', { n: p.name }))) return;
+    if (!p || !(await ask(t('delete_confirm', { n: p.name }), t('delete')))) return;
     S.profiles = S.profiles.filter((x) => x !== p);
     if (S.cur === p.id) S.cur = S.profiles[0].id;
     U.editProfile = null; save(); renderParent();
@@ -286,7 +301,7 @@ window.PACT = {
   wvoiceDel: async (el) => { await setMedia(el.dataset.id, 'voice', null); renderParent(); },
   wrec: (el) => toggleRecord(el.dataset.id),
   wplay: (el) => say('x', { audio: media(el.dataset.id).voice }),
-  wdel: (el) => { const p = P(); if (!confirm(t('delete_word'))) return; p.custom = p.custom.filter((c) => c.id !== el.dataset.id); save(); renderParent(); },
+  wdel: async (el) => { const p = P(); if (!(await ask(t('delete_word'), t('delete')))) return; p.custom = p.custom.filter((c) => c.id !== el.dataset.id); save(); renderParent(); },
   wnew: () => { U.editWord = 'new'; renderParent(); },
   wcancel: () => { U.editWord = null; renderParent(); },
   dpick: () => { U.dayPick = true; renderParent(); },
@@ -294,10 +309,10 @@ window.PACT = {
   dadd: (el) => { P().day.push({ a: el.dataset.a, t: '' }); U.dayPick = false; save(); renderParent(); },
   dmove: (el) => { const d = P().day, i = +el.dataset.i, j = i + +el.dataset.d; [d[i], d[j]] = [d[j], d[i]]; P().dayDone = { d: '', i: [] }; save(); renderParent(); },
   ddel: (el) => { P().day.splice(+el.dataset.i, 1); P().dayDone = { d: '', i: [] }; save(); renderParent(); },
-  dreset: () => { if (!confirm(t('day_model_confirm'))) return; P().day = DEFAULT_DAY.map(([a, x]) => ({ a, t: x })); P().dayDone = { d: '', i: [] }; save(); renderParent(); },
+  dreset: async () => { if (!(await ask(t('day_model_confirm'), t('day_model')))) return; P().day = DEFAULT_DAY.map(([a, x]) => ({ a, t: x })); P().dayDone = { d: '', i: [] }; save(); renderParent(); },
   vtest: () => say(t('voice_sample', { n: P().name })),
   rprint: () => { document.body.classList.add('printing'); window.print(); setTimeout(() => document.body.classList.remove('printing'), 500); },
-  rclear: () => { if (!confirm(t('clear_confirm'))) return; const pid = P().id; S.log = S.log.filter((l) => l.p !== pid); save(); renderParent(); },
+  rclear: async () => { if (!(await ask(t('clear_confirm'), t('clear_history')))) return; const pid = P().id; S.log = S.log.filter((l) => l.p !== pid); save(); renderParent(); },
   bexport: () => exportAll(),
   onb: (el) => onbAct(el)
 };
