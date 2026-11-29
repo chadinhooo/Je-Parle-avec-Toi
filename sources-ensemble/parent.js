@@ -92,7 +92,7 @@ const PVIEW = {
     const p = P(), cats = wordFolders().map((f) => [f.id, f.name]).concat([['core', t('core_words')]]);
     if (!cats.find((c) => c[0] === U.pcat)) U.pcat = cats[0][0];
     if (U.editWord) return wordForm();
-    let ids = U.pcat === 'core' ? CORE.map((c) => 'core:' + c.id) : catIds(U.pcat, true);
+    let ids = U.pcat === 'core' ? p.core.map((c) => 'core:' + c) : catIds(U.pcat, true);
     const rows = ids.map((id) => {
       const core = id.startsWith('core:'), c = core && CORE.find((x) => 'core:' + x.id === id), w = !core && word(id);
       if (!c && !w) return '';
@@ -130,13 +130,19 @@ const PVIEW = {
     const topL = Object.keys(top).sort((a, b) => top[b] - top[a]).slice(0, 8);
     const em = {}; feels.forEach((l) => { em[l.e] = (em[l.e] || 0) + 1; });
     const df = (ts) => new Date(ts).toLocaleString(UIL() === 'fr' ? 'fr-FR' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-    const zl = (z) => z ? (UIL() === 'fr' ? BODY[z].fr.w : BODY[z].en.w) : '—';
+    const zl = (l) => {
+      if (l.sym) { const s = SYMPTOMS.find((x) => x.id === l.sym); return s ? tx(s.w) : '—'; }
+      if (!l.z || !BODY[l.z]) return '—';
+      const side = l.lr ? ' ' + t(l.lr === 'd' ? 'side_r' : 'side_l') : '';
+      return (UIL() === 'fr' ? BODY[l.z].fr.w : BODY[l.z].en.w) + side;
+    };
+    const lv = (l) => (l.sym ? '' : l.ten ? l.l + ' / 10' : '●'.repeat(Math.min(3, l.l || 2)) + '○'.repeat(3 - Math.min(3, l.l || 2)));
     return `<div class="report">
       <p class="muted">${t('report_help', { n: esc(P().name) })}</p>
       <div class="stats"><div><b>${says.length}</b><span>${t('st_said')}</span></div><div><b>${feels.length}</b><span>${t('st_feel')}</span></div><div><b>${pains.length}</b><span>${t('st_pain')}</span></div></div>
       <div class="card"><h3>${t('top_said')}</h3>${topL.length ? `<ol class="rlist">${topL.map((x) => `<li><span>${esc(x)}</span><b>${top[x]}</b></li>`).join('')}</ol>` : `<p class="muted">${t('nothing_yet')}</p>`}</div>
-      <div class="card"><h3>${t('emotions')}</h3>${Object.keys(em).length ? `<ul class="rlist emo-l">${Object.keys(em).sort((a, b) => em[b] - em[a]).map((id) => `<li><span class="pic xs">${PICTO(id)}</span><span>${esc(label(word(id)))}</span><b>${em[id]}</b></li>`).join('')}</ul>` : `<p class="muted">${t('nothing_yet')}</p>`}</div>
-      <div class="card"><h3>${t('pains')}</h3>${pains.length ? `<table class="rtable"><thead><tr><th>${t('when')}</th><th>${t('where')}</th><th>${t('how_much')}</th></tr></thead><tbody>${pains.slice().reverse().map((l) => `<tr><td>${esc(df(l.t))}</td><td>${esc(zl(l.z))}</td><td>${'●'.repeat(l.l || 2)}${'○'.repeat(3 - (l.l || 2))}${l.pk ? ' · ' + esc(PAIN_KIND.find((k) => k.id === l.pk)[UIL()]) : ''}</td></tr>`).join('')}</tbody></table>` : `<p class="muted">${t('nothing_yet')}</p>`}</div>
+      <div class="card"><h3>${t('emotions')}</h3>${Object.keys(em).length ? `<ul class="rlist emo-l">${Object.keys(em).sort((a, b) => em[b] - em[a]).map((id) => { const it = emoItem(id); return `<li><span class="pic xs">${it ? it.html : PICTO('content')}</span><span>${esc(it ? it.label : id)}</span><b>${em[id]}</b></li>`; }).join('')}</ul>` : `<p class="muted">${t('nothing_yet')}</p>`}</div>
+      <div class="card"><h3>${t('pains')}</h3>${pains.length ? `<table class="rtable"><thead><tr><th>${t('when')}</th><th>${t('where')}</th><th>${t('how_much')}</th></tr></thead><tbody>${pains.slice().reverse().map((l) => `<tr><td>${esc(df(l.t))}</td><td>${esc(zl(l))}</td><td>${lv(l)}${l.pk ? ' · ' + esc(PAIN_KIND.find((k) => k.id === l.pk)[UIL()]) : ''}${l.ps ? ' · ' + esc(tx(PAIN_SINCE.find((k) => k.id === l.ps).w)) : ''}</td></tr>`).join('')}</tbody></table>` : `<p class="muted">${t('nothing_yet')}</p>`}</div>
       <div class="row noprint"><button class="btn primary" data-act="rprint">${UI('print')}<span>${t('print')}</span></button><button class="btn danger" data-act="rclear">${UI('trash')}<span>${t('clear_history')}</span></button></div></div>`;
   },
   security() {

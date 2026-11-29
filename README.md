@@ -22,7 +22,7 @@ Application de communication par pictogrammes (CAA) pour enfants et adultes non 
 - `test/` : toujours la version la plus récente, à tester.
 - `versions/v6` à `versions/v9.2` : une copie figée de chaque version. Rien n'est jamais effacé.
 - `ensemble/` : la nouvelle appli Ensemble, prête à installer (un seul `index.html`, polices et icônes à côté).
-- `sources-ensemble/` : ses sources. Après une modification : `python3 sources-ensemble/build.py`, puis `node sources-ensemble/test_grammar.js` pour vérifier la grammaire (128 phrases).
+- `sources-ensemble/` : ses sources. Après une modification : `python3 sources-ensemble/build.py`, puis `node sources-ensemble/test_grammar.js` pour vérifier la grammaire (144 phrases).
 
 ## Données
 

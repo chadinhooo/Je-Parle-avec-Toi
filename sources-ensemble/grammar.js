@@ -91,8 +91,8 @@ const GRAMMAR = (() => {
     }
     f = FR.withAdj(f, item.adj && data(item.adj, 'fr'));
     if (k === 'place') {
-      if (mode === 'gen') return f.like || FR.def(f);
-      if (mode === 'where' || mode === 'itis') return f.adv ? f.w : FR.def(f);
+      if (mode === 'gen') return f.like || (f.a === 'poss' ? FR.poss(f) : FR.def(f));
+      if (mode === 'where' || mode === 'itis') return f.adv ? f.w : f.a === 'poss' ? FR.poss(f) : FR.def(f);
       if (mode === 'am') return FR.loc(f);
       const go = 'aller ' + FR.loc(f);
       return mode === 'de' ? "d'" + go : go;
@@ -126,7 +126,7 @@ const GRAMMAR = (() => {
     if (k === 'verb') return FR.vp(f);
     if (k === 'place') return FR.loc(f);
     if (k === 'person') return 'voir ' + FR.direct(f);
-    if (k === 'feel') return 'être ' + adjFR(f, g);
+    if (k === 'feel') return f.av ? 'avoir ' + f.av : f.se ? "m'ennuyer" : 'être ' + adjFR(f, g);
     const n = FR.direct(FR.withAdj(f, i.adj && data(i.adj, 'fr')));
     return (k === 'drink' ? 'boire ' : k === 'food' ? 'manger ' : 'prendre ') + n;
   }
@@ -142,7 +142,7 @@ const GRAMMAR = (() => {
   function clauseFR(c, g) {
     const it = c.items, more = c.more ? ' encore' : '', o = (m) => it.map((i) => objFR(i, m, g));
     switch (c.st) {
-      case 'did': return it.length ? it.map((i) => pastFR(i, g)).join(' et ') : "j'ai fini";
+      case 'did': return it.length ? it.map((i) => pastFR(i, g)).join(' et ') : "j'ai fait ça";
       case 'go': return it.length ? 'je vais ' + join(it.map((i) => goFR(i, g)), 'et') : "j'y vais";
       case 'youcan': return (it.length ? 'tu peux ' + join(it.map(youFR), 'et') : "tu peux m'aider") + ' ?';
       case 'see': return it.length ? 'je vois ' + join(o('where'), 'et') : 'je vois';
@@ -154,22 +154,29 @@ const GRAMMAR = (() => {
       case 'can': return (it.length ? 'je peux' + more + ' ' + join(o('can'), 'et') : 'je peux') + ' ?';
       case 'itis': {
         if (!it.length) return "c'est ça";
+        if (it.every((i) => i.w.k === 'verb')) return "c'est l'heure " + de(join(it.map((i) => FR.vp(data(i.w, 'fr'))), 'et'));
         const pl = it.length > 1 || (data(it[0].w, 'fr').pl && it[0].w.k !== 'feel');
         return (pl ? 'ce sont ' : "c'est ") + join(o('itis'), 'et');
       }
       case 'where': {
         if (!it.length) return 'où ?';
+        if (it.every((i) => i.w.k === 'verb')) return 'où est-ce que je peux ' + join(it.map((i) => FR.vp(data(i.w, 'fr'))), 'et') + ' ?';
         const pl = it.length > 1 || data(it[0].w, 'fr').pl;
         return (pl ? 'où sont ' : 'où est ') + join(o('where'), 'et') + ' ?';
       }
       case 'am': {
         const parts = [], adj = [], av = [], rest = [];
+        const have = [], doing = [];
         it.forEach((i) => {
           const f = data(i.w, 'fr');
           if (i.w.k === 'feel' && f.se) rest.push('SE:' + f.se);
           else if (i.w.k === 'feel') (f.av ? av : adj).push(f.av ? f.av : adjFR(f, g));
+          else if (i.w.k === 'verb') doing.push(FR.vp(f));
+          else if (NOUNS.includes(i.w.k)) have.push(FR.direct(FR.withAdj(f, i.adj && data(i.adj, 'fr'))));
           else rest.push(objFR(i, 'am', g));
         });
+        if (have.length) parts.push("j'ai " + join(have, 'et'));
+        if (doing.length) parts.push('je suis en train ' + de(join(doing, 'et')));
         if (adj.length) parts.push('je suis' + more + ' ' + join(adj, 'et'));
         if (av.length) parts.push("j'ai" + (adj.length ? '' : more) + ' ' + join(av, 'et'));
         rest.filter((x) => x.startsWith('SE:')).forEach((x) => parts.push('je ' + x.slice(3)));
@@ -208,7 +215,7 @@ const GRAMMAR = (() => {
       const v = e.v + (more ? ' again' : '');
       return mode === 'can' ? v : 'to ' + v;
     }
-    if (k === 'feel') return mode === 'itis' || mode === 'am' ? e.w : 'to be ' + e.w;
+    if (k === 'feel') return mode === 'itis' || mode === 'am' ? e.w : mode === 'can' ? 'be ' + e.w : 'to be ' + e.w;
     const adj = item.adj ? data(item.adj, lang).w : '';
     if (k === 'place') {
       if (mode === 'gen') return e.like || (e.t === 'none' ? e.w : EN.fixed(e, e.w));
@@ -228,6 +235,12 @@ const GRAMMAR = (() => {
     return EN.np(e, mode, adj);
   }
 
+  const ING2 = ['run', 'swim', 'sit', 'get', 'stop', 'put', 'hop', 'shop', 'cut', 'chat', 'jog', 'dig', 'skip'];
+  function ing(v) {
+    const p = v.split(' '), h = p[0];
+    p[0] = h === 'be' ? 'being' : /ie$/.test(h) ? h.slice(0, -2) + 'ying' : /[^e]e$/.test(h) ? h.slice(0, -1) + 'ing' : ING2.includes(h) ? h + h.slice(-1) + 'ing' : h + 'ing';
+    return p.join(' ');
+  }
   function npEN(i, lang, det) {
     const e = data(i.w, lang);
     return EN.np(e, det, i.adj ? data(i.adj, lang).w : '');
@@ -250,7 +263,7 @@ const GRAMMAR = (() => {
   }
   function youEN(i, lang) {
     const w = i.w, k = w.k, e = data(w, lang);
-    if (k === 'verb') return e.you || e.v;
+    if (k === 'verb') return e.you || (w.fr && w.fr.refl ? 'help me ' + e.v.replace(/\bmy\b/, 'my') : e.v);
     if (k === 'place') return 'take me ' + EN.go(e);
     if (k === 'person') return 'call ' + EN.fixed(e, e.w);
     if (k === 'feel') return 'help me';
@@ -259,7 +272,7 @@ const GRAMMAR = (() => {
 
   function clauseEN(c, lang) {
     const it = c.items, m = c.more, o = (mode) => it.map((i) => objEN(i, mode, lang, m));
-    if (c.st === 'did') return it.length ? it.map((i) => pastEN(i, lang)).join(' and ') : "I'm done";
+    if (c.st === 'did') return it.length ? it.map((i) => pastEN(i, lang)).join(' and ') : 'I did it';
     if (c.st === 'go') return it.length ? "I'm going " + join(it.map((i) => goEN(i, lang)), 'and') : "I'm going";
     if (c.st === 'see') return it.length ? 'I see ' + join(it.map((i) => (i.w.k === 'person' || i.w.k === 'place' ? EN.fixed(data(i.w, lang), data(i.w, lang).w) : npEN(i, lang, 'itis'))), 'and') : 'I see';
     if (c.st === 'youcan') return it.length ? 'Can you ' + join(it.map((i) => youEN(i, lang)), 'and') + '?' : 'Can you help me?';
@@ -271,9 +284,21 @@ const GRAMMAR = (() => {
       case 'like': return it.length ? 'I like ' + join(o('gen'), 'and') : 'I like it';
       case 'dislike': return it.length ? "I don't like " + join(o('gen'), 'or') : "I don't like it";
       case 'can': return it.length ? 'Can I ' + join(o('can'), 'and') + '?' : 'Can I?';
-      case 'itis': return it.length ? (isPl() && it[0].w.k !== 'feel' ? "They're " : "It's ") + join(o('itis'), 'and') : "It's this";
-      case 'where': return it.length ? (isPl() ? 'Where are ' : 'Where is ') + join(o('where'), 'and') + '?' : 'Where?';
-      case 'am': return it.length ? "I'm " + (m ? 'still ' : '') + join(o('am'), 'and') : "I'm here";
+      case 'itis':
+        if (it.length && it.every((i) => i.w.k === 'verb')) return "It's time to " + join(it.map((i) => data(i.w, lang).v), 'and');
+        return it.length ? (isPl() && it[0].w.k !== 'feel' ? "They're " : "It's ") + join(o('itis'), 'and') : "It's this";
+      case 'where':
+        if (it.length && it.every((i) => i.w.k === 'verb')) return 'Where can I ' + join(it.map((i) => data(i.w, lang).v), 'and') + '?';
+        return it.length ? (isPl() ? 'Where are ' : 'Where is ') + join(o('where'), 'and') + '?' : 'Where?';
+      case 'am': {
+        if (!it.length) return "I'm here";
+        const parts = [], be = [], have = [], doing = [];
+        it.forEach((i) => { const k = i.w.k; if (k === 'verb') doing.push(ing(data(i.w, lang).v)); else if (NOUNS.includes(k)) have.push(npEN(i, lang, 'some')); else be.push(objEN(i, 'am', lang, m)); });
+        if (be.length) parts.push("I'm " + (m ? 'still ' : '') + join(be, 'and'));
+        if (doing.length) parts.push("I'm " + join(doing, 'and'));
+        if (have.length) parts.push('I have ' + join(have, 'and'));
+        return parts.join(' and ');
+      }
     }
     return it.map((i) => labelOf(i.w, lang)).join(' ');
   }
@@ -293,6 +318,11 @@ const GRAMMAR = (() => {
   }
   const isAdj = (w) => w && w.k === 'feel' && w.fr && (w.fr.before || w.fr.after);
 
+  function fits(st, w) {
+    if (st === 'see') return w.k !== 'verb' && w.k !== 'feel';
+    if (st === 'where' || st === 'youcan') return w.k !== 'feel';
+    return true;
+  }
   function clauses(tokens) {
     const out = [];
     let cur = null, voc = [];
@@ -310,7 +340,7 @@ const GRAMMAR = (() => {
       }
       const last = cur && cur.items[cur.items.length - 1];
       if (isAdj(w) && last && NOUNS.includes(last.w.k) && !last.adj && cur.st !== 'am' && cur.st !== 'itis') { last.adj = w; return; }
-      if (!cur || cur.phrase) open({ st: null });
+      if (!cur || cur.phrase || !fits(cur.st, w)) open({ st: null });
       cur.items.push({ w });
     });
     if (voc.length) open({ st: null });

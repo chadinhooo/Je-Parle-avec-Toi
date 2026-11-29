@@ -161,7 +161,7 @@ W('dehors', 'places', 'place', { w: 'dehors', adv: 1, like: 'être dehors' }, { 
 W('chambre', 'places', 'place', { w: 'chambre', g: 'f', a: 'poss', loc: 'dans ma chambre' }, { w: 'room', t: 'my', at: 'in my room' });
 W('cuisine', 'places', 'place', { w: 'cuisine', g: 'f', a: 'def', loc: 'dans la cuisine' }, { w: 'kitchen', t: 'the', at: 'in the kitchen' });
 W('sdb', 'places', 'place', { w: 'salle de bain', g: 'f', a: 'def', loc: 'dans la salle de bain' }, { w: 'bathroom', t: 'the', at: 'in the bathroom' });
-W('toilettes', 'places', 'place', { w: 'toilettes', g: 'f', a: 'def', pl: 1 }, { w: 'bathroom', t: 'the', gb: { w: 'toilet' } });
+W('toilettes', 'places', 'place', { w: 'toilettes', g: 'f', a: 'def', pl: 1 }, { w: 'bathroom', t: 'the', at: 'in the bathroom', gb: { w: 'toilet', at: 'in the toilet' } });
 W('voiture', 'places', 'place', { w: 'voiture', g: 'f', a: 'def', loc: 'dans la voiture' }, { w: 'car', t: 'the', at: 'in the car' });
 W('magasin', 'places', 'place', { w: 'magasin', g: 'm', a: 'def' }, { w: 'store', t: 'the', gb: { w: 'shop' } });
 W('piscine', 'places', 'place', { w: 'piscine', g: 'f', a: 'def' }, { w: 'pool', t: 'the' });

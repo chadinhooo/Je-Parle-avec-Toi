@@ -830,3 +830,43 @@ button.ask-q > .ui { width: 30px; height: 30px; flex: none; color: var(--ink-2);
 .res-q { color: var(--ink-2); font-weight: 700; font-size: 17px; }
 .ans-types { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .ans-types button { padding: 0 4px; font-size: 14px; }
+
+/* ==================== 2.2 : correctifs du contrôle complet ==================== */
+/* La barre du haut ne fait jamais déborder l'écran (prénom long, mode modification, minuteur) */
+#app > *, .top > * { min-width: 0; }
+.who { flex: 0 1 auto; }
+.who-name { max-width: 34vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.top-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.top-extra { flex: none; }
+@media (max-width: 440px) {
+  .top-extra .chip span { display: none; }
+  .top-extra .chip { width: 48px; padding: 0; justify-content: center; }
+  body.editing .who-name, body.editing .edit-pill span { display: none; }
+}
+/* Le texte des cases suit la largeur de la case : plus de mots coupés */
+.cell { container-type: inline-size; }
+.cell .lbl { font-size: clamp(10px, 15cqi, 20px); }
+.cell.long .lbl { font-size: clamp(9.5px, 12.5cqi, 17px); }
+.grid.home .cell .lbl { font-size: clamp(11px, 13.5cqi, 19px); }
+.core .lbl, .core.long .lbl { font-size: clamp(9.5px, 14.5cqi, 14px); }
+.tog-grid .cell .lbl { font-size: clamp(12px, 12cqi, 24px); }
+@media (max-height: 560px) and (orientation: landscape) {
+  .grid .cell .lbl, .grid.home .cell .lbl, .cell.long .lbl { font-size: clamp(10px, 9.5cqi, 16px); }
+  .pg { height: 40px; }
+}
+/* Cibles assez grandes : listes et curseurs */
+.sheet-card select, .field select { min-height: 50px; padding: 0 12px; border: 0; border-radius: 14px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); font-size: 16px; width: 100%; }
+input[type="range"] { min-height: 40px; }
+.cm-sample .cell .lbl { font-size: clamp(9px, 14cqi, 12px); }
+@media (max-height: 560px) and (orientation: landscape) { .grid.home .cell .lbl, .grid.home .cell.long .lbl { font-size: clamp(9.5px, 8.5cqi, 15px); } }
+/* Téléphone à l'horizontale : grilles de 16 et 25 cases en rangées plus larges, cases assez hautes pour le doigt */
+@media (max-height: 560px) and (orientation: landscape) {
+  .grid.g4 { grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+  .grid.g5 { grid-template-columns: repeat(9, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); }
+  .grid.g4 .cell, .grid.g5 .cell { flex-direction: column; justify-content: center; padding: 4px 2px; gap: 2px; }
+  .grid.g4 .cell .pic, .grid.g5 .cell .pic { flex: 1; height: auto; width: 100%; max-height: none; }
+  .grid.g4 .cell .lbl, .grid.g5 .cell .lbl, .grid.g4 .cell.long .lbl { text-align: center; font-size: clamp(9.5px, 15cqi, 14px); }
+}
+
+.seg.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.seg.days button { padding: 0 2px; font-size: 14px; }

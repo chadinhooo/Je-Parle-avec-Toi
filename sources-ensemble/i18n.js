@@ -205,7 +205,10 @@ const I18N = {
     ask_ready: "Questions prêtes",
     ask_last: "Dernières réponses",
     ask_need_img: "Ajoutez au moins une image de réponse.",
-    pick_ok: "Valider ({c})"
+    pick_ok: "Valider ({c})",
+    starter_locked: "Les débuts de phrase gardent leur place. Vous pouvez changer leur image, leur photo ou enregistrer votre voix.",
+    side_r: "droit",
+    side_l: "gauche"
   },
   en: {
     tab_talk: 'Talk', tab_body: 'Body', tab_feel: 'Feelings', tab_day: 'My day', tab_together: 'Together', tab_write: 'Write',
@@ -412,6 +415,9 @@ const I18N = {
     ask_ready: "Ready questions",
     ask_last: "Latest answers",
     ask_need_img: "Add at least one answer picture.",
-    pick_ok: "Done ({c})"
+    pick_ok: "Done ({c})",
+    starter_locked: "Sentence starters keep their place. You can change their picture, photo or record your voice.",
+    side_r: "right",
+    side_l: "left"
   }
 };

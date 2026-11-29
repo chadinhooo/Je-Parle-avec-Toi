@@ -116,7 +116,23 @@ const cases = [
   ['fr', 'f', '@want cachecache', 'Je veux jouer à cache-cache.'],
   ['en-US', 'f', '@see chien', 'I see the dog.'],
   ['en-US', 'f', '@see livre', 'I see a book.'],
-  ['en-US', 'f', '@want brosser', 'I want to brush my teeth.']
+  ['en-US', 'f', '@want brosser', 'I want to brush my teeth.'],
+  ['fr', 'f', '@am jouer', 'Je suis en train de jouer.'],
+  ['fr', 'f', '@am musique', "Je suis en train d'écouter de la musique."],
+  ['fr', 'f', '@am doudou', "J'ai mon doudou."],
+  ['fr', 'f', '@itis jouer', "C'est l'heure de jouer."],
+  ['fr', 'f', '@where jouer', 'Où est-ce que je peux jouer ?'],
+  ['fr', 'f', '@like chambre', "J'aime ma chambre."],
+  ['fr', 'f', '@go peur', 'Je vais avoir peur.'],
+  ['fr', 'f', '@see jouer', 'Je vois. Jouer.'],
+  ['en-US', 'f', '@am jouer', "I'm playing."],
+  ['en-US', 'f', '@am pedaler', "I'm riding my bike."],
+  ['en-US', 'f', '@am doudou', 'I have my teddy.'],
+  ['en-US', 'f', '@itis jouer', "It's time to play."],
+  ['en-US', 'f', '@where jouer', 'Where can I play?'],
+  ['en-US', 'f', '@can content', 'Can I be happy?'],
+  ['en-US', 'f', '@am toilettes', "I'm in the bathroom."],
+  ['en-US', 'f', '@youcan reposer', 'Can you help me rest?']
 ];
 let ok = 0;
 for (const [lang, g, src, want] of cases) {

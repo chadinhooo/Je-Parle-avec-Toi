@@ -1,5 +1,5 @@
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '2.1.0';
+const APP_VERSION = '2.2.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -116,7 +116,8 @@ function catIds(cat, all) {
   const p = P(), lvl = all ? 9 : p.lvl;
   if (cat === 'start') return STARTERS.filter((s) => s.lvl <= lvl).map((s) => 'st:' + s.id);
   if (cat === 'mine') return p.custom.map((c) => c.id);
-  let ids = WORDS.filter((w) => effCat(w) === cat && (w.lvl || 2) <= lvl).map((w) => w.id);
+  const ov = p.catOverride || {};
+  let ids = WORDS.filter((w) => effCat(w) === cat && ((w.lvl || 2) <= lvl || ov[w.id])).map((w) => w.id);
   const ord = FOLDER_ORDER[cat];
   if (ord) ids.sort((x, y) => ord.indexOf(x) - ord.indexOf(y));
   ids = ids.concat(p.custom.filter((c) => c.cat === cat).map((c) => c.id));
@@ -197,7 +198,7 @@ function sayOut(text, kind, extra) {
 let toastT;
 function toast(msg) {
   const el = $('#toast'); el.textContent = msg; el.classList.add('show');
-  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2600);
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2000);
 }
 function buzz(ms) { if (navigator.vibrate) try { navigator.vibrate(ms || 12); } catch (e) { /* pas de vibreur */ } }
 const today = () => new Date().toISOString().slice(0, 10);
@@ -244,6 +245,7 @@ function render() {
   renderShell();
   const m = $('#main');
   m.className = 'main scr-' + U.tab;
+  $$('.fly').forEach((x) => x.remove());
   m.innerHTML = ({ talk: viewTalk, body: viewBody, feel: viewFeel, day: viewDay, ask: viewAsk, write: viewWrite }[U.tab] || viewTalk)();
   if (U.tab === 'write') initWrite();
 }
@@ -267,10 +269,9 @@ function compat(st, w) {
   if (adj && last && last.t === 'w' && ['food', 'drink', 'thing'].includes(last.w.k)) return true;
   if (k === 'social' || k === 'q') return false;
   switch (st) {
-    case 'am': return k === 'feel' || k === 'place' || k === 'person';
-    case 'itis': return k === 'feel' || noun || k === 'person';
-    case 'where': case 'see': return noun || k === 'place' || k === 'person';
-    case 'did': case 'go': return true;
+    case 'am': case 'itis': case 'did': case 'go': case 'can': return true;
+    case 'where': return k !== 'feel';
+    case 'see': return noun || k === 'place' || k === 'person';
     default: return k !== 'feel';
   }
 }
@@ -287,7 +288,7 @@ function karaoke(ci) { $$('#sent span').forEach((el) => el.classList.toggle('on'
 function viewBar() {
   const txt = U.flash || sentence();
   const toks = U.flash ? '' : U.toks.map((x) => {
-    if (x.t === 'st') { const s = STARTERS.find((y) => y.id === x.id); return `<span class="tok c-${s.col}">${PICTO('st_' + s.id)}</span>`; }
+    if (x.t === 'st') { const s = STARTERS.find((y) => y.id === x.id); return `<span class="tok c-${s.col}">${picFor('st:' + s.id, 'st_' + s.id)}</span>`; }
     if (x.t === 'more') return `<span class="tok c-green">${PICTO('encore')}</span>`;
     return `<span class="tok c-${colOf(x.w)}">${pic(x.w)}</span>`;
   }).join('');
@@ -304,7 +305,7 @@ function cellHTML(id) {
   if (id === '__add') return `<button class="cell add" data-act="addWord">${UI('plus')}<span class="lbl">${t('add_word')}</span></button>`;
   if (id.startsWith('st:')) {
     const s = STARTERS.find((x) => 'st:' + x.id === id);
-    return `<button class="cell c-${s.col}${longW(s[UIL()]) ? ' long' : ''}" data-act="starter" data-id="${s.id}"><span class="pic">${PICTO('st_' + s.id)}</span><span class="lbl">${esc(s[UIL()])}</span></button>`;
+    return `<button class="cell c-${s.col}${longW(s[UIL()]) ? ' long' : ''}" data-act="starter" data-id="${s.id}"><span class="pic">${picFor('st:' + s.id, 'st_' + s.id)}</span><span class="lbl">${esc(s[UIL()])}</span></button>`;
   }
   const w = word(id);
   if (!w) return '<div class="cell empty"></div>';
@@ -331,7 +332,7 @@ function viewTalk() {
     head = `<div class="board-head"><button class="round-btn" data-act="folder" data-id="home" aria-label="${t('home')}">${UI('left')}</button><h2 class="board-title"><span class="crumb-ic">${picFor('cat:' + c.id, c.ic)}</span><span>${esc(c.name)}</span></h2>${p.search ? `<button class="round-btn" data-act="search" aria-label="${t('search')}">${UI('search')}</button>` : ''}</div>`;
     if (U.cat === 'saved') body = viewSaved();
     else {
-      const n = p.grid, side = Math.round(Math.sqrt(n)), ids = catIds(U.cat).concat(U.edit ? ['__add'] : []);
+      const n = p.grid, side = Math.round(Math.sqrt(n)), ids = catIds(U.cat).concat(U.edit && U.cat !== 'start' ? ['__add'] : []);
       const pages = Math.max(1, Math.ceil(ids.length / n));
       const pg = Math.min(U.page[U.cat] || 0, pages - 1);
       U.page[U.cat] = pg;
@@ -446,7 +447,8 @@ function flyTo(f) {
   if (toks.length) dest.style.visibility = 'hidden';
   const k = Math.max(0.2, Math.min(d.width, d.height) / s);
   const a = n.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${d.left - x + (d.width - s * k) / 2}px, ${d.top - y + (d.height - s * k) / 2}px) scale(${k})`, opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.7,.3,1)' });
-  a.onfinish = () => { n.remove(); dest.style.visibility = ''; };
+  const done = () => { n.remove(); dest.style.visibility = ''; };
+  a.onfinish = done; setTimeout(done, 520);
 }
 
 /* Recherche d'un mot : l'ajoute à la phrase et montre où il se trouve */
@@ -722,15 +724,23 @@ function parseQuestion(text) {
     else if (/ need /.test(q)) ctx = 'need';
     else if (/ (did you|were you) /.test(q)) ctx = 'did';
   }
-  const ids = [];
+  let ids = [];
   WORDS.concat(P().custom).forEach((w) => {
     if (['social', 'q'].includes(w.k) || P().hidden[w.id]) return;
     const d = GRAMMAR.data(w, LANG()) || {};
     const forms = [label(w), d.w, d.m, d.av, d.inf, d.v].filter(Boolean).map((x) => normS(x)).filter((x) => x.length > 1);
     if (forms.some((f) => q.includes(' ' + f + ' ') || q.includes(' ' + f + 's ')) && !ids.includes(w.id)) ids.push(w.id);
   });
-  if (ctx === 'pain' && !ids.length) return { set: 'pain' };
+  const raw = ' ' + String(text).toLowerCase().replace(/[^a-zà-ÿ'’ ]+/g, ' ') + ' ';
+  const hasOr = / (ou|or) /.test(raw), hasWhere = / (où|where) /.test(raw), choice = hasOr || ids.length > 1;
+  if (ctx === 'pain' && !ids.length) return hasWhere ? { set: 'pain' } : { set: 'yesno' };
   if (ctx === 'feel' && !ids.length) return { set: 'feel' };
+  if (!ids.length && / (quoi|what) /.test(raw)) return { set: 'words', ids: frequentWants(), ctx: 'want' };
+  if (ids.length === 1 && !choice) return { set: 'yesno' };
+  /* ordre de la question ; sans le verbe quand on choisit entre des choses (« aller au parc ou à la piscine ») */
+  const pos = (id) => { const w = word(id), d = GRAMMAR.data(w, LANG()) || {}; const f = [label(w), d.w, d.m, d.av, d.inf, d.v].filter(Boolean).map((x) => q.indexOf(' ' + normS(x))).filter((x) => x >= 0); return f.length ? Math.min(...f) : 1e4; };
+  ids.sort((x, y) => pos(x) - pos(y));
+  if (ids.some((i) => word(i).k !== 'verb') && ids.some((i) => word(i).k === 'verb')) ids = ids.filter((i) => word(i).k !== 'verb');
   if (ids.length) return { set: 'words', ids: ids.slice(0, 6), ctx: ids.every((i) => word(i).k === 'feel') ? 'am' : ctx === 'pain' || ctx === 'feel' ? 'want' : ctx };
   return { set: 'yesno' };
 }
@@ -803,7 +813,7 @@ function viewAsk() {
     const body = A.set === 'pain' ? `<div class="tog-body">${BODYMAP('front', null, null)}</div>` : `<div class="tog-grid n${Math.min(ch.length, 9)}">${ch.map(askCell).join('')}</div>`;
     return `<div class="ask answer">
       <div class="ask-bar"><button class="btn ghost sm" data-act="askBack">${UI('left')}<span>${t('other_q')}</span></button></div>
-      <button class="ask-q" data-act="askSpeakQ"><span class="pic">${PICTO(A.set === 'pain' ? 'mal' : A.set === 'feel' ? 'content' : A.set === 'yesno' ? 'q_yesno' : 'q_choice')}</span><p class="grow">${esc(A.q || t('q_pick'))}</p>${UI('speak')}</button>
+      <button class="ask-q" data-act="askSpeakQ"><span class="pic">${PICTO(A.set === 'pain' ? 'mal' : A.set === 'feel' ? 'content' : A.set === 'yesno' ? 'q_yesno' : 'q_choice')}</span><p class="grow">${esc(A.q || t({ yesno: 'q_yesno', feel: 'q_feel', pain: 'q_pain' }[A.set] || 'q_pick'))}</p>${UI('speak')}</button>
       ${body}</div>`;
   }
   if (A.step === 'result') {
@@ -1005,6 +1015,13 @@ function daySheet(itemId) {
       <button class="btn danger" data-act="dDel" data-id="${it.id}">${UI('trash')}<span>${t('delete')}</span></button>`;
   };
 }
+function starterSheet(id) {
+  return () => {
+    const s = STARTERS.find((x) => x.id === id);
+    return sheetHead(picFor('st:' + id, 'st_' + id), s[UIL()]) + `<p class="muted">${t('starter_locked')}</p>
+      <button class="btn" data-act="icOpen" data-k="st:${id}">${UI('grid')}<span>${t('change_picto')}</span></button>${mediaButtons('st:' + id)}`;
+  };
+}
 function quickSheet(id) {
   return () => {
     const q = quickList().find((x) => x.id === id);
@@ -1162,7 +1179,7 @@ const ACT = {
   folder: (el) => { const id = el.dataset.id; if (U.edit && el.closest('.grid.home')) return openSheet(folderSheet(id)); U.cat = id; U.spot = null; if (id !== 'home') U.page[id] = U.page[id] || 0; buzz(); refreshTalk(); },
   page: (el) => { U.page[U.cat] = (U.page[U.cat] || 0) + +el.dataset.d; refreshTalk(); },
   word: (el) => { if (U.edit) return openSheet(wordSheet(el.dataset.id)); const f = flyFrom(el); tapWord(el.dataset.id); flyTo(f); },
-  starter: (el) => { const f = flyFrom(el); tapStarter(el.dataset.id); flyTo(f); },
+  starter: (el) => { if (U.edit) return openSheet(starterSheet(el.dataset.id)); const f = flyFrom(el); tapStarter(el.dataset.id); flyTo(f); },
   core: (el) => (U.edit ? openSheet(coreSheet(el.dataset.id)) : tapCore(el.dataset.id)),
   speak: () => { if (U.flash) return say(U.flash); speakNow(); },
   back: () => { U.flash = ''; U.done = false; U.toks.pop(); refreshTalk(); },
