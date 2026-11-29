@@ -1,5 +1,5 @@
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '2.0.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -31,10 +31,11 @@ function fillProfile(p) {
     speakWords: true, tabs: ['talk', 'body', 'feel', 'day', 'ask'], voice: '', rate: 1, pitch: 1, hidden: {}, custom: [], media: {}, favs: [], color: COLORS[0],
     day: DEFAULT_DAY.map(([a, t]) => ({ id: uid('d'), a, t })), dayDone: { d: '', ids: [] },
     emos: EMOTIONS.slice(), emoCustom: [], needs: NEEDS_DEFAULT.slice(), needCustom: [],
-    holdMs: 0, repeatMs: 0, autoHome: true, painScale: 3, search: true, colorMode: 'edge', icons: {}, askSaved: [], askHidden: {}
+    holdMs: 0, repeatMs: 0, autoHome: true, painScale: 3, search: true, colorMode: 'full', icons: {}, askSaved: [], askHidden: {}
   };
   Object.keys(d).forEach((k) => { if (p[k] === undefined) p[k] = d[k]; });
   p.tabs = p.tabs.map((x) => (x === 'together' ? 'ask' : x));
+  if (p.cmV !== 2) { p.colorMode = 'full'; p.cmV = 2; }
   p.day.forEach((it) => { if (!it.id) it.id = uid('d'); });
   if (!p.dayDone.ids) p.dayDone = { d: '', ids: [] };
   return p;
@@ -263,10 +264,12 @@ function viewBar() {
     if (x.t === 'more') return `<span class="tok c-green">${PICTO('encore')}</span>`;
     return `<span class="tok c-${colOf(x.w)}">${pic(x.w)}</span>`;
   }).join('');
-  return `<div class="bar${U.done ? ' done' : ''}">
+  return `<div class="bar${U.done ? ' done' : ''}${txt ? '' : ' empty'}">
     <button class="say" data-act="speak" aria-label="${t('speak')}"><span class="toks">${toks}</span><span class="sent" id="sent">${txt ? sentHTML(txt) : `<em>${t('bar_empty')}</em>`}</span></button>
-    <div class="bar-tools"><button class="tool" data-act="back" aria-label="${t('erase_last')}">${UI('back')}</button><button class="tool" data-act="clear" aria-label="${t('erase_all')}">${UI('clear')}</button></div>
-    <button class="speak" data-act="speak">${UI('speak')}<span>${t('speak')}</span></button></div>`;
+    <div class="bar-side">
+      <button class="speak" data-act="speak" aria-label="${t('speak')}">${UI('speak')}</button>
+      <div class="bar-tools"><button class="tool" data-act="back" aria-label="${t('erase_last')}">${UI('back')}</button><button class="tool" data-act="clear" aria-label="${t('erase_all')}">${UI('clear')}</button></div>
+    </div></div>`;
 }
 function cellHTML(id) {
   const p = P();
@@ -292,11 +295,11 @@ function viewTalk() {
   let head, body;
   if (U.cat === 'home') {
     const cats = homeCats(), side = cats.length <= 4 ? 2 : 3, rows = Math.ceil(cats.length / side);
-    head = `<div class="board-head"><span class="crumb on">${UI('home')}<span>${t('home')}</span></span><span class="grow"></span>${p.search ? `<button class="chip" data-act="search">${UI('search')}<span>${t('search')}</span></button>` : ''}</div>`;
+    head = `<div class="board-head">${p.search ? `<button class="search-pill" data-act="search">${UI('search')}<span>${t('search_ph')}</span></button>` : `<h2 class="board-title">${t('home')}</h2>`}</div>`;
     body = `<div class="grid home g${side}${cats.length > 9 ? ' many' : ''}" style="--n:${side};--rows:${rows}">${cats.map(folderHTML).join('')}</div>`;
   } else {
     const c = CATS.find((x) => x.id === U.cat) || CATS[0];
-    head = `<div class="board-head"><button class="crumb" data-act="folder" data-id="home">${UI('home')}<span>${t('home')}</span></button><span class="crumb-sep">${UI('next')}</span><span class="crumb on cur"><span class="crumb-ic">${PICTO(c.ic)}</span><span>${esc(c[UIL()])}</span></span><span class="grow"></span>${p.search ? `<button class="chip icon" data-act="search" aria-label="${t('search')}">${UI('search')}</button>` : ''}</div>`;
+    head = `<div class="board-head"><button class="round-btn" data-act="folder" data-id="home" aria-label="${t('home')}">${UI('left')}</button><h2 class="board-title"><span class="crumb-ic">${PICTO(c.ic)}</span><span>${esc(c[UIL()])}</span></h2>${p.search ? `<button class="round-btn" data-act="search" aria-label="${t('search')}">${UI('search')}</button>` : ''}</div>`;
     if (U.cat === 'saved') body = viewSaved();
     else {
       const n = p.grid, side = Math.round(Math.sqrt(n)), ids = catIds(U.cat).concat(U.edit ? ['__add'] : []);
@@ -378,6 +381,28 @@ function speakNow() {
   const bar = $('.bar'); if (bar) bar.classList.add('pulse');
 }
 function refreshTalk() { if (U.tab === 'talk') $('#main').innerHTML = viewTalk(); }
+
+/* Animation : l'image touchée rejoint la phrase (désactivée si l'appareil demande moins de mouvement) */
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function flyFrom(el) {
+  const pc = el.querySelector('.pic');
+  if (!pc || calm()) return null;
+  return { r: pc.getBoundingClientRect(), html: pc.innerHTML };
+}
+function flyTo(f) {
+  if (!f || U.tab !== 'talk') return;
+  const toks = $$('.toks .tok'), dest = toks.length ? toks[toks.length - 1] : $('.bar .sent');
+  if (!dest) return;
+  const d = dest.getBoundingClientRect(), s = Math.min(f.r.width, f.r.height), x = f.r.left + (f.r.width - s) / 2, y = f.r.top + (f.r.height - s) / 2;
+  const n = document.createElement('div');
+  n.className = 'fly'; n.innerHTML = f.html;
+  Object.assign(n.style, { left: x + 'px', top: y + 'px', width: s + 'px', height: s + 'px' });
+  document.body.appendChild(n);
+  if (toks.length) dest.style.visibility = 'hidden';
+  const k = Math.max(0.2, Math.min(d.width, d.height) / s);
+  const a = n.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${d.left - x + (d.width - s * k) / 2}px, ${d.top - y + (d.height - s * k) / 2}px) scale(${k})`, opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.7,.3,1)' });
+  a.onfinish = () => { n.remove(); dest.style.visibility = ''; };
+}
 
 /* Recherche d'un mot : l'ajoute à la phrase et montre où il se trouve */
 function searchSheet() {
@@ -939,8 +964,8 @@ const ACT = {
   tab: (el) => { if (U.edit) { U.edit = false; U.editDay = null; toast(t('edit_saved')); } U.tab = el.dataset.tab; U.flash = ''; if (U.tab === 'ask' && U.ask.step === 'result') U.ask.step = 'menu'; render(); $('#main').scrollTop = 0; },
   folder: (el) => { const id = el.dataset.id; U.cat = id; U.spot = null; if (id !== 'home') U.page[id] = U.page[id] || 0; buzz(); refreshTalk(); },
   page: (el) => { U.page[U.cat] = (U.page[U.cat] || 0) + +el.dataset.d; refreshTalk(); },
-  word: (el) => (U.edit ? openSheet(wordSheet(el.dataset.id)) : tapWord(el.dataset.id)),
-  starter: (el) => tapStarter(el.dataset.id),
+  word: (el) => { if (U.edit) return openSheet(wordSheet(el.dataset.id)); const f = flyFrom(el); tapWord(el.dataset.id); flyTo(f); },
+  starter: (el) => { const f = flyFrom(el); tapStarter(el.dataset.id); flyTo(f); },
   core: (el) => (U.edit ? openSheet(wordSheet('core:' + el.dataset.id)) : tapCore(el.dataset.id)),
   speak: () => { if (U.flash) return say(U.flash); speakNow(); },
   back: () => { U.flash = ''; U.done = false; U.toks.pop(); refreshTalk(); },

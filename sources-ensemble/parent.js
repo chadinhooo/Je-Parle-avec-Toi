@@ -40,19 +40,24 @@ function pinRefresh() { $('.l-pin').innerHTML = pinPad(t('parents'), Date.now() 
 /* ---------- Espace parents ---------- */
 const PSEC = [['kids', 'user'], ['words', 'grid'], ['day', 'day'], ['voice', 'speak'], ['report', 'chart'], ['security', 'shield'], ['lang', 'globe'], ['backup', 'save'], ['about', 'info']];
 function openParent() {
+  U.psec = null;
   openLayer('parent', parentHTML());
 }
+const PSEC_GROUPS = [['kids', 'words', 'day'], ['voice', 'lang'], ['report', 'security', 'backup', 'about']];
+const wide = () => matchMedia('(min-width: 900px) and (orientation: landscape)').matches;
 function parentHTML() {
-  return `<div class="parent">
-    <header class="p-head"><h2>${t('parents')}</h2><button class="btn primary" data-act="closeLayer">${UI('home')}<span>${t('back_child')}</span></button></header>
-    <nav class="p-nav">${PSEC.map(([k, ic]) => `<button class="p-tab${U.psec === k ? ' on' : ''}" data-act="psec" data-k="${k}">${UI(ic)}<span>${t('ps_' + k)}</span></button>`).join('')}</nav>
-    <section class="p-body">${(PVIEW[U.psec] || PVIEW.kids)()}</section></div>`;
+  const sec = U.psec || (wide() ? 'kids' : null), ic = Object.fromEntries(PSEC);
+  const nav = `<nav class="p-list">${PSEC_GROUPS.map((gr) => `<div class="p-group">${gr.map((k) => `<button class="p-row${sec === k ? ' on' : ''}" data-act="psec" data-k="${k}"><span class="p-ic">${UI(ic[k])}</span><span class="grow">${t('ps_' + k)}</span>${UI('next')}</button>`).join('')}</div>`).join('')}</nav>`;
+  const head = sec && !wide()
+    ? `<header class="p-head"><button class="btn ghost sm" data-act="psec" data-k="">${UI('left')}<span>${t('parents')}</span></button><button class="btn primary sm" data-act="closeLayer">${UI('home')}<span>${t('back_child')}</span></button></header><h2 class="p-title">${t('ps_' + sec)}</h2>`
+    : `<header class="p-head"><h2 class="p-big">${t('parents')}</h2><button class="btn primary sm" data-act="closeLayer">${UI('home')}<span>${t('back_child')}</span></button></header>`;
+  return `<div class="parent${sec ? ' in-sec' : ''}">${head}${!sec || wide() ? nav : ''}${sec ? `<section class="p-body">${(PVIEW[sec] || PVIEW.kids)()}</section>` : ''}</div>`;
 }
 function renderParent() {
   if (U.layer !== 'parent') return;
-  const b = $('.p-body'), y = b ? b.scrollTop : 0, nav = $('.p-nav'), x = nav ? nav.scrollLeft : 0;
+  const b = $('.p-body'), y = b ? b.scrollTop : 0;
   $('.l-parent').innerHTML = parentHTML();
-  $('.p-body').scrollTop = y; $('.p-nav').scrollLeft = x;
+  const b2 = $('.p-body'); if (b2) b2.scrollTop = y;
 }
 const seg = (name, val, opts) => `<div class="seg">${opts.map(([v, l]) => `<label class="${String(val) === String(v) ? 'on' : ''}"><input type="radio" name="${name}" value="${v}" ${String(val) === String(v) ? 'checked' : ''}>${l}</label>`).join('')}</div>`;
 const sw = (name, on, l) => `<label class="switch"><input type="checkbox" name="${name}" ${on ? 'checked' : ''}><span class="sw"></span><span>${l}</span></label>`;
@@ -146,7 +151,7 @@ const PVIEW = {
     const p = P();
     return `<div class="card form"><div class="field"><span>${t('lang_of', { n: esc(p.name) })}</span>${seg('plang', p.lang, [['fr', 'Français'], ['en-US', 'English (US)'], ['en-GB', 'English (UK)']])}<small>${t('lang_help')}</small></div>
       <div class="field"><span>${t('theme')}</span>${seg('theme', S.theme || 'auto', [['auto', t('th_auto')], ['light', t('th_light')], ['dark', t('th_dark')]])}</div>
-      <div class="field"><span>${t('color_mode')}</span>${seg('colorMode', p.colorMode || 'edge', [['full', t('cm_full')], ['edge', t('cm_edge')], ['neutral', t('cm_neutral')]])}<small>${t('color_mode_help')}</small>
+      <div class="field"><span>${t('color_mode')}</span>${seg('colorMode', p.colorMode || 'full', [['full', t('cm_full')], ['edge', t('cm_edge')], ['neutral', t('cm_neutral')]])}<small>${t('color_mode_help')}</small>
         <div class="cm-demo">${['full', 'edge', 'neutral'].map((m) => `<div class="cm-sample" data-cm="${m}"><span class="cell c-orange"><span class="pic">${PICTO('pomme')}</span><span class="lbl">${esc(label(word('pomme')))}</span></span><span class="cell c-green"><span class="pic">${PICTO('jouer')}</span><span class="lbl">${esc(label(word('jouer')))}</span></span><small>${t('cm_' + m)}</small></div>`).join('')}</div></div></div>`;
   },
   backup() {
@@ -295,7 +300,7 @@ window.PACT = {
     }
     pinRefresh();
   },
-  psec: (el) => { U.psec = el.dataset.k; U.editProfile = null; U.editWord = null; U.dayPick = false; renderParent(); $('.p-body').scrollTop = 0; },
+  psec: (el) => { U.psec = el.dataset.k || null; U.editProfile = null; U.editWord = null; renderParent(); const b = $('.p-body'); if (b) b.scrollTop = 0; },
   pedit: (el) => { U.editProfile = el.dataset.id; renderParent(); },
   pcancel: () => { U.editProfile = null; renderParent(); },
   puse: (el) => { S.cur = el.dataset.id; U.toks = []; U.cat = 'start'; save(); renderParent(); toast(t('now_using', { n: P().name })); },

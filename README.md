@@ -14,7 +14,7 @@ Application de communication par pictogrammes (CAA) pour enfants et adultes non 
 | Archive v9 | https://chadinhooo.github.io/Je-Parle-avec-Toi/versions/v9/ | Écran sans défilement, pages à l'étape 3, en-tête compact, réglages en onglets, « Montrer à l'enfant » côté parent. |
 | Archive v9.1 | https://chadinhooo.github.io/Je-Parle-avec-Toi/versions/v9.1/ | Rubriques des réglages en menus déroulants, texte lisible en mode sombre. |
 | Archive v9.2 | https://chadinhooo.github.io/Je-Parle-avec-Toi/versions/v9.2/ | Écriture intelligente : mot suivant et phrases proposées, qui apprennent des phrases de l'enfant. |
-| Ensemble (nouvelle appli) | https://chadinhooo.github.io/Je-Parle-avec-Toi/ensemble/ | Appli repensée de zéro (v1.2) : 3 niveaux de vocabulaire, dossier Jouer, « Je vois », choix du pictogramme, couleurs pleines/contour/neutres, photo de profil, questions personnalisables, accueil en dossiers, recherche de mot, modification sur place, corps (gauche/droite, 0 à 10, symptômes), émotions et besoins personnalisables, journée par jour de semaine, Questions, accès moteur, pictogrammes maison. |
+| Ensemble (nouvelle appli) | https://chadinhooo.github.io/Je-Parle-avec-Toi/ensemble/ | Appli repensée de zéro (v2.0, nouvelle apparence) : 3 niveaux de vocabulaire, dossier Jouer, « Je vois », choix du pictogramme, couleurs pleines/contour/neutres, photo de profil, questions personnalisables, accueil en dossiers, recherche de mot, modification sur place, corps (gauche/droite, 0 à 10, symptômes), émotions et besoins personnalisables, journée par jour de semaine, Questions, accès moteur, pictogrammes maison. |
 
 ## Organisation des dossiers
 
