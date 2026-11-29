@@ -1,82 +1,46 @@
 /* ---------- Ensemble : application ---------- */
-'use strict';
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const REDUCED = matchMedia('(prefers-reduced-motion: reduce)');
-
-/* ---------- Icônes d'interface (trait, grille 24) ---------- */
-const UIC = {
-  talk: '<path d="M4 5h16v11H10l-5 4v-4H4z"/>',
-  body: '<circle cx="12" cy="4.5" r="2.5"/><path d="M5 9l7 2 7-2M12 11v5M8.5 21l3.5-5 3.5 5"/>',
-  feel: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5q3.5 3 7 0"/><path d="M9 9.5v.5M15 9.5v.5" stroke-width="2.6"/>',
-  day: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h3"/>',
-  together: '<circle cx="8" cy="7" r="3"/><circle cx="16.5" cy="8.5" r="2.5"/><path d="M2.5 20v-1.5A5.5 5.5 0 0 1 13.5 18.5V20M14 14.5a4.5 4.5 0 0 1 7.5 3.5v2"/>',
-  write: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
-  speak: '<path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
-  back: '<path d="M21 6H9l-6 6 6 6h12z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/>',
-  clear: '<path d="M6 6l12 12M18 6L6 18"/>',
-  prev: '<path d="M15 5l-7 7 7 7"/>',
-  next: '<path d="M9 5l7 7-7 7"/>',
-  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
-  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
-  plus: '<path d="M12 5v14M5 12h14"/>',
-  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
-  cam: '<path d="M3.5 8h4l1.5-2.5h6L16.5 8h4v11h-17z"/><circle cx="12" cy="13" r="3.5"/>',
-  rec: '<circle cx="12" cy="12" r="6" fill="currentColor"/>',
-  stopsq: '<rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor"/>',
-  play: '<path d="M8 5v14l11-7z"/>',
-  trash: '<path d="M4 7h16M10 7V4.5h4V7M6.5 7l1 13h9l1-13"/>',
-  up: '<path d="M6 14l6-6 6 6"/>',
-  down: '<path d="M6 10l6 6 6-6"/>',
-  print: '<path d="M7 9V3.5h10V9M7 17H4.5V9h15v8H17M7 14h10v6.5H7z"/>',
-  save: '<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/>',
-  load: '<path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 19.5h14"/>',
-  flip: '<path d="M4 9a8 8 0 0 1 14-3.5L20 8M20 3.5V8h-4.5M20 15a8 8 0 0 1-14 3.5L4 16M4 20.5V16h4.5"/>',
-  timer: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 2.5h5"/>',
-  star: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/>',
-  starf: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="currentColor"/>',
-  user: '<circle cx="12" cy="8" r="4"/><path d="M4 20.5a8 8 0 0 1 16 0"/>',
-  grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
-  chart: '<path d="M4 20h16M7 16.5V11M12 16.5V6M17 16.5v-4"/>',
-  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-3 3.5-3 13.5 0 17M12 3.5c3 3.5 3 13.5 0 17"/>',
-  info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.5v.5" stroke-width="2.6"/>',
-  shield: '<path d="M12 3.5l7 3v5.5c0 4.5-3 7.5-7 8.5-4-1-7-4-7-8.5V6.5z"/>',
-  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
-  eyeoff: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><path d="M4 4l16 16"/>',
-  home: '<path d="M4 11l8-6.5 8 6.5V20H4z"/><path d="M10 20v-5h4v5"/>',
-  wave: '<path d="M7 11V6.5a1.5 1.5 0 0 1 3 0V11M10 10V5a1.5 1.5 0 0 1 3 0v5M13 10V6a1.5 1.5 0 0 1 3 0v6c0 4-2.5 8-6.5 8S5 17 4 14.5L3 12a1.5 1.5 0 0 1 2.6-1.4L7 12.5"/>'
-};
-const LOGO = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 8h22a10 10 0 0 1 10 10v8a10 10 0 0 1-10 10H22l-9 7v-7.6A10 10 0 0 1 4 26v-8A10 10 0 0 1 14 8z" fill="#16181D"/><path d="M30 24h20a10 10 0 0 1 10 10v8a10 10 0 0 1-10 10v8l-9-8H30a10 10 0 0 1-10-10v-8a10 10 0 0 1 10-10z" fill="#F7CE46" stroke="#16181D" stroke-width="3" stroke-linejoin="round"/><path d="M31 38q9 7 18 0" fill="none" stroke="#16181D" stroke-width="3.4" stroke-linecap="round"/></svg>';
-const UI = (n, cls = '') => `<svg class="ui ${cls}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${UIC[n] || ''}</svg>`;
 
 /* ---------- État ---------- */
 let S = null;
 const U = {
-  tab: 'talk', cat: 'start', page: {}, toks: [], done: false, flash: '', last: '',
-  side: 'front', pain: { z: null, l: 2, k: null }, painLog: 0,
-  feelSeg: 'feel', emo: null, emoLvl: 2, feelLog: 0,
-  tog: { set: 'yesno', ids: [], ctx: 'want', heard: '', flip: true, picking: false, pick: [], pcat: 'food' },
-  layer: null, psec: 'kids', pcat: 'food', editProfile: null, editWord: null, rec: null, onb: { step: 0 }
+  tab: 'talk', cat: 'home', page: {}, toks: [], done: false, flash: '', last: '',
+  side: 'front', bodySeg: 'pain', pain: { z: null, lr: null, l: 2, k: null, s: null },
+  feelSeg: 'feel', emo: null, emoLvl: 2,
+  ask: { step: 'menu', set: 'yesno', ids: [], ctx: 'want', q: '', pick: [], pcat: 'food', find: '', flip: false, answer: null },
+  edit: false, unlockUntil: 0, editDay: null,
+  layer: null, psec: 'kids', pcat: 'food', editProfile: null, editWord: null, onb: { step: 0 }
 };
 const LEVEL = { 1: { grid: 4, auto: true }, 2: { grid: 9, auto: false }, 3: { grid: 16, auto: false } };
-const TABS = ['talk', 'body', 'feel', 'day', 'together', 'write'];
-const TAB_IC = { talk: 'talk', body: 'body', feel: 'feel', day: 'day', together: 'together', write: 'write' };
+const TABS = ['talk', 'body', 'feel', 'day', 'ask', 'write'];
+const TAB_IC = { talk: 'talk', body: 'body', feel: 'feel', day: 'day', ask: 'ask', write: 'write' };
 const COLORS = ['#3D7FE0', '#E5484D', '#2F8A4E', '#9A6AD6', '#E07B1A', '#D9437A'];
+const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 
 function newProfile(o) {
   const lvl = (o && o.lvl) || 2;
-  return Object.assign({
-    id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: '', g: 'f', who: 'child', lang: 'fr', lvl,
-    grid: LEVEL[lvl].grid, auto: LEVEL[lvl].auto, speakWords: true, tabs: ['talk', 'body', 'feel', 'day', 'together'],
-    voice: '', rate: 1, pitch: 1, hidden: {}, custom: [], media: {}, favs: [], color: COLORS[0],
-    day: DEFAULT_DAY.map(([a, t]) => ({ a, t })), dayDone: { d: '', i: [] }
-  }, o || {});
+  return fillProfile(Object.assign({ id: uid('p'), name: '', g: 'f', who: 'child', lang: 'fr', lvl, grid: LEVEL[lvl].grid, auto: LEVEL[lvl].auto }, o || {}));
+}
+/* Complète un profil (nouveau ou venant d'une ancienne version) */
+function fillProfile(p) {
+  const d = {
+    speakWords: true, tabs: ['talk', 'body', 'feel', 'day', 'ask'], voice: '', rate: 1, pitch: 1, hidden: {}, custom: [], media: {}, favs: [], color: COLORS[0],
+    day: DEFAULT_DAY.map(([a, t]) => ({ id: uid('d'), a, t })), dayDone: { d: '', ids: [] },
+    emos: EMOTIONS.slice(), emoCustom: [], needs: NEEDS_DEFAULT.slice(), needCustom: [],
+    holdMs: 0, repeatMs: 0, autoHome: true, painScale: 3, search: true
+  };
+  Object.keys(d).forEach((k) => { if (p[k] === undefined) p[k] = d[k]; });
+  p.tabs = p.tabs.map((x) => (x === 'together' ? 'ask' : x));
+  p.day.forEach((it) => { if (!it.id) it.id = uid('d'); });
+  if (!p.dayDone.ids) p.dayDone = { d: '', ids: [] };
+  return p;
 }
 function load() {
-  try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && s.profiles && s.profiles.length) return s; } catch (e) { /* mémoire illisible : on repart de zéro */ }
+  try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && s.profiles && s.profiles.length) { s.profiles.forEach(fillProfile); return s; } } catch (e) { /* mémoire illisible : on repart de zéro */ }
   return null;
 }
 let saveT;
@@ -88,6 +52,13 @@ function t(k, v) {
   let s = (I18N[UIL()] && I18N[UIL()][k]) || I18N.fr[k] || k;
   if (v) Object.keys(v).forEach((x) => { s = s.split('{' + x + '}').join(v[x]); });
   return s;
+}
+/* Texte d'une liste {fr, en, gb, ff} selon la langue et le genre */
+function tx(o) {
+  if (!o) return '';
+  if (LANG() === 'en-GB' && o.gb) return o.gb;
+  if (LANG() === 'fr' && P().g === 'f' && o.ff) return o.ff;
+  return o[UIL()] || o.fr;
 }
 function lastLog(k) {
   const pid = P().id;
@@ -107,25 +78,29 @@ const AIDE = { id: 'aide', k: 'thing', ic: 'aide', fr: CORE[3].fr.noun, en: CORE
 function word(id) { return WMAP[id] || (id === 'aide' ? AIDE : P().custom.find((c) => c.id === id)); }
 function data(w) { return GRAMMAR.data(w, LANG()) || {}; }
 function label(w) {
-  if (w.custom) return (w[LANG() === 'fr' ? 'fr' : 'en'] || {}).w || w.fr && w.fr.w || '';
+  if (w.custom) return (w[LANG() === 'fr' ? 'fr' : 'en'] || {}).w || (w.fr && w.fr.w) || '';
   if (w.k === 'feel' && LANG() === 'fr') return GRAMMAR.agree(w, P().g);
   return GRAMMAR.labelOf(w, LANG());
 }
 const KCOL = { person: 'yellow', verb: 'green', feel: 'blue', social: 'pink', q: 'purple' };
 const colOf = (w) => KCOL[w.k] || 'orange';
+const FOLDER_COL = { start: 'green', food: 'orange', do: 'green', things: 'orange', people: 'yellow', places: 'orange', feel: 'blue', talk: 'pink', saved: 'neutral' };
 function catIds(cat) {
   const p = P();
-  if (cat === 'start') return STARTERS.map((s) => 'st:' + s.id);
+  if (cat === 'start') return STARTERS.filter((s) => s.lvl <= p.lvl).map((s) => 'st:' + s.id);
   if (cat === 'mine') return p.custom.map((c) => c.id);
   return WORDS.filter((w) => w.cat === cat).map((w) => w.id).concat(p.custom.filter((c) => c.cat === cat).map((c) => c.id));
 }
+const homeCats = () => CATS.filter((c) => c.lvl <= P().lvl);
 function media(id) { return (P().media || {})[id] || {}; }
 const URLS = {};
-function pic(w, ic) {
-  const m = media(w ? w.id : '');
+function picFor(id, ic) {
+  const m = media(id);
   if (m.photo && URLS[m.photo]) return `<img src="${URLS[m.photo]}" alt="">`;
-  return PICTO(ic || (w && w.ic) || 'etoile');
+  return PICTO(ic || 'etoile');
 }
+const pic = (w, ic) => picFor(w ? w.id : '', ic || (w && w.ic));
+const longW = (s, n = 8) => String(s).length > 13 || String(s).split(/\s+/).some((x) => x.length > n);
 
 /* ---------- Médias (photos, voix) : IndexedDB ---------- */
 const IDB = (() => {
@@ -135,11 +110,11 @@ const IDB = (() => {
     r.onupgradeneeded = () => r.result.createObjectStore('m');
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
   }));
-  const tx = (mode, fn) => open().then((db) => new Promise((res, rej) => {
+  const tx2 = (mode, fn) => open().then((db) => new Promise((res, rej) => {
     const x = db.transaction('m', mode), q = fn(x.objectStore('m'));
     x.oncomplete = () => res(q && q.result); x.onerror = () => rej(x.error);
   }));
-  return { get: (k) => tx('readonly', (s) => s.get(k)), put: (k, v) => tx('readwrite', (s) => s.put(v, k)), del: (k) => tx('readwrite', (s) => s.delete(k)) };
+  return { get: (k) => tx2('readonly', (s) => s.get(k)), put: (k, v) => tx2('readwrite', (s) => s.put(v, k)), del: (k) => tx2('readwrite', (s) => s.delete(k)) };
 })();
 async function loadMedia() {
   const keys = [];
@@ -182,7 +157,6 @@ function sayOut(text, kind, extra) {
   U.last = text;
   say(text, extra);
   logIt(kind || 'say', { x: text });
-  const s = $('#togSaid'); if (s) s.textContent = text;
 }
 
 /* ---------- Petits outils ---------- */
@@ -198,8 +172,15 @@ function applyTheme() {
   if (th === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = th;
   document.documentElement.lang = UIL();
 }
+function chime() {
+  try {
+    const A = new (window.AudioContext || window.webkitAudioContext)();
+    [660, 880].forEach((f, i) => { const o = A.createOscillator(), g = A.createGain(); o.frequency.value = f; o.connect(g); g.connect(A.destination); g.gain.setValueAtTime(0.0001, A.currentTime + i * 0.25); g.gain.exponentialRampToValueAtTime(0.3, A.currentTime + i * 0.25 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, A.currentTime + i * 0.25 + 0.6); o.start(A.currentTime + i * 0.25); o.stop(A.currentTime + i * 0.25 + 0.7); });
+  } catch (e) { /* pas de son */ }
+}
 
-/* ---------- Coque : en-tête et onglets ---------- */
+/* ---------- Coque : en-tête, mode modification, onglets ---------- */
+const EDITABLE = ['talk', 'feel', 'day'];
 function renderShell() {
   const p = P();
   $('#who').innerHTML = `<span class="ava" style="background:${p.color}">${esc((p.name || '?').charAt(0).toUpperCase())}</span><span class="who-name">${esc(p.name)}</span><span class="hold-ring" aria-hidden="true"></span>`;
@@ -208,8 +189,15 @@ function renderShell() {
   if (!tabs.includes(U.tab)) U.tab = tabs[0] || 'talk';
   $('#tabs').innerHTML = tabs.map((x) => `<button class="tab${U.tab === x ? ' on' : ''}" data-act="tab" data-tab="${x}" aria-current="${U.tab === x ? 'page' : 'false'}"><span class="tab-ic">${UI(TAB_IC[x])}</span><span class="tab-l">${t('tab_' + x)}</span></button>`).join('');
   $('#tabs').hidden = tabs.length < 2;
+  document.body.classList.toggle('editing', U.edit);
+  if (U.edit) {
+    $('#topTitle').innerHTML = `<span class="edit-pill">${UI('pen')}<span>${t('edit_mode')}</span></span>`;
+    $('#topExtra').innerHTML = `<button class="btn primary sm" data-act="editDone">${UI('check')}<span>${t('done')}</span></button>`;
+    return;
+  }
   $('#topTitle').textContent = U.tab === 'talk' ? '' : t('tab_' + U.tab);
-  $('#topExtra').innerHTML = U.tab === 'day' ? `<button class="chip" data-act="timer">${UI('timer')}<span>${t('timer')}</span></button>` : '';
+  $('#topExtra').innerHTML = (U.tab === 'day' ? `<button class="chip" data-act="timer">${UI('timer')}<span>${t('timer')}</span></button>` : '') +
+    (EDITABLE.includes(U.tab) ? `<button class="pen" data-hold="edit" aria-label="${t('edit_hint')}" title="${t('edit_hint')}">${UI('pen')}<span class="hold-ring" aria-hidden="true"></span></button>` : '');
 }
 function render() {
   if (!S) return;
@@ -217,11 +205,16 @@ function render() {
   renderShell();
   const m = $('#main');
   m.className = 'main scr-' + U.tab;
-  m.innerHTML = ({ talk: viewTalk, body: viewBody, feel: viewFeel, day: viewDay, together: viewTogether, write: viewWrite }[U.tab] || viewTalk)();
+  m.innerHTML = ({ talk: viewTalk, body: viewBody, feel: viewFeel, day: viewDay, ask: viewAsk, write: viewWrite }[U.tab] || viewTalk)();
   if (U.tab === 'write') initWrite();
 }
+function startEdit() {
+  if (Date.now() < U.unlockUntil) { U.edit = true; render(); toast(t('edit_tip')); return; }
+  U.pinThen = () => { closeLayer(); U.edit = true; render(); toast(t('edit_tip')); };
+  askPin();
+}
 
-/* ---------- Parler ---------- */
+/* ---------- Parler : accueil en dossiers, phrase, mots essentiels ---------- */
 function curStarter() {
   let st = null;
   U.toks.forEach((x) => { if (x.t === 'st') st = x.id; });
@@ -238,16 +231,20 @@ function compat(st, w) {
     case 'am': return k === 'feel' || k === 'place' || k === 'person';
     case 'itis': return k === 'feel' || noun || k === 'person';
     case 'where': return noun || k === 'place' || k === 'person';
+    case 'did': case 'go': return true;
     default: return k !== 'feel';
   }
+}
+function folderLit(cat) {
+  const st = curStarter();
+  if (!st || U.done || cat === 'start' || cat === 'saved') return true;
+  return catIds(cat).some((id) => compat(st, word(id)));
 }
 function sentHTML(text) {
   let i = 0;
   return text.split(/(\s+)/).map((part) => { const s = i; i += part.length; return /\s/.test(part) || !part ? part : `<span data-i="${s}" data-e="${i}">${esc(part)}</span>`; }).join('');
 }
-function karaoke(ci) {
-  $$('#sent span').forEach((el) => el.classList.toggle('on', +el.dataset.i <= ci && ci < +el.dataset.e));
-}
+function karaoke(ci) { $$('#sent span').forEach((el) => el.classList.toggle('on', +el.dataset.i <= ci && ci < +el.dataset.e)); }
 function viewBar() {
   const txt = U.flash || sentence();
   const toks = U.flash ? '' : U.toks.map((x) => {
@@ -256,56 +253,60 @@ function viewBar() {
     return `<span class="tok c-${colOf(x.w)}">${pic(x.w)}</span>`;
   }).join('');
   return `<div class="bar${U.done ? ' done' : ''}">
-    <button class="say" data-act="speak" aria-label="${t('speak')}">
-      <span class="toks">${toks}</span>
-      <span class="sent" id="sent">${txt ? sentHTML(txt) : `<em>${t('bar_empty')}</em>`}</span>
-    </button>
-    <div class="bar-tools">
-      <button class="tool" data-act="back" aria-label="${t('erase_last')}">${UI('back')}</button>
-      <button class="tool" data-act="clear" aria-label="${t('erase_all')}">${UI('clear')}</button>
-    </div>
-    <button class="speak" data-act="speak">${UI('speak')}<span>${t('speak')}</span></button>
-  </div>`;
+    <button class="say" data-act="speak" aria-label="${t('speak')}"><span class="toks">${toks}</span><span class="sent" id="sent">${txt ? sentHTML(txt) : `<em>${t('bar_empty')}</em>`}</span></button>
+    <div class="bar-tools"><button class="tool" data-act="back" aria-label="${t('erase_last')}">${UI('back')}</button><button class="tool" data-act="clear" aria-label="${t('erase_all')}">${UI('clear')}</button></div>
+    <button class="speak" data-act="speak">${UI('speak')}<span>${t('speak')}</span></button></div>`;
 }
-const longW = (s, n = 8) => String(s).split(/\s+/).some((x) => x.length > n);
-function cell(id) {
+function cellHTML(id) {
   const p = P();
+  if (id === '__') return '<div class="cell empty"></div>';
+  if (id === '__add') return `<button class="cell add" data-act="addWord">${UI('plus')}<span class="lbl">${t('add_word')}</span></button>`;
   if (id.startsWith('st:')) {
     const s = STARTERS.find((x) => 'st:' + x.id === id);
-    if (s.lvl > p.lvl) return '<div class="cell empty"></div>';
     return `<button class="cell c-${s.col}${longW(s[UIL()]) ? ' long' : ''}" data-act="starter" data-id="${s.id}"><span class="pic">${PICTO('st_' + s.id)}</span><span class="lbl">${esc(s[UIL()])}</span></button>`;
   }
   const w = word(id);
-  if (!w || p.hidden[id]) return '<div class="cell empty"></div>';
-  const dim = !U.done && !compat(curStarter(), w);
-  const L = label(w);
-  return `<button class="cell c-${colOf(w)}${dim ? ' dim' : ''}${longW(L) ? ' long' : ''}" data-act="word" data-id="${esc(id)}"><span class="pic">${pic(w)}</span><span class="lbl">${esc(L)}</span></button>`;
+  if (!w) return '<div class="cell empty"></div>';
+  const L = label(w), hid = p.hidden[id];
+  if (hid && !U.edit) return '<div class="cell empty"></div>';
+  const dim = !U.done && !U.edit && !compat(curStarter(), w);
+  return `<button class="cell c-${colOf(w)}${dim ? ' dim' : ''}${hid ? ' ghost' : ''}${longW(L) ? ' long' : ''}${U.spot === id ? ' spot' : ''}" data-act="word" data-id="${esc(id)}"><span class="pic">${pic(w)}</span><span class="lbl">${esc(L)}</span>${hid ? `<span class="badge">${UI('eyeoff')}</span>` : ''}</button>`;
+}
+function folderHTML(c) {
+  const col = FOLDER_COL[c.id] || 'neutral', lit = folderLit(c.id);
+  return `<button class="cell folder c-${col}${lit ? '' : ' dim'}${longW(c[UIL()], 9) ? ' long' : ''}${U.spot === 'cat:' + c.id ? ' spot' : ''}" data-act="folder" data-id="${c.id}"><span class="pic">${PICTO(c.ic)}</span><span class="lbl">${esc(c[UIL()])}</span></button>`;
 }
 function viewTalk() {
-  const p = P(), n = p.grid, side = Math.round(Math.sqrt(n));
-  const cats = CATS.filter((c) => (c.id !== 'mine' || p.custom.length) && (c.id !== 'start' || true));
-  if (!cats.find((c) => c.id === U.cat)) U.cat = 'start';
-  let body;
-  if (U.cat === 'saved') body = viewSaved();
-  else {
-    const ids = catIds(U.cat), pages = Math.max(1, Math.ceil(ids.length / n));
-    let pg = Math.min(U.page[U.cat] || 0, pages - 1);
-    U.page[U.cat] = pg;
-    const slice = ids.slice(pg * n, pg * n + n);
-    while (slice.length < n) slice.push('__');
-    body = `<div class="grid g${side}" style="--n:${side}">${slice.map((id) => (id === '__' ? '<div class="cell empty"></div>' : cell(id))).join('')}</div>` +
-      (pages > 1 ? `<div class="pager"><button class="pg" data-act="page" data-d="-1" ${pg === 0 ? 'disabled' : ''} aria-label="${t('prev')}">${UI('prev')}</button><span class="dots">${Array.from({ length: pages }, (_, i) => `<i class="${i === pg ? 'on' : ''}"></i>`).join('')}</span><button class="pg" data-act="page" data-d="1" ${pg === pages - 1 ? 'disabled' : ''} aria-label="${t('next')}">${UI('next')}</button></div>` : '');
+  const p = P();
+  let head, body;
+  if (U.cat === 'home') {
+    const cats = homeCats(), side = cats.length <= 4 ? 2 : 3;
+    U.homeRows = side;
+    head = `<div class="board-head"><span class="crumb on">${UI('home')}<span>${t('home')}</span></span><span class="grow"></span>${p.search ? `<button class="chip" data-act="search">${UI('search')}<span>${t('search')}</span></button>` : ''}</div>`;
+    body = `<div class="grid home g${side}" style="--n:${side}">${cats.map(folderHTML).join('')}</div>`;
+  } else {
+    const c = CATS.find((x) => x.id === U.cat) || CATS[0];
+    head = `<div class="board-head"><button class="crumb" data-act="folder" data-id="home">${UI('home')}<span>${t('home')}</span></button><span class="crumb-sep">${UI('next')}</span><span class="crumb on cur"><span class="crumb-ic">${PICTO(c.ic)}</span><span>${esc(c[UIL()])}</span></span><span class="grow"></span>${p.search ? `<button class="chip icon" data-act="search" aria-label="${t('search')}">${UI('search')}</button>` : ''}</div>`;
+    if (U.cat === 'saved') body = viewSaved();
+    else {
+      const n = p.grid, side = Math.round(Math.sqrt(n)), ids = catIds(U.cat).concat(U.edit ? ['__add'] : []);
+      const pages = Math.max(1, Math.ceil(ids.length / n));
+      const pg = Math.min(U.page[U.cat] || 0, pages - 1);
+      U.page[U.cat] = pg;
+      const slice = ids.slice(pg * n, pg * n + n);
+      while (slice.length < n) slice.push('__');
+      body = `<div class="grid g${side}" style="--n:${side}">${slice.map(cellHTML).join('')}</div>` +
+        (pages > 1 ? `<div class="pager"><button class="pg" data-act="page" data-d="-1" ${pg === 0 ? 'disabled' : ''} aria-label="${t('prev')}">${UI('prev')}</button><span class="dots" aria-label="${t('page_of', { a: pg + 1, b: pages })}">${Array.from({ length: pages }, (_, i) => `<i class="${i === pg ? 'on' : ''}"></i>`).join('')}</span><button class="pg" data-act="page" data-d="1" ${pg === pages - 1 ? 'disabled' : ''} aria-label="${t('next')}">${UI('next')}</button></div>` : '');
+    }
   }
-  const core = CORE.map((c) => `<button class="cell core c-${c.col}${longW(c[UIL()].w, 7) ? ' long' : ''}" data-act="core" data-id="${c.id}"><span class="pic">${PICTO(c.id)}</span><span class="lbl">${esc(c[UIL()].w)}</span></button>`).join('');
-  return viewBar() +
-    `<div class="cats" role="tablist">${cats.map((c) => `<button class="cat${U.cat === c.id ? ' on' : ''}" role="tab" aria-selected="${U.cat === c.id}" data-act="cat" data-id="${c.id}"><span class="cat-ic">${PICTO(c.ic)}</span><span>${esc(c[UIL()])}</span></button>`).join('')}</div>
-    <div class="board"><div class="board-main">${body}</div><aside class="core-rail" aria-label="${t('core_words')}">${core}</aside></div>`;
+  const core = CORE.map((c) => `<button class="cell core c-${c.col}${longW(c[UIL()].w, 7) ? ' long' : ''}" data-act="core" data-id="${c.id}"><span class="pic">${picFor('core:' + c.id, c.id)}</span><span class="lbl">${esc(c[UIL()].w)}</span></button>`).join('');
+  return viewBar() + head + `<div class="board"><div class="board-main">${body}</div><aside class="core-rail" aria-label="${t('core_words')}">${core}</aside></div>`;
 }
 function recentSaid() {
   const pid = P().id, seen = new Set(), out = [];
   for (let i = S.log.length - 1; i >= 0 && out.length < 8; i--) {
     const l = S.log[i];
-    if (l.p !== pid || !l.x || seen.has(l.x)) continue;
+    if (l.p !== pid || !l.x || seen.has(l.x) || !['say', 'core', 'write'].includes(l.k)) continue;
     seen.add(l.x); out.push(l.x);
   }
   return out;
@@ -315,46 +316,42 @@ function viewSaved() {
   const row = (x, on) => `<div class="ph"><button class="ph-say" data-act="sayph" data-x="${esc(x)}">${esc(x)}</button><button class="ph-star" data-act="fav" data-x="${esc(x)}" aria-label="${t(on ? 'unfav' : 'fav')}">${UI(on ? 'starf' : 'star')}</button></div>`;
   return `<div class="phrases">${fav.length ? `<h3>${t('favs')}</h3>${fav.map((x) => row(x, 1)).join('')}` : ''}<h3>${t('recent')}</h3>${rec.length ? rec.map((x) => row(x, 0)).join('') : `<p class="muted">${t('recent_none')}</p>`}</div>`;
 }
-function wordSpeech(w) {
-  const d = data(w);
-  if (w.k === 'social' || w.k === 'q') return d.p;
-  return label(w);
-}
+function wordSpeech(w) { return w.k === 'social' || w.k === 'q' ? data(w).p : label(w); }
 function tapWord(id) {
   const w = word(id), p = P();
   if (!w) return;
   if (U.done) { U.toks = []; U.done = false; }
-  U.flash = '';
+  U.flash = ''; U.spot = null;
   U.toks.push({ t: 'w', w });
   buzz();
+  if (data(w).chime) chime();
   const st = curStarter(), only = U.toks.length === 1;
-  const fullAuto = p.auto && w.k !== 'person' && ((only && !st && ['food', 'drink', 'thing', 'place', 'verb', 'feel', 'social', 'q'].includes(w.k)) || (st && U.toks[U.toks.length - 2].t === 'st'));
+  const fullAuto = p.auto && w.k !== 'person' && ((only && !st) || (st && U.toks[U.toks.length - 2].t === 'st'));
   if (fullAuto) speakNow();
   else if (p.speakWords) say(wordSpeech(w), { audio: media(id).voice });
   refreshTalk();
 }
 function tapStarter(id) {
   if (U.done) { U.toks = []; U.done = false; }
-  U.flash = '';
+  U.flash = ''; U.spot = null;
   U.toks.push({ t: 'st', id });
   buzz();
   const s = STARTERS.find((x) => x.id === id);
   if (P().speakWords) say(s[UIL()]);
   if (s.next) { U.cat = s.next; U.page[s.next] = 0; }
-  refreshTalk(true);
+  refreshTalk();
 }
 function tapCore(id) {
   const c = CORE.find((x) => x.id === id), L = c[UIL()];
   buzz(20);
-  const building = U.toks.length && !U.done;
-  if (building && (id === 'aide' || id === 'toilettes' || id === 'encore')) {
+  if (U.toks.length && !U.done && (id === 'aide' || id === 'toilettes' || id === 'encore')) {
     U.toks.push(id === 'encore' ? { t: 'more' } : { t: 'w', w: word(id) });
     if (P().speakWords) say(L.w);
     return refreshTalk();
   }
   const txt = LANG() === 'en-GB' && L.gb ? L.gb : L.say;
   sayOut(txt, 'core', { audio: media('core:' + id).voice });
-  if (id === 'mal') { U.tab = 'body'; U.pain = { z: null, l: 2, k: null }; return render(); }
+  if (id === 'mal') { U.tab = 'body'; U.bodySeg = 'pain'; U.pain = { z: null, lr: null, l: P().painScale === 10 ? 4 : 2, k: null, s: null }; return render(); }
   U.flash = txt;
   refreshTalk();
   clearTimeout(U.flashT);
@@ -363,73 +360,135 @@ function tapCore(id) {
 function speakNow() {
   const txt = U.flash || sentence();
   if (!txt) return;
-  const single = U.toks.length === 1 && U.toks[0].t === 'w' ? media(U.toks[0].w.id).voice : null;
+  const one = U.toks.length === 1 && U.toks[0].t === 'w' ? U.toks[0].w : null;
   U.done = true;
-  sayOut(txt, 'say', { audio: single && GRAMMAR.compose(U.toks, LANG(), { g: P().g }) === txt ? single : null, onWord: karaoke, onEnd: () => karaoke(-1) });
-  const bar = $('.bar'); if (bar) bar.classList.add('done', 'pulse');
+  sayOut(txt, 'say', { audio: one && !P().auto ? media(one.id).voice : null, onWord: karaoke, onEnd: () => karaoke(-1) });
+  if (P().autoHome && !U.edit) U.cat = 'home';
+  refreshTalk();
+  const bar = $('.bar'); if (bar) bar.classList.add('pulse');
 }
-function refreshTalk(full) {
-  if (U.tab !== 'talk') return;
-  if (full) return render();
-  const m = $('#main'), keep = $('.cats', m) ? $('.cats', m).scrollLeft : 0;
-  m.innerHTML = viewTalk();
-  const c = $('.cats', m); if (c) c.scrollLeft = keep;
+function refreshTalk() { if (U.tab === 'talk') $('#main').innerHTML = viewTalk(); }
+
+/* Recherche d'un mot : l'ajoute à la phrase et montre où il se trouve */
+function searchSheet() {
+  return `<div class="sheet-in"><div class="sheet-head"><h2>${t('search')}</h2><button class="ib" data-act="closeLayer" aria-label="${t('close')}">${UI('clear')}</button></div>
+    <input id="findIn" class="big-input" type="search" autocomplete="off" placeholder="${t('search_ph')}" aria-label="${t('search_ph')}" value="${esc(U.find || '')}">
+    <div class="find-res" id="findRes">${findResults(U.find || '')}</div></div>`;
+}
+const normS = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]+/g, ' ').trim();
+function findWords(q) {
+  q = normS(q);
+  if (!q) return [];
+  const out = [];
+  STARTERS.filter((s) => s.lvl <= P().lvl).forEach((s) => { if (normS(s[UIL()]).includes(q)) out.push({ id: 'st:' + s.id, cat: 'start', score: normS(s[UIL()]).startsWith(q) ? 0 : 1 }); });
+  WORDS.concat(P().custom).forEach((w) => {
+    if (w.cat === 'emo' || P().hidden[w.id]) return;
+    const d = GRAMMAR.data(w, LANG()) || {}, forms = [label(w), d.p, d.inf, d.v].filter(Boolean).map(normS);
+    const hit = forms.findIndex((f) => f.includes(q));
+    if (hit >= 0) out.push({ id: w.id, cat: w.cat, score: forms[hit].startsWith(q) ? 0 : 1 });
+  });
+  return out.sort((a, b) => a.score - b.score).slice(0, 12);
+}
+function findResults(q) {
+  if (!q.trim()) return `<p class="muted">${t('search_help')}</p>`;
+  const res = findWords(q);
+  if (!res.length) return `<p class="muted">${t('search_none')}</p>`;
+  return res.map((r) => {
+    const c = CATS.find((x) => x.id === r.cat), isSt = r.id.startsWith('st:'), s = isSt && STARTERS.find((x) => 'st:' + x.id === r.id), w = !isSt && word(r.id);
+    return `<button class="find-row" data-act="findPick" data-id="${esc(r.id)}"><span class="pic sm c-${isSt ? s.col : colOf(w)}">${isSt ? PICTO('st_' + s.id) : pic(w)}</span><span class="grow"><b>${esc(isSt ? s[UIL()] : label(w))}</b><small>${t('home')} › ${esc(c ? c[UIL()] : '')}</small></span>${UI('next')}</button>`;
+  }).join('');
+}
+function showWhere(id) {
+  const isSt = id.startsWith('st:'), w = !isSt && word(id), cat = isSt ? 'start' : w.cat;
+  const ids = catIds(cat), n = P().grid;
+  closeLayer();
+  U.cat = 'home'; U.spot = 'cat:' + cat; refreshTalk();
+  setTimeout(() => {
+    U.cat = cat; U.page[cat] = Math.max(0, Math.floor(ids.indexOf(id) / n)); U.spot = id;
+    if (isSt) tapStarter(id.slice(3)); else tapWord(id);
+    U.cat = cat; U.spot = id; refreshTalk();
+    setTimeout(() => { U.spot = null; $$('.spot').forEach((el) => el.classList.remove('spot')); }, 2600);
+  }, 900);
 }
 
-/* ---------- Corps ---------- */
-function painText() { return GRAMMAR.pain(U.pain.z, U.pain.l, U.pain.k, LANG()); }
+/* ---------- Corps : douleur (où, combien, comment, depuis quand) et symptômes ---------- */
+function painText() { return GRAMMAR.pain(Object.assign({ ten: P().painScale === 10 }, U.pain), LANG()); }
 function viewBody() {
-  const sides = [['front', t('front')], ['back', t('back_side')], ['face', t('face')]];
-  const lv = [[1, 'p1', t('pain1')], [2, 'p2', t('pain2')], [3, 'pain', t('pain3')]];
-  return `<button class="said" data-act="sayPain">${UI('speak')}<span>${esc(U.pain.z ? painText() : t('where_hurt'))}</span></button>
+  const p = P(), ten = p.painScale === 10, sides = [['front', t('front')], ['back', t('back_side')], ['face', t('face')]];
+  const segs = `<div class="seg wide" role="tablist">${[['pain', t('pain')], ['sym', t('symptoms')]].map(([k, l]) => `<button class="${U.bodySeg === k ? 'on' : ''}" data-act="bseg" data-seg="${k}">${l}</button>`).join('')}</div>`;
+  if (U.bodySeg === 'sym') {
+    return segs + `<div class="syms">${SYMPTOMS.map((s) => `<button class="cell c-${s.id === 'docteur' || s.id === 'medicament' ? 'yellow' : 'red'}" data-act="symptom" data-id="${s.id}"><span class="pic">${picFor('sym:' + s.id, s.id)}</span><span class="lbl">${esc(tx(s.w))}</span></button>`).join('')}</div>`;
+  }
+  const lv = ten ? [0, 2, 4, 6, 8, 10].map((n) => [n, ['p0', 'p1', 'p2', 'p2', 'pain', 'pain'][n / 2], String(n)]) : [[1, 'p1', t('pain1')], [2, 'p2', t('pain2')], [3, 'pain', t('pain3')]];
+  return segs + `<button class="said" data-act="sayPain">${UI('speak')}<span>${esc(U.pain.z ? painText() : t('where_hurt'))}</span></button>
   <div class="body-area">
     <div class="seg" role="tablist">${sides.map(([k, l]) => `<button class="${U.side === k ? 'on' : ''}" data-act="side" data-side="${k}">${l}</button>`).join('')}</div>
-    <div class="body-svg">${BODYMAP(U.side, U.pain.z)}</div>
+    <div class="body-svg">${BODYMAP(U.side, U.pain.z, U.pain.lr)}</div>
   </div>
   <div class="pain-ctl${U.pain.z ? '' : ' off'}">
-    <div class="lvl">${lv.map(([n, f, l]) => `<button class="lv${U.pain.l === n ? ' on' : ''}" data-act="plvl" data-l="${n}"><span class="lv-face">${PICTO.face(f)}</span><span class="lv-bars">${'<i></i>'.repeat(n)}</span><span>${l}</span></button>`).join('')}</div>
-    <div class="kinds">${PAIN_KIND.map((k) => `<button class="chip${U.pain.k === k.id ? ' on' : ''}" data-act="pkind" data-k="${k.id}">${esc(k[UIL()])}</button>`).join('')}</div>
+    <div class="lvl${ten ? ' ten' : ''}">${lv.map(([n, f, l]) => `<button class="lv${U.pain.l === n ? ' on' : ''}" data-act="plvl" data-l="${n}"><span class="lv-face">${PICTO.face(f === 'p0' ? 'happy' : f)}</span>${ten ? `<b class="lv-n">${l}</b>` : `<span class="lv-bars">${'<i></i>'.repeat(n)}</span><span>${l}</span>`}</button>`).join('')}</div>
+    <div class="chips-line"><span class="cl-l">${t('pain_how')}</span>${PAIN_KIND.map((k) => `<button class="chip${U.pain.k === k.id ? ' on' : ''}" data-act="pkind" data-k="${k.id}">${esc(k[UIL()])}</button>`).join('')}</div>
+    <div class="chips-line"><span class="cl-l">${t('pain_since')}</span>${PAIN_SINCE.map((k) => `<button class="chip${U.pain.s === k.id ? ' on' : ''}" data-act="psince" data-k="${k.id}">${esc(tx(k.w))}</button>`).join('')}</div>
   </div>`;
 }
 function painChanged() {
   const txt = painText();
   sayOut(txt, 'pain-say');
   const now = Date.now(), last = lastLog('pain');
-  if (last && last.z === U.pain.z && now - last.t < 90000) Object.assign(last, { l: U.pain.l, pk: U.pain.k, x: txt });
-  else logIt('pain', { z: U.pain.z, l: U.pain.l, pk: U.pain.k, x: txt });
-  U.painLog = now; save();
+  const rec = { z: U.pain.z, lr: U.pain.lr, l: U.pain.l, pk: U.pain.k, ps: U.pain.s, ten: P().painScale === 10, x: txt };
+  if (last && last.z === U.pain.z && last.lr === U.pain.lr && now - last.t < 120000) Object.assign(last, rec);
+  else logIt('pain', rec);
+  save();
   render();
 }
 
-/* ---------- Émotions ---------- */
+/* ---------- Émotions et besoins (listes modifiables sur place) ---------- */
+function emoItem(id) {
+  if (!id) return null;
+  if (id.startsWith('ue_')) { const c = P().emoCustom.find((x) => x.id === id); return c && { id, label: c.w, say: c.say, html: picFor('emo:' + id, 'content'), custom: 1 }; }
+  const w = word(id); if (!w) return null;
+  return { id, label: label(w), w, html: picFor('emo:' + id, id) };
+}
+function needItem(id) {
+  if (!id) return null;
+  if (id.startsWith('un_')) { const c = P().needCustom.find((x) => x.id === id); return c && { id, label: c.w, say: c.say, html: picFor('need:' + id, 'etoile'), custom: 1 }; }
+  const n = NEEDS.find((x) => x.id === id); if (!n) return null;
+  return { id, label: tx(n.w), say: tx(n), html: picFor('need:' + id, n.ic || n.id), col: id === 'aide' || id === 'touche' ? 'red' : id === 'calin' ? 'pink' : 'green' };
+}
+function feelText() {
+  const it = emoItem(U.emo);
+  if (!it) return t('how_feel');
+  return it.custom ? it.say : GRAMMAR.feeling(it.w, U.emoLvl, LANG(), P().g);
+}
 function viewFeel() {
-  const segs = [['feel', t('i_feel')], ['need', t('i_need')], ['calm', t('breathe')]];
+  const p = P(), segs = [['feel', t('i_feel')], ['need', t('i_need')], ['calm', t('breathe')]];
   let inner = '';
   if (U.feelSeg === 'feel') {
-    const w = U.emo && word(U.emo);
-    inner = `<button class="said" data-act="sayFeel">${UI('speak')}<span>${esc(w ? GRAMMAR.feeling(w, U.emoLvl, LANG(), P().g) : t('how_feel'))}</span></button>
-      <div class="emos">${EMOTIONS.map((id) => { const x = word(id); return `<button class="emo c-blue${U.emo === id ? ' on' : ''}" data-act="emo" data-id="${id}"><span class="pic">${PICTO(id)}</span><span class="lbl">${esc(label(x))}</span></button>`; }).join('')}</div>
-      <div class="intens${w ? '' : ' off'}">${[[1, t('a_little')], [2, t('normal')], [3, t('very')]].map(([n, l]) => `<button class="chip${U.emoLvl === n ? ' on' : ''}" data-act="elvl" data-l="${n}"><span class="sizes">${'<i></i>'.repeat(n)}</span>${l}</button>`).join('')}</div>`;
+    const items = p.emos.map(emoItem).filter(Boolean), cur = U.emo && emoItem(U.emo);
+    const n = items.length + (U.edit ? 1 : 0), cols = n <= 4 ? 2 : n <= 9 ? 3 : 4;
+    inner = `<button class="said" data-act="sayFeel">${UI('speak')}<span>${esc(feelText())}</span></button>
+      <div class="emos" style="--c:${cols}">${items.map((it) => `<button class="emo c-blue${U.emo === it.id ? ' on' : ''}" data-act="emo" data-id="${it.id}"><span class="pic">${it.html}</span><span class="lbl">${esc(it.label)}</span></button>`).join('')}${U.edit ? `<button class="cell add" data-act="addEmo">${UI('plus')}<span class="lbl">${t('add_emotion')}</span></button>` : ''}</div>
+      <div class="intens${cur && !cur.custom && !U.edit ? '' : ' off'}">${[[1, t('a_little')], [2, t('normal')], [3, t('very')]].map(([n2, l]) => `<button class="chip${U.emoLvl === n2 ? ' on' : ''}" data-act="elvl" data-l="${n2}"><span class="sizes">${'<i></i>'.repeat(n2)}</span>${l}</button>`).join('')}</div>`;
   } else if (U.feelSeg === 'need') {
-    inner = `<div class="needs">${NEEDS.map((n) => `<button class="cell c-${n.id === 'aide' ? 'red' : n.id === 'calin' ? 'pink' : 'green'}" data-act="need" data-id="${n.id}"><span class="pic">${PICTO(n.id === 'calin' ? 'calin' : n.id === 'aide' ? 'aide' : n.id)}</span><span class="lbl">${esc(n.w[UIL()])}</span></button>`).join('')}</div>`;
+    const items = p.needs.map(needItem).filter(Boolean), n = items.length + (U.edit ? 1 : 0), cols = n <= 4 ? 2 : n <= 9 ? 3 : 4;
+    inner = `<div class="needs" style="--c:${cols}">${items.map((it) => `<button class="cell c-${it.col || 'green'}" data-act="need" data-id="${it.id}"><span class="pic">${it.html}</span><span class="lbl">${esc(it.label)}</span></button>`).join('')}${U.edit ? `<button class="cell add" data-act="addNeed">${UI('plus')}<span class="lbl">${t('add_need')}</span></button>` : ''}</div>`;
   } else {
     inner = `<div class="calm-start"><button class="breathe-btn" data-act="breathe"><span class="pic">${PICTO('respirer')}</span><span>${t('breathe_start')}</span></button><p class="muted">${t('breathe_hint')}</p></div>`;
   }
   return `<div class="seg wide" role="tablist">${segs.map(([k, l]) => `<button class="${U.feelSeg === k ? 'on' : ''}" data-act="fseg" data-seg="${k}">${l}</button>`).join('')}</div>${inner}`;
 }
 function feelChanged() {
-  const txt = GRAMMAR.feeling(word(U.emo), U.emoLvl, LANG(), P().g);
-  sayOut(txt, 'feel-say');
+  const it = emoItem(U.emo), txt = feelText();
+  sayOut(txt, 'feel-say', { audio: U.emoLvl === 2 ? media('emo:' + U.emo).voice : null });
   const now = Date.now(), last = lastLog('feel');
-  if (last && last.e === U.emo && now - last.t < 60000) Object.assign(last, { l: U.emoLvl, x: txt });
-  else logIt('feel', { e: U.emo, l: U.emoLvl, x: txt });
-  U.feelLog = now; save();
+  if (last && last.e === U.emo && now - last.t < 60000) Object.assign(last, { l: U.emoLvl, x: txt, lb: it && it.label });
+  else logIt('feel', { e: U.emo, l: U.emoLvl, x: txt, lb: it && it.label });
   render();
 }
 
 /* ---------- Respirer ---------- */
 function openBreathe() {
-  openLayer('breathe', `<div class="breathe" data-act="closeLayer"><div class="b-circle"></div><p class="b-word" id="bWord">${t('in')}</p><p class="b-count" id="bCount"></p><button class="btn ghost" data-act="closeLayer">${t('stop_breathe')}</button></div>`);
+  openLayer('breathe', `<div class="breathe"><div class="b-circle"></div><p class="b-word" id="bWord">${t('in')}</p><p class="b-count" id="bCount"></p><button class="btn ghost" data-act="closeLayer">${t('stop_breathe')}</button></div>`);
   let phase = 0, n = 0;
   const steps = [['in', 4], ['hold', 2], ['out', 6]];
   const tick = () => {
@@ -445,35 +504,47 @@ function openBreathe() {
   tick();
 }
 
-/* ---------- Journée ---------- */
+/* ---------- Journée (par jour de la semaine, modifiable sur place) ---------- */
+const weekday = () => (new Date().getDay() + 6) % 7;
+function dayItems(wd) { return P().day.filter((it) => !it.days || !it.days.length || it.days.includes(wd)); }
 function dayState() {
   const p = P();
-  if (p.dayDone.d !== today()) p.dayDone = { d: today(), i: [] };
-  const cur = p.day.findIndex((_, i) => !p.dayDone.i.includes(i));
-  return { p, cur };
+  if (p.dayDone.d !== today()) p.dayDone = { d: today(), ids: [] };
+  const items = dayItems(weekday()), cur = items.findIndex((it) => !p.dayDone.ids.includes(it.id));
+  return { p, items, cur };
 }
 const actLabel = (a) => { const x = ACTIVITIES[a] || {}; return (LANG() === 'en-GB' && x.gb) || x[UIL()] || a; };
 const actIc = (a) => (ACTIVITIES[a] && ACTIVITIES[a].ic) || (PICTO.has(a) ? a : 'etoile');
-function actPic(a) { const m = media('act:' + a); return m.photo && URLS[m.photo] ? `<img src="${URLS[m.photo]}" alt="">` : PICTO(actIc(a)); }
+const actPic = (a) => picFor('act:' + a, actIc(a));
+const DAYS = () => t('days_short').split(',');
 function viewDay() {
-  const { p, cur } = dayState();
-  if (!p.day.length) return `<p class="empty-note">${t('day_empty')}</p>`;
+  if (U.edit) return viewDayEdit();
+  const { p, items, cur } = dayState();
+  if (!items.length) return `<p class="empty-note">${t('day_empty')}</p>`;
   if (cur < 0) return `<div class="day-done"><span class="pic big">${PICTO('bravo')}</span><p>${t('day_all_done')}</p><button class="btn" data-act="dayReset">${t('day_restart')}</button></div>`;
-  const now = p.day[cur], nxt = p.day[cur + 1];
+  const now = items[cur], nxt = items[cur + 1];
   return `<div class="day">
     <div class="day-now">
       <button class="now-card" data-act="sayDay"><span class="tag">${t('now')}</span><span class="pic">${actPic(now.a)}</span><span class="lbl">${esc(actLabel(now.a))}</span><span class="time">${esc(now.t || '')}</span></button>
       ${nxt ? `<button class="next-card" data-act="sayDay"><span class="tag">${t('then')}</span><span class="pic">${actPic(nxt.a)}</span><span class="lbl">${esc(actLabel(nxt.a))}</span></button>` : ''}
     </div>
     <button class="btn primary big" data-act="dayDone">${UI('check')}<span>${t('finished')}</span></button>
-    <ol class="strip">${p.day.map((it, i) => `<li class="${p.dayDone.i.includes(i) ? 'past' : ''}${i === cur ? ' cur' : ''}"><span class="pic">${actPic(it.a)}</span><span class="time">${esc(it.t || '')}</span>${p.dayDone.i.includes(i) ? `<span class="tick">${UI('check')}</span>` : ''}</li>`).join('')}</ol>
+    <ol class="strip">${items.map((it, i) => { const dn = p.dayDone.ids.includes(it.id); return `<li><button class="st-it${dn ? ' past' : ''}${i === cur ? ' cur' : ''}" data-act="dayUndo" data-id="${it.id}" aria-label="${esc(actLabel(it.a))}"><span class="pic">${actPic(it.a)}</span><span class="time">${esc(it.t || '')}</span>${dn ? `<span class="tick">${UI('check')}</span>` : ''}</button></li>`; }).join('')}</ol>
   </div>`;
 }
+function viewDayEdit() {
+  const wd = U.editDay == null ? weekday() : U.editDay, items = dayItems(wd);
+  return `<div class="day-edit">
+    <p class="muted">${t('day_edit_help')}</p>
+    <div class="seg wide days">${DAYS().map((d, i) => `<button class="${i === wd ? 'on' : ''}" data-act="dayView" data-d="${i}">${d}</button>`).join('')}</div>
+    <div class="wlist">${items.map((it) => `<button class="drow" data-act="dayItem" data-id="${it.id}"><span class="pic sm">${actPic(it.a)}</span><b class="grow">${esc(actLabel(it.a))}</b><span class="time">${esc(it.t || '—')}</span>${it.days && it.days.length && it.days.length < 7 ? `<small class="muted">${it.days.map((d) => DAYS()[d]).join(' ')}</small>` : ''}${UI('next')}</button>`).join('') || `<p class="muted pad">${t('day_empty')}</p>`}</div>
+    <div class="row"><button class="btn" data-act="dayAdd">${UI('plus')}<span>${t('add_activity')}</span></button><button class="btn ghost" data-act="dreset">${t('day_model')}</button></div></div>`;
+}
 function sayDay() {
-  const { p, cur } = dayState();
+  const { items, cur } = dayState();
   if (cur < 0) return;
-  const nxt = p.day[cur + 1];
-  sayOut(t('now') + ' : ' + actLabel(p.day[cur].a) + '.' + (nxt ? ' ' + t('then') + ' : ' + actLabel(nxt.a) + '.' : ''), 'day');
+  const nxt = items[cur + 1];
+  sayOut(t('now') + ' : ' + actLabel(items[cur].a) + '.' + (nxt ? ' ' + t('then') + ' : ' + actLabel(nxt.a) + '.' : ''), 'day');
 }
 
 /* ---------- Minuteur ---------- */
@@ -485,8 +556,8 @@ function startTimer(min) {
   $('#layer').innerHTML = `<div class="layer-in timer-run"><svg viewBox="0 0 200 200" class="t-disk"><circle cx="100" cy="100" r="90" class="t-bg"/><circle cx="100" cy="100" r="45" class="t-fg" id="tArc" stroke-dasharray="${C}" stroke-dashoffset="0" transform="rotate(-90 100 100)"/></svg><p class="t-left" id="tLeft"></p><button class="btn ghost" data-act="closeLayer">${t('stop')}</button></div>`;
   const tick = () => {
     if (U.layer !== 'timer') return;
-    const left = Math.max(0, end - Date.now());
-    const arc = $('#tArc'); if (!arc) return;
+    const left = Math.max(0, end - Date.now()), arc = $('#tArc');
+    if (!arc) return;
     arc.setAttribute('stroke-dashoffset', String(C * (1 - left / total)));
     const s = Math.ceil(left / 1000);
     $('#tLeft').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
@@ -495,20 +566,14 @@ function startTimer(min) {
   };
   tick();
 }
-function chime() {
-  try {
-    const A = new (window.AudioContext || window.webkitAudioContext)();
-    [660, 880].forEach((f, i) => { const o = A.createOscillator(), g = A.createGain(); o.frequency.value = f; o.connect(g); g.connect(A.destination); g.gain.setValueAtTime(0.0001, A.currentTime + i * 0.25); g.gain.exponentialRampToValueAtTime(0.3, A.currentTime + i * 0.25 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, A.currentTime + i * 0.25 + 0.6); o.start(A.currentTime + i * 0.25); o.stop(A.currentTime + i * 0.25 + 0.7); });
-  } catch (e) { /* pas de son */ }
-}
 
-/* ---------- Ensemble (face à face, interprète) ---------- */
+/* ---------- Questions : l'adulte demande, l'enfant répond en images ---------- */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-const norm = (s) => ' ' + String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+const norm = (s) => ' ' + normS(s) + ' ';
 function frequentWants() {
   const pid = P().id, n = {};
   S.log.forEach((l) => { if (l.p === pid && l.k === 'say' && l.x) WORDS.forEach((w) => { if (['food', 'drink', 'thing', 'verb', 'place'].includes(w.k) && norm(l.x).includes(norm(label(w)))) n[w.id] = (n[w.id] || 0) + 1; }); });
-  const top = Object.keys(n).sort((a, b) => n[b] - n[a]).slice(0, 6);
+  const top = Object.keys(n).sort((a, b) => n[b] - n[a]).filter((i) => !P().hidden[i]).slice(0, 6);
   ['eau', 'gouter', 'jouer', 'tablette', 'calin', 'dehors'].forEach((d) => { if (top.length < 6 && !top.includes(d)) top.push(d); });
   return top;
 }
@@ -517,21 +582,23 @@ function parseQuestion(text) {
   let ctx = 'want';
   if (fr) {
     if (/ (mal|douleur|bobo|blesse) /.test(q)) ctx = 'pain';
-    else if (/ (sens|ca va|humeur|emotion|triste|content) /.test(q)) ctx = 'feel';
+    else if (/ (sens|ca va|humeur|emotion) /.test(q)) ctx = 'feel';
     else if (/ (aimes|preferes|adores) /.test(q)) ctx = 'like';
     else if (/ besoin /.test(q)) ctx = 'need';
+    else if (/ (as fait|avez fait|etais|es alle) /.test(q)) ctx = 'did';
   } else {
     if (/ (hurt|hurts|pain|sore|ouch) /.test(q)) ctx = 'pain';
     else if (/ (feel|feeling|how are you|mood) /.test(q)) ctx = 'feel';
     else if (/ would you like /.test(q)) ctx = 'want';
     else if (/ (like|love) /.test(q)) ctx = 'like';
     else if (/ need /.test(q)) ctx = 'need';
+    else if (/ (did you|were you) /.test(q)) ctx = 'did';
   }
   const ids = [];
   WORDS.concat(P().custom).forEach((w) => {
-    if (['social', 'q'].includes(w.k)) return;
+    if (['social', 'q'].includes(w.k) || P().hidden[w.id]) return;
     const d = GRAMMAR.data(w, LANG()) || {};
-    const forms = [label(w), d.w, d.m, d.av, d.inf].filter(Boolean).map((x) => norm(x).trim()).filter((x) => x.length > 1);
+    const forms = [label(w), d.w, d.m, d.av, d.inf, d.v].filter(Boolean).map((x) => normS(x)).filter((x) => x.length > 1);
     if (forms.some((f) => q.includes(' ' + f + ' ') || q.includes(' ' + f + 's ')) && !ids.includes(w.id)) ids.push(w.id);
   });
   if (ctx === 'pain' && !ids.length) return { set: 'pain' };
@@ -539,60 +606,75 @@ function parseQuestion(text) {
   if (ids.length) return { set: 'words', ids: ids.slice(0, 6), ctx: ids.every((i) => word(i).k === 'feel') ? 'am' : ctx === 'pain' || ctx === 'feel' ? 'want' : ctx };
   return { set: 'yesno' };
 }
-function togChoices() {
-  const T = U.tog;
-  if (T.set === 'yesno') return ['core:oui', 'core:non', 'jsp'];
-  if (T.set === 'feel') return ['content', 'triste', 'colere', 'peur', 'fatigue', 'calme'];
-  if (T.set === 'want') return frequentWants();
-  if (T.set === 'words') return T.ids;
+function askChoices() {
+  const A = U.ask;
+  if (A.set === 'yesno') return ['core:oui', 'core:non', 'jsp'];
+  if (A.set === 'feel') return P().emos.slice(0, 9);
+  if (A.set === 'want') return frequentWants();
+  if (A.set === 'words') return A.ids;
   return [];
 }
-function togCell(id) {
-  if (id.startsWith('core:')) { const c = CORE.find((x) => 'core:' + x.id === id); return `<button class="cell c-${c.col}" data-act="tchoice" data-id="${id}"><span class="pic">${PICTO(c.id)}</span><span class="lbl">${esc(c[UIL()].w)}</span></button>`; }
+function askCell(id) {
+  if (id.startsWith('core:')) { const c = CORE.find((x) => 'core:' + x.id === id); return `<button class="cell c-${c.col}" data-act="answer" data-id="${id}"><span class="pic">${picFor(id, c.id)}</span><span class="lbl">${esc(c[UIL()].w)}</span></button>`; }
+  if (U.ask.set === 'feel') { const it = emoItem(id); return it ? `<button class="cell c-blue" data-act="answer" data-id="${id}"><span class="pic">${it.html}</span><span class="lbl">${esc(it.label)}</span></button>` : ''; }
   const w = word(id); if (!w) return '';
-  return `<button class="cell c-${colOf(w)}" data-act="tchoice" data-id="${id}"><span class="pic">${pic(w)}</span><span class="lbl">${esc(label(w))}</span></button>`;
+  return `<button class="cell c-${colOf(w)}" data-act="answer" data-id="${id}"><span class="pic">${pic(w)}</span><span class="lbl">${esc(label(w))}</span></button>`;
 }
-function viewTogether() {
-  const T = U.tog, ch = togChoices();
-  const qs = [['want', t('q_want')], ['yesno', t('q_yesno')], ['pain', t('q_pain')], ['feel', t('q_feel')]];
-  let child;
-  if (T.set === 'pain') child = `<div class="tog-body">${BODYMAP('front', null)}</div>`;
-  else child = `<div class="tog-grid n${Math.min(ch.length, 6)}">${ch.map(togCell).join('')}</div>`;
-  const picker = T.picking ? `<div class="picker"><div class="pk-cats">${CATS.filter((c) => !['start', 'saved'].includes(c.id) && (c.id !== 'mine' || P().custom.length)).map((c) => `<button class="chip${T.pcat === c.id ? ' on' : ''}" data-act="tpcat" data-id="${c.id}">${esc(c[UIL()])}</button>`).join('')}</div>
-      <div class="pk-words">${catIds(T.pcat).filter((i) => !P().hidden[i]).map((i) => { const w = word(i); return w ? `<button class="pk-w${T.pick.includes(i) ? ' on' : ''}" data-act="tpick" data-id="${i}"><span class="pic">${pic(w)}</span><span>${esc(label(w))}</span></button>` : ''; }).join('')}</div>
-      <div class="row"><button class="btn ghost" data-act="tpickCancel">${t('cancel')}</button><button class="btn primary" data-act="tpickGo" ${T.pick.length ? '' : 'disabled'}>${t('show_child', { n: T.pick.length })}</button></div></div>` : '';
-  return `<div class="tog${T.flip ? ' flip' : ''}">
-    <div class="tog-adult">
-      <div class="tog-said" id="togSaid" aria-live="polite">${esc(U.last || t('tog_hint'))}</div>
-      ${T.heard ? `<p class="heard">« ${esc(T.heard)} »</p>` : ''}
-      ${picker || `<div class="tog-qs">${qs.map(([k, l]) => `<button class="chip${T.set === k ? ' on' : ''}" data-act="tq" data-q="${k}">${l}</button>`).join('')}<button class="chip" data-act="tpickOpen">${UI('plus')}${t('q_choose')}</button></div>
-      <form class="tog-ask" data-form="ask">${SR ? `<button type="button" class="mic${U.listening ? ' on' : ''}" data-act="listen" aria-label="${t('listen')}">${UI('mic')}</button>` : ''}<input name="q" autocomplete="off" placeholder="${t('ask_ph')}" aria-label="${t('ask_ph')}"><button class="btn primary" type="submit">${t('ok')}</button></form>`}
-    </div>
-    <button class="tog-flip" data-act="tflip" aria-label="${t('flip')}">${UI('flip')}<span>${T.flip ? t('face_to_face') : t('side_by_side')}</span></button>
-    <div class="tog-child">${child}</div>
-  </div>`;
+const ASK_TILES = [['yesno', 'q_yesno', 'q_yesno'], ['choose', 'q_choice', 'q_choose'], ['want', 'st_want', 'q_want'], ['pain', 'mal', 'q_pain'], ['feel', 'content', 'q_feel']];
+function viewAsk() {
+  const A = U.ask, name = esc(P().name);
+  if (A.step === 'menu') {
+    return `<div class="ask">
+      <h2 class="ask-title">${t('ask_title', { n: name })}</h2>
+      <div class="ask-tiles">${ASK_TILES.map(([k, ic, l]) => `<button class="ask-tile" data-act="askGo" data-set="${k}"><span class="pic">${PICTO(ic)}</span><span>${t(l)}</span></button>`).join('')}</div>
+      <form class="ask-free card" data-form="ask"><label for="askQ"><b>${t('ask_free')}</b><small class="muted">${t('ask_free_help')}</small></label>
+        <div class="row nowrap">${SR ? `<button type="button" class="mic${U.listening ? ' on' : ''}" data-act="listen" aria-label="${t('listen')}">${UI('mic')}</button>` : ''}<input id="askQ" name="q" autocomplete="off" placeholder="${t('ask_ph')}"><button class="btn primary" type="submit">${t('ok')}</button></div></form>
+    </div>`;
+  }
+  if (A.step === 'pick') {
+    const ids = A.find ? findWords(A.find).filter((r) => !r.id.startsWith('st:')).map((r) => r.id) : catIds(A.pcat).filter((i) => !P().hidden[i]);
+    return `<div class="ask pick">
+      <div class="ask-bar"><button class="btn ghost" data-act="askBack">${UI('left')}<span>${t('back')}</span></button><b class="grow">${t('pick_title', { n: name })}</b></div>
+      <input class="big-input" id="pickFind" type="search" autocomplete="off" placeholder="${t('search_ph')}" value="${esc(A.find || '')}" aria-label="${t('search_ph')}">
+      ${A.find ? '' : `<div class="pk-cats">${CATS.filter((c) => !['start', 'saved'].includes(c.id) && (c.id !== 'mine' || P().custom.length)).map((c) => `<button class="chip${A.pcat === c.id ? ' on' : ''}" data-act="pickCat" data-id="${c.id}">${esc(c[UIL()])}</button>`).join('')}</div>`}
+      <div class="pk-words">${ids.map((i) => { const w = word(i); return w ? `<button class="pk-w${A.pick.includes(i) ? ' on' : ''}" data-act="pickWord" data-id="${i}"><span class="pic">${pic(w)}</span><span>${esc(label(w))}</span></button>` : ''; }).join('')}</div>
+      <button class="btn primary big" data-act="pickGo" ${A.pick.length >= 1 ? '' : 'disabled'}>${t('show_child', { n: name, c: A.pick.length })}</button></div>`;
+  }
+  if (A.step === 'answer') {
+    const ch = askChoices();
+    const body = A.set === 'pain' ? `<div class="tog-body">${BODYMAP('front', null, null)}</div>` : `<div class="tog-grid n${Math.min(ch.length, 9)}">${ch.map(askCell).join('')}</div>`;
+    return `<div class="ask answer">
+      <div class="ask-bar"><button class="btn ghost sm" data-act="askBack">${UI('left')}<span>${t('other_q')}</span></button></div>
+      <div class="ask-q"><span class="pic">${PICTO(A.set === 'pain' ? 'mal' : A.set === 'feel' ? 'content' : A.set === 'yesno' ? 'q_yesno' : 'q_choice')}</span><p>${esc(A.q || t('q_' + (A.set === 'words' ? 'pick' : A.set)))}</p></div>
+      ${body}</div>`;
+  }
+  const ans = A.answer || {};
+  return `<div class="ask result${A.flip ? ' flip' : ''}">
+    <div class="res-card"><span class="res-who">${t('answered', { n: name })}</span>${ans.html ? `<span class="pic">${ans.html}</span>` : ''}<p class="res-text">${esc(ans.text || '')}</p></div>
+    <div class="row center"><button class="btn" data-act="askRepeat">${UI('speak')}<span>${t('repeat')}</span></button><button class="btn" data-act="askFlip">${UI('flip')}<span>${t('turn_screen')}</span></button><button class="btn primary" data-act="askBack">${UI('ask')}<span>${t('new_q')}</span></button></div></div>`;
 }
-function togAnswer(id) {
-  let txt;
-  if (id.startsWith('core:')) { const c = CORE.find((x) => 'core:' + x.id === id); txt = c[UIL()].say; }
+function askAnswer(id) {
+  const A = U.ask;
+  let text, html;
+  if (id.startsWith('core:')) { const c = CORE.find((x) => 'core:' + x.id === id); text = c[UIL()].say; html = picFor(id, c.id); }
+  else if (A.set === 'feel') { const it = emoItem(id); text = it.custom ? it.say : GRAMMAR.feeling(it.w, 2, LANG(), P().g); html = it.html; }
   else {
-    const w = word(id), T = U.tog;
-    if (w.k === 'social' || w.k === 'q') txt = data(w).p;
-    else {
-      const ctx = w.k === 'feel' ? 'am' : w.k === 'person' && T.ctx === 'want' ? 'want' : T.ctx || 'want';
-      txt = GRAMMAR.compose([{ t: 'st', id: ctx }, { t: 'w', w }], LANG(), { g: P().g });
-    }
+    const w = word(id);
+    html = pic(w);
+    if (w.k === 'social' || w.k === 'q') text = data(w).p;
+    else text = GRAMMAR.compose([{ t: 'st', id: w.k === 'feel' ? 'am' : A.ctx || 'want' }, { t: 'w', w }], LANG(), { g: P().g });
   }
   buzz(20);
-  sayOut(txt, 'say');
-  $$('.tog-child .cell').forEach((b) => b.classList.toggle('on', b.dataset.id === id));
+  sayOut(text, 'say');
+  A.answer = { text, html }; A.step = 'result'; A.flip = false;
+  render();
 }
 function listen() {
   if (!SR) return;
   if (U.listening && U.rec) { U.rec.stop(); return; }
   const r = new SR();
   r.lang = P().lang; r.interimResults = false; r.maxAlternatives = 1;
-  r.onresult = (e) => { const txt = e.results[0][0].transcript; askText(txt); };
+  r.onresult = (e) => askText(e.results[0][0].transcript);
   r.onerror = (e) => { if (e.error === 'not-allowed') toast(t('mic_denied')); };
   r.onend = () => { U.listening = false; U.rec = null; const m = $('.mic'); if (m) m.classList.remove('on'); };
   U.rec = r; U.listening = true;
@@ -600,14 +682,14 @@ function listen() {
 }
 function askText(txt) {
   const res = parseQuestion(txt);
-  U.tog = Object.assign(U.tog, { heard: txt, set: res.set, ids: res.ids || [], ctx: res.ctx || 'want' });
+  Object.assign(U.ask, { q: txt, set: res.set, ids: res.ids || [], ctx: res.ctx || 'want', step: 'answer' });
   render();
 }
 
 /* ---------- Écrire ---------- */
 const SEED = {
-  fr: "je veux de l'eau. je veux manger. j'ai mal. j'ai besoin d'aide. je suis fatigué. je ne sais pas. merci beaucoup. s'il te plaît. je voudrais boire. je suis content. je n'aime pas ça. où est maman ? je peux sortir ? c'est bon. je t'aime. on peut parler plus tard ? j'ai besoin d'une pause. appelle le docteur. je veux rentrer à la maison.",
-  en: "i want some water. i want to eat. it hurts. i need help. i'm tired. i don't know. thank you very much. please. i would like a drink. i'm happy. i don't like that. where is mom ? can i go out ? it's good. i love you. can we talk later ? i need a break. call the doctor. i want to go home."
+  fr: "je veux de l'eau. je veux manger. j'ai mal. j'ai besoin d'aide. je suis fatigué. je ne sais pas. merci beaucoup. s'il te plaît. je voudrais boire. je suis content. je n'aime pas ça. où est maman ? je peux sortir ? c'est bon. je t'aime. on peut parler plus tard ? j'ai besoin d'une pause. appelle le docteur. je veux rentrer à la maison. laisse-moi le temps. je ne comprends pas. tu peux répéter ?",
+  en: "i want some water. i want to eat. it hurts. i need help. i'm tired. i don't know. thank you very much. please. i would like a drink. i'm happy. i don't like that. where is mom ? can i go out ? it's good. i love you. can we talk later ? i need a break. call the doctor. i want to go home. give me time. i don't understand. can you say that again ?"
 };
 function corpus() {
   const pid = P().id;
@@ -620,7 +702,7 @@ function predict(text) {
   split.forEach((ws) => ws.forEach((w) => { all[w] = (all[w] || 0) + 1; }));
   const by = (o) => (a, b) => (o[b] || 0) - (o[a] || 0);
   const comp = frag ? Object.keys(all).filter((w) => w.startsWith(frag) && w !== frag).sort(by(all)).slice(0, 4) : [];
-  const after = partial ? (all[frag] ? frag : null) : words[words.length - 2] === undefined ? '' : words.filter(Boolean).pop() || '';
+  const after = partial ? (all[frag] ? frag : null) : words.filter(Boolean).pop() || '';
   const nx = {};
   if (after !== null) split.forEach((ws) => ws.forEach((w, i) => { if ((i && ws[i - 1] === after) || (!i && !after)) nx[w] = (nx[w] || 0) + 1; }));
   const items = comp.map((w) => ({ w, f: frag })).concat(Object.keys(nx).filter((w) => !comp.includes(w)).sort(by(nx)).map((w) => ({ w, f: '' }))).slice(0, 6);
@@ -630,10 +712,8 @@ function predict(text) {
 function viewWrite() {
   return `<div class="write">
     <textarea id="wText" rows="3" placeholder="${t('write_ph')}" aria-label="${t('write_ph')}" autocomplete="off" autocapitalize="sentences" spellcheck="true">${esc(U.wtext || '')}</textarea>
-    <div class="w-sugg" id="wSugg"></div>
-    <div class="w-sents" id="wSents"></div>
-    <div class="row w-btns"><button class="btn ghost" data-act="wclear">${UI('clear')}<span>${t('erase_all')}</span></button><button class="btn ghost" data-act="wshow">${UI('eye')}<span>${t('show')}</span></button><button class="btn primary" data-act="wsay">${UI('speak')}<span>${t('speak')}</span></button></div>
-  </div>`;
+    <div class="w-sugg" id="wSugg"></div><div class="w-sents" id="wSents"></div>
+    <div class="row w-btns"><button class="btn ghost" data-act="wclear">${UI('clear')}<span>${t('erase_all')}</span></button><button class="btn ghost" data-act="wshow">${UI('eye')}<span>${t('show')}</span></button><button class="btn primary" data-act="wsay">${UI('speak')}<span>${t('speak')}</span></button></div></div>`;
 }
 function initWrite() {
   const ta = $('#wText');
@@ -653,7 +733,7 @@ function writeInsert(w, frag) {
   ta.value = v + w + ' '; ta.dispatchEvent(new Event('input')); ta.focus();
 }
 
-/* ---------- Calques (fenêtres par-dessus) et retour système ---------- */
+/* ---------- Fenêtres (calques, feuilles) et retour système ---------- */
 function openLayer(name, html) {
   const was = U.layer;
   U.layer = name;
@@ -662,68 +742,181 @@ function openLayer(name, html) {
   document.body.classList.add('has-layer');
   if (!was) history.pushState({ layer: name }, '');
 }
+function openSheet(fn) {
+  U.sheet = fn;
+  openLayer('sheet', `<div class="sheet-card" role="dialog" aria-modal="true">${fn()}</div>`);
+}
+function refreshSheet() { if (U.layer === 'sheet' && U.sheet) { $('.sheet-card').innerHTML = U.sheet(); } }
+function refreshAny() { if (U.layer === 'parent') renderParent(); else if (U.layer === 'sheet') { refreshSheet(); render(); } else render(); }
 function closeLayer(fromPop) {
   if (!U.layer) return;
   clearTimeout(U.breT); clearTimeout(U.timerT);
   if (U.recorder && U.recorder.state === 'recording') U.recorder.stop();
-  U.layer = null;
+  U.layer = null; U.sheet = null;
   $('#layer').innerHTML = ''; $('#layer').hidden = true;
   document.body.classList.remove('has-layer');
-  if (!fromPop) history.back();
+  if (fromPop !== true) history.back();
   render();
 }
 window.addEventListener('popstate', () => { if (U.layer) closeLayer(true); });
 
-/* ---------- Appui long sur le prénom → espace parents ---------- */
+/* ---------- Modification sur place (adulte) ---------- */
+const MOVE = (arr, id, d) => { const i = arr.indexOf(id), j = i + d; if (i < 0 || j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; };
+function mediaButtons(key) {
+  const m = media(key);
+  return `<div class="row"><label class="btn">${UI('cam')}<span>${t(m.photo ? 'photo_change' : 'photo_add')}</span><input type="file" accept="image/*" data-photo="${esc(key)}" hidden></label>
+    ${m.photo ? `<button class="btn ghost" data-act="mDel" data-k="${esc(key)}" data-kind="photo">${UI('clear')}<span>${t('photo_del')}</span></button>` : ''}</div>
+    <div class="row"><button class="btn${U.recFor === key ? ' rec' : ''}" data-act="mRec" data-k="${esc(key)}">${UI(U.recFor === key ? 'stopsq' : 'mic')}<span>${t(U.recFor === key ? 'rec_stop' : m.voice ? 'rec_again' : 'record')}</span></button>
+    ${m.voice ? `<button class="btn ghost" data-act="mPlay" data-k="${esc(key)}">${UI('play')}<span>${t('play')}</span></button><button class="btn ghost" data-act="mDel" data-k="${esc(key)}" data-kind="voice">${UI('trash')}<span>${t('voice_del')}</span></button>` : ''}</div>`;
+}
+function sheetHead(html, title) {
+  return `<div class="sheet-head"><span class="pic sm">${html}</span><h2 class="grow">${esc(title)}</h2><button class="ib" data-act="closeLayer" aria-label="${t('close')}">${UI('clear')}</button></div>`;
+}
+function wordSheet(id) {
+  return () => {
+    const core = id.startsWith('core:'), c = core && CORE.find((x) => 'core:' + x.id === id), w = !core && word(id), hid = P().hidden[id];
+    return sheetHead(core ? picFor(id, c.id) : pic(w), core ? c[UIL()].w : label(w)) +
+      (core ? `<p class="muted">${t('core_locked')}</p>` : `<button class="btn" data-act="eHide" data-id="${esc(id)}">${UI(hid ? 'eye' : 'eyeoff')}<span>${t(hid ? 'show_word' : 'hide_word')}</span></button>`) +
+      mediaButtons(id) + (w && w.custom ? `<button class="btn danger" data-act="eDelWord" data-id="${esc(id)}">${UI('trash')}<span>${t('delete')}</span></button>` : '');
+  };
+}
+function listSheet(kind, id) {
+  return () => {
+    const isEmo = kind === 'emo', it = isEmo ? emoItem(id) : needItem(id), arr = isEmo ? P().emos : P().needs;
+    if (!it) return '';
+    return sheetHead(it.html, it.label) +
+      `<div class="row"><button class="btn" data-act="eMove" data-kind="${kind}" data-id="${id}" data-d="-1" ${arr.indexOf(id) ? '' : 'disabled'}>${UI('prev')}<span>${t('move_before')}</span></button><button class="btn" data-act="eMove" data-kind="${kind}" data-id="${id}" data-d="1" ${arr.indexOf(id) < arr.length - 1 ? '' : 'disabled'}><span>${t('move_after')}</span>${UI('next')}</button></div>` +
+      mediaButtons(kind + ':' + id) +
+      `<button class="btn danger" data-act="eRemove" data-kind="${kind}" data-id="${id}">${UI('eyeoff')}<span>${t('remove_from_screen')}</span></button>`;
+  };
+}
+function bankSheet(kind) {
+  return () => {
+    const isEmo = kind === 'emo', p = P(), have = isEmo ? p.emos : p.needs;
+    const bank = isEmo ? EMOTIONS.concat(EMO_BANK).filter((x) => !have.includes(x)).map(emoItem) : NEEDS.map((n) => n.id).filter((x) => !have.includes(x)).map(needItem);
+    return `<div class="sheet-head"><h2 class="grow">${t(isEmo ? 'add_emotion' : 'add_need')}</h2><button class="ib" data-act="closeLayer" aria-label="${t('close')}">${UI('clear')}</button></div>
+      ${bank.length ? `<div class="act-grid">${bank.filter(Boolean).map((it) => `<button class="act" data-act="eAdd" data-kind="${kind}" data-id="${it.id}"><span class="pic">${it.html}</span><span>${esc(it.label)}</span></button>`).join('')}</div>` : ''}
+      <form class="card form" data-form="customItem" data-kind="${kind}"><h3>${t(isEmo ? 'create_emotion' : 'create_need')}</h3>
+        <label class="field"><span>${t('word_label')}</span><input name="w" required maxlength="30" autocomplete="off"></label>
+        <label class="field"><span>${t('sentence_said')}</span><input name="say" required maxlength="80" autocomplete="off" placeholder="${t(isEmo ? 'emo_ph' : 'need_ph')}"></label>
+        <label class="field"><span>${t('photo_opt')}</span><input type="file" accept="image/*" name="photo"></label>
+        <button class="btn primary" type="submit">${t('save')}</button></form>`;
+  };
+}
+function daySheet(itemId) {
+  return () => {
+    const it = P().day.find((x) => x.id === itemId);
+    if (!it) return '';
+    const days = it.days && it.days.length ? it.days : [0, 1, 2, 3, 4, 5, 6];
+    return sheetHead(actPic(it.a), actLabel(it.a)) +
+      `<label class="field"><span>${t('time')}</span><input type="time" value="${esc(it.t || '')}" data-dtime="${it.id}"></label>
+      <div class="field"><span>${t('which_days')}</span><div class="checks">${DAYS().map((d, i) => `<button class="chip${days.includes(i) ? ' on' : ''}" data-act="dDayTog" data-id="${it.id}" data-d="${i}" aria-pressed="${days.includes(i)}">${d}</button>`).join('')}</div></div>
+      <div class="row"><button class="btn" data-act="dMove" data-id="${it.id}" data-d="-1">${UI('up')}<span>${t('up')}</span></button><button class="btn" data-act="dMove" data-id="${it.id}" data-d="1">${UI('down')}<span>${t('down')}</span></button></div>
+      <details class="card"><summary><b>${t('change_activity')}</b></summary><div class="act-grid">${Object.keys(ACTIVITIES).map((a) => `<button class="act${a === it.a ? ' on' : ''}" data-act="dSetAct" data-id="${it.id}" data-a="${a}"><span class="pic">${actPic(a)}</span><span>${esc(actLabel(a))}</span></button>`).join('')}</div></details>
+      ${mediaButtons('act:' + it.a)}
+      <button class="btn danger" data-act="dDel" data-id="${it.id}">${UI('trash')}<span>${t('delete')}</span></button>`;
+  };
+}
+function dayAddSheet() {
+  return `<div class="sheet-head"><h2 class="grow">${t('choose_activity')}</h2><button class="ib" data-act="closeLayer" aria-label="${t('close')}">${UI('clear')}</button></div>
+    <div class="act-grid">${Object.keys(ACTIVITIES).map((a) => `<button class="act" data-act="dadd" data-a="${a}"><span class="pic">${actPic(a)}</span><span>${esc(actLabel(a))}</span></button>`).join('')}</div>`;
+}
+
+/* ---------- Appui long (prénom → espace parents, crayon → modifier) ---------- */
 function setupHold() {
-  const el = $('#who');
-  let tm;
-  const cancel = () => { clearTimeout(tm); el.classList.remove('holding'); };
-  el.addEventListener('pointerdown', (e) => { e.preventDefault(); el.classList.add('holding'); tm = setTimeout(() => { cancel(); buzz(30); askPin(); }, 1600); });
-  ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => el.addEventListener(ev, cancel));
-  el.addEventListener('click', () => { if (!el.classList.contains('holding')) toast(t('hold_hint')); });
-  el.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.shiftKey) askPin(); });
-  el.addEventListener('contextmenu', (e) => e.preventDefault());
+  let tm, el;
+  const cancel = () => { clearTimeout(tm); if (el) el.classList.remove('holding'); el = null; };
+  document.addEventListener('pointerdown', (e) => {
+    const h = e.target.closest('#who, [data-hold]');
+    if (!h || !S) return;
+    e.preventDefault(); el = h; h.classList.add('holding');
+    tm = setTimeout(() => { const kind = h.id === 'who' ? 'parent' : h.dataset.hold; cancel(); buzz(30); if (kind === 'edit') startEdit(); else askPin(); }, 1500);
+  });
+  ['pointerup', 'pointercancel'].forEach((ev) => document.addEventListener(ev, cancel));
+  document.addEventListener('pointerleave', cancel, true);
+  document.addEventListener('contextmenu', (e) => { if (e.target.closest('#who, [data-hold]')) e.preventDefault(); });
+  document.addEventListener('click', (e) => { const h = e.target.closest('#who, [data-hold]'); if (h && S) toast(h.id === 'who' ? t('hold_hint') : t('edit_hint')); });
+  document.addEventListener('keydown', (e) => { const h = e.target.closest && e.target.closest('#who, [data-hold]'); if (h && e.key === 'Enter' && e.shiftKey) { if (h.id === 'who') askPin(); else startEdit(); } });
+}
+
+/* ---------- Accès moteur : durée d'appui, appuis répétés ---------- */
+const CHILD_ACTS = new Set(['word', 'starter', 'core', 'folder', 'emo', 'need', 'answer', 'zone', 'symptom', 'sayph', 'dayDone', 'speak', 'plvl', 'pkind', 'psince', 'elvl']);
+let pd = { t: 0, el: null }, lastOk = 0;
+document.addEventListener('pointerdown', (e) => {
+  const el = e.target.closest('[data-act]');
+  pd = { t: Date.now(), el };
+  if (el && S && !U.edit && !U.layer && CHILD_ACTS.has(el.dataset.act) && P().holdMs) { el.style.setProperty('--hold-ms', P().holdMs + 'ms'); el.classList.add('pressing'); }
+}, true);
+['pointerup', 'pointercancel'].forEach((ev) => document.addEventListener(ev, () => { if (pd.el) pd.el.classList.remove('pressing'); }, true));
+function accessOk(el, e) {
+  if (!S || U.edit || !CHILD_ACTS.has(el.dataset.act)) return true;
+  const p = P(), now = Date.now();
+  if (p.holdMs && e.detail !== 0 && (pd.el !== el || now - pd.t < p.holdMs)) return false;
+  if (p.repeatMs && now - lastOk < p.repeatMs) return false;
+  lastOk = now;
+  return true;
 }
 
 /* ---------- Actions (délégation des appuis) ---------- */
 const ACT = {
-  tab: (el) => { U.tab = el.dataset.tab; U.flash = ''; render(); $('#main').scrollTop = 0; },
-  cat: (el) => { U.cat = el.dataset.id; refreshTalk(); },
+  tab: (el) => { U.tab = el.dataset.tab; U.flash = ''; if (U.tab === 'ask' && U.ask.step === 'result') U.ask.step = 'menu'; render(); $('#main').scrollTop = 0; },
+  folder: (el) => { const id = el.dataset.id; U.cat = id; U.spot = null; if (id !== 'home') U.page[id] = U.page[id] || 0; buzz(); refreshTalk(); },
   page: (el) => { U.page[U.cat] = (U.page[U.cat] || 0) + +el.dataset.d; refreshTalk(); },
-  word: (el) => tapWord(el.dataset.id),
+  word: (el) => (U.edit ? openSheet(wordSheet(el.dataset.id)) : tapWord(el.dataset.id)),
   starter: (el) => tapStarter(el.dataset.id),
-  core: (el) => tapCore(el.dataset.id),
+  core: (el) => (U.edit ? openSheet(wordSheet('core:' + el.dataset.id)) : tapCore(el.dataset.id)),
   speak: () => { if (U.flash) return say(U.flash); speakNow(); },
   back: () => { U.flash = ''; U.done = false; U.toks.pop(); refreshTalk(); },
   clear: () => { U.flash = ''; U.done = false; U.toks = []; refreshTalk(); },
   sayph: (el) => sayOut(el.dataset.x),
   fav: (el) => { const f = P().favs, x = el.dataset.x, i = f.indexOf(x); if (i >= 0) f.splice(i, 1); else f.push(x); save(); refreshTalk(); },
+  search: () => { U.find = ''; openSheet(searchSheet); setTimeout(() => { const i = $('#findIn'); if (i) i.focus(); }, 50); },
+  findPick: (el) => showWhere(el.dataset.id),
+  addWord: () => { U.pcat = U.cat; U.editWord = 'new'; openSheet(() => wordForm()); },
+  bseg: (el) => { U.bodySeg = el.dataset.seg; render(); },
   side: (el) => { U.side = el.dataset.side; render(); },
-  zone: (el) => { if (U.pain.z !== el.dataset.zone) { U.pain.l = 2; U.pain.k = null; } U.pain.z = el.dataset.zone; buzz(20); painChanged(); },
+  zone: (el) => {
+    const z = el.dataset.zone, lr = el.dataset.lr || null;
+    if (U.tab === 'ask') { buzz(20); const txt = GRAMMAR.pain({ z, lr, l: 2 }, LANG()); sayOut(txt, 'pain-say'); logIt('pain', { z, lr, l: 2, x: txt }); U.ask.answer = { text: txt, html: PICTO('mal') }; U.ask.step = 'result'; return render(); }
+    if (U.pain.z !== z || U.pain.lr !== lr) { U.pain.k = null; U.pain.s = null; U.pain.l = P().painScale === 10 ? 4 : 2; }
+    U.pain.z = z; U.pain.lr = lr; buzz(20); painChanged();
+  },
   plvl: (el) => { U.pain.l = +el.dataset.l; painChanged(); },
   pkind: (el) => { U.pain.k = U.pain.k === el.dataset.k ? null : el.dataset.k; painChanged(); },
+  psince: (el) => { U.pain.s = U.pain.s === el.dataset.k ? null : el.dataset.k; painChanged(); },
   sayPain: () => say(U.pain.z ? painText() : t('where_hurt')),
+  symptom: (el) => { const s = SYMPTOMS.find((x) => x.id === el.dataset.id); buzz(20); sayOut(tx(s), 'symptom', { audio: media('sym:' + s.id).voice }); logIt('pain', { sym: s.id, x: tx(s) }); $$('.syms .cell').forEach((b) => b.classList.toggle('on', b === el)); },
   fseg: (el) => { U.feelSeg = el.dataset.seg; render(); },
-  emo: (el) => { U.emo = el.dataset.id; U.emoLvl = 2; U.feelLog = 0; feelChanged(); },
+  emo: (el) => { if (U.edit) return openSheet(listSheet('emo', el.dataset.id)); U.emo = el.dataset.id; U.emoLvl = 2; feelChanged(); },
   elvl: (el) => { U.emoLvl = +el.dataset.l; feelChanged(); },
-  sayFeel: () => { if (U.emo) say(GRAMMAR.feeling(word(U.emo), U.emoLvl, LANG(), P().g)); else say(t('how_feel')); },
-  need: (el) => { const n = NEEDS.find((x) => x.id === el.dataset.id); buzz(20); sayOut(n[UIL()], 'need'); $$('.needs .cell').forEach((b) => b.classList.toggle('on', b === el)); },
+  sayFeel: () => say(feelText()),
+  need: (el) => {
+    if (U.edit) return openSheet(listSheet('need', el.dataset.id));
+    const it = needItem(el.dataset.id); buzz(20); sayOut(it.say, 'need', { audio: media('need:' + it.id).voice });
+    $$('.needs .cell').forEach((b) => b.classList.toggle('on', b === el));
+  },
+  addEmo: () => openSheet(bankSheet('emo')),
+  addNeed: () => openSheet(bankSheet('need')),
   breathe: () => openBreathe(),
   sayDay: () => sayDay(),
-  dayDone: () => { const { p, cur } = dayState(); if (cur >= 0) { p.dayDone.i.push(cur); save(); buzz(30); const nx = p.day[cur + 1]; if (nx) sayOut(t('now') + ' : ' + actLabel(nx.a) + '.', 'day'); else sayOut(t('day_all_done'), 'day'); render(); } },
-  dayReset: () => { P().dayDone = { d: today(), i: [] }; save(); render(); },
+  dayDone: () => { const { p, items, cur } = dayState(); if (cur < 0) return; p.dayDone.ids.push(items[cur].id); save(); buzz(30); const nx = items[cur + 1]; sayOut(nx ? t('now') + ' : ' + actLabel(nx.a) + '.' : t('day_all_done'), 'day'); render(); },
+  dayUndo: (el) => { const { p, items } = dayState(), i = items.findIndex((x) => x.id === el.dataset.id); if (i < 0 || !p.dayDone.ids.includes(el.dataset.id)) return; p.dayDone.ids = p.dayDone.ids.filter((id) => !items.slice(i).some((x) => x.id === id)); save(); render(); },
+  dayReset: () => { P().dayDone = { d: today(), ids: [] }; save(); render(); },
+  dayView: (el) => { U.editDay = +el.dataset.d; render(); },
+  dayItem: (el) => openSheet(daySheet(el.dataset.id)),
+  dayAdd: () => openSheet(dayAddSheet),
   timer: () => openTimer(),
   tstart: (el) => startTimer(+el.dataset.m),
   closeLayer: () => closeLayer(),
-  tq: (el) => { const q = el.dataset.q; U.tog = Object.assign(U.tog, { set: q, heard: '', ctx: q === 'feel' ? 'am' : 'want' }); render(); },
-  tchoice: (el) => togAnswer(el.dataset.id),
-  tflip: () => { U.tog.flip = !U.tog.flip; render(); },
-  tpickOpen: () => { U.tog.picking = true; U.tog.pick = []; render(); },
-  tpcat: (el) => { U.tog.pcat = el.dataset.id; render(); },
-  tpick: (el) => { const a = U.tog.pick, i = a.indexOf(el.dataset.id); if (i >= 0) a.splice(i, 1); else if (a.length < 6) a.push(el.dataset.id); render(); },
-  tpickCancel: () => { U.tog.picking = false; render(); },
-  tpickGo: () => { U.tog = Object.assign(U.tog, { picking: false, set: 'words', ids: U.tog.pick.slice(), ctx: 'want', heard: '' }); render(); },
+  editDone: () => { U.edit = false; U.editDay = null; render(); },
+  askGo: (el) => { const s = el.dataset.set; if (s === 'choose') Object.assign(U.ask, { step: 'pick', pick: [], find: '' }); else Object.assign(U.ask, { step: 'answer', set: s, q: '', ctx: s === 'feel' ? 'am' : 'want' }); render(); },
+  askBack: () => { U.ask.step = U.ask.step === 'pick' ? 'menu' : 'menu'; render(); },
+  pickCat: (el) => { U.ask.pcat = el.dataset.id; render(); },
+  pickWord: (el) => { const a = U.ask.pick, i = a.indexOf(el.dataset.id); if (i >= 0) a.splice(i, 1); else if (a.length < 6) a.push(el.dataset.id); else toast(t('pick_max')); render(); const f = $('#pickFind'); if (f && U.ask.find) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } },
+  pickGo: () => { Object.assign(U.ask, { step: 'answer', set: 'words', ids: U.ask.pick.slice(), ctx: 'want', q: '' }); render(); },
+  answer: (el) => askAnswer(el.dataset.id),
+  askRepeat: () => U.ask.answer && say(U.ask.answer.text),
+  askFlip: () => { U.ask.flip = !U.ask.flip; render(); },
   listen: () => listen(),
   wword: (el) => writeInsert(el.dataset.w, el.dataset.f),
   wsent: (el) => { const ta = $('#wText'); ta.value = el.dataset.s.charAt(0).toUpperCase() + el.dataset.s.slice(1); ta.dispatchEvent(new Event('input')); },
@@ -735,11 +928,18 @@ document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-act]');
   if (!el || el.disabled) return;
   const f = ACT[el.dataset.act] || (window.PACT && PACT[el.dataset.act]);
-  if (f) { e.preventDefault(); f(el, e); }
+  if (!f) return;
+  e.preventDefault();
+  if (!accessOk(el, e)) return;
+  f(el, e);
 });
 document.addEventListener('keydown', (e) => {
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('g.zone')) { e.preventDefault(); ACT.zone(e.target); }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('g.zone')) { e.preventDefault(); ACT.zone(e.target); }
   if (e.key === 'Escape' && U.layer) closeLayer();
+});
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'findIn') { U.find = e.target.value; $('#findRes').innerHTML = findResults(U.find); }
+  if (e.target.id === 'pickFind') { U.ask.find = e.target.value; const pos = e.target.selectionStart; render(); const f = $('#pickFind'); if (f) { f.focus(); f.setSelectionRange(pos, pos); } }
 });
 document.addEventListener('submit', (e) => {
   const f = e.target.dataset.form;

@@ -12,21 +12,24 @@ const STARTERS = [
   { id: 'like', lvl: 2, col: 'green', fr: "J'aime", en: 'I like', next: 'food' },
   { id: 'dislike', lvl: 2, col: 'red', fr: "Je n'aime pas", en: "I don't like", next: 'food' },
   { id: 'where', lvl: 2, col: 'purple', fr: 'Où est… ?', en: 'Where is…?', next: 'people' },
+  { id: 'youcan', lvl: 2, col: 'purple', fr: 'Tu peux… ?', en: 'Can you…?', next: 'do' },
   { id: 'can', lvl: 3, col: 'purple', fr: 'Je peux… ?', en: 'Can I…?', next: 'do' },
-  { id: 'itis', lvl: 3, col: 'blue', fr: "C'est", en: "It's", next: 'feel' }
+  { id: 'itis', lvl: 3, col: 'blue', fr: "C'est", en: "It's", next: 'feel' },
+  { id: 'go', lvl: 3, col: 'green', fr: 'Je vais', en: "I'm going to", next: 'places' },
+  { id: 'did', lvl: 3, col: 'green', fr: "J'ai fait", en: 'I did', next: 'do' }
 ];
 
 const CATS = [
-  { id: 'start', fr: 'Je…', en: 'I…', ic: 'st_am' },
-  { id: 'food', fr: 'Manger', en: 'Food', ic: 'pomme' },
-  { id: 'do', fr: 'Faire', en: 'Do', ic: 'jouer' },
-  { id: 'things', fr: 'Objets', en: 'Things', ic: 'ballon' },
-  { id: 'people', fr: 'Gens', en: 'People', ic: 'maman' },
-  { id: 'places', fr: 'Lieux', en: 'Places', ic: 'maison' },
-  { id: 'feel', fr: 'Comment', en: 'How', ic: 'content' },
-  { id: 'talk', fr: 'Dire', en: 'Say', ic: 'bonjour' },
-  { id: 'mine', fr: 'Mes mots', en: 'My words', ic: 'etoile' },
-  { id: 'saved', fr: 'Phrases', en: 'Phrases', ic: 'bulle' }
+  { id: 'start', lvl: 2, fr: 'Je veux, je suis…', en: 'I want, I am…', ic: 'st_want' },
+  { id: 'food', lvl: 1, fr: 'Manger, boire', en: 'Food, drinks', ic: 'pomme' },
+  { id: 'do', lvl: 1, fr: 'Faire', en: 'Actions', ic: 'jouer' },
+  { id: 'things', lvl: 1, fr: 'Objets', en: 'Things', ic: 'ballon' },
+  { id: 'people', lvl: 1, fr: 'Personnes', en: 'People', ic: 'maman' },
+  { id: 'places', lvl: 2, fr: 'Lieux', en: 'Places', ic: 'maison' },
+  { id: 'feel', lvl: 2, fr: 'Décrire', en: 'Describe', ic: 'content' },
+  { id: 'talk', lvl: 2, fr: 'Discuter', en: 'Chat', ic: 'bulle' },
+  { id: 'saved', lvl: 2, fr: 'Mes phrases', en: 'My phrases', ic: 'etoile' },
+  { id: 'mine', lvl: 9, fr: 'Mes mots', en: 'My words', ic: 'etoile' }
 ];
 
 const WORDS = [];
@@ -57,25 +60,35 @@ W('bonbon', 'food', 'food', { w: 'bonbon', g: 'm', a: 'ind' }, { w: 'candy', t: 
 W('carotte', 'food', 'food', { w: 'carottes', g: 'f', a: 'part', pl: 1 }, { w: 'carrots', t: 'pl' });
 W('oeuf', 'food', 'food', { w: 'œuf', g: 'm', a: 'ind' }, { w: 'egg', t: 'count' });
 
-/* Faire (actions) */
-W('manger', 'do', 'verb', { inf: 'manger' }, { v: 'eat' });
-W('boire', 'do', 'verb', { inf: 'boire' }, { v: 'drink' });
-W('jouer', 'do', 'verb', { inf: 'jouer' }, { v: 'play' });
-W('dormir', 'do', 'verb', { inf: 'dormir' }, { v: 'sleep' });
-W('regarder', 'do', 'verb', { inf: 'regarder la télé', w: 'la télé' }, { v: 'watch TV', w: 'TV' }, 'tele');
-W('dessiner', 'do', 'verb', { inf: 'dessiner' }, { v: 'draw' });
-W('lire', 'do', 'verb', { inf: 'lire' }, { v: 'read' }, 'livre');
-W('sortir', 'do', 'verb', { inf: 'sortir' }, { v: 'go out' });
-W('bain', 'do', 'verb', { inf: 'prendre le bain', w: 'bain' }, { v: 'take a bath', w: 'bath', gb: { v: 'have a bath' } });
-W('musique', 'do', 'verb', { inf: 'écouter de la musique', w: 'musique' }, { v: 'listen to music', w: 'music' });
-W('danser', 'do', 'verb', { inf: 'danser' }, { v: 'dance' });
-W('reposer', 'do', 'verb', { inf: 'reposer', refl: 1, w: 'me reposer' }, { v: 'rest' });
-W('calin', 'do', 'verb', { inf: 'faire un câlin', w: 'câlin' }, { v: 'cuddle', w: 'cuddle' });
-W('chanter', 'do', 'verb', { inf: 'chanter' }, { v: 'sing' });
-W('pedaler', 'do', 'verb', { inf: 'faire du vélo', w: 'vélo' }, { v: 'ride my bike', w: 'bike' }, 'velo');
-W('nager', 'do', 'verb', { inf: 'nager' }, { v: 'swim' });
-W('mains', 'do', 'verb', { inf: 'laver les mains', refl: 1, w: 'les mains' }, { v: 'wash my hands', w: 'wash hands' });
-W('rentrer', 'do', 'verb', { inf: 'rentrer' }, { v: 'go home' });
+/* Faire (actions). pp : participe passé (« J'ai fait »), etre : auxiliaire être, you : forme après « Tu peux… ? » */
+W('manger', 'do', 'verb', { inf: 'manger', pp: 'mangé', you: 'me donner à manger' }, { v: 'eat', past: 'ate', you: 'give me something to eat' });
+W('boire', 'do', 'verb', { inf: 'boire', pp: 'bu', you: 'me donner à boire' }, { v: 'drink', past: 'drank', you: 'give me something to drink' });
+W('jouer', 'do', 'verb', { inf: 'jouer', pp: 'joué', you: 'jouer avec moi' }, { v: 'play', past: 'played', you: 'play with me' });
+W('aller', 'do', 'verb', { inf: 'aller', pp: 'allé', etre: 1, you: 'venir avec moi' }, { v: 'go', past: 'went', you: 'come with me' });
+W('aider', 'do', 'verb', { inf: 'aider', pp: 'aidé', you: "m'aider" }, { v: 'help', past: 'helped', you: 'help me' });
+W('ouvrir', 'do', 'verb', { inf: 'ouvrir', pp: 'ouvert', you: 'ouvrir, s’il te plaît' }, { v: 'open', past: 'opened', you: 'open it' });
+W('fermer', 'do', 'verb', { inf: 'fermer', pp: 'fermé', you: 'fermer, s’il te plaît' }, { v: 'close', past: 'closed', you: 'close it' });
+W('arreter', 'do', 'verb', { inf: 'arrêter', pp: 'arrêté', you: 'arrêter' }, { v: 'stop', past: 'stopped', you: 'stop' });
+W('dormir', 'do', 'verb', { inf: 'dormir', pp: 'dormi', you: 'rester avec moi' }, { v: 'sleep', past: 'slept', you: 'stay with me' });
+W('regarder', 'do', 'verb', { inf: 'regarder la télé', w: 'la télé', pp: 'regardé la télé', you: 'allumer la télé' }, { v: 'watch TV', w: 'TV', past: 'watched TV', you: 'turn on the TV' }, 'tele');
+W('jeuvideo', 'do', 'verb', { inf: 'jouer aux jeux vidéo', w: 'jeux vidéo', pp: 'joué aux jeux vidéo' }, { v: 'play video games', w: 'video games', past: 'played video games' });
+W('dessiner', 'do', 'verb', { inf: 'dessiner', pp: 'dessiné', you: 'dessiner avec moi' }, { v: 'draw', past: 'drew', you: 'draw with me' });
+W('lire', 'do', 'verb', { inf: 'lire', pp: 'lu', you: 'me lire une histoire' }, { v: 'read', past: 'read', you: 'read me a story' }, 'livre');
+W('sortir', 'do', 'verb', { inf: 'sortir', pp: 'sorti', etre: 1, you: 'sortir avec moi' }, { v: 'go out', past: 'went out', you: 'go out with me' });
+W('promener', 'do', 'verb', { inf: 'promener', refl: 1, w: 'promenade', pp: 'promené' }, { v: 'go for a walk', w: 'walk', past: 'went for a walk' });
+W('bain', 'do', 'verb', { inf: 'prendre le bain', w: 'bain', pp: 'pris mon bain', you: 'me donner le bain' }, { v: 'take a bath', w: 'bath', past: 'took a bath', you: 'give me a bath', gb: { v: 'have a bath', past: 'had a bath' } });
+W('mains', 'do', 'verb', { inf: 'laver les mains', refl: 1, w: 'les mains', pp: 'lavé les mains', inv: 1 }, { v: 'wash my hands', w: 'wash hands', past: 'washed my hands' });
+W('changer', 'do', 'verb', { inf: 'changer', refl: 1, w: 'me changer', pp: 'changé' }, { v: 'get changed', past: 'got changed' }, 'tshirt');
+W('asseoir', 'do', 'verb', { inf: 'asseoir', refl: 1, w: "m'asseoir", pp: 'assis', pf: 'assise' }, { v: 'sit down', past: 'sat down' });
+W('reposer', 'do', 'verb', { inf: 'reposer', refl: 1, w: 'me reposer', pp: 'reposé' }, { v: 'rest', past: 'rested' });
+W('musique', 'do', 'verb', { inf: 'écouter de la musique', w: 'musique', pp: 'écouté de la musique', you: 'mettre de la musique' }, { v: 'listen to music', w: 'music', past: 'listened to music', you: 'put some music on' });
+W('danser', 'do', 'verb', { inf: 'danser', pp: 'dansé', you: 'danser avec moi' }, { v: 'dance', past: 'danced', you: 'dance with me' });
+W('chanter', 'do', 'verb', { inf: 'chanter', pp: 'chanté', you: 'chanter avec moi' }, { v: 'sing', past: 'sang', you: 'sing with me' });
+W('calin', 'do', 'verb', { inf: 'faire un câlin', w: 'câlin', pp: 'fait un câlin', you: 'me faire un câlin' }, { v: 'cuddle', w: 'cuddle', past: 'had a cuddle', you: 'give me a cuddle' });
+W('pedaler', 'do', 'verb', { inf: 'faire du vélo', w: 'vélo', pp: 'fait du vélo' }, { v: 'ride my bike', w: 'bike', past: 'rode my bike' }, 'velo');
+W('nager', 'do', 'verb', { inf: 'nager', pp: 'nagé' }, { v: 'swim', past: 'swam' });
+W('attendre', 'do', 'verb', { inf: 'attendre', pp: 'attendu', you: "m'attendre" }, { v: 'wait', past: 'waited', you: 'wait for me' }, 'attends');
+W('rentrer', 'do', 'verb', { inf: 'rentrer', pp: 'rentré', etre: 1, you: 'me ramener à la maison' }, { v: 'go home', past: 'went home', you: 'take me home' });
 
 /* Objets */
 W('tablette', 'things', 'thing', { w: 'tablette', g: 'f', a: 'def' }, { w: 'tablet', t: 'the' });
@@ -149,23 +162,54 @@ W('bon', 'feel', 'feel', { m: 'bon', f: 'bonne', before: 1 }, { w: 'good' });
 W('grand', 'feel', 'feel', { m: 'grand', before: 1 }, { w: 'big' });
 W('petit', 'feel', 'feel', { m: 'petit', before: 1 }, { w: 'little' });
 
-/* Dire (politesse et questions) */
+/* Discuter : politesse, réactions, se faire comprendre, questions */
 W('bonjour', 'talk', 'social', { p: 'Bonjour' }, { p: 'Hello' });
 W('aurevoir', 'talk', 'social', { p: 'Au revoir' }, { p: 'Goodbye' });
 W('merci', 'talk', 'social', { p: 'Merci' }, { p: 'Thank you' });
 W('svp', 'talk', 'social', { p: "S'il te plaît" }, { p: 'Please' });
 W('pardon', 'talk', 'social', { p: 'Pardon' }, { p: 'Sorry' });
-W('jetaime', 'talk', 'social', { p: "Je t'aime" }, { p: 'I love you' });
-W('bravo', 'talk', 'social', { p: 'Bravo !' }, { p: 'Well done!' });
-W('regarde', 'talk', 'social', { p: 'Regarde !' }, { p: 'Look!' });
-W('attends', 'talk', 'social', { p: 'Attends' }, { p: 'Wait' });
+W('daccord', 'talk', 'social', { p: "D'accord" }, { p: 'OK' });
+W('peutetre', 'talk', 'social', { p: 'Peut-être' }, { p: 'Maybe' });
+W('jsp', 'talk', 'social', { p: 'Je ne sais pas' }, { p: "I don't know" });
+W('moiaussi', 'talk', 'social', { p: 'Moi aussi' }, { p: 'Me too' });
+W('quelquechose', 'talk', 'social', { p: "J'ai quelque chose à dire", w: 'J’ai un truc à dire', chime: 1 }, { p: 'I have something to say', w: 'Something to say', chime: 1 });
+W('pasfini', 'talk', 'social', { p: "Attends, je n'ai pas fini", w: 'Pas fini' }, { p: "Wait, I'm not finished", w: 'Not finished' });
+W('comprendspas', 'talk', 'social', { p: 'Je ne comprends pas', w: 'Pas compris' }, { p: "I don't understand", w: "Don't understand" });
+W('repete', 'talk', 'social', { p: 'Tu peux répéter ?', w: 'Répète' }, { p: 'Can you say that again?', w: 'Say it again' });
+W('pasdire', 'talk', 'social', { p: "Ce n'est pas ce que je voulais dire", w: 'Pas ça' }, { p: "That's not what I meant", w: 'Not what I meant' });
+W('letemps', 'talk', 'social', { p: 'Laisse-moi le temps', w: 'Le temps' }, { p: 'Give me time', w: 'Give me time' });
+W('arrete', 'talk', 'social', { p: "Arrête, s'il te plaît", w: 'Arrête' }, { p: 'Please stop', w: 'Stop it' });
 W('amoi', 'talk', 'social', { p: "C'est à moi", w: 'À moi' }, { p: "It's my turn", w: 'My turn' });
 W('atoi', 'talk', 'social', { p: "C'est à toi", w: 'À toi' }, { p: "It's your turn", w: 'Your turn' });
-W('jsp', 'talk', 'social', { p: 'Je ne sais pas' }, { p: "I don't know" });
+W('regarde', 'talk', 'social', { p: 'Regarde !' }, { p: 'Look!' });
+W('super', 'talk', 'social', { p: 'Super !' }, { p: 'Great!' });
+W('drole', 'talk', 'social', { p: "C'est drôle !", w: 'Drôle' }, { p: "That's funny!", w: 'Funny' });
+W('bravo', 'talk', 'social', { p: 'Bravo !' }, { p: 'Well done!' });
+W('ohnon', 'talk', 'social', { p: 'Oh non !' }, { p: 'Oh no!' });
+W('beurk', 'talk', 'social', { p: 'Beurk !' }, { p: 'Yuck!' });
+W('jetaime', 'talk', 'social', { p: "Je t'aime" }, { p: 'I love you' });
+W('attends', 'talk', 'social', { p: 'Attends' }, { p: 'Wait' });
 W('quoi', 'talk', 'q', { p: "C'est quoi ?", w: 'Quoi ?' }, { p: 'What is it?', w: 'What?' });
 W('qui', 'talk', 'q', { p: "C'est qui ?", w: 'Qui ?' }, { p: 'Who is it?', w: 'Who?' });
+W('ou', 'talk', 'q', { p: 'Où ?' }, { p: 'Where?' });
 W('quand', 'talk', 'q', { p: 'Quand ?' }, { p: 'When?' });
 W('pourquoi', 'talk', 'q', { p: 'Pourquoi ?' }, { p: 'Why?' });
+W('comment', 'talk', 'q', { p: 'Comment ?' }, { p: 'How?' });
+
+/* Émotions en plus (écran Émotions, à ajouter par l'adulte) */
+W('fier', 'emo', 'feel', { m: 'fier', f: 'fière' }, { w: 'proud' });
+W('frustre', 'emo', 'feel', { m: 'frustré' }, { w: 'frustrated' });
+W('excite', 'emo', 'feel', { m: 'excité' }, { w: 'excited' });
+W('ennuie', 'emo', 'feel', { se: "m'ennuie", m: 'ennuyé' }, { w: 'bored' });
+W('decu', 'emo', 'feel', { m: 'déçu' }, { w: 'disappointed' });
+W('gene', 'emo', 'feel', { m: 'gêné' }, { w: 'embarrassed' });
+W('timide', 'emo', 'feel', { m: 'timide' }, { w: 'shy' });
+W('degoute', 'emo', 'feel', { m: 'dégoûté' }, { w: 'disgusted' });
+W('stresse', 'emo', 'feel', { m: 'stressé' }, { w: 'stressed' });
+W('perdu', 'emo', 'feel', { m: 'perdu' }, { w: 'confused' });
+W('jaloux', 'emo', 'feel', { m: 'jaloux', f: 'jalouse' }, { w: 'jealous' });
+W('enerve', 'emo', 'feel', { m: 'énervé' }, { w: 'annoyed' });
+W('seule', 'emo', 'feel', { m: 'seul' }, { w: 'lonely' });
 
 /* Mots essentiels : toujours visibles, à la même place, parlent en un appui */
 const CORE = [
@@ -183,7 +227,7 @@ const CORE = [
 const BODY = {
   tete: { fr: { w: 'tête', g: 'f' }, en: { w: 'head' } },
   yeux: { fr: { w: 'yeux', g: 'm', pl: 1 }, en: { w: 'eyes', pl: 1 } },
-  oreille: { fr: { w: 'oreille', g: 'f' }, en: { w: 'ear' } },
+  oreille: { fr: { w: 'oreille', g: 'f' }, en: { w: 'ear' }, lr: 1 },
   nez: { fr: { w: 'nez', g: 'm' }, en: { w: 'nose' } },
   dents: { fr: { w: 'dents', g: 'f', pl: 1 }, en: { w: 'teeth', pl: 1 } },
   gorge: { fr: { w: 'gorge', g: 'f' }, en: { w: 'throat' } },
@@ -192,11 +236,11 @@ const BODY = {
   ventre: { fr: { w: 'ventre', g: 'm' }, en: { w: 'tummy' } },
   dos: { fr: { w: 'dos', g: 'm' }, en: { w: 'back' } },
   fesses: { fr: { w: 'fesses', g: 'f', pl: 1 }, en: { w: 'bottom' } },
-  bras: { fr: { w: 'bras', g: 'm' }, en: { w: 'arm' } },
-  main: { fr: { w: 'main', g: 'f' }, en: { w: 'hand' } },
-  jambe: { fr: { w: 'jambe', g: 'f' }, en: { w: 'leg' } },
-  genou: { fr: { w: 'genou', g: 'm' }, en: { w: 'knee' } },
-  pied: { fr: { w: 'pied', g: 'm' }, en: { w: 'foot' } }
+  bras: { lr: 1, fr: { w: 'bras', g: 'm' }, en: { w: 'arm' } },
+  main: { lr: 1, fr: { w: 'main', g: 'f' }, en: { w: 'hand' } },
+  jambe: { lr: 1, fr: { w: 'jambe', g: 'f' }, en: { w: 'leg' } },
+  genou: { lr: 1, fr: { w: 'genou', g: 'm' }, en: { w: 'knee' } },
+  pied: { lr: 1, fr: { w: 'pied', g: 'm' }, en: { w: 'foot' } }
 };
 const PAIN_KIND = [
   { id: 'pique', fr: 'Ça pique', en: 'It stings' },
@@ -205,8 +249,9 @@ const PAIN_KIND = [
   { id: 'gratte', fr: 'Ça gratte', en: "It's itchy" }
 ];
 
-/* Émotions et besoins (écran Émotions) */
+/* Émotions et besoins (écran Émotions). L'adulte peut en ajouter, masquer, réordonner. */
 const EMOTIONS = ['content', 'triste', 'colere', 'peur', 'fatigue', 'calme', 'surpris', 'malade', 'inquiet'];
+const EMO_BANK = ['fier', 'frustre', 'excite', 'ennuie', 'decu', 'gene', 'timide', 'degoute', 'stresse', 'perdu', 'jaloux', 'enerve', 'seule', 'faim', 'soif', 'chaud', 'froid'];
 const NEEDS = [
   { id: 'pause', fr: "J'ai besoin d'une pause", en: 'I need a break', w: { fr: 'Pause', en: 'Break' } },
   { id: 'casque', fr: 'Je veux mon casque', en: 'I want my headphones', w: { fr: 'Casque', en: 'Headphones' } },
@@ -215,7 +260,38 @@ const NEEDS = [
   { id: 'seul', fr: 'Je veux être tranquille', en: 'I want some quiet time', w: { fr: 'Tranquille', en: 'Quiet time' } },
   { id: 'bouger', fr: "J'ai besoin de bouger", en: 'I need to move', w: { fr: 'Bouger', en: 'Move' } },
   { id: 'calin', fr: 'Je veux un câlin', en: 'I want a hug', w: { fr: 'Câlin', en: 'Hug' } },
-  { id: 'aide', fr: "Aide-moi, s'il te plaît", en: 'Help me, please', w: { fr: 'Aide', en: 'Help' } }
+  { id: 'aide', fr: "Aide-moi, s'il te plaît", en: 'Help me, please', w: { fr: 'Aide', en: 'Help' } },
+  { id: 'trop', fr: "C'est trop pour moi", en: "It's too much for me", w: { fr: "C'est trop", en: 'Too much' } },
+  { id: 'touche', fr: 'Ne me touche pas', en: "Don't touch me", w: { fr: 'Pas toucher', en: "Don't touch" } },
+  { id: 'letemps', fr: 'Laisse-moi le temps', en: 'Give me time', w: { fr: 'Le temps', en: 'Time' }, ic: 'attends' },
+  { id: 'coin', fr: 'Je veux aller dans mon coin calme', en: 'I want to go to my calm corner', w: { fr: 'Coin calme', en: 'Calm corner' } },
+  { id: 'dehors', fr: 'Je veux aller dehors', en: 'I want to go outside', w: { fr: 'Dehors', en: 'Outside' } },
+  { id: 'asseoir', fr: "Je veux m'asseoir", en: 'I want to sit down', w: { fr: "M'asseoir", en: 'Sit down' } },
+  { id: 'doudou', fr: 'Je veux mon doudou', en: 'I want my teddy', w: { fr: 'Doudou', en: 'Teddy' } },
+  { id: 'eteindre', fr: 'Tu peux éteindre la lumière ?', en: 'Can you turn off the light?', w: { fr: 'Éteindre', en: 'Lights off' } },
+  { id: 'medicament', fr: "J'ai besoin de mon médicament", en: 'I need my medicine', w: { fr: 'Médicament', en: 'Medicine' } }
+];
+const NEEDS_DEFAULT = ['pause', 'casque', 'bruit', 'lumiere', 'seul', 'bouger', 'calin', 'aide'];
+const SYMPTOMS = [
+  { id: 'vomir', fr: "J'ai envie de vomir", en: 'I feel like throwing up', gb: 'I feel sick', w: { fr: 'Vomir', en: 'Throw up', gb: 'Feel sick' } },
+  { id: 'tourne', fr: "J'ai la tête qui tourne", en: 'I feel dizzy', w: { fr: 'La tête tourne', en: 'Dizzy' } },
+  { id: 'respire', fr: "J'ai du mal à respirer", en: "I can't breathe well", w: { fr: 'Respirer', en: 'Breathing' } },
+  { id: 'fievre', fr: "Je crois que j'ai de la fièvre", en: 'I think I have a fever', gb: 'I think I have a temperature', w: { fr: 'Fièvre', en: 'Fever', gb: 'Temperature' } },
+  { id: 'tombe', fr: 'Je suis tombé', ff: 'Je suis tombée', en: 'I fell over', w: { fr: 'Tombé', ff: 'Tombée', en: 'Fell' } },
+  { id: 'cogne', fr: 'Je me suis cogné', ff: 'Je me suis cognée', en: 'I bumped myself', w: { fr: 'Cogné', ff: 'Cognée', en: 'Bumped' } },
+  { id: 'saigne', fr: 'Ça saigne', en: "It's bleeding", w: { fr: 'Ça saigne', en: 'Bleeding' } },
+  { id: 'toux', fr: 'Je tousse', en: "I'm coughing", w: { fr: 'Je tousse', en: 'Cough' } },
+  { id: 'nezcoule', fr: "J'ai le nez qui coule", en: 'I have a runny nose', w: { fr: 'Nez qui coule', en: 'Runny nose' } },
+  { id: 'ventreva', fr: "J'ai la diarrhée", en: 'I have diarrhea', gb: 'I have diarrhoea', w: { fr: 'Diarrhée', en: 'Diarrhea', gb: 'Diarrhoea' } },
+  { id: 'maldormi', fr: "J'ai mal dormi", en: "I didn't sleep well", w: { fr: 'Mal dormi', en: 'Bad sleep' } },
+  { id: 'medicament', fr: "J'ai besoin de mon médicament", en: 'I need my medicine', w: { fr: 'Médicament', en: 'Medicine' } },
+  { id: 'docteur', fr: 'Je veux voir le docteur', en: 'I want to see the doctor', w: { fr: 'Docteur', en: 'Doctor' } }
+];
+const PAIN_SINCE = [
+  { id: 'now', fr: 'Ça vient de commencer', en: 'It just started', w: { fr: 'Juste maintenant', en: 'Just now' } },
+  { id: 'morning', fr: 'Ça a commencé ce matin', en: 'It started this morning', w: { fr: 'Ce matin', en: 'This morning' } },
+  { id: 'yesterday', fr: 'Ça a commencé hier', en: 'It started yesterday', w: { fr: 'Hier', en: 'Yesterday' } },
+  { id: 'days', fr: 'Ça dure depuis plusieurs jours', en: "It's been going on for days", w: { fr: 'Plusieurs jours', en: 'Several days' } }
 ];
 
 /* Journée : activités possibles */
@@ -249,4 +325,4 @@ const DEFAULT_DAY = [
   ['diner', '19:00'], ['histoire', '19:45'], ['dodo', '20:00']
 ];
 
-if (typeof module !== 'undefined') module.exports = { STARTERS, CATS, WORDS, CORE, BODY, PAIN_KIND, EMOTIONS, NEEDS, ACTIVITIES, DEFAULT_DAY };
+if (typeof module !== 'undefined') module.exports = { STARTERS, CATS, WORDS, CORE, BODY, PAIN_KIND, EMOTIONS, EMO_BANK, NEEDS, NEEDS_DEFAULT, SYMPTOMS, PAIN_SINCE, ACTIVITIES, DEFAULT_DAY };

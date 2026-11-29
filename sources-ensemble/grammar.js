@@ -111,9 +111,40 @@ const GRAMMAR = (() => {
     return FR.direct(f);
   }
 
+  const ppAgree = (f, g) => (g === 'f' && !f.inv ? f.pf || (/[éi]$/.test(f.pp) ? f.pp + 'e' : f.pp) : f.pp);
+  function pastFR(i, g) {
+    const w = i.w, k = w.k, f = data(w, 'fr');
+    if (k === 'verb') return f.refl ? 'je me suis ' + ppAgree(f, g) : f.etre ? 'je suis ' + ppAgree(f, g) : "j'ai " + f.pp;
+    if (k === 'place') return 'je suis ' + (g === 'f' ? 'allée ' : 'allé ') + FR.loc(f);
+    if (k === 'person') return "j'ai vu " + FR.direct(f);
+    if (k === 'feel') return f.se ? 'je me suis ' + adjFR(f, g) : f.av ? "j'avais " + f.av : "j'étais " + adjFR(f, g);
+    const n = FR.direct(FR.withAdj(f, i.adj && data(i.adj, 'fr')));
+    return k === 'drink' ? "j'ai bu " + n : k === 'food' ? "j'ai mangé " + n : "j'ai pris " + n;
+  }
+  function goFR(i, g) {
+    const w = i.w, k = w.k, f = data(w, 'fr');
+    if (k === 'verb') return FR.vp(f);
+    if (k === 'place') return FR.loc(f);
+    if (k === 'person') return 'voir ' + FR.direct(f);
+    if (k === 'feel') return 'être ' + adjFR(f, g);
+    const n = FR.direct(FR.withAdj(f, i.adj && data(i.adj, 'fr')));
+    return (k === 'drink' ? 'boire ' : k === 'food' ? 'manger ' : 'prendre ') + n;
+  }
+  function youFR(i) {
+    const w = i.w, k = w.k, f = data(w, 'fr');
+    if (k === 'verb') return f.you || (f.refl ? "m'aider à " + FR.vp(f) : f.inf);
+    if (k === 'place') return "m'emmener " + FR.loc(f);
+    if (k === 'person') return 'appeler ' + FR.direct(f);
+    if (k === 'feel') return "m'aider";
+    return 'me donner ' + FR.direct(FR.withAdj(f, i.adj && data(i.adj, 'fr')));
+  }
+
   function clauseFR(c, g) {
     const it = c.items, more = c.more ? ' encore' : '', o = (m) => it.map((i) => objFR(i, m, g));
     switch (c.st) {
+      case 'did': return it.length ? it.map((i) => pastFR(i, g)).join(' et ') : "j'ai fini";
+      case 'go': return it.length ? 'je vais ' + join(it.map((i) => goFR(i, g)), 'et') : "j'y vais";
+      case 'youcan': return (it.length ? 'tu peux ' + join(it.map(youFR), 'et') : "tu peux m'aider") + ' ?';
       case 'want': return it.length ? 'je veux' + more + ' ' + join(o('direct'), 'et') : 'je veux' + more;
       case 'notwant': return it.length ? 'je ne veux pas ' + join(o('neg'), 'ni') : 'je ne veux pas';
       case 'need': return it.length ? "j'ai" + more + ' besoin ' + join(o('de'), 'et') : "j'ai besoin d'aide";
@@ -134,12 +165,15 @@ const GRAMMAR = (() => {
         const parts = [], adj = [], av = [], rest = [];
         it.forEach((i) => {
           const f = data(i.w, 'fr');
-          if (i.w.k === 'feel') (f.av ? av : adj).push(f.av ? f.av : adjFR(f, g));
+          if (i.w.k === 'feel' && f.se) rest.push('SE:' + f.se);
+          else if (i.w.k === 'feel') (f.av ? av : adj).push(f.av ? f.av : adjFR(f, g));
           else rest.push(objFR(i, 'am', g));
         });
         if (adj.length) parts.push('je suis' + more + ' ' + join(adj, 'et'));
         if (av.length) parts.push("j'ai" + (adj.length ? '' : more) + ' ' + join(av, 'et'));
-        if (rest.length) parts.push('je suis ' + join(rest, 'et'));
+        rest.filter((x) => x.startsWith('SE:')).forEach((x) => parts.push('je ' + x.slice(3)));
+        const rs = rest.filter((x) => !x.startsWith('SE:'));
+        if (rs.length) parts.push('je suis ' + join(rs, 'et'));
         return parts.length ? parts.join(' et ') : 'je suis là';
       }
     }
@@ -193,8 +227,40 @@ const GRAMMAR = (() => {
     return EN.np(e, mode, adj);
   }
 
+  function npEN(i, lang, det) {
+    const e = data(i.w, lang);
+    return EN.np(e, det, i.adj ? data(i.adj, lang).w : '');
+  }
+  function pastEN(i, lang) {
+    const w = i.w, k = w.k, e = data(w, lang);
+    if (k === 'verb') return 'I ' + e.past;
+    if (k === 'place') return 'I went ' + EN.go(e).replace(/^to home$/, 'home');
+    if (k === 'person') return 'I saw ' + EN.fixed(e, e.w);
+    if (k === 'feel') return 'I was ' + e.w;
+    return (k === 'drink' ? 'I drank ' : k === 'food' ? 'I ate ' : 'I took ') + npEN(i, lang, 'itis');
+  }
+  function goEN(i, lang) {
+    const w = i.w, k = w.k, e = data(w, lang);
+    if (k === 'verb') return 'to ' + e.v;
+    if (k === 'place') return EN.go(e);
+    if (k === 'person') return 'to see ' + EN.fixed(e, e.w);
+    if (k === 'feel') return 'to be ' + e.w;
+    return (k === 'drink' ? 'to drink ' : k === 'food' ? 'to eat ' : 'to get ') + npEN(i, lang, 'some');
+  }
+  function youEN(i, lang) {
+    const w = i.w, k = w.k, e = data(w, lang);
+    if (k === 'verb') return e.you || e.v;
+    if (k === 'place') return 'take me ' + EN.go(e);
+    if (k === 'person') return 'call ' + EN.fixed(e, e.w);
+    if (k === 'feel') return 'help me';
+    return 'give me ' + npEN(i, lang, 'some');
+  }
+
   function clauseEN(c, lang) {
     const it = c.items, m = c.more, o = (mode) => it.map((i) => objEN(i, mode, lang, m));
+    if (c.st === 'did') return it.length ? it.map((i) => pastEN(i, lang)).join(' and ') : "I'm done";
+    if (c.st === 'go') return it.length ? "I'm going " + join(it.map((i) => goEN(i, lang)), 'and') : "I'm going";
+    if (c.st === 'youcan') return it.length ? 'Can you ' + join(it.map((i) => youEN(i, lang)), 'and') + '?' : 'Can you help me?';
     const isPl = () => it.length > 1 || (data(it[0].w, lang).pl || data(it[0].w, lang).t === 'pl');
     switch (c.st) {
       case 'want': return it.length ? 'I want ' + join(o('some'), 'and') : m ? 'I want more' : 'I want';
@@ -282,32 +348,41 @@ const GRAMMAR = (() => {
     }).filter(Boolean).join(' ');
   }
 
-  /* Douleur : zone, intensité (1 un peu, 2, 3 très), sensation */
-  function pain(zone, lvl, kind, lang) {
-    let s = '';
-    if (zone) {
-      if (lang === 'fr') {
-        const f = BODY[zone].fr;
-        const loc = f.pl ? 'aux ' + f.w : vow(f.w) ? "à l'" + f.w : (f.g === 'f' ? 'à la ' : 'au ') + f.w;
+  /* Douleur. p : { z zone, lr 'g'|'d' (côté), l intensité (1-3, ou 0-10 si ten), k sensation, s depuis quand } */
+  function pain(p, lang) {
+    const fr = lang === 'fr', z = p.z && BODY[p.z], ten = !!p.ten;
+    const lvl = ten ? 0 : p.l;
+    let s;
+    if (ten && p.l === 0) s = fr ? "Je n'ai pas mal." : "It doesn't hurt.";
+    else if (z) {
+      if (fr) {
+        const f = z.fr, side = z.lr && p.lr ? ' ' + (p.lr === 'd' ? (f.g === 'f' ? 'droite' : 'droit') : 'gauche') : '';
+        const w = f.w + side;
+        const loc = f.pl ? 'aux ' + w : vow(w) ? "à l'" + w : (f.g === 'f' ? 'à la ' : 'au ') + w;
         s = "J'ai " + (lvl === 1 ? 'un peu ' : lvl === 3 ? 'très ' : '') + 'mal ' + loc + '.';
       } else {
-        const e = BODY[zone].en;
-        s = 'My ' + e.w + (e.pl ? ' hurt' : ' hurts') + (lvl === 1 ? ' a little' : lvl === 3 ? ' a lot' : '') + '.';
+        const e = z.en, side = z.lr && p.lr ? (p.lr === 'd' ? 'right ' : 'left ') : '';
+        s = 'My ' + side + e.w + (e.pl ? ' hurt' : ' hurts') + (lvl === 1 ? ' a little' : lvl === 3 ? ' a lot' : '') + '.';
       }
-    } else s = lang === 'fr' ? "J'ai mal." : 'It hurts.';
-    if (kind) s += ' ' + PAIN_KIND.find((p) => p.id === kind)[lang === 'fr' ? 'fr' : 'en'] + '.';
+    } else s = fr ? "J'ai mal." : 'It hurts.';
+    if (ten && p.l > 0) s += fr ? ' Ma douleur est à ' + p.l + ' sur 10.' : ' My pain is ' + p.l + ' out of 10.';
+    if (p.k) s += ' ' + PAIN_KIND.find((x) => x.id === p.k)[fr ? 'fr' : 'en'] + '.';
+    if (p.s) s += ' ' + PAIN_SINCE.find((x) => x.id === p.s)[fr ? 'fr' : 'en'] + '.';
     return s;
   }
 
   /* Émotion seule, avec intensité (1 un peu, 3 très) */
   function feeling(w, lvl, lang, g) {
     const d = data(w, lang), x = lvl === 1 ? (lang === 'fr' ? 'un peu ' : 'a little ') : lvl === 3 ? (lang === 'fr' ? 'très ' : 'very ') : '';
-    if (lang === 'fr') return d.av ? "J'ai " + x + d.av + '.' : 'Je suis ' + x + adjFR(d, g) + '.';
+    if (lang === 'fr') {
+      if (d.se) return 'Je ' + d.se + (lvl === 1 ? ' un peu' : lvl === 3 ? ' beaucoup' : '') + '.';
+      return d.av ? "J'ai " + x + d.av + '.' : 'Je suis ' + x + adjFR(d, g) + '.';
+    }
     return "I'm " + x + d.w + '.';
   }
 
   /* Libellé d'un ressenti accordé au genre de la personne (« fatiguée ») */
-  function agree(w, g) { const d = w.fr; return d && d.m && !d.inv && g === 'f' ? adjFR(d, 'f') : d && (d.m || d.av); }
+  function agree(w, g) { const d = w.fr; if (d && d.se) return 'Je ' + d.se; if (d && d.av) return d.av; return d && d.m && !d.inv && g === 'f' ? adjFR(d, 'f') : d && (d.m || d.av); }
 
   return { compose, pain, feeling, labelOf, data, vocName, clauses, agree };
 })();

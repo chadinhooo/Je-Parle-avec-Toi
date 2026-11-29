@@ -31,7 +31,7 @@ function pinPad(title, sub) {
     <button class="btn ghost" data-act="closeLayer">${t('cancel')}</button></div>`;
 }
 function askPin() {
-  if (U.layer === 'parent') return;
+  if (U.layer) return;
   pinBuf = '';
   openLayer('pin', pinPad(t('parents'), t('pin_enter')));
 }
@@ -70,7 +70,11 @@ const PVIEW = {
         <div class="field"><span>${t('level')}</span>${seg('lvl', p.lvl, [[1, t('lvl1')], [2, t('lvl2')], [3, t('lvl3')]])}<small>${t('level_help')}</small></div>
         <div class="field"><span>${t('grid')}</span>${seg('grid', p.grid, [[4, '4'], [9, '9'], [16, '16'], [25, '25']])}</div>
         <div class="field"><span>${t('tabs_shown')}</span><div class="checks">${TABS.map((x) => `<label class="chk"><input type="checkbox" name="tabs" value="${x}" ${p.tabs.includes(x) ? 'checked' : ''}>${UI(TAB_IC[x])}<span>${t('tab_' + x)}</span></label>`).join('')}</div><small>${t('tabs_help')}</small></div>
-        ${sw('auto', p.auto, t('auto'))}${sw('speakWords', p.speakWords, t('speak_words'))}
+        ${sw('auto', p.auto, t('auto'))}${sw('speakWords', p.speakWords, t('speak_words'))}${sw('autoHome', p.autoHome, t('auto_home'))}${sw('search', p.search, t('search_on'))}
+        <div class="field"><span>${t('pain_scale')}</span>${seg('painScale', p.painScale, [[3, t('scale3')], [10, t('scale10')]])}</div>
+        <fieldset class="card sub"><legend>${t('access')}</legend><small class="muted">${t('access_help')}</small>
+          <div class="field"><span>${t('hold_ms')}</span>${seg('holdMs', p.holdMs, [[0, t('off')], [300, '0,3 s'], [600, '0,6 s'], [1000, '1 s']])}</div>
+          <div class="field"><span>${t('repeat_ms')}</span>${seg('repeatMs', p.repeatMs, [[0, t('off')], [500, '0,5 s'], [1000, '1 s'], [2000, '2 s']])}</div></fieldset>
         <div class="field"><span>${t('color')}</span><div class="swatches">${COLORS.map((c) => `<label style="--c:${c}"><input type="radio" name="color" value="${c}" ${p.color === c ? 'checked' : ''} aria-label="${c}"></label>`).join('')}</div></div>
         <div class="row"><button type="button" class="btn ghost" data-act="pcancel">${t('cancel')}</button><button class="btn primary" type="submit">${t('save')}</button></div>
         ${e !== 'new' && S.profiles.length > 1 ? `<button type="button" class="btn danger" data-act="pdel" data-id="${p.id}">${UI('trash')}<span>${t('delete_person')}</span></button>` : ''}
@@ -101,16 +105,8 @@ const PVIEW = {
       ${U.pcat !== 'core' ? `<button class="btn" data-act="wnew">${UI('plus')}<span>${t('add_word')}</span></button>` : ''}`;
   },
   day() {
-    const p = P();
-    const rows = p.day.map((it, i) => `<div class="drow"><span class="pic sm">${actPic(it.a)}</span><b class="grow">${esc(actLabel(it.a))}</b>
-      <input type="time" value="${esc(it.t || '')}" data-dtime="${i}" aria-label="${t('time')}">
-      <label class="ib" title="${t('photo')}">${UI('cam')}<input type="file" accept="image/*" data-photo="act:${it.a}" hidden></label>
-      <button class="ib" data-act="dmove" data-i="${i}" data-d="-1" ${i ? '' : 'disabled'} aria-label="${t('up')}">${UI('up')}</button>
-      <button class="ib" data-act="dmove" data-i="${i}" data-d="1" ${i < p.day.length - 1 ? '' : 'disabled'} aria-label="${t('down')}">${UI('down')}</button>
-      <button class="ib" data-act="ddel" data-i="${i}" aria-label="${t('delete')}">${UI('trash')}</button></div>`).join('');
-    return `<p class="muted">${t('day_help')}</p><div class="wlist">${rows || `<p class="muted">${t('day_empty')}</p>`}</div>
-      ${U.dayPick ? `<div class="card"><h3>${t('choose_activity')}</h3><div class="act-grid">${Object.keys(ACTIVITIES).map((a) => `<button class="act" data-act="dadd" data-a="${a}"><span class="pic">${actPic(a)}</span><span>${esc(actLabel(a))}</span></button>`).join('')}</div><button class="btn ghost" data-act="dpickClose">${t('cancel')}</button></div>`
-        : `<div class="row"><button class="btn" data-act="dpick">${UI('plus')}<span>${t('add_activity')}</span></button><button class="btn ghost" data-act="dreset">${t('day_model')}</button></div>`}`;
+    return `<div class="card"><h3>${t('ps_day')}</h3><p class="muted">${t('day_parent_help')}</p><button class="btn primary" data-act="goEdit" data-tab="day">${UI('pen')}<span>${t('edit_on_screen')}</span></button></div>
+      <div class="card"><h3>${t('tab_feel')}</h3><p class="muted">${t('feel_parent_help')}</p><button class="btn" data-act="goEdit" data-tab="feel">${UI('pen')}<span>${t('edit_on_screen')}</span></button></div>`;
   },
   voice() {
     const p = P(), vs = voicesFor(p.lang);
@@ -182,7 +178,7 @@ function wordForm() {
     <label class="field"><span>${t('category')}</span><select name="cat">${CATS.filter((c) => !['start', 'saved'].includes(c.id)).map((c) => `<option value="${c.id}" ${c.id === cat ? 'selected' : ''}>${esc(c[UIL()])}</option>`).join('')}</select></label>
     ${dets.length ? `<div class="field"><span>${t('how_say')}</span>${seg('det', 0, dets.map((d, i) => [i, d[0]]))}<small id="wPrev"></small></div>` : ''}
     <label class="field"><span>${t('photo_opt')}</span><input type="file" accept="image/*" name="photo"></label>
-    <div class="row"><button type="button" class="btn ghost" data-act="wcancel">${t('cancel')}</button><button class="btn primary" type="submit">${t('save')}</button></div>
+    <div class="row"><button type="button" class="btn ghost" data-act="${U.layer === 'sheet' ? 'closeLayer' : 'wcancel'}">${t('cancel')}</button><button class="btn primary" type="submit">${t('save')}</button></div>
     <small class="muted">${t('add_word_help')}</small></form>`;
 }
 function wordPreview(form) {
@@ -238,12 +234,12 @@ async function toggleRecord(id) {
     stream.getTracks().forEach((x) => x.stop());
     clearTimeout(U.recT); U.recFor = null; U.recorder = null;
     if (chunks.length) { await setMedia(id, 'voice', new Blob(chunks, { type: rec.mimeType || 'audio/webm' })); toast(t('rec_saved')); }
-    renderParent();
+    refreshAny();
   };
   U.recorder = rec; U.recFor = id;
   rec.start();
   U.recT = setTimeout(() => rec.state === 'recording' && rec.stop(), 8000);
-  renderParent();
+  refreshAny();
 }
 
 /* ---------- Sauvegarde ---------- */
@@ -266,7 +262,7 @@ async function importAll(file) {
     for (const [k, d] of Object.entries(j.media || {})) { const b = await (await fetch(d)).blob(); await IDB.put(k, b); }
     S = j.state; save();
     await loadMedia();
-    toast(t('imported')); renderParent();
+    S.profiles.forEach(fillProfile); toast(t('imported')); renderParent();
   } catch (e) { toast(t('import_bad')); }
 }
 
@@ -277,7 +273,11 @@ window.PACT = {
     const k = el.dataset.k;
     if (k === 'del') pinBuf = pinBuf.slice(0, -1); else if (pinBuf.length < 4) pinBuf += k;
     if (pinBuf.length === 4) {
-      if (hashPin(pinBuf) === S.pin) { pinBuf = ''; pinFails = 0; return openParent(); }
+      if (hashPin(pinBuf) === S.pin) {
+        pinBuf = ''; pinFails = 0; U.unlockUntil = Date.now() + 10 * 60000;
+        const then = U.pinThen; U.pinThen = null;
+        return then ? then() : openParent();
+      }
       pinFails++; pinBuf = ''; buzz([60, 40, 60]);
       if (pinFails >= 5) { pinLockUntil = Date.now() + 30000; pinFails = 0; }
       pinRefresh(); $('.pin-dots').classList.add('shake'); return;
@@ -304,12 +304,26 @@ window.PACT = {
   wdel: async (el) => { const p = P(); if (!(await ask(t('delete_word'), t('delete')))) return; p.custom = p.custom.filter((c) => c.id !== el.dataset.id); save(); renderParent(); },
   wnew: () => { U.editWord = 'new'; renderParent(); },
   wcancel: () => { U.editWord = null; renderParent(); },
-  dpick: () => { U.dayPick = true; renderParent(); },
-  dpickClose: () => { U.dayPick = false; renderParent(); },
-  dadd: (el) => { P().day.push({ a: el.dataset.a, t: '' }); U.dayPick = false; save(); renderParent(); },
-  dmove: (el) => { const d = P().day, i = +el.dataset.i, j = i + +el.dataset.d; [d[i], d[j]] = [d[j], d[i]]; P().dayDone = { d: '', i: [] }; save(); renderParent(); },
-  ddel: (el) => { P().day.splice(+el.dataset.i, 1); P().dayDone = { d: '', i: [] }; save(); renderParent(); },
-  dreset: async () => { if (!(await ask(t('day_model_confirm'), t('day_model')))) return; P().day = DEFAULT_DAY.map(([a, x]) => ({ a, t: x })); P().dayDone = { d: '', i: [] }; save(); renderParent(); },
+  dadd: (el) => {
+    const wd = U.editDay == null ? weekday() : U.editDay, it = { id: uid('d'), a: el.dataset.a, t: '', days: [0, 1, 2, 3, 4, 5, 6] };
+    P().day.push(it); save(); toast(t('activity_added'));
+    U.sheet = daySheet(it.id); refreshSheet(); render();
+  },
+  dreset: async () => { if (!(await ask(t('day_model_confirm'), t('day_model')))) return; P().day = DEFAULT_DAY.map(([a, x]) => ({ id: uid('d'), a, t: x })); P().dayDone = { d: '', ids: [] }; save(); refreshAny(); },
+  goEdit: (el) => { closeLayer(); U.tab = el.dataset.tab; U.edit = true; render(); toast(t('edit_tip')); },
+  /* modification sur place */
+  eHide: (el) => { const h = P().hidden; if (h[el.dataset.id]) delete h[el.dataset.id]; else h[el.dataset.id] = 1; save(); refreshAny(); },
+  eDelWord: async (el) => { if (!(await ask(t('delete_word'), t('delete')))) return; const p = P(); p.custom = p.custom.filter((c) => c.id !== el.dataset.id); save(); closeLayer(); },
+  eMove: (el) => { const arr = el.dataset.kind === 'emo' ? P().emos : P().needs; MOVE(arr, el.dataset.id, +el.dataset.d); save(); refreshAny(); },
+  eRemove: (el) => { const p = P(), k = el.dataset.kind === 'emo' ? 'emos' : 'needs'; p[k] = p[k].filter((x) => x !== el.dataset.id); save(); closeLayer(); },
+  eAdd: (el) => { const p = P(), k = el.dataset.kind === 'emo' ? 'emos' : 'needs'; if (!p[k].includes(el.dataset.id)) p[k].push(el.dataset.id); save(); refreshAny(); toast(t('added')); },
+  mRec: (el) => toggleRecord(el.dataset.k),
+  mPlay: (el) => say('x', { audio: media(el.dataset.k).voice }),
+  mDel: async (el) => { await setMedia(el.dataset.k, el.dataset.kind, null); refreshAny(); },
+  dDayTog: (el) => { const it = P().day.find((x) => x.id === el.dataset.id), d = +el.dataset.d; let days = it.days && it.days.length ? it.days.slice() : [0, 1, 2, 3, 4, 5, 6]; days = days.includes(d) ? days.filter((x) => x !== d) : days.concat(d).sort(); if (!days.length) return toast(t('one_day_min')); it.days = days; save(); refreshAny(); },
+  dMove: (el) => { const d = P().day, i = d.findIndex((x) => x.id === el.dataset.id), j = i + +el.dataset.d; if (j < 0 || j >= d.length) return; [d[i], d[j]] = [d[j], d[i]]; save(); refreshAny(); },
+  dSetAct: (el) => { const it = P().day.find((x) => x.id === el.dataset.id); it.a = el.dataset.a; save(); refreshAny(); },
+  dDel: (el) => { P().day = P().day.filter((x) => x.id !== el.dataset.id); save(); closeLayer(); },
   vtest: () => say(t('voice_sample', { n: P().name })),
   rprint: () => { document.body.classList.add('printing'); window.print(); setTimeout(() => document.body.classList.remove('printing'), 500); },
   rclear: async () => { if (!(await ask(t('clear_confirm'), t('clear_history')))) return; const pid = P().id; S.log = S.log.filter((l) => l.p !== pid); save(); renderParent(); },
@@ -321,9 +335,9 @@ window.PFORM = {
   profile(f) {
     const fd = new FormData(f), e = U.editProfile;
     const tabs = fd.getAll('tabs').slice(0, 5);
-    const o = { name: String(fd.get('name')).trim(), g: fd.get('g'), who: fd.get('who'), lvl: +fd.get('lvl'), grid: +fd.get('grid'), tabs: tabs.length ? tabs : ['talk'], auto: !!fd.get('auto'), speakWords: !!fd.get('speakWords'), color: fd.get('color') || COLORS[0] };
+    const o = { name: String(fd.get('name')).trim(), g: fd.get('g'), who: fd.get('who'), lvl: +fd.get('lvl'), grid: +fd.get('grid'), tabs: tabs.length ? tabs : ['talk'], auto: !!fd.get('auto'), speakWords: !!fd.get('speakWords'), autoHome: !!fd.get('autoHome'), search: !!fd.get('search'), painScale: +fd.get('painScale') || 3, holdMs: +fd.get('holdMs') || 0, repeatMs: +fd.get('repeatMs') || 0, color: fd.get('color') || COLORS[0] };
     if (!o.name) return;
-    if (e === 'new') { const p = newProfile(Object.assign({ lang: P().lang }, o)); p.grid = o.grid; S.profiles.push(p); }
+    if (e === 'new') { const np = newProfile(Object.assign({ lang: P().lang }, o)); np.grid = o.grid; S.profiles.push(np); }
     else Object.assign(S.profiles.find((x) => x.id === e), o);
     if (fd.getAll('tabs').length > 5) toast(t('tabs_max'));
     U.editProfile = null; save(); renderParent(); toast(t('saved'));
@@ -334,13 +348,24 @@ window.PFORM = {
     const file = f.photo && f.photo.files[0];
     P().custom.push(w);
     if (file) { try { await setMedia(w.id, 'photo', await shrink(file)); } catch (e) { toast(t('photo_bad')); } }
-    U.editWord = null; U.pcat = w.cat; save(); renderParent(); toast(t('word_added'));
+    U.editWord = null; U.pcat = w.cat; save(); toast(t('word_added'));
+    if (U.layer === 'sheet') { U.cat = w.cat; closeLayer(); } else renderParent();
   },
   pin(f) {
     const fd = new FormData(f);
     if (hashPin(fd.get('old')) !== S.pin) return toast(t('pin_wrong'));
     if (!/^\d{4}$/.test(fd.get('a')) || fd.get('a') !== fd.get('b')) return toast(t('pin_mismatch'));
     S.pin = hashPin(fd.get('a')); save(); f.reset(); toast(t('pin_changed'));
+  },
+  async customItem(f) {
+    const fd = new FormData(f), kind = f.dataset.kind, p = P(), w = String(fd.get('w')).trim(), sayTxt = String(fd.get('say')).trim();
+    if (!w || !sayTxt) return;
+    const id = uid(kind === 'emo' ? 'ue_' : 'un_');
+    (kind === 'emo' ? p.emoCustom : p.needCustom).push({ id, w, say: sayTxt });
+    (kind === 'emo' ? p.emos : p.needs).push(id);
+    const file = f.photo && f.photo.files[0];
+    if (file) { try { await setMedia(kind + ':' + id, 'photo', await shrink(file)); } catch (e) { toast(t('photo_bad')); } }
+    save(); closeLayer(); toast(t('added'));
   },
   onb(f) { onbSubmit(f); }
 };
@@ -350,10 +375,10 @@ document.addEventListener('change', async (e) => {
   const el = e.target;
   if (el.dataset.photo !== undefined && el.files && el.files[0]) {
     try { await setMedia(el.dataset.photo, 'photo', await shrink(el.files[0])); toast(t('photo_saved')); } catch (x) { toast(t('photo_bad')); }
-    return renderParent();
+    return refreshAny();
   }
   if (el.dataset.import !== undefined && el.files && el.files[0]) return importAll(el.files[0]);
-  if (el.dataset.dtime !== undefined) { P().day[+el.dataset.dtime].t = el.value; save(); return; }
+  if (el.dataset.dtime !== undefined) { const it = P().day.find((x) => x.id === el.dataset.dtime); if (it) it.t = el.value; save(); return render(); }
   if (el.dataset.pset) { const k = el.dataset.pset; P()[k] = k === 'voice' ? el.value : +el.value; save(); const o = el.parentElement.querySelector('output'); if (o) o.textContent = (+el.value).toFixed(1); return; }
   if (el.name === 'plang' && U.layer === 'parent') { P().lang = el.value; U.toks = []; save(); return renderParent(); }
   if (el.name === 'theme' && U.layer === 'parent') { S.theme = el.value; save(); applyTheme(); return renderParent(); }
@@ -411,7 +436,7 @@ function onbSubmit(f) {
   }
   if (!/^\d{4}$/.test(fd.get('a')) || fd.get('a') !== fd.get('b')) return toast(t('pin_mismatch'));
   const p = newProfile({ name: o.name, g: o.g, who: o.who, lvl: o.lvl, lang: o.lang });
-  if (o.who === 'adult') { p.tabs = ['talk', 'write', 'body', 'feel', 'together']; p.speakWords = false; }
+  if (o.who === 'adult') { p.tabs = ['talk', 'write', 'body', 'feel', 'ask']; p.speakWords = false; p.painScale = 10; }
   S = { v: 1, pin: hashPin(fd.get('a')), theme: 'auto', profiles: [p], cur: p.id, log: [] };
   save();
   $('#layer').innerHTML = ''; $('#layer').hidden = true; $('#app').hidden = false;

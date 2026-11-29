@@ -24,7 +24,7 @@
   --accent: #16181D; --on-accent: #FFFFFF; --focus: #2563EB; --danger: #C42B2B; --hl: #FFE066; --plate: transparent;
   --y-t: #FFF5CC; --y-e: #D9A400; --g-t: #E3F4E1; --g-e: #2E9447; --b-t: #E1EDFF; --b-e: #2F6BD6;
   --o-t: #FFEBD8; --o-e: #DB7416; --p-t: #FDE5EE; --p-e: #D13E76; --v-t: #EEE5FA; --v-e: #7E4FC4; --r-t: #FDE2E2; --r-e: #D33636;
-  --r: 14px; --gap: 6px;
+  --r: 16px; --gap: 8px;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -84,7 +84,7 @@ h2 { font-size: 22px; } h3 { font-size: 18px; }
 @keyframes hold { to { --hold: 1; } }
 .top-title { flex: 1; font-weight: 700; font-size: 19px; }
 .top-extra { display: flex; gap: 6px; }
-.main { min-height: 0; overflow: hidden; padding: 0 calc(env(safe-area-inset-right) + 12px) 8px calc(env(safe-area-inset-left) + 12px); }
+.main { min-height: 0; overflow: hidden; padding: 2px calc(env(safe-area-inset-right) + 14px) 10px calc(env(safe-area-inset-left) + 14px); }
 .tabs {
   display: flex; justify-content: space-around; gap: 4px; background: var(--surface); border-top: 1px solid var(--line);
   padding: 6px calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 6px) calc(env(safe-area-inset-left) + 8px);
@@ -128,7 +128,7 @@ h2 { font-size: 22px; } h3 { font-size: 18px; }
 .cell.on { box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--ink); }
 
 /* ---------- Parler ---------- */
-.scr-talk { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 8px; }
+.scr-talk { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 10px; }
 .bar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; padding: 8px; min-height: 96px; background: var(--surface); border: 2px solid var(--ink); border-radius: 18px; }
 .say { display: flex; flex-direction: column; justify-content: center; gap: 6px; min-width: 0; padding: 2px 6px; border: 0; background: none; text-align: left; }
 .toks { display: flex; gap: 4px; overflow: hidden; }
@@ -151,13 +151,14 @@ h2 { font-size: 22px; } h3 { font-size: 18px; }
 .cat-ic { width: 36px; height: 36px; flex: none; border-radius: 50%; background: #fff; padding: 3px; }
 .cat-ic .pk { background: none; }
 .cat.on { background: var(--ink); color: var(--surface); border-color: var(--ink); }
-.board { display: grid; grid-template-columns: minmax(0, 1fr) 80px; gap: 8px; min-height: 0; }
+.board { display: grid; grid-template-columns: minmax(0, 1fr) 78px; gap: 12px; min-height: 0; }
 .board-main { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
 .grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-template-rows: repeat(var(--n), minmax(0, 1fr)); gap: var(--gap); }
 .g2 .cell { font-size: 22px; } .g3 .cell { font-size: 17px; } .g4 .cell { font-size: 14px; }
 .g4 .cell { padding: 5px 2px 4px; border-width: 2px; }
 .g3 .long { font-size: 15px; } .g4 .long { font-size: 11.5px; } .g5 .long { font-size: 10.5px; } .core.long { font-size: 11px; } .g5 .cell { font-size: 12px; padding: 3px 2px; border-width: 2px; border-radius: 10px; }
-.core-rail { display: grid; grid-template-rows: repeat(8, minmax(0, 1fr)); gap: 5px; min-height: 0; }
+.core-rail { display: grid; grid-template-rows: repeat(8, minmax(0, 1fr)); gap: 6px; min-height: 0; padding-left: 12px; border-left: 1.5px dashed var(--line); margin-left: -1px; }
+.board { grid-template-columns: minmax(0, 1fr) 90px !important; }
 .core { font-size: 12px; padding: 4px 2px 3px; border-radius: 12px; gap: 1px; }
 .pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .pg { width: 72px; height: 46px; display: grid; place-items: center; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); }
@@ -457,6 +458,153 @@ input[type="range"] { width: 100%; accent-color: var(--ink); }
   body.printing #layer, body.printing .layer-in, body.printing .parent, body.printing .p-body { position: static; overflow: visible; display: block; height: auto; background: #fff; color: #000; }
   body.printing .card { break-inside: avoid; margin-bottom: 12px; }
 }
+
+/* ---------- v1.1 : accueil à dossiers, fil d'Ariane, recherche ---------- */
+.board-head { display: flex; align-items: center; gap: 6px; min-height: 48px; }
+.crumb { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px 0 10px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-weight: 700; font-size: 16px; }
+.crumb.on { border-color: transparent; background: transparent; padding-left: 4px; }
+.crumb.cur { font-size: 18px; }
+.crumb-ic { width: 34px; height: 34px; flex: none; border-radius: 50%; background: #fff; padding: 2px; }
+.crumb-ic .pk { background: none; }
+.crumb-sep { color: var(--ink-2); display: inline-flex; }
+.crumb-sep .ui { width: 18px; height: 18px; }
+.chip.icon { width: 48px; padding: 0; justify-content: center; }
+.grow { flex: 1; min-width: 0; }
+.grid.home .cell { font-size: 19px; gap: 6px; }
+.cell.folder { border-radius: 6px 18px 18px 18px; }
+.cell.folder::before { content: ''; position: absolute; top: -2.5px; left: -2.5px; width: 42%; height: 12px; border: 2.5px solid var(--edge); border-bottom: 0; border-radius: 8px 12px 0 0; background: var(--edge); opacity: .9; }
+.cell.folder { overflow: visible; margin-top: 8px; }
+.c-neutral { --tint: var(--surface); --edge: var(--ink-2); }
+.cell.ghost { opacity: .45; border-style: dashed; }
+.badge { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--surface); }
+.badge .ui { width: 16px; height: 16px; }
+.cell.add { border: 2.5px dashed var(--ink-2); background: transparent; color: var(--ink); gap: 6px; }
+.cell.add .ui { width: 34px; height: 34px; }
+.cell.spot { animation: spot 0.8s ease-in-out 3; box-shadow: 0 0 0 3px var(--surface), 0 0 0 7px var(--focus); }
+@keyframes spot { 50% { transform: scale(1.06); } }
+.cell.pressing::after { content: ''; position: absolute; inset: 0; background: var(--ink); opacity: .16; transform-origin: bottom; animation: press var(--hold-ms, 600ms) linear forwards; pointer-events: none; }
+@keyframes press { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.pen { position: relative; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--ink-2); touch-action: none; -webkit-touch-callout: none; }
+.pen .hold-ring { left: 0; }
+.pen.holding .hold-ring { animation: hold 1.5s linear forwards; }
+.edit-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: var(--focus); color: #fff; font-size: 15px; }
+.edit-pill .ui { width: 18px; height: 18px; }
+.btn.sm { min-height: 44px; padding: 0 14px; font-size: 15px; }
+body.editing .main { box-shadow: inset 0 0 0 3px var(--focus); border-radius: 18px; }
+.btn.rec { background: #E5484D; border-color: #E5484D; color: #fff; }
+
+/* Feuilles (modifier, chercher) */
+.l-sheet { display: flex; align-items: flex-end; justify-content: center; background: rgba(8, 10, 14, .45); }
+.sheet-card { width: min(640px, 100%); max-height: 88vh; overflow: auto; display: flex; flex-direction: column; gap: 14px; padding: 18px calc(env(safe-area-inset-right) + 18px) calc(env(safe-area-inset-bottom) + 22px) calc(env(safe-area-inset-left) + 18px); border-radius: 24px 24px 0 0; background: var(--bg); }
+@media (min-width: 760px) { .l-sheet { align-items: center; } .sheet-card { border-radius: 24px; } }
+.sheet-in { display: flex; flex-direction: column; gap: 12px; }
+.sheet-head { display: flex; align-items: center; gap: 12px; }
+.big-input { min-height: 56px; padding: 0 16px; border: 2px solid var(--ink); border-radius: 14px; background: var(--surface); color: var(--ink); font-size: 19px; font-weight: 700; width: 100%; }
+.find-res { display: flex; flex-direction: column; gap: 6px; }
+.find-row { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 6px 12px 6px 6px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); text-align: left; }
+.find-row .pic.sm { border: 2px solid var(--edge); background: var(--tint); border-radius: 10px; padding: 2px; }
+.find-row b { font-size: 17px; }
+.find-row small { color: var(--ink-2); }
+.act.on { border: 3px solid var(--ink); }
+details.card summary { cursor: pointer; min-height: 32px; }
+fieldset.card.sub { border: 1.5px dashed var(--line); }
+fieldset.card.sub legend { font-weight: 700; padding: 0 6px; }
+
+/* Corps : symptômes, échelle, sensations */
+.scr-body { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.syms { min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: var(--gap); overflow: auto; }
+.syms .cell { min-height: 96px; }
+.scr-body:has(.syms) { grid-template-rows: auto minmax(0, 1fr); }
+.lvl.ten { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.lvl.ten .lv { grid-template-columns: 1fr; justify-items: center; padding: 4px 2px; min-height: 70px; gap: 0; }
+.lvl.ten .lv-face { grid-row: auto; width: 36px; height: 36px; }
+.lv-n { font-size: 20px; line-height: 1; }
+.chips-line { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
+.chips-line::-webkit-scrollbar { display: none; }
+.cl-l { flex: none; font-weight: 700; color: var(--ink-2); font-size: 14px; min-width: 66px; }
+.chips-line .chip { flex: none; min-height: 42px; }
+
+/* Émotions et besoins : colonnes selon le nombre */
+.emos, .needs { grid-template-columns: repeat(var(--c, 3), minmax(0, 1fr)) !important; grid-template-rows: none !important; grid-auto-rows: minmax(0, 1fr); }
+
+/* Journée */
+.strip li { width: auto; padding: 0; border: 0; background: none; }
+.st-it { position: relative; width: 64px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 12px; font-weight: 700; color: var(--ink-2); }
+.st-it .pic { width: 46px; height: 46px; }
+.st-it .pic svg, .st-it .pic img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+.st-it.past { opacity: .45; }
+.st-it.cur { border: 2.5px solid var(--ink); color: var(--ink); }
+.day-edit { height: 100%; overflow: auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: 12px; }
+.seg.days button { padding: 0 8px; }
+button.drow { width: 100%; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); text-align: left; min-height: 62px; }
+.drow .time { font-weight: 700; font-variant-numeric: tabular-nums; }
+.pad { padding: 14px; }
+
+/* Questions */
+.scr-ask { overflow: auto; }
+.ask { min-height: 100%; display: flex; flex-direction: column; gap: 14px; padding-bottom: 12px; }
+.ask-title { font-size: clamp(22px, 3vw, 30px); text-wrap: balance; }
+.ask-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ask-tile { display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 8px 14px 8px 8px; border: 2px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--ink); font-weight: 700; font-size: 17px; text-align: left; }
+.ask-tile .pic { width: 56px; height: 56px; flex: none; }
+.ask-free label { display: flex; flex-direction: column; gap: 2px; }
+.row.nowrap { flex-wrap: nowrap; }
+.ask-free input { flex: 1; min-width: 0; min-height: 50px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font-size: 17px; }
+.ask-bar { display: flex; align-items: center; gap: 10px; }
+.ask.answer, .ask.result { height: 100%; }
+.ask-q { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 2px solid var(--ink); border-radius: 18px; background: var(--surface); }
+.ask-q .pic { width: 52px; height: 52px; flex: none; }
+.ask-q p { margin: 0; font-weight: 700; font-size: clamp(20px, 3.4vw, 32px); line-height: 1.15; }
+.tog-grid { flex: 1; min-height: 0; display: grid; gap: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
+.tog-grid.n1 { grid-template-columns: 1fr; } .tog-grid.n2, .tog-grid.n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tog-grid .cell { font-size: 20px; }
+.tog-body { flex: 1; min-height: 0; display: flex; justify-content: center; }
+.ask.pick .pk-words { flex: 1; max-height: none; min-height: 120px; }
+.ask.pick .pk-cats { flex-wrap: wrap; }
+.res-card { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 18px; border: 3px solid var(--ink); border-radius: 24px; background: var(--surface); text-align: center; transition: transform .3s ease; }
+.ask.result.flip .res-card { transform: rotate(180deg); }
+.res-who { font-weight: 700; color: var(--ink-2); text-transform: uppercase; letter-spacing: .06em; font-size: 13px; }
+.res-card .pic { width: min(36vw, 160px); height: min(36vw, 160px); }
+.res-card .pic svg, .res-card .pic img { width: 100%; height: 100%; object-fit: cover; border-radius: 14px; }
+.res-text { margin: 0; font-weight: 700; font-size: clamp(28px, 6vw, 56px); line-height: 1.1; text-wrap: balance; }
+.row.center { justify-content: center; }
+@media (max-width: 420px) { .ask-tiles { grid-template-columns: 1fr; } .ask-tile { min-height: 64px; } }
+@media (max-height: 560px) and (orientation: landscape) {
+  .board-head { min-height: 40px; } .crumb { min-height: 40px; }
+  .board { grid-template-columns: minmax(0, 1fr) 160px !important; }
+  .grid.home .cell { flex-direction: row; }
+  .syms { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .lvl.ten { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+/* v1.1 corrections après tests */
+.board { grid-template-columns: minmax(0, 1fr) 82px !important; }
+.core-rail { padding-left: 8px; }
+.scr-body > * { min-width: 0; }
+.scr-body > .seg { grid-column: 1 / -1; }
+.toast { bottom: auto; top: calc(env(safe-area-inset-top) + 64px); transform: translate(-50%, -12px); }
+.toast.show { transform: translate(-50%, 0); }
+.cell .lbl { hyphens: manual; }
+.g3 .long, .grid.home .long { font-size: 13.5px; }
+@media (max-width: 600px) {
+  .grid.home .cell, .grid.home .cell.long { font-size: 14px; }
+  .g3 .cell.long { font-size: 13px; }
+  .cell.long .lbl { -webkit-line-clamp: 3; }
+  .grid.home .cell .lbl { overflow-wrap: normal; word-break: normal; }
+  .g3 .cell { font-size: 15px; padding: 6px 2px 5px; }
+  .g3 .cell.long { font-size: 12.5px; }
+  .cell .lbl { overflow-wrap: normal; }
+}
+@media (min-width: 760px) { .board { grid-template-columns: minmax(0, 1fr) 104px !important; } .g3 .long, .grid.home .long { font-size: 17px; } }
+@media (max-height: 560px) and (orientation: landscape) {
+  .board { grid-template-columns: minmax(0, 1fr) 160px !important; }
+  .top { gap: 0; }
+  .pen { width: 40px; height: 40px; }
+  .tabs { justify-content: flex-start; gap: 2px; overflow-y: auto; padding-top: 4px; }
+  .tab { min-height: 46px; gap: 1px; }
+  .tab-ic { height: 24px; }
+  .toast { top: 12px; }
+}
 </style>
 </head>
 <body>
@@ -482,9 +630,9 @@ const I18N = {
     in: 'Inspire…', hold: 'Garde l’air…', out: 'Souffle doucement…', stop_breathe: "J'ai fini",
     now: 'Maintenant', then: 'Après', finished: "C'est fini", day_empty: 'Aucune activité. Les parents peuvent préparer la journée.',
     day_all_done: 'Bravo ! La journée est finie.', day_restart: 'Recommencer', timer: 'Minuteur', min: 'min', stop: 'Arrêter', close: 'Fermer', timer_end: "C'est fini !",
-    tog_hint: "Ce que l'enfant dit s'affiche ici, en grand.", q_want: 'Tu veux quoi ?', q_yesno: 'Oui ou non ?', q_pain: 'Où as-tu mal ?', q_feel: 'Comment tu te sens ?', q_choose: 'Proposer un choix',
+    tog_hint: "Ce que l'enfant dit s'affiche ici, en grand.", q_want: 'Qu\'est-ce que tu veux ?', q_yesno: 'Oui ou non ?', q_pain: 'Où as-tu mal ?', q_feel: 'Comment tu te sens ?', q_choose: 'Choisir entre…',
     ask_ph: 'Posez votre question…', listen: 'Écouter ma question', ok: 'OK', flip: 'Changer de position', face_to_face: 'Face à face', side_by_side: 'Côte à côte',
-    cancel: 'Annuler', show_child: "Montrer à l'enfant ({n})", mic_denied: 'Le micro est bloqué. Autorisez-le dans les réglages du téléphone.',
+    cancel: 'Annuler', show_child: 'Montrer à {n} ({c})', mic_denied: 'Le micro est bloqué. Autorisez-le dans les réglages du téléphone.',
     write_ph: 'Écrivez ici…', show: 'Montrer', tap_close: 'Touchez pour fermer',
     parents: 'Espace parents', pin_enter: 'Entrez le code parent', pin_wait: 'Trop d’essais. Attendez 30 secondes.', pin_digits: '{n} chiffres sur 4',
     back_child: 'Retour enfant',
@@ -493,7 +641,7 @@ const I18N = {
     grammar_help: '« Je suis contente » ou « Je suis content ».', who: "Qui utilise l'appli ?", child: 'Enfant', adult: 'Adulte',
     level: 'Niveau', lvl1: 'Premiers mots', lvl2: 'Petites phrases', lvl3: 'Phrases complètes',
     level_help: 'Le niveau règle le nombre de débuts de phrase. On peut le changer à tout moment.',
-    grid: 'Cases par page', tabs_shown: 'Onglets visibles', tabs_help: '5 au maximum. Les mots gardent toujours leur place.', tabs_max: 'Seuls les 5 premiers onglets sont gardés.',
+    grid: 'Cases par page', tabs_shown: 'Onglets visibles', tabs_help: '5 au maximum. « Questions » sert à l’adulte pour interroger l’enfant.', tabs_max: 'Seuls les 5 premiers onglets sont gardés.',
     auto: 'Phrase complète en un appui (« eau » dit « Je veux de l’eau »)', speak_words: 'Dire chaque mot touché', color: 'Couleur',
     save: 'Enregistrer', saved: 'Enregistré', delete_person: 'Supprimer cette personne', delete_confirm: 'Supprimer {n} et ses réglages ?',
     cells: 'cases', in_use: 'en cours', use: 'Utiliser', edit: 'Modifier', now_using: "L'appli est maintenant à {n}.",
@@ -523,7 +671,70 @@ const I18N = {
     privacy: 'Confidentialité', privacy_text: 'Aucune publicité, aucun compte, aucun traceur. Tout reste sur l’appareil.',
     credits: 'Crédits', credits_text: 'Pictogrammes dessinés pour l’appli. Police Atkinson Hyperlegible (Braille Institute, licence SIL OFL).',
     welcome: 'Bienvenue', welcome_sub: 'Une voix pour dire ce qu’on veut, ce qu’on ressent et où on a mal.', start: 'Commencer', continue: 'Continuer',
-    onb_who: 'Pour qui ?', onb_pin: 'Le code parent', onb_pin_help: 'Il protège les réglages. Il ne s’affiche jamais à l’écran.', lets_go: 'C’est parti', ready: 'Tout est prêt pour {n}.'
+    onb_who: 'Pour qui ?', onb_pin: 'Le code parent', onb_pin_help: 'Il protège les réglages. Il ne s’affiche jamais à l’écran.', lets_go: 'C’est parti', ready: 'Tout est prêt pour {n}.',
+    access: 'Accès (difficultés motrices)',
+    access_help: 'Pour éviter les appuis accidentels : il faut garder le doigt un instant, ou les appuis trop rapprochés sont ignorés.',
+    activity_added: 'Activité ajoutée',
+    add_emotion: 'Ajouter une émotion',
+    add_need: 'Ajouter un besoin',
+    added: 'Ajouté',
+    answered: '{n} a répondu',
+    ask_free: 'Ou posez votre propre question',
+    ask_free_help: 'Dites-la ou écrivez-la : l\'appli montre les mots reconnus en images.',
+    ask_title: 'Posez une question à {n}',
+    auto_home: 'Revenir à l\'accueil après avoir parlé',
+    back: 'Retour',
+    change_activity: 'Changer d\'activité',
+    core_locked: 'Les mots essentiels restent toujours visibles. Vous pouvez leur donner une photo ou votre voix.',
+    create_emotion: 'Créer une émotion',
+    create_need: 'Créer un besoin',
+    day_edit_help: 'Touchez une activité pour changer l\'heure, les jours, la photo ou l\'ordre.',
+    day_parent_help: 'La journée se modifie directement sur son écran, comme l’enfant la voit.',
+    days_short: 'Lun,Mar,Mer,Jeu,Ven,Sam,Dim',
+    done: 'Terminé',
+    edit_hint: 'Adulte : maintenez pour modifier',
+    edit_mode: 'Modification',
+    edit_on_screen: 'Modifier sur l\'écran',
+    edit_tip: 'Touchez un élément pour le changer.',
+    emo_ph: 'Ex. : Je suis fatiguée de l’école',
+    feel_parent_help: 'Ajoutez, masquez ou réordonnez les émotions et les besoins, avec photos et voix.',
+    hold_ms: 'Garder le doigt avant que l\'image parle',
+    home: 'Accueil',
+    move_after: 'Après',
+    move_before: 'Avant',
+    need_ph: 'Ex. : Je veux ma couverture',
+    new_q: 'Nouvelle question',
+    off: 'Non',
+    one_day_min: 'Gardez au moins un jour.',
+    other_q: 'Autre question',
+    page_of: 'Page {a} sur {b}',
+    pain: 'Douleur',
+    pain_how: 'Comment ?',
+    pain_scale: 'Échelle de douleur',
+    pain_since: 'Depuis ?',
+    photo_add: 'Ajouter une photo',
+    photo_change: 'Changer la photo',
+    pick_max: '6 images au maximum',
+    pick_title: 'Que proposer à {n} ?',
+    q_words: 'Choisis',
+    rec_again: 'Réenregistrer',
+    rec_stop: 'Arrêter',
+    remove_from_screen: 'Retirer de l\'écran',
+    repeat: 'Répéter',
+    repeat_ms: 'Ignorer les appuis répétés pendant',
+    scale10: 'De 0 à 10 (visages)',
+    scale3: '3 niveaux',
+    search: 'Chercher',
+    search_help: 'Tapez le début d\'un mot : l\'appli l\'ajoute et montre où il se trouve.',
+    search_none: 'Aucun mot trouvé. Les parents peuvent l’ajouter.',
+    search_on: 'Bouton Chercher un mot',
+    search_ph: 'Chercher un mot…',
+    sentence_said: 'La phrase dite',
+    symptoms: 'Symptômes',
+    q_pick: 'Qu’est-ce que tu choisis ?',
+    tab_ask: 'Questions',
+    turn_screen: 'Tourner l\'écran',
+    which_days: 'Quels jours ?'
   },
   en: {
     tab_talk: 'Talk', tab_body: 'Body', tab_feel: 'Feelings', tab_day: 'My day', tab_together: 'Together', tab_write: 'Write',
@@ -538,9 +749,9 @@ const I18N = {
     in: 'Breathe in…', hold: 'Hold…', out: 'Breathe out slowly…', stop_breathe: "I'm done",
     now: 'Now', then: 'Next', finished: 'All done', day_empty: 'No activities yet. Parents can plan the day.',
     day_all_done: 'Well done! The day is finished.', day_restart: 'Start again', timer: 'Timer', min: 'min', stop: 'Stop', close: 'Close', timer_end: 'Time is up!',
-    tog_hint: 'What the child says shows here, in big letters.', q_want: 'What do you want?', q_yesno: 'Yes or no?', q_pain: 'Where does it hurt?', q_feel: 'How do you feel?', q_choose: 'Offer a choice',
+    tog_hint: 'What the child says shows here, in big letters.', q_want: 'What do you want?', q_yesno: 'Yes or no?', q_pain: 'Where does it hurt?', q_feel: 'How do you feel?', q_choose: 'Choose between…',
     ask_ph: 'Type your question…', listen: 'Listen to my question', ok: 'OK', flip: 'Change position', face_to_face: 'Face to face', side_by_side: 'Side by side',
-    cancel: 'Cancel', show_child: 'Show the child ({n})', mic_denied: 'The microphone is blocked. Allow it in the phone settings.',
+    cancel: 'Cancel', show_child: 'Show {n} ({c})', mic_denied: 'The microphone is blocked. Allow it in the phone settings.',
     write_ph: 'Type here…', show: 'Show', tap_close: 'Tap to close',
     parents: 'Parent area', pin_enter: 'Enter the parent code', pin_wait: 'Too many tries. Wait 30 seconds.', pin_digits: '{n} of 4 digits',
     back_child: 'Back to child',
@@ -549,7 +760,7 @@ const I18N = {
     grammar_help: 'Used for agreement in French sentences.', who: 'Who uses the app?', child: 'Child', adult: 'Adult',
     level: 'Level', lvl1: 'First words', lvl2: 'Short sentences', lvl3: 'Full sentences',
     level_help: 'The level sets how many sentence starters are shown. You can change it any time.',
-    grid: 'Cells per page', tabs_shown: 'Visible tabs', tabs_help: '5 at most. Words always keep their place.', tabs_max: 'Only the first 5 tabs are kept.',
+    grid: 'Cells per page', tabs_shown: 'Visible tabs', tabs_help: '5 at most. "Questions" lets the adult ask the child.', tabs_max: 'Only the first 5 tabs are kept.',
     auto: 'Full sentence in one tap ("water" says "I want some water")', speak_words: 'Speak each word tapped', color: 'Colour',
     save: 'Save', saved: 'Saved', delete_person: 'Delete this person', delete_confirm: 'Delete {n} and their settings?',
     cells: 'cells', in_use: 'in use', use: 'Use', edit: 'Edit', now_using: 'The app is now set for {n}.',
@@ -579,7 +790,70 @@ const I18N = {
     privacy: 'Privacy', privacy_text: 'No ads, no account, no tracking. Everything stays on the device.',
     credits: 'Credits', credits_text: 'Pictograms drawn for this app. Atkinson Hyperlegible font (Braille Institute, SIL OFL licence).',
     welcome: 'Welcome', welcome_sub: 'A voice to say what you want, how you feel and where it hurts.', start: 'Start', continue: 'Continue',
-    onb_who: 'Who is it for?', onb_pin: 'Parent code', onb_pin_help: 'It protects the settings. It is never shown on screen.', lets_go: "Let's go", ready: 'All set for {n}.'
+    onb_who: 'Who is it for?', onb_pin: 'Parent code', onb_pin_help: 'It protects the settings. It is never shown on screen.', lets_go: "Let's go", ready: 'All set for {n}.',
+    access: 'Access (motor difficulties)',
+    access_help: 'To avoid accidental taps: the finger must stay a moment, or taps that are too close together are ignored.',
+    activity_added: 'Activity added',
+    add_emotion: 'Add a feeling',
+    add_need: 'Add a need',
+    added: 'Added',
+    answered: '{n} answered',
+    ask_free: 'Or ask your own question',
+    ask_free_help: 'Say it or type it: the app shows the words it recognises as pictures.',
+    ask_title: 'Ask {n} a question',
+    auto_home: 'Go back home after speaking',
+    back: 'Back',
+    change_activity: 'Change activity',
+    core_locked: 'Core words always stay visible. You can give them a photo or your voice.',
+    create_emotion: 'Create a feeling',
+    create_need: 'Create a need',
+    day_edit_help: 'Tap an activity to change its time, days, photo or order.',
+    day_parent_help: 'The day is edited right on its screen, the way the child sees it.',
+    days_short: 'Mon,Tue,Wed,Thu,Fri,Sat,Sun',
+    done: 'Done',
+    edit_hint: 'Adult: press and hold to edit',
+    edit_mode: 'Editing',
+    edit_on_screen: 'Edit on screen',
+    edit_tip: 'Tap an item to change it.',
+    emo_ph: 'E.g. I am tired of school',
+    feel_parent_help: 'Add, hide or reorder feelings and needs, with photos and voices.',
+    hold_ms: 'Hold the finger before the picture speaks',
+    home: 'Home',
+    move_after: 'Later',
+    move_before: 'Earlier',
+    need_ph: 'E.g. I want my blanket',
+    new_q: 'New question',
+    off: 'Off',
+    one_day_min: 'Keep at least one day.',
+    other_q: 'Other question',
+    page_of: 'Page {a} of {b}',
+    pain: 'Pain',
+    pain_how: 'How?',
+    pain_scale: 'Pain scale',
+    pain_since: 'Since?',
+    photo_add: 'Add a photo',
+    photo_change: 'Change photo',
+    pick_max: '6 pictures at most',
+    pick_title: 'What should {n} choose from?',
+    q_words: 'Choose',
+    rec_again: 'Record again',
+    rec_stop: 'Stop',
+    remove_from_screen: 'Remove from screen',
+    repeat: 'Repeat',
+    repeat_ms: 'Ignore repeated taps for',
+    scale10: '0 to 10 (faces)',
+    scale3: '3 levels',
+    search: 'Search',
+    search_help: 'Type the start of a word: the app adds it and shows where it lives.',
+    search_none: 'No word found. Parents can add it.',
+    search_on: 'Search button',
+    search_ph: 'Search for a word…',
+    sentence_said: 'Sentence spoken',
+    symptoms: 'Symptoms',
+    q_pick: 'Which one do you want?',
+    tab_ask: 'Questions',
+    turn_screen: 'Turn screen',
+    which_days: 'Which days?'
   }
 };
 
@@ -597,21 +871,24 @@ const STARTERS = [
   { id: 'like', lvl: 2, col: 'green', fr: "J'aime", en: 'I like', next: 'food' },
   { id: 'dislike', lvl: 2, col: 'red', fr: "Je n'aime pas", en: "I don't like", next: 'food' },
   { id: 'where', lvl: 2, col: 'purple', fr: 'Où est… ?', en: 'Where is…?', next: 'people' },
+  { id: 'youcan', lvl: 2, col: 'purple', fr: 'Tu peux… ?', en: 'Can you…?', next: 'do' },
   { id: 'can', lvl: 3, col: 'purple', fr: 'Je peux… ?', en: 'Can I…?', next: 'do' },
-  { id: 'itis', lvl: 3, col: 'blue', fr: "C'est", en: "It's", next: 'feel' }
+  { id: 'itis', lvl: 3, col: 'blue', fr: "C'est", en: "It's", next: 'feel' },
+  { id: 'go', lvl: 3, col: 'green', fr: 'Je vais', en: "I'm going to", next: 'places' },
+  { id: 'did', lvl: 3, col: 'green', fr: "J'ai fait", en: 'I did', next: 'do' }
 ];
 
 const CATS = [
-  { id: 'start', fr: 'Je…', en: 'I…', ic: 'st_am' },
-  { id: 'food', fr: 'Manger', en: 'Food', ic: 'pomme' },
-  { id: 'do', fr: 'Faire', en: 'Do', ic: 'jouer' },
-  { id: 'things', fr: 'Objets', en: 'Things', ic: 'ballon' },
-  { id: 'people', fr: 'Gens', en: 'People', ic: 'maman' },
-  { id: 'places', fr: 'Lieux', en: 'Places', ic: 'maison' },
-  { id: 'feel', fr: 'Comment', en: 'How', ic: 'content' },
-  { id: 'talk', fr: 'Dire', en: 'Say', ic: 'bonjour' },
-  { id: 'mine', fr: 'Mes mots', en: 'My words', ic: 'etoile' },
-  { id: 'saved', fr: 'Phrases', en: 'Phrases', ic: 'bulle' }
+  { id: 'start', lvl: 2, fr: 'Je veux, je suis…', en: 'I want, I am…', ic: 'st_want' },
+  { id: 'food', lvl: 1, fr: 'Manger, boire', en: 'Food, drinks', ic: 'pomme' },
+  { id: 'do', lvl: 1, fr: 'Faire', en: 'Actions', ic: 'jouer' },
+  { id: 'things', lvl: 1, fr: 'Objets', en: 'Things', ic: 'ballon' },
+  { id: 'people', lvl: 1, fr: 'Personnes', en: 'People', ic: 'maman' },
+  { id: 'places', lvl: 2, fr: 'Lieux', en: 'Places', ic: 'maison' },
+  { id: 'feel', lvl: 2, fr: 'Décrire', en: 'Describe', ic: 'content' },
+  { id: 'talk', lvl: 2, fr: 'Discuter', en: 'Chat', ic: 'bulle' },
+  { id: 'saved', lvl: 2, fr: 'Mes phrases', en: 'My phrases', ic: 'etoile' },
+  { id: 'mine', lvl: 9, fr: 'Mes mots', en: 'My words', ic: 'etoile' }
 ];
 
 const WORDS = [];
@@ -642,25 +919,35 @@ W('bonbon', 'food', 'food', { w: 'bonbon', g: 'm', a: 'ind' }, { w: 'candy', t: 
 W('carotte', 'food', 'food', { w: 'carottes', g: 'f', a: 'part', pl: 1 }, { w: 'carrots', t: 'pl' });
 W('oeuf', 'food', 'food', { w: 'œuf', g: 'm', a: 'ind' }, { w: 'egg', t: 'count' });
 
-/* Faire (actions) */
-W('manger', 'do', 'verb', { inf: 'manger' }, { v: 'eat' });
-W('boire', 'do', 'verb', { inf: 'boire' }, { v: 'drink' });
-W('jouer', 'do', 'verb', { inf: 'jouer' }, { v: 'play' });
-W('dormir', 'do', 'verb', { inf: 'dormir' }, { v: 'sleep' });
-W('regarder', 'do', 'verb', { inf: 'regarder la télé', w: 'la télé' }, { v: 'watch TV', w: 'TV' }, 'tele');
-W('dessiner', 'do', 'verb', { inf: 'dessiner' }, { v: 'draw' });
-W('lire', 'do', 'verb', { inf: 'lire' }, { v: 'read' }, 'livre');
-W('sortir', 'do', 'verb', { inf: 'sortir' }, { v: 'go out' });
-W('bain', 'do', 'verb', { inf: 'prendre le bain', w: 'bain' }, { v: 'take a bath', w: 'bath', gb: { v: 'have a bath' } });
-W('musique', 'do', 'verb', { inf: 'écouter de la musique', w: 'musique' }, { v: 'listen to music', w: 'music' });
-W('danser', 'do', 'verb', { inf: 'danser' }, { v: 'dance' });
-W('reposer', 'do', 'verb', { inf: 'reposer', refl: 1, w: 'me reposer' }, { v: 'rest' });
-W('calin', 'do', 'verb', { inf: 'faire un câlin', w: 'câlin' }, { v: 'cuddle', w: 'cuddle' });
-W('chanter', 'do', 'verb', { inf: 'chanter' }, { v: 'sing' });
-W('pedaler', 'do', 'verb', { inf: 'faire du vélo', w: 'vélo' }, { v: 'ride my bike', w: 'bike' }, 'velo');
-W('nager', 'do', 'verb', { inf: 'nager' }, { v: 'swim' });
-W('mains', 'do', 'verb', { inf: 'laver les mains', refl: 1, w: 'les mains' }, { v: 'wash my hands', w: 'wash hands' });
-W('rentrer', 'do', 'verb', { inf: 'rentrer' }, { v: 'go home' });
+/* Faire (actions). pp : participe passé (« J'ai fait »), etre : auxiliaire être, you : forme après « Tu peux… ? » */
+W('manger', 'do', 'verb', { inf: 'manger', pp: 'mangé', you: 'me donner à manger' }, { v: 'eat', past: 'ate', you: 'give me something to eat' });
+W('boire', 'do', 'verb', { inf: 'boire', pp: 'bu', you: 'me donner à boire' }, { v: 'drink', past: 'drank', you: 'give me something to drink' });
+W('jouer', 'do', 'verb', { inf: 'jouer', pp: 'joué', you: 'jouer avec moi' }, { v: 'play', past: 'played', you: 'play with me' });
+W('aller', 'do', 'verb', { inf: 'aller', pp: 'allé', etre: 1, you: 'venir avec moi' }, { v: 'go', past: 'went', you: 'come with me' });
+W('aider', 'do', 'verb', { inf: 'aider', pp: 'aidé', you: "m'aider" }, { v: 'help', past: 'helped', you: 'help me' });
+W('ouvrir', 'do', 'verb', { inf: 'ouvrir', pp: 'ouvert', you: 'ouvrir, s’il te plaît' }, { v: 'open', past: 'opened', you: 'open it' });
+W('fermer', 'do', 'verb', { inf: 'fermer', pp: 'fermé', you: 'fermer, s’il te plaît' }, { v: 'close', past: 'closed', you: 'close it' });
+W('arreter', 'do', 'verb', { inf: 'arrêter', pp: 'arrêté', you: 'arrêter' }, { v: 'stop', past: 'stopped', you: 'stop' });
+W('dormir', 'do', 'verb', { inf: 'dormir', pp: 'dormi', you: 'rester avec moi' }, { v: 'sleep', past: 'slept', you: 'stay with me' });
+W('regarder', 'do', 'verb', { inf: 'regarder la télé', w: 'la télé', pp: 'regardé la télé', you: 'allumer la télé' }, { v: 'watch TV', w: 'TV', past: 'watched TV', you: 'turn on the TV' }, 'tele');
+W('jeuvideo', 'do', 'verb', { inf: 'jouer aux jeux vidéo', w: 'jeux vidéo', pp: 'joué aux jeux vidéo' }, { v: 'play video games', w: 'video games', past: 'played video games' });
+W('dessiner', 'do', 'verb', { inf: 'dessiner', pp: 'dessiné', you: 'dessiner avec moi' }, { v: 'draw', past: 'drew', you: 'draw with me' });
+W('lire', 'do', 'verb', { inf: 'lire', pp: 'lu', you: 'me lire une histoire' }, { v: 'read', past: 'read', you: 'read me a story' }, 'livre');
+W('sortir', 'do', 'verb', { inf: 'sortir', pp: 'sorti', etre: 1, you: 'sortir avec moi' }, { v: 'go out', past: 'went out', you: 'go out with me' });
+W('promener', 'do', 'verb', { inf: 'promener', refl: 1, w: 'promenade', pp: 'promené' }, { v: 'go for a walk', w: 'walk', past: 'went for a walk' });
+W('bain', 'do', 'verb', { inf: 'prendre le bain', w: 'bain', pp: 'pris mon bain', you: 'me donner le bain' }, { v: 'take a bath', w: 'bath', past: 'took a bath', you: 'give me a bath', gb: { v: 'have a bath', past: 'had a bath' } });
+W('mains', 'do', 'verb', { inf: 'laver les mains', refl: 1, w: 'les mains', pp: 'lavé les mains', inv: 1 }, { v: 'wash my hands', w: 'wash hands', past: 'washed my hands' });
+W('changer', 'do', 'verb', { inf: 'changer', refl: 1, w: 'me changer', pp: 'changé' }, { v: 'get changed', past: 'got changed' }, 'tshirt');
+W('asseoir', 'do', 'verb', { inf: 'asseoir', refl: 1, w: "m'asseoir", pp: 'assis', pf: 'assise' }, { v: 'sit down', past: 'sat down' });
+W('reposer', 'do', 'verb', { inf: 'reposer', refl: 1, w: 'me reposer', pp: 'reposé' }, { v: 'rest', past: 'rested' });
+W('musique', 'do', 'verb', { inf: 'écouter de la musique', w: 'musique', pp: 'écouté de la musique', you: 'mettre de la musique' }, { v: 'listen to music', w: 'music', past: 'listened to music', you: 'put some music on' });
+W('danser', 'do', 'verb', { inf: 'danser', pp: 'dansé', you: 'danser avec moi' }, { v: 'dance', past: 'danced', you: 'dance with me' });
+W('chanter', 'do', 'verb', { inf: 'chanter', pp: 'chanté', you: 'chanter avec moi' }, { v: 'sing', past: 'sang', you: 'sing with me' });
+W('calin', 'do', 'verb', { inf: 'faire un câlin', w: 'câlin', pp: 'fait un câlin', you: 'me faire un câlin' }, { v: 'cuddle', w: 'cuddle', past: 'had a cuddle', you: 'give me a cuddle' });
+W('pedaler', 'do', 'verb', { inf: 'faire du vélo', w: 'vélo', pp: 'fait du vélo' }, { v: 'ride my bike', w: 'bike', past: 'rode my bike' }, 'velo');
+W('nager', 'do', 'verb', { inf: 'nager', pp: 'nagé' }, { v: 'swim', past: 'swam' });
+W('attendre', 'do', 'verb', { inf: 'attendre', pp: 'attendu', you: "m'attendre" }, { v: 'wait', past: 'waited', you: 'wait for me' }, 'attends');
+W('rentrer', 'do', 'verb', { inf: 'rentrer', pp: 'rentré', etre: 1, you: 'me ramener à la maison' }, { v: 'go home', past: 'went home', you: 'take me home' });
 
 /* Objets */
 W('tablette', 'things', 'thing', { w: 'tablette', g: 'f', a: 'def' }, { w: 'tablet', t: 'the' });
@@ -734,23 +1021,54 @@ W('bon', 'feel', 'feel', { m: 'bon', f: 'bonne', before: 1 }, { w: 'good' });
 W('grand', 'feel', 'feel', { m: 'grand', before: 1 }, { w: 'big' });
 W('petit', 'feel', 'feel', { m: 'petit', before: 1 }, { w: 'little' });
 
-/* Dire (politesse et questions) */
+/* Discuter : politesse, réactions, se faire comprendre, questions */
 W('bonjour', 'talk', 'social', { p: 'Bonjour' }, { p: 'Hello' });
 W('aurevoir', 'talk', 'social', { p: 'Au revoir' }, { p: 'Goodbye' });
 W('merci', 'talk', 'social', { p: 'Merci' }, { p: 'Thank you' });
 W('svp', 'talk', 'social', { p: "S'il te plaît" }, { p: 'Please' });
 W('pardon', 'talk', 'social', { p: 'Pardon' }, { p: 'Sorry' });
-W('jetaime', 'talk', 'social', { p: "Je t'aime" }, { p: 'I love you' });
-W('bravo', 'talk', 'social', { p: 'Bravo !' }, { p: 'Well done!' });
-W('regarde', 'talk', 'social', { p: 'Regarde !' }, { p: 'Look!' });
-W('attends', 'talk', 'social', { p: 'Attends' }, { p: 'Wait' });
+W('daccord', 'talk', 'social', { p: "D'accord" }, { p: 'OK' });
+W('peutetre', 'talk', 'social', { p: 'Peut-être' }, { p: 'Maybe' });
+W('jsp', 'talk', 'social', { p: 'Je ne sais pas' }, { p: "I don't know" });
+W('moiaussi', 'talk', 'social', { p: 'Moi aussi' }, { p: 'Me too' });
+W('quelquechose', 'talk', 'social', { p: "J'ai quelque chose à dire", w: 'J’ai un truc à dire', chime: 1 }, { p: 'I have something to say', w: 'Something to say', chime: 1 });
+W('pasfini', 'talk', 'social', { p: "Attends, je n'ai pas fini", w: 'Pas fini' }, { p: "Wait, I'm not finished", w: 'Not finished' });
+W('comprendspas', 'talk', 'social', { p: 'Je ne comprends pas', w: 'Pas compris' }, { p: "I don't understand", w: "Don't understand" });
+W('repete', 'talk', 'social', { p: 'Tu peux répéter ?', w: 'Répète' }, { p: 'Can you say that again?', w: 'Say it again' });
+W('pasdire', 'talk', 'social', { p: "Ce n'est pas ce que je voulais dire", w: 'Pas ça' }, { p: "That's not what I meant", w: 'Not what I meant' });
+W('letemps', 'talk', 'social', { p: 'Laisse-moi le temps', w: 'Le temps' }, { p: 'Give me time', w: 'Give me time' });
+W('arrete', 'talk', 'social', { p: "Arrête, s'il te plaît", w: 'Arrête' }, { p: 'Please stop', w: 'Stop it' });
 W('amoi', 'talk', 'social', { p: "C'est à moi", w: 'À moi' }, { p: "It's my turn", w: 'My turn' });
 W('atoi', 'talk', 'social', { p: "C'est à toi", w: 'À toi' }, { p: "It's your turn", w: 'Your turn' });
-W('jsp', 'talk', 'social', { p: 'Je ne sais pas' }, { p: "I don't know" });
+W('regarde', 'talk', 'social', { p: 'Regarde !' }, { p: 'Look!' });
+W('super', 'talk', 'social', { p: 'Super !' }, { p: 'Great!' });
+W('drole', 'talk', 'social', { p: "C'est drôle !", w: 'Drôle' }, { p: "That's funny!", w: 'Funny' });
+W('bravo', 'talk', 'social', { p: 'Bravo !' }, { p: 'Well done!' });
+W('ohnon', 'talk', 'social', { p: 'Oh non !' }, { p: 'Oh no!' });
+W('beurk', 'talk', 'social', { p: 'Beurk !' }, { p: 'Yuck!' });
+W('jetaime', 'talk', 'social', { p: "Je t'aime" }, { p: 'I love you' });
+W('attends', 'talk', 'social', { p: 'Attends' }, { p: 'Wait' });
 W('quoi', 'talk', 'q', { p: "C'est quoi ?", w: 'Quoi ?' }, { p: 'What is it?', w: 'What?' });
 W('qui', 'talk', 'q', { p: "C'est qui ?", w: 'Qui ?' }, { p: 'Who is it?', w: 'Who?' });
+W('ou', 'talk', 'q', { p: 'Où ?' }, { p: 'Where?' });
 W('quand', 'talk', 'q', { p: 'Quand ?' }, { p: 'When?' });
 W('pourquoi', 'talk', 'q', { p: 'Pourquoi ?' }, { p: 'Why?' });
+W('comment', 'talk', 'q', { p: 'Comment ?' }, { p: 'How?' });
+
+/* Émotions en plus (écran Émotions, à ajouter par l'adulte) */
+W('fier', 'emo', 'feel', { m: 'fier', f: 'fière' }, { w: 'proud' });
+W('frustre', 'emo', 'feel', { m: 'frustré' }, { w: 'frustrated' });
+W('excite', 'emo', 'feel', { m: 'excité' }, { w: 'excited' });
+W('ennuie', 'emo', 'feel', { se: "m'ennuie", m: 'ennuyé' }, { w: 'bored' });
+W('decu', 'emo', 'feel', { m: 'déçu' }, { w: 'disappointed' });
+W('gene', 'emo', 'feel', { m: 'gêné' }, { w: 'embarrassed' });
+W('timide', 'emo', 'feel', { m: 'timide' }, { w: 'shy' });
+W('degoute', 'emo', 'feel', { m: 'dégoûté' }, { w: 'disgusted' });
+W('stresse', 'emo', 'feel', { m: 'stressé' }, { w: 'stressed' });
+W('perdu', 'emo', 'feel', { m: 'perdu' }, { w: 'confused' });
+W('jaloux', 'emo', 'feel', { m: 'jaloux', f: 'jalouse' }, { w: 'jealous' });
+W('enerve', 'emo', 'feel', { m: 'énervé' }, { w: 'annoyed' });
+W('seule', 'emo', 'feel', { m: 'seul' }, { w: 'lonely' });
 
 /* Mots essentiels : toujours visibles, à la même place, parlent en un appui */
 const CORE = [
@@ -768,7 +1086,7 @@ const CORE = [
 const BODY = {
   tete: { fr: { w: 'tête', g: 'f' }, en: { w: 'head' } },
   yeux: { fr: { w: 'yeux', g: 'm', pl: 1 }, en: { w: 'eyes', pl: 1 } },
-  oreille: { fr: { w: 'oreille', g: 'f' }, en: { w: 'ear' } },
+  oreille: { fr: { w: 'oreille', g: 'f' }, en: { w: 'ear' }, lr: 1 },
   nez: { fr: { w: 'nez', g: 'm' }, en: { w: 'nose' } },
   dents: { fr: { w: 'dents', g: 'f', pl: 1 }, en: { w: 'teeth', pl: 1 } },
   gorge: { fr: { w: 'gorge', g: 'f' }, en: { w: 'throat' } },
@@ -777,11 +1095,11 @@ const BODY = {
   ventre: { fr: { w: 'ventre', g: 'm' }, en: { w: 'tummy' } },
   dos: { fr: { w: 'dos', g: 'm' }, en: { w: 'back' } },
   fesses: { fr: { w: 'fesses', g: 'f', pl: 1 }, en: { w: 'bottom' } },
-  bras: { fr: { w: 'bras', g: 'm' }, en: { w: 'arm' } },
-  main: { fr: { w: 'main', g: 'f' }, en: { w: 'hand' } },
-  jambe: { fr: { w: 'jambe', g: 'f' }, en: { w: 'leg' } },
-  genou: { fr: { w: 'genou', g: 'm' }, en: { w: 'knee' } },
-  pied: { fr: { w: 'pied', g: 'm' }, en: { w: 'foot' } }
+  bras: { lr: 1, fr: { w: 'bras', g: 'm' }, en: { w: 'arm' } },
+  main: { lr: 1, fr: { w: 'main', g: 'f' }, en: { w: 'hand' } },
+  jambe: { lr: 1, fr: { w: 'jambe', g: 'f' }, en: { w: 'leg' } },
+  genou: { lr: 1, fr: { w: 'genou', g: 'm' }, en: { w: 'knee' } },
+  pied: { lr: 1, fr: { w: 'pied', g: 'm' }, en: { w: 'foot' } }
 };
 const PAIN_KIND = [
   { id: 'pique', fr: 'Ça pique', en: 'It stings' },
@@ -790,8 +1108,9 @@ const PAIN_KIND = [
   { id: 'gratte', fr: 'Ça gratte', en: "It's itchy" }
 ];
 
-/* Émotions et besoins (écran Émotions) */
+/* Émotions et besoins (écran Émotions). L'adulte peut en ajouter, masquer, réordonner. */
 const EMOTIONS = ['content', 'triste', 'colere', 'peur', 'fatigue', 'calme', 'surpris', 'malade', 'inquiet'];
+const EMO_BANK = ['fier', 'frustre', 'excite', 'ennuie', 'decu', 'gene', 'timide', 'degoute', 'stresse', 'perdu', 'jaloux', 'enerve', 'seule', 'faim', 'soif', 'chaud', 'froid'];
 const NEEDS = [
   { id: 'pause', fr: "J'ai besoin d'une pause", en: 'I need a break', w: { fr: 'Pause', en: 'Break' } },
   { id: 'casque', fr: 'Je veux mon casque', en: 'I want my headphones', w: { fr: 'Casque', en: 'Headphones' } },
@@ -800,7 +1119,38 @@ const NEEDS = [
   { id: 'seul', fr: 'Je veux être tranquille', en: 'I want some quiet time', w: { fr: 'Tranquille', en: 'Quiet time' } },
   { id: 'bouger', fr: "J'ai besoin de bouger", en: 'I need to move', w: { fr: 'Bouger', en: 'Move' } },
   { id: 'calin', fr: 'Je veux un câlin', en: 'I want a hug', w: { fr: 'Câlin', en: 'Hug' } },
-  { id: 'aide', fr: "Aide-moi, s'il te plaît", en: 'Help me, please', w: { fr: 'Aide', en: 'Help' } }
+  { id: 'aide', fr: "Aide-moi, s'il te plaît", en: 'Help me, please', w: { fr: 'Aide', en: 'Help' } },
+  { id: 'trop', fr: "C'est trop pour moi", en: "It's too much for me", w: { fr: "C'est trop", en: 'Too much' } },
+  { id: 'touche', fr: 'Ne me touche pas', en: "Don't touch me", w: { fr: 'Pas toucher', en: "Don't touch" } },
+  { id: 'letemps', fr: 'Laisse-moi le temps', en: 'Give me time', w: { fr: 'Le temps', en: 'Time' }, ic: 'attends' },
+  { id: 'coin', fr: 'Je veux aller dans mon coin calme', en: 'I want to go to my calm corner', w: { fr: 'Coin calme', en: 'Calm corner' } },
+  { id: 'dehors', fr: 'Je veux aller dehors', en: 'I want to go outside', w: { fr: 'Dehors', en: 'Outside' } },
+  { id: 'asseoir', fr: "Je veux m'asseoir", en: 'I want to sit down', w: { fr: "M'asseoir", en: 'Sit down' } },
+  { id: 'doudou', fr: 'Je veux mon doudou', en: 'I want my teddy', w: { fr: 'Doudou', en: 'Teddy' } },
+  { id: 'eteindre', fr: 'Tu peux éteindre la lumière ?', en: 'Can you turn off the light?', w: { fr: 'Éteindre', en: 'Lights off' } },
+  { id: 'medicament', fr: "J'ai besoin de mon médicament", en: 'I need my medicine', w: { fr: 'Médicament', en: 'Medicine' } }
+];
+const NEEDS_DEFAULT = ['pause', 'casque', 'bruit', 'lumiere', 'seul', 'bouger', 'calin', 'aide'];
+const SYMPTOMS = [
+  { id: 'vomir', fr: "J'ai envie de vomir", en: 'I feel like throwing up', gb: 'I feel sick', w: { fr: 'Vomir', en: 'Throw up', gb: 'Feel sick' } },
+  { id: 'tourne', fr: "J'ai la tête qui tourne", en: 'I feel dizzy', w: { fr: 'La tête tourne', en: 'Dizzy' } },
+  { id: 'respire', fr: "J'ai du mal à respirer", en: "I can't breathe well", w: { fr: 'Respirer', en: 'Breathing' } },
+  { id: 'fievre', fr: "Je crois que j'ai de la fièvre", en: 'I think I have a fever', gb: 'I think I have a temperature', w: { fr: 'Fièvre', en: 'Fever', gb: 'Temperature' } },
+  { id: 'tombe', fr: 'Je suis tombé', ff: 'Je suis tombée', en: 'I fell over', w: { fr: 'Tombé', ff: 'Tombée', en: 'Fell' } },
+  { id: 'cogne', fr: 'Je me suis cogné', ff: 'Je me suis cognée', en: 'I bumped myself', w: { fr: 'Cogné', ff: 'Cognée', en: 'Bumped' } },
+  { id: 'saigne', fr: 'Ça saigne', en: "It's bleeding", w: { fr: 'Ça saigne', en: 'Bleeding' } },
+  { id: 'toux', fr: 'Je tousse', en: "I'm coughing", w: { fr: 'Je tousse', en: 'Cough' } },
+  { id: 'nezcoule', fr: "J'ai le nez qui coule", en: 'I have a runny nose', w: { fr: 'Nez qui coule', en: 'Runny nose' } },
+  { id: 'ventreva', fr: "J'ai la diarrhée", en: 'I have diarrhea', gb: 'I have diarrhoea', w: { fr: 'Diarrhée', en: 'Diarrhea', gb: 'Diarrhoea' } },
+  { id: 'maldormi', fr: "J'ai mal dormi", en: "I didn't sleep well", w: { fr: 'Mal dormi', en: 'Bad sleep' } },
+  { id: 'medicament', fr: "J'ai besoin de mon médicament", en: 'I need my medicine', w: { fr: 'Médicament', en: 'Medicine' } },
+  { id: 'docteur', fr: 'Je veux voir le docteur', en: 'I want to see the doctor', w: { fr: 'Docteur', en: 'Doctor' } }
+];
+const PAIN_SINCE = [
+  { id: 'now', fr: 'Ça vient de commencer', en: 'It just started', w: { fr: 'Juste maintenant', en: 'Just now' } },
+  { id: 'morning', fr: 'Ça a commencé ce matin', en: 'It started this morning', w: { fr: 'Ce matin', en: 'This morning' } },
+  { id: 'yesterday', fr: 'Ça a commencé hier', en: 'It started yesterday', w: { fr: 'Hier', en: 'Yesterday' } },
+  { id: 'days', fr: 'Ça dure depuis plusieurs jours', en: "It's been going on for days", w: { fr: 'Plusieurs jours', en: 'Several days' } }
 ];
 
 /* Journée : activités possibles */
@@ -834,7 +1184,7 @@ const DEFAULT_DAY = [
   ['diner', '19:00'], ['histoire', '19:45'], ['dodo', '20:00']
 ];
 
-if (false) module.exports = { STARTERS, CATS, WORDS, CORE, BODY, PAIN_KIND, EMOTIONS, NEEDS, ACTIVITIES, DEFAULT_DAY };
+if (false) module.exports = { STARTERS, CATS, WORDS, CORE, BODY, PAIN_KIND, EMOTIONS, EMO_BANK, NEEDS, NEEDS_DEFAULT, SYMPTOMS, PAIN_SINCE, ACTIVITIES, DEFAULT_DAY };
 
 /* ---------- Grammaire ----------
    compose(tokens, lang, opts) → phrase écrite.
@@ -949,9 +1299,40 @@ const GRAMMAR = (() => {
     return FR.direct(f);
   }
 
+  const ppAgree = (f, g) => (g === 'f' && !f.inv ? f.pf || (/[éi]$/.test(f.pp) ? f.pp + 'e' : f.pp) : f.pp);
+  function pastFR(i, g) {
+    const w = i.w, k = w.k, f = data(w, 'fr');
+    if (k === 'verb') return f.refl ? 'je me suis ' + ppAgree(f, g) : f.etre ? 'je suis ' + ppAgree(f, g) : "j'ai " + f.pp;
+    if (k === 'place') return 'je suis ' + (g === 'f' ? 'allée ' : 'allé ') + FR.loc(f);
+    if (k === 'person') return "j'ai vu " + FR.direct(f);
+    if (k === 'feel') return f.se ? 'je me suis ' + adjFR(f, g) : f.av ? "j'avais " + f.av : "j'étais " + adjFR(f, g);
+    const n = FR.direct(FR.withAdj(f, i.adj && data(i.adj, 'fr')));
+    return k === 'drink' ? "j'ai bu " + n : k === 'food' ? "j'ai mangé " + n : "j'ai pris " + n;
+  }
+  function goFR(i, g) {
+    const w = i.w, k = w.k, f = data(w, 'fr');
+    if (k === 'verb') return FR.vp(f);
+    if (k === 'place') return FR.loc(f);
+    if (k === 'person') return 'voir ' + FR.direct(f);
+    if (k === 'feel') return 'être ' + adjFR(f, g);
+    const n = FR.direct(FR.withAdj(f, i.adj && data(i.adj, 'fr')));
+    return (k === 'drink' ? 'boire ' : k === 'food' ? 'manger ' : 'prendre ') + n;
+  }
+  function youFR(i) {
+    const w = i.w, k = w.k, f = data(w, 'fr');
+    if (k === 'verb') return f.you || (f.refl ? "m'aider à " + FR.vp(f) : f.inf);
+    if (k === 'place') return "m'emmener " + FR.loc(f);
+    if (k === 'person') return 'appeler ' + FR.direct(f);
+    if (k === 'feel') return "m'aider";
+    return 'me donner ' + FR.direct(FR.withAdj(f, i.adj && data(i.adj, 'fr')));
+  }
+
   function clauseFR(c, g) {
     const it = c.items, more = c.more ? ' encore' : '', o = (m) => it.map((i) => objFR(i, m, g));
     switch (c.st) {
+      case 'did': return it.length ? it.map((i) => pastFR(i, g)).join(' et ') : "j'ai fini";
+      case 'go': return it.length ? 'je vais ' + join(it.map((i) => goFR(i, g)), 'et') : "j'y vais";
+      case 'youcan': return (it.length ? 'tu peux ' + join(it.map(youFR), 'et') : "tu peux m'aider") + ' ?';
       case 'want': return it.length ? 'je veux' + more + ' ' + join(o('direct'), 'et') : 'je veux' + more;
       case 'notwant': return it.length ? 'je ne veux pas ' + join(o('neg'), 'ni') : 'je ne veux pas';
       case 'need': return it.length ? "j'ai" + more + ' besoin ' + join(o('de'), 'et') : "j'ai besoin d'aide";
@@ -972,12 +1353,15 @@ const GRAMMAR = (() => {
         const parts = [], adj = [], av = [], rest = [];
         it.forEach((i) => {
           const f = data(i.w, 'fr');
-          if (i.w.k === 'feel') (f.av ? av : adj).push(f.av ? f.av : adjFR(f, g));
+          if (i.w.k === 'feel' && f.se) rest.push('SE:' + f.se);
+          else if (i.w.k === 'feel') (f.av ? av : adj).push(f.av ? f.av : adjFR(f, g));
           else rest.push(objFR(i, 'am', g));
         });
         if (adj.length) parts.push('je suis' + more + ' ' + join(adj, 'et'));
         if (av.length) parts.push("j'ai" + (adj.length ? '' : more) + ' ' + join(av, 'et'));
-        if (rest.length) parts.push('je suis ' + join(rest, 'et'));
+        rest.filter((x) => x.startsWith('SE:')).forEach((x) => parts.push('je ' + x.slice(3)));
+        const rs = rest.filter((x) => !x.startsWith('SE:'));
+        if (rs.length) parts.push('je suis ' + join(rs, 'et'));
         return parts.length ? parts.join(' et ') : 'je suis là';
       }
     }
@@ -1031,8 +1415,40 @@ const GRAMMAR = (() => {
     return EN.np(e, mode, adj);
   }
 
+  function npEN(i, lang, det) {
+    const e = data(i.w, lang);
+    return EN.np(e, det, i.adj ? data(i.adj, lang).w : '');
+  }
+  function pastEN(i, lang) {
+    const w = i.w, k = w.k, e = data(w, lang);
+    if (k === 'verb') return 'I ' + e.past;
+    if (k === 'place') return 'I went ' + EN.go(e).replace(/^to home$/, 'home');
+    if (k === 'person') return 'I saw ' + EN.fixed(e, e.w);
+    if (k === 'feel') return 'I was ' + e.w;
+    return (k === 'drink' ? 'I drank ' : k === 'food' ? 'I ate ' : 'I took ') + npEN(i, lang, 'itis');
+  }
+  function goEN(i, lang) {
+    const w = i.w, k = w.k, e = data(w, lang);
+    if (k === 'verb') return 'to ' + e.v;
+    if (k === 'place') return EN.go(e);
+    if (k === 'person') return 'to see ' + EN.fixed(e, e.w);
+    if (k === 'feel') return 'to be ' + e.w;
+    return (k === 'drink' ? 'to drink ' : k === 'food' ? 'to eat ' : 'to get ') + npEN(i, lang, 'some');
+  }
+  function youEN(i, lang) {
+    const w = i.w, k = w.k, e = data(w, lang);
+    if (k === 'verb') return e.you || e.v;
+    if (k === 'place') return 'take me ' + EN.go(e);
+    if (k === 'person') return 'call ' + EN.fixed(e, e.w);
+    if (k === 'feel') return 'help me';
+    return 'give me ' + npEN(i, lang, 'some');
+  }
+
   function clauseEN(c, lang) {
     const it = c.items, m = c.more, o = (mode) => it.map((i) => objEN(i, mode, lang, m));
+    if (c.st === 'did') return it.length ? it.map((i) => pastEN(i, lang)).join(' and ') : "I'm done";
+    if (c.st === 'go') return it.length ? "I'm going " + join(it.map((i) => goEN(i, lang)), 'and') : "I'm going";
+    if (c.st === 'youcan') return it.length ? 'Can you ' + join(it.map((i) => youEN(i, lang)), 'and') + '?' : 'Can you help me?';
     const isPl = () => it.length > 1 || (data(it[0].w, lang).pl || data(it[0].w, lang).t === 'pl');
     switch (c.st) {
       case 'want': return it.length ? 'I want ' + join(o('some'), 'and') : m ? 'I want more' : 'I want';
@@ -1120,32 +1536,41 @@ const GRAMMAR = (() => {
     }).filter(Boolean).join(' ');
   }
 
-  /* Douleur : zone, intensité (1 un peu, 2, 3 très), sensation */
-  function pain(zone, lvl, kind, lang) {
-    let s = '';
-    if (zone) {
-      if (lang === 'fr') {
-        const f = BODY[zone].fr;
-        const loc = f.pl ? 'aux ' + f.w : vow(f.w) ? "à l'" + f.w : (f.g === 'f' ? 'à la ' : 'au ') + f.w;
+  /* Douleur. p : { z zone, lr 'g'|'d' (côté), l intensité (1-3, ou 0-10 si ten), k sensation, s depuis quand } */
+  function pain(p, lang) {
+    const fr = lang === 'fr', z = p.z && BODY[p.z], ten = !!p.ten;
+    const lvl = ten ? 0 : p.l;
+    let s;
+    if (ten && p.l === 0) s = fr ? "Je n'ai pas mal." : "It doesn't hurt.";
+    else if (z) {
+      if (fr) {
+        const f = z.fr, side = z.lr && p.lr ? ' ' + (p.lr === 'd' ? (f.g === 'f' ? 'droite' : 'droit') : 'gauche') : '';
+        const w = f.w + side;
+        const loc = f.pl ? 'aux ' + w : vow(w) ? "à l'" + w : (f.g === 'f' ? 'à la ' : 'au ') + w;
         s = "J'ai " + (lvl === 1 ? 'un peu ' : lvl === 3 ? 'très ' : '') + 'mal ' + loc + '.';
       } else {
-        const e = BODY[zone].en;
-        s = 'My ' + e.w + (e.pl ? ' hurt' : ' hurts') + (lvl === 1 ? ' a little' : lvl === 3 ? ' a lot' : '') + '.';
+        const e = z.en, side = z.lr && p.lr ? (p.lr === 'd' ? 'right ' : 'left ') : '';
+        s = 'My ' + side + e.w + (e.pl ? ' hurt' : ' hurts') + (lvl === 1 ? ' a little' : lvl === 3 ? ' a lot' : '') + '.';
       }
-    } else s = lang === 'fr' ? "J'ai mal." : 'It hurts.';
-    if (kind) s += ' ' + PAIN_KIND.find((p) => p.id === kind)[lang === 'fr' ? 'fr' : 'en'] + '.';
+    } else s = fr ? "J'ai mal." : 'It hurts.';
+    if (ten && p.l > 0) s += fr ? ' Ma douleur est à ' + p.l + ' sur 10.' : ' My pain is ' + p.l + ' out of 10.';
+    if (p.k) s += ' ' + PAIN_KIND.find((x) => x.id === p.k)[fr ? 'fr' : 'en'] + '.';
+    if (p.s) s += ' ' + PAIN_SINCE.find((x) => x.id === p.s)[fr ? 'fr' : 'en'] + '.';
     return s;
   }
 
   /* Émotion seule, avec intensité (1 un peu, 3 très) */
   function feeling(w, lvl, lang, g) {
     const d = data(w, lang), x = lvl === 1 ? (lang === 'fr' ? 'un peu ' : 'a little ') : lvl === 3 ? (lang === 'fr' ? 'très ' : 'very ') : '';
-    if (lang === 'fr') return d.av ? "J'ai " + x + d.av + '.' : 'Je suis ' + x + adjFR(d, g) + '.';
+    if (lang === 'fr') {
+      if (d.se) return 'Je ' + d.se + (lvl === 1 ? ' un peu' : lvl === 3 ? ' beaucoup' : '') + '.';
+      return d.av ? "J'ai " + x + d.av + '.' : 'Je suis ' + x + adjFR(d, g) + '.';
+    }
     return "I'm " + x + d.w + '.';
   }
 
   /* Libellé d'un ressenti accordé au genre de la personne (« fatiguée ») */
-  function agree(w, g) { const d = w.fr; return d && d.m && !d.inv && g === 'f' ? adjFR(d, 'f') : d && (d.m || d.av); }
+  function agree(w, g) { const d = w.fr; if (d && d.se) return 'Je ' + d.se; if (d && d.av) return d.av; return d && d.m && !d.inv && g === 'f' ? adjFR(d, 'f') : d && (d.m || d.av); }
 
   return { compose, pain, feeling, labelOf, data, vocName, clauses, agree };
 })();
@@ -1191,6 +1616,20 @@ const PICTO = (() => {
       case 'pain': return base() + p(`M${cx - ex - Rr * 0.16} ${ey - Rr * 0.12} l${Rr * 0.24} ${Rr * 0.12} l-${Rr * 0.24} ${Rr * 0.12} M${cx + ex + Rr * 0.16} ${ey - Rr * 0.12} l-${Rr * 0.24} ${Rr * 0.12} l${Rr * 0.24} ${Rr * 0.12}`) + r(cx - Rr * 0.32, m - Rr * 0.1, Rr * 0.64, Rr * 0.24, Rr * 0.1, W) + p(`M${cx - Rr * 0.32} ${m + Rr * 0.02} h${Rr * 0.64}`);
       case 'yum': return base() + lid(-Rr * 0.14) + arc(m - Rr * 0.12, m + Rr * 0.26) + e(cx + Rr * 0.12, m + Rr * 0.12, Rr * 0.1, Rr * 0.08, '#F07C8E');
       case 'open': return base() + eyes + e(cx, m + Rr * 0.02, Rr * 0.2, Rr * 0.16, '#8A2A2F');
+      case 'proud': return base() + lid(-Rr * 0.14) + arc(m - Rr * 0.12, m + Rr * 0.28) + c(cx - Rr * 0.6, cy + Rr * 0.18, Rr * 0.11, PK, n) + c(cx + Rr * 0.6, cy + Rr * 0.18, Rr * 0.11, PK, n);
+      case 'frustrated': return base('#F8BFA9') + eyes + brow(-Rr * 0.06, Rr * 0.1) + r(cx - Rr * 0.34, m - Rr * 0.12, Rr * 0.68, Rr * 0.26, Rr * 0.08, W) + p(`M${cx - Rr * 0.34} ${m + Rr * 0.01} l${Rr * 0.11} -${Rr * 0.1} l${Rr * 0.11} ${Rr * 0.1} l${Rr * 0.11} -${Rr * 0.1} l${Rr * 0.12} ${Rr * 0.1} l${Rr * 0.11} -${Rr * 0.1} l${Rr * 0.12} ${Rr * 0.1}`, 'none', ' stroke-width="1.6"');
+      case 'excited': return base() + big(Rr * 0.13) + p(`M${cx - Rr * 0.4} ${m - Rr * 0.12} Q${cx} ${m + Rr * 0.5} ${cx + Rr * 0.4} ${m - Rr * 0.12}Z`, '#8A2A2F') + e(cx, m + Rr * 0.16, Rr * 0.14, Rr * 0.07, '#F07C8E', n);
+      case 'bored': return base() + eyes + p(`M${cx - ex - Rr * 0.18} ${ey - Rr * 0.08} h${Rr * 0.36} M${cx + ex - Rr * 0.18} ${ey - Rr * 0.08} h${Rr * 0.36}`) + p(`M${cx - Rr * 0.2} ${m + Rr * 0.04} h${Rr * 0.4}`);
+      case 'disappointed': return base() + dot(cx - ex, ey + Rr * 0.1, er) + dot(cx + ex, ey + Rr * 0.1, er) + brow(Rr * 0.02, -Rr * 0.04) + arc(m + Rr * 0.1, m - Rr * 0.06, 0.24);
+      case 'embarrassed': return base() + lid(Rr * 0.12) + wav + e(cx - Rr * 0.58, cy + Rr * 0.16, Rr * 0.2, Rr * 0.11, '#F3889F', n) + e(cx + Rr * 0.58, cy + Rr * 0.16, Rr * 0.2, Rr * 0.11, '#F3889F', n);
+      case 'shy': return base() + dot(cx - ex - Rr * 0.08, ey + Rr * 0.1, er) + dot(cx + ex - Rr * 0.08, ey + Rr * 0.1, er) + arc(m, m + Rr * 0.1, 0.18) + c(cx - Rr * 0.6, cy + Rr * 0.18, Rr * 0.13, '#F3889F', n) + c(cx + Rr * 0.6, cy + Rr * 0.18, Rr * 0.13, '#F3889F', n);
+      case 'disgusted': return base('#DDEBC2') + p(`M${cx - ex - Rr * 0.16} ${ey} l${Rr * 0.28} -${Rr * 0.06} M${cx + ex + Rr * 0.16} ${ey} l-${Rr * 0.28} -${Rr * 0.06}`) + arc(m + Rr * 0.06, m - Rr * 0.08, 0.3) + e(cx, m + Rr * 0.16, Rr * 0.12, Rr * 0.14, '#F07C8E');
+      case 'stressed': return base() + eyes + brow(Rr * 0.1, -Rr * 0.1) + wav + drop(cx + Rr * 0.72, cy - Rr * 0.42, Rr * 0.016, LB);
+      case 'confused': return base() + eyes + p(`M${cx - ex - Rr * 0.18} ${ey - Rr * 0.28} L${cx - ex + Rr * 0.16} ${ey - Rr * 0.3} M${cx + ex - Rr * 0.16} ${ey - Rr * 0.46} q${Rr * 0.17} -${Rr * 0.1} ${Rr * 0.34} 0`) + p(`M${cx - Rr * 0.26} ${m + Rr * 0.08} L${cx + Rr * 0.26} ${m - Rr * 0.04}`);
+      case 'jealous': return base('#D8EBC4') + p(`M${cx - ex - Rr * 0.16} ${ey} h${Rr * 0.32} M${cx + ex - Rr * 0.16} ${ey} h${Rr * 0.32}`) + dot(cx - ex + Rr * 0.08, ey + Rr * 0.05, er * 0.8) + dot(cx + ex + Rr * 0.08, ey + Rr * 0.05, er * 0.8) + p(`M${cx - Rr * 0.1} ${m + Rr * 0.04} q${Rr * 0.18} -${Rr * 0.08} ${Rr * 0.34} 0`);
+      case 'annoyed': return base() + p(`M${cx - ex - Rr * 0.2} ${ey - Rr * 0.22} h${Rr * 0.36} M${cx + ex - Rr * 0.16} ${ey - Rr * 0.22} h${Rr * 0.36}`) + dot(cx - ex, ey + Rr * 0.04, er) + dot(cx + ex, ey + Rr * 0.04, er) + p(`M${cx - Rr * 0.02} ${m + Rr * 0.02} h${Rr * 0.32}`);
+      case 'vomit': return base('#CFE8B4') + lid(Rr * 0.12) + e(cx, m + Rr * 0.06, Rr * 0.16, Rr * 0.14, '#8A2A2F') + p(`M${cx - Rr * 0.1} ${m + Rr * 0.18} q-${Rr * 0.05} ${Rr * 0.4} ${Rr * 0.1} ${Rr * 0.5} q${Rr * 0.15} -${Rr * 0.1} ${Rr * 0.1} -${Rr * 0.5}Z`, '#9BC46A');
+      case 'dizzy': return base() + [cx - ex, cx + ex].map((x) => p(`M${x} ${ey} m-${Rr * 0.04} 0 a${Rr * 0.04} ${Rr * 0.04} 0 1 1 ${Rr * 0.08} 0 a${Rr * 0.1} ${Rr * 0.1} 0 1 1 -${Rr * 0.18} 0 a${Rr * 0.15} ${Rr * 0.15} 0 1 1 ${Rr * 0.28} 0`, 'none', ' stroke-width="1.8"')).join('') + wav;
       case 'p1': return base() + eyes + arc(m, m + Rr * 0.04, 0.26);
       case 'p2': return base() + eyes + brow(Rr * 0.06, -Rr * 0.06) + arc(m + Rr * 0.08, m - Rr * 0.08, 0.3);
       default: return base() + eyes + p(`M${cx - Rr * 0.24} ${m} h${Rr * 0.48}`);
@@ -1432,6 +1871,71 @@ const PICTO = (() => {
     bulle: () => p('M8 12 H56 Q60 12 60 16 V40 Q60 44 56 44 H26 L14 56 V44 H8 Q4 44 4 40 V16 Q4 12 8 12Z', W) + p('M14 24 H50 M14 32 H40', 'none', ` stroke="${GY}" stroke-width="3"`),
     vide: () => ''
   };
+  Object.assign(I, {
+    /* actions en plus */
+    aller: () => c(30, 10, 7, SK) + thick(p('M30 17 L28 36 M29 24 L40 30 M29 24 L18 30 M28 36 L38 46 L36 58 M28 36 L20 48 L12 50', 'none', ` stroke="${B}"`), 5) + arrowR(42, 12, 16, G),
+    aider: () => bust({ x: 22, s: 0.9, y: 6, hair: 'short', hc: HD, shirt: B }) + bust_me({ x: 46, s: 0.62, y: 24 }) + p('M30 46 Q38 38 44 40', 'none', ` stroke="${SK}" stroke-width="6"`) + heart(50, 8, 0.3, R),
+    ouvrir: () => p('M10 32 H54 V56 H10Z', BB) + p('M10 32 L4 18 L40 12 L46 26', BB) + thick(p('M32 48 V36 m-6 6 l6 -6 l6 6', 'none', ` stroke="${G}"`), 4),
+    fermer: () => r(10, 22, 44, 34, 2, BB) + p('M10 34 H54', 'none') + r(26, 28, 12, 10, 2, GY) + p('M29 28 v-4 q3 -4 6 0 v4', 'none', ' stroke-width="2.2"'),
+    arreter: () => c(32, 32, 26, R) + hand('translate(10 8) scale(.68)', W),
+    jeuvideo: () => p('M14 22 H50 Q60 22 60 36 Q60 50 50 50 Q44 50 40 42 H24 Q20 50 14 50 Q4 50 4 36 Q4 22 14 22Z', DK) + p('M15 30 v10 M10 35 h10', 'none', ` stroke="${W}" stroke-width="3"`) + c(46, 31, 3, R, n) + c(52, 38, 3, G, n),
+    promener: () => tree(50, 34, 0.7) + c(24, 12, 6, SK) + thick(p('M24 18 L22 36 M23 24 L32 30 M23 24 L14 30 M22 36 L30 46 L28 58 M22 36 L16 48 L10 50', 'none', ` stroke="${G}"`), 4.5) + p('M2 60 H62', 'none', ` stroke="${G}" stroke-width="3"`),
+    asseoir: () => r(16, 8, 8, 34, 3, BR) + r(16, 32, 34, 8, 3, BR) + p('M20 40 V58 M46 40 V58', 'none', ` stroke="${BR}" stroke-width="4"`) + thick(p('M44 34 L32 26', 'none'), 1),
+    /* discuter */
+    daccord: () => hand('rotate(-10 32 34) translate(6 6) scale(.8)') + c(52, 14, 8, G) + p('M48 14 l3 3 l6 -6', 'none', ` stroke="${W}" stroke-width="2.6"`),
+    peutetre: () => c(20, 32, 13, '#D8EBC4') + c(44, 32, 13, '#F9D1D1') + qmark(32, 30, 0.7),
+    moiaussi: () => bust_me({ x: 20, s: 0.6, y: 22 }) + bust({ x: 44, s: 0.6, y: 22, hair: 'long', shirt: PK }) + p('M32 10 v12 M26 16 h12', 'none', ` stroke="${G}" stroke-width="4"`),
+    quelquechose: () => bust_me({ x: 22, s: 0.7, y: 18 }) + p('M36 6 H58 Q62 6 62 10 V24 Q62 28 58 28 H44 L38 34 V28 Q34 28 34 24 V10 Q34 6 38 6Z', Y) + p('M48 10 v9 M48 23 v.5', 'none', ` stroke-width="3.4"`),
+    pasfini: () => hand('translate(-4 6) scale(.72)') + p('M44 30 h.1 M52 30 h.1 M60 30 h.1', 'none', ` stroke="${B}" stroke-width="6"`),
+    comprendspas: () => face(26, 34, 20, 'confused') + qmark(52, 22, 0.9),
+    repete: () => thick(p('M46 18 A18 18 0 1 0 50 34', 'none', ` stroke="${B}"`), 5) + p('M52 8 V20 H40', 'none', ` stroke="${B}" stroke-width="5"`) + p('M26 26 q6 -6 12 0 q4 6 -2 12 q-4 4 -4 8', 'none', ` stroke="${SK}" stroke-width="5"`),
+    pasdire: () => p('M8 10 H56 Q60 10 60 14 V40 Q60 44 56 44 H26 L14 56 V44 H8 Q4 44 4 40 V14 Q4 10 8 10Z', W) + thick(p('M20 18 L44 38 M44 18 L20 38', 'none', ` stroke="${R}"`), 4.5),
+    letemps: () => I.attends(),
+    arrete: () => I.arreter(),
+    super: () => r(26, 6, 11, 26, 5.5, SK) + r(14, 26, 34, 30, 9, SK) + p('M14 36 H40 M14 46 H40', 'none', ' stroke-width="2"') + star(52, 14, 8, Y),
+    drole: () => face(32, 34, 24, 'excited') + p('M8 10 l4 4 M56 10 l-4 4', 'none', ` stroke="${O}" stroke-width="3"`),
+    ohnon: () => face(32, 34, 24, 'surprised') + p('M8 34 q-4 -12 4 -20 M56 34 q4 -12 -4 -20', 'none', ` stroke="${SK}" stroke-width="5"`),
+    beurk: () => face(32, 32, 26, 'disgusted'),
+    ou: () => c(26, 26, 15, SB) + thick(p('M37 37 L54 54'), 7) + qmark(26, 27, 0.7),
+    comment: () => p('M14 14 l14 14 M14 28 l14 -14', 'none', ` stroke="${GY}" stroke-width="4"`) + p('M36 40 h18 M36 50 h12', 'none', ` stroke="${GY}" stroke-width="4"`) + qmark(46, 22, 0.85),
+    /* émotions en plus */
+    fier: () => face(30, 34, 24, 'proud') + star(52, 12, 9, Y),
+    frustre: () => face(32, 32, 26, 'frustrated'),
+    excite: () => face(32, 34, 24, 'excited') + star(54, 10, 6, Y) + star(10, 12, 5, Y),
+    ennuie: () => face(32, 32, 26, 'bored'),
+    decu: () => face(32, 32, 26, 'disappointed'),
+    gene: () => face(32, 32, 26, 'embarrassed'),
+    timide: () => face(32, 32, 26, 'shy'),
+    degoute: () => face(32, 32, 26, 'disgusted'),
+    stresse: () => face(32, 32, 26, 'stressed'),
+    perdu: () => face(28, 34, 22, 'confused') + qmark(52, 16, 0.7),
+    jaloux: () => face(32, 32, 26, 'jealous'),
+    enerve: () => face(32, 32, 26, 'annoyed'),
+    seule: () => c(32, 34, 26, '#EEF2F7', ' stroke-dasharray="3 6"') + bust_me({ s: 0.5, y: 22, mood: 'sad' }),
+    /* besoins en plus */
+    trop: () => p('M14 20 H50 L46 58 H18Z', W) + p('M16 30 H48 L46 58 H18Z', LB, n) + p('M14 20 H50 L46 58 H18Z') + p('M20 20 q4 -12 10 -4 q4 -10 10 -2 q4 -8 8 2', LB) + drop(10, 34, 0.5) + drop(56, 40, 0.5),
+    touche: () => hand('translate(2 4) scale(.8)') + c(48, 44, 13, R) + thick(p('M42 38 L54 50 M54 38 L42 50', 'none', ` stroke="${W}"`), 3.4),
+    coin: () => p('M6 56 L32 10 L58 56Z', '#C9B6EA') + p('M24 56 L32 34 L40 56Z', '#7E5BB8') + p('M2 56 H62', 'none', ' stroke-width="3"'),
+    eteindre: () => p('M20 10 H44 L50 30 H14Z', Y) + p('M32 30 V48 M24 56 H40', 'none', ` stroke="${DK}" stroke-width="4"`) + thick(p('M8 8 L56 56', 'none', ` stroke="${R}"`), 4),
+    medicament: () => g('rotate(-35 32 32)', r(12, 22, 40, 20, 10, W) + p('M32 22 H42 Q52 22 52 32 Q52 42 42 42 H32Z', R)) + c(50, 50, 6, B) + p('M46 50 h8', 'none', ` stroke="${W}" stroke-width="2"`),
+    /* symptômes */
+    vomir: () => face(32, 32, 26, 'vomit'),
+    tourne: () => face(32, 32, 26, 'dizzy') + p('M4 14 q6 -8 14 -2 M46 6 q8 -2 12 6', 'none', ` stroke="${P}" stroke-width="2.6"`),
+    respire: () => p('M30 12 V30 M30 30 q-8 -4 -14 6 q-6 12 0 20 q8 4 14 -6Z M34 12 V30 M34 30 q8 -4 14 6 q6 12 0 20 q-8 4 -14 -6Z', PK) + p('M30 10 h4', 'none', ' stroke-width="3"'),
+    fievre: () => r(26, 6, 12, 40, 6, W) + c(32, 50, 9, R) + r(29.5, 18, 5, 30, 2.5, R, n) + p('M38 14 h4 M38 22 h4 M38 30 h4', 'none', ' stroke-width="2"') + drop(52, 20, 0.6),
+    tombe: () => c(44, 40, 7, SK) + thick(p('M38 44 L18 40 M30 42 L34 30 M30 42 L28 54 M18 40 L10 30 M18 40 L8 48', 'none', ` stroke="${O}"`), 5) + p('M2 60 H62', 'none', ' stroke-width="3"') + p('M50 22 l4 -6 M56 26 l6 -2', 'none', ` stroke="${GY}" stroke-width="3"`),
+    cogne: () => face(32, 38, 22, 'pain') + star(32, 10, 9, Y) + p('M14 10 l4 4 M50 10 l-4 4', 'none', ` stroke="${O}" stroke-width="3"`),
+    saigne: () => drop(24, 30, 1.5, R) + drop(46, 42, 0.9, R) + drop(44, 16, 0.6, R),
+    toux: () => face(26, 34, 20, 'open') + cloud(50, 26, 0.55, '#E3E8EF') + cloud(54, 44, 0.4, '#E3E8EF'),
+    nezcoule: () => face(32, 30, 24, 'sick') + drop(32, 54, 0.6),
+    ventreva: () => I.toilettes() + p('M44 16 q6 -6 12 0 M46 24 q6 -6 12 0', 'none', ` stroke="${O}" stroke-width="2.6"`),
+    maldormi: () => face(30, 36, 22, 'tired') + p('M48 4 a10 10 0 1 0 10 13 a8 8 0 0 1 -10 -13Z', Y),
+    /* questions (écran Questions) */
+    q_yesno: () => c(20, 32, 15, G) + p('M13 32 l5 5 l10 -10', 'none', ` stroke="${W}" stroke-width="3.6"`) + c(44, 32, 15, R) + p('M38 26 l12 12 M50 26 l-12 12', 'none', ` stroke="${W}" stroke-width="3.6"`),
+    q_choice: () => r(4, 16, 24, 30, 5, O) + r(36, 16, 24, 30, 5, B) + qmark(32, 54, 0.4),
+    q_said: () => p('M8 10 H56 Q60 10 60 14 V40 Q60 44 56 44 H26 L14 56 V44 H8 Q4 44 4 40 V14 Q4 10 8 10Z', Y) + I.mic_s()
+  });
+  I.mic_s = () => r(28, 16, 8, 16, 4, DK) + p('M22 26 q0 10 10 10 q10 0 10 -10 M32 36 v4', 'none', ' stroke-width="2.4"');
   I.calin_n = I.calin;
   I.aide_n = I.aide;
   I.casque_n = I.casque;
@@ -1451,60 +1955,54 @@ const PICTO = (() => {
 if (false) module.exports = PICTO;
 
 /* ---------- Corps à toucher (devant, derrière, visage) ----------
-   BODYMAP(side, selected) → <svg> dont chaque zone porte data-zone. */
+   BODYMAP(side, zone, lr) → <svg>. Chaque zone porte data-zone, et data-lr (g/d) pour les membres.
+   Vu de face, ce qui est à gauche de l'écran est le côté droit de l'enfant. */
 
 const BODYMAP = (() => {
   const SK = '#F5C9A4', HB = '#6B4A35', K = '#1F2329';
-  const z = (id, sel, shape) => `<g class="zone${sel === id ? ' on' : ''}" data-act="zone" data-zone="${id}" role="button" tabindex="0" aria-label="${id}">${shape}</g>`;
-  const armL = '<rect x="40" y="98" width="22" height="104" rx="11" transform="rotate(12 51 98)"/>';
-  const armR = '<rect x="138" y="98" width="22" height="104" rx="11" transform="rotate(-12 149 98)"/>';
-  const legs = (sel, knees) =>
-    z('jambe', sel, '<rect x="68" y="196" width="30" height="122" rx="13"/><rect x="102" y="196" width="30" height="122" rx="13"/>') +
-    (knees ? z('genou', sel, '<circle cx="83" cy="262" r="12"/><circle cx="117" cy="262" r="12"/>') : '') +
-    z('pied', sel, '<ellipse cx="78" cy="326" rx="20" ry="10"/><ellipse cx="122" cy="326" rx="20" ry="10"/>');
-  const arms = (sel) => z('bras', sel, armL + armR) + z('main', sel, '<circle cx="29" cy="207" r="13"/><circle cx="171" cy="207" r="13"/>');
+  const z = (id, sel, shape, lr, slr) => `<g class="zone${sel === id && (!lr || !slr || lr === slr) ? ' on' : ''}" data-act="zone" data-zone="${id}"${lr ? ` data-lr="${lr}"` : ''} role="button" tabindex="0" aria-label="${id}${lr ? ' ' + lr : ''}">${shape}</g>`;
   const wrap = (vb, inner) => `<svg viewBox="${vb}" class="bodymap" fill="${SK}" stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${inner}</svg>`;
-
-  function front(sel) {
+  /* left = côté de l'écran à gauche : l'enfant de face → droit (d) ; de dos → gauche (g) */
+  function limbs(sel, slr, front) {
+    const L = front ? 'd' : 'g', R = front ? 'g' : 'd';
+    return z('bras', sel, '<rect x="40" y="98" width="22" height="104" rx="11" transform="rotate(12 51 98)"/>', L, slr) +
+      z('bras', sel, '<rect x="138" y="98" width="22" height="104" rx="11" transform="rotate(-12 149 98)"/>', R, slr) +
+      z('main', sel, '<circle cx="29" cy="207" r="13"/>', L, slr) + z('main', sel, '<circle cx="171" cy="207" r="13"/>', R, slr) +
+      z('jambe', sel, '<rect x="68" y="196" width="30" height="122" rx="13"/>', L, slr) + z('jambe', sel, '<rect x="102" y="196" width="30" height="122" rx="13"/>', R, slr) +
+      (front ? z('genou', sel, '<circle cx="83" cy="262" r="12"/>', L, slr) + z('genou', sel, '<circle cx="117" cy="262" r="12"/>', R, slr) : '') +
+      z('pied', sel, '<ellipse cx="78" cy="326" rx="20" ry="10"/>', L, slr) + z('pied', sel, '<ellipse cx="122" cy="326" rx="20" ry="10"/>', R, slr);
+  }
+  function front(sel, slr) {
     return wrap('0 0 200 344',
-      arms(sel) + legs(sel, true) +
+      limbs(sel, slr, true) +
       z('ventre', sel, '<path d="M64 148 H136 V196 Q136 208 124 208 H76 Q64 208 64 196Z"/><circle cx="100" cy="182" r="2.4" fill="' + K + '" stroke="none"/>') +
       z('poitrine', sel, '<path d="M64 114 Q64 96 82 96 H118 Q136 96 136 114 V150 H64Z"/>') +
       z('cou', sel, '<rect x="88" y="78" width="24" height="22" rx="4"/>') +
       z('tete', sel, `<circle cx="100" cy="50" r="34"/><path d="M66 48 C64 10 136 10 134 48 C126 30 96 26 70 44Z" fill="${HB}"/><circle cx="88" cy="54" r="3.4" fill="${K}" stroke="none"/><circle cx="112" cy="54" r="3.4" fill="${K}" stroke="none"/><path d="M90 68 Q100 76 110 68" fill="none"/>`));
   }
-  function back(sel) {
+  function back(sel, slr) {
     return wrap('0 0 200 344',
-      arms(sel) + legs(sel, false) +
+      limbs(sel, slr, false) +
       z('dos', sel, '<path d="M64 114 Q64 96 82 96 H118 Q136 96 136 114 V200 H64Z"/><path d="M100 110 V190" fill="none" stroke-width="2" opacity=".5"/>') +
       z('fesses', sel, '<path d="M64 196 H136 V214 Q136 234 116 234 Q104 234 100 226 Q96 234 84 234 Q64 234 64 214Z"/>') +
       z('cou', sel, '<rect x="88" y="78" width="24" height="22" rx="4"/>') +
       z('tete', sel, `<circle cx="100" cy="50" r="34"/><path d="M66 52 C60 4 140 4 134 52 C134 70 120 80 100 80 C80 80 66 70 66 52Z" fill="${HB}"/>`));
   }
-  function faceMap(sel) {
+  function faceMap(sel, slr) {
     return wrap('0 0 220 250',
       z('gorge', sel, '<rect x="84" y="170" width="52" height="64" rx="10"/>') +
-      z('oreille', sel, '<ellipse cx="36" cy="112" rx="15" ry="24"/><ellipse cx="184" cy="112" rx="15" ry="24"/>') +
+      z('oreille', sel, '<ellipse cx="36" cy="112" rx="15" ry="24"/>', 'd', slr) + z('oreille', sel, '<ellipse cx="184" cy="112" rx="15" ry="24"/>', 'g', slr) +
       z('tete', sel, `<circle cx="110" cy="106" r="76"/><path d="M34 100 C30 18 190 18 186 100 C172 60 120 44 40 92Z" fill="${HB}"/>`) +
       z('yeux', sel, `<ellipse cx="80" cy="104" rx="17" ry="12" fill="#FFFFFF"/><ellipse cx="140" cy="104" rx="17" ry="12" fill="#FFFFFF"/><circle cx="80" cy="104" r="6" fill="${K}" stroke="none"/><circle cx="140" cy="104" r="6" fill="${K}" stroke="none"/>`) +
       z('nez', sel, '<path d="M110 108 L96 138 Q110 144 124 138Z"/>') +
       z('dents', sel, '<path d="M78 152 Q110 190 142 152Z" fill="#8A2A2F"/><path d="M84 154 H136 L132 162 H88Z" fill="#FFFFFF" stroke-width="2"/>'));
   }
-  return (side, sel) => (side === 'back' ? back(sel) : side === 'face' ? faceMap(sel) : front(sel));
+  return (side, sel, lr) => (side === 'back' ? back(sel, lr) : side === 'face' ? faceMap(sel, lr) : front(sel, lr));
 })();
 
 if (false) module.exports = BODYMAP;
 
-/* ---------- Ensemble : application ---------- */
-'use strict';
-const APP_VERSION = '1.0.0';
-const STORE = 'ensemble-state-v1';
-const $ = (s, r = document) => r.querySelector(s);
-const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const REDUCED = matchMedia('(prefers-reduced-motion: reduce)');
-
-/* ---------- Icônes d'interface (trait, grille 24) ---------- */
+/* ---------- Icônes d'interface et logo ---------- */
 const UIC = {
   talk: '<path d="M4 5h16v11H10l-5 4v-4H4z"/>',
   body: '<circle cx="12" cy="4.5" r="2.5"/><path d="M5 9l7 2 7-2M12 11v5M8.5 21l3.5-5 3.5 5"/>',
@@ -1544,36 +2042,60 @@ const UIC = {
   eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
   eyeoff: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><path d="M4 4l16 16"/>',
   home: '<path d="M4 11l8-6.5 8 6.5V20H4z"/><path d="M10 20v-5h4v5"/>',
+  search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>',
+  pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
+  left: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  ask: '<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M10 8.5a2 2 0 1 1 2.5 2c-.5.2-.5.6-.5 1.2M12 14v.2" stroke-width="2.2"/>',
+  repeat: '<path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5"/>',
   wave: '<path d="M7 11V6.5a1.5 1.5 0 0 1 3 0V11M10 10V5a1.5 1.5 0 0 1 3 0v5M13 10V6a1.5 1.5 0 0 1 3 0v6c0 4-2.5 8-6.5 8S5 17 4 14.5L3 12a1.5 1.5 0 0 1 2.6-1.4L7 12.5"/>'
 };
 const LOGO = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 8h22a10 10 0 0 1 10 10v8a10 10 0 0 1-10 10H22l-9 7v-7.6A10 10 0 0 1 4 26v-8A10 10 0 0 1 14 8z" fill="#16181D"/><path d="M30 24h20a10 10 0 0 1 10 10v8a10 10 0 0 1-10 10v8l-9-8H30a10 10 0 0 1-10-10v-8a10 10 0 0 1 10-10z" fill="#F7CE46" stroke="#16181D" stroke-width="3" stroke-linejoin="round"/><path d="M31 38q9 7 18 0" fill="none" stroke="#16181D" stroke-width="3.4" stroke-linecap="round"/></svg>';
 const UI = (n, cls = '') => `<svg class="ui ${cls}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${UIC[n] || ''}</svg>`;
 
+
+/* ---------- Ensemble : application ---------- */
+const APP_VERSION = '1.1.0';
+const STORE = 'ensemble-state-v1';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
 /* ---------- État ---------- */
 let S = null;
 const U = {
-  tab: 'talk', cat: 'start', page: {}, toks: [], done: false, flash: '', last: '',
-  side: 'front', pain: { z: null, l: 2, k: null }, painLog: 0,
-  feelSeg: 'feel', emo: null, emoLvl: 2, feelLog: 0,
-  tog: { set: 'yesno', ids: [], ctx: 'want', heard: '', flip: true, picking: false, pick: [], pcat: 'food' },
-  layer: null, psec: 'kids', pcat: 'food', editProfile: null, editWord: null, rec: null, onb: { step: 0 }
+  tab: 'talk', cat: 'home', page: {}, toks: [], done: false, flash: '', last: '',
+  side: 'front', bodySeg: 'pain', pain: { z: null, lr: null, l: 2, k: null, s: null },
+  feelSeg: 'feel', emo: null, emoLvl: 2,
+  ask: { step: 'menu', set: 'yesno', ids: [], ctx: 'want', q: '', pick: [], pcat: 'food', find: '', flip: false, answer: null },
+  edit: false, unlockUntil: 0, editDay: null,
+  layer: null, psec: 'kids', pcat: 'food', editProfile: null, editWord: null, onb: { step: 0 }
 };
 const LEVEL = { 1: { grid: 4, auto: true }, 2: { grid: 9, auto: false }, 3: { grid: 16, auto: false } };
-const TABS = ['talk', 'body', 'feel', 'day', 'together', 'write'];
-const TAB_IC = { talk: 'talk', body: 'body', feel: 'feel', day: 'day', together: 'together', write: 'write' };
+const TABS = ['talk', 'body', 'feel', 'day', 'ask', 'write'];
+const TAB_IC = { talk: 'talk', body: 'body', feel: 'feel', day: 'day', ask: 'ask', write: 'write' };
 const COLORS = ['#3D7FE0', '#E5484D', '#2F8A4E', '#9A6AD6', '#E07B1A', '#D9437A'];
+const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 
 function newProfile(o) {
   const lvl = (o && o.lvl) || 2;
-  return Object.assign({
-    id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: '', g: 'f', who: 'child', lang: 'fr', lvl,
-    grid: LEVEL[lvl].grid, auto: LEVEL[lvl].auto, speakWords: true, tabs: ['talk', 'body', 'feel', 'day', 'together'],
-    voice: '', rate: 1, pitch: 1, hidden: {}, custom: [], media: {}, favs: [], color: COLORS[0],
-    day: DEFAULT_DAY.map(([a, t]) => ({ a, t })), dayDone: { d: '', i: [] }
-  }, o || {});
+  return fillProfile(Object.assign({ id: uid('p'), name: '', g: 'f', who: 'child', lang: 'fr', lvl, grid: LEVEL[lvl].grid, auto: LEVEL[lvl].auto }, o || {}));
+}
+/* Complète un profil (nouveau ou venant d'une ancienne version) */
+function fillProfile(p) {
+  const d = {
+    speakWords: true, tabs: ['talk', 'body', 'feel', 'day', 'ask'], voice: '', rate: 1, pitch: 1, hidden: {}, custom: [], media: {}, favs: [], color: COLORS[0],
+    day: DEFAULT_DAY.map(([a, t]) => ({ id: uid('d'), a, t })), dayDone: { d: '', ids: [] },
+    emos: EMOTIONS.slice(), emoCustom: [], needs: NEEDS_DEFAULT.slice(), needCustom: [],
+    holdMs: 0, repeatMs: 0, autoHome: true, painScale: 3, search: true
+  };
+  Object.keys(d).forEach((k) => { if (p[k] === undefined) p[k] = d[k]; });
+  p.tabs = p.tabs.map((x) => (x === 'together' ? 'ask' : x));
+  p.day.forEach((it) => { if (!it.id) it.id = uid('d'); });
+  if (!p.dayDone.ids) p.dayDone = { d: '', ids: [] };
+  return p;
 }
 function load() {
-  try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && s.profiles && s.profiles.length) return s; } catch (e) { /* mémoire illisible : on repart de zéro */ }
+  try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && s.profiles && s.profiles.length) { s.profiles.forEach(fillProfile); return s; } } catch (e) { /* mémoire illisible : on repart de zéro */ }
   return null;
 }
 let saveT;
@@ -1585,6 +2107,13 @@ function t(k, v) {
   let s = (I18N[UIL()] && I18N[UIL()][k]) || I18N.fr[k] || k;
   if (v) Object.keys(v).forEach((x) => { s = s.split('{' + x + '}').join(v[x]); });
   return s;
+}
+/* Texte d'une liste {fr, en, gb, ff} selon la langue et le genre */
+function tx(o) {
+  if (!o) return '';
+  if (LANG() === 'en-GB' && o.gb) return o.gb;
+  if (LANG() === 'fr' && P().g === 'f' && o.ff) return o.ff;
+  return o[UIL()] || o.fr;
 }
 function lastLog(k) {
   const pid = P().id;
@@ -1604,25 +2133,29 @@ const AIDE = { id: 'aide', k: 'thing', ic: 'aide', fr: CORE[3].fr.noun, en: CORE
 function word(id) { return WMAP[id] || (id === 'aide' ? AIDE : P().custom.find((c) => c.id === id)); }
 function data(w) { return GRAMMAR.data(w, LANG()) || {}; }
 function label(w) {
-  if (w.custom) return (w[LANG() === 'fr' ? 'fr' : 'en'] || {}).w || w.fr && w.fr.w || '';
+  if (w.custom) return (w[LANG() === 'fr' ? 'fr' : 'en'] || {}).w || (w.fr && w.fr.w) || '';
   if (w.k === 'feel' && LANG() === 'fr') return GRAMMAR.agree(w, P().g);
   return GRAMMAR.labelOf(w, LANG());
 }
 const KCOL = { person: 'yellow', verb: 'green', feel: 'blue', social: 'pink', q: 'purple' };
 const colOf = (w) => KCOL[w.k] || 'orange';
+const FOLDER_COL = { start: 'green', food: 'orange', do: 'green', things: 'orange', people: 'yellow', places: 'orange', feel: 'blue', talk: 'pink', saved: 'neutral' };
 function catIds(cat) {
   const p = P();
-  if (cat === 'start') return STARTERS.map((s) => 'st:' + s.id);
+  if (cat === 'start') return STARTERS.filter((s) => s.lvl <= p.lvl).map((s) => 'st:' + s.id);
   if (cat === 'mine') return p.custom.map((c) => c.id);
   return WORDS.filter((w) => w.cat === cat).map((w) => w.id).concat(p.custom.filter((c) => c.cat === cat).map((c) => c.id));
 }
+const homeCats = () => CATS.filter((c) => c.lvl <= P().lvl);
 function media(id) { return (P().media || {})[id] || {}; }
 const URLS = {};
-function pic(w, ic) {
-  const m = media(w ? w.id : '');
+function picFor(id, ic) {
+  const m = media(id);
   if (m.photo && URLS[m.photo]) return `<img src="${URLS[m.photo]}" alt="">`;
-  return PICTO(ic || (w && w.ic) || 'etoile');
+  return PICTO(ic || 'etoile');
 }
+const pic = (w, ic) => picFor(w ? w.id : '', ic || (w && w.ic));
+const longW = (s, n = 8) => String(s).length > 13 || String(s).split(/\s+/).some((x) => x.length > n);
 
 /* ---------- Médias (photos, voix) : IndexedDB ---------- */
 const IDB = (() => {
@@ -1632,11 +2165,11 @@ const IDB = (() => {
     r.onupgradeneeded = () => r.result.createObjectStore('m');
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
   }));
-  const tx = (mode, fn) => open().then((db) => new Promise((res, rej) => {
+  const tx2 = (mode, fn) => open().then((db) => new Promise((res, rej) => {
     const x = db.transaction('m', mode), q = fn(x.objectStore('m'));
     x.oncomplete = () => res(q && q.result); x.onerror = () => rej(x.error);
   }));
-  return { get: (k) => tx('readonly', (s) => s.get(k)), put: (k, v) => tx('readwrite', (s) => s.put(v, k)), del: (k) => tx('readwrite', (s) => s.delete(k)) };
+  return { get: (k) => tx2('readonly', (s) => s.get(k)), put: (k, v) => tx2('readwrite', (s) => s.put(v, k)), del: (k) => tx2('readwrite', (s) => s.delete(k)) };
 })();
 async function loadMedia() {
   const keys = [];
@@ -1679,7 +2212,6 @@ function sayOut(text, kind, extra) {
   U.last = text;
   say(text, extra);
   logIt(kind || 'say', { x: text });
-  const s = $('#togSaid'); if (s) s.textContent = text;
 }
 
 /* ---------- Petits outils ---------- */
@@ -1695,8 +2227,15 @@ function applyTheme() {
   if (th === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = th;
   document.documentElement.lang = UIL();
 }
+function chime() {
+  try {
+    const A = new (window.AudioContext || window.webkitAudioContext)();
+    [660, 880].forEach((f, i) => { const o = A.createOscillator(), g = A.createGain(); o.frequency.value = f; o.connect(g); g.connect(A.destination); g.gain.setValueAtTime(0.0001, A.currentTime + i * 0.25); g.gain.exponentialRampToValueAtTime(0.3, A.currentTime + i * 0.25 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, A.currentTime + i * 0.25 + 0.6); o.start(A.currentTime + i * 0.25); o.stop(A.currentTime + i * 0.25 + 0.7); });
+  } catch (e) { /* pas de son */ }
+}
 
-/* ---------- Coque : en-tête et onglets ---------- */
+/* ---------- Coque : en-tête, mode modification, onglets ---------- */
+const EDITABLE = ['talk', 'feel', 'day'];
 function renderShell() {
   const p = P();
   $('#who').innerHTML = `<span class="ava" style="background:${p.color}">${esc((p.name || '?').charAt(0).toUpperCase())}</span><span class="who-name">${esc(p.name)}</span><span class="hold-ring" aria-hidden="true"></span>`;
@@ -1705,8 +2244,15 @@ function renderShell() {
   if (!tabs.includes(U.tab)) U.tab = tabs[0] || 'talk';
   $('#tabs').innerHTML = tabs.map((x) => `<button class="tab${U.tab === x ? ' on' : ''}" data-act="tab" data-tab="${x}" aria-current="${U.tab === x ? 'page' : 'false'}"><span class="tab-ic">${UI(TAB_IC[x])}</span><span class="tab-l">${t('tab_' + x)}</span></button>`).join('');
   $('#tabs').hidden = tabs.length < 2;
+  document.body.classList.toggle('editing', U.edit);
+  if (U.edit) {
+    $('#topTitle').innerHTML = `<span class="edit-pill">${UI('pen')}<span>${t('edit_mode')}</span></span>`;
+    $('#topExtra').innerHTML = `<button class="btn primary sm" data-act="editDone">${UI('check')}<span>${t('done')}</span></button>`;
+    return;
+  }
   $('#topTitle').textContent = U.tab === 'talk' ? '' : t('tab_' + U.tab);
-  $('#topExtra').innerHTML = U.tab === 'day' ? `<button class="chip" data-act="timer">${UI('timer')}<span>${t('timer')}</span></button>` : '';
+  $('#topExtra').innerHTML = (U.tab === 'day' ? `<button class="chip" data-act="timer">${UI('timer')}<span>${t('timer')}</span></button>` : '') +
+    (EDITABLE.includes(U.tab) ? `<button class="pen" data-hold="edit" aria-label="${t('edit_hint')}" title="${t('edit_hint')}">${UI('pen')}<span class="hold-ring" aria-hidden="true"></span></button>` : '');
 }
 function render() {
   if (!S) return;
@@ -1714,11 +2260,16 @@ function render() {
   renderShell();
   const m = $('#main');
   m.className = 'main scr-' + U.tab;
-  m.innerHTML = ({ talk: viewTalk, body: viewBody, feel: viewFeel, day: viewDay, together: viewTogether, write: viewWrite }[U.tab] || viewTalk)();
+  m.innerHTML = ({ talk: viewTalk, body: viewBody, feel: viewFeel, day: viewDay, ask: viewAsk, write: viewWrite }[U.tab] || viewTalk)();
   if (U.tab === 'write') initWrite();
 }
+function startEdit() {
+  if (Date.now() < U.unlockUntil) { U.edit = true; render(); toast(t('edit_tip')); return; }
+  U.pinThen = () => { closeLayer(); U.edit = true; render(); toast(t('edit_tip')); };
+  askPin();
+}
 
-/* ---------- Parler ---------- */
+/* ---------- Parler : accueil en dossiers, phrase, mots essentiels ---------- */
 function curStarter() {
   let st = null;
   U.toks.forEach((x) => { if (x.t === 'st') st = x.id; });
@@ -1735,16 +2286,20 @@ function compat(st, w) {
     case 'am': return k === 'feel' || k === 'place' || k === 'person';
     case 'itis': return k === 'feel' || noun || k === 'person';
     case 'where': return noun || k === 'place' || k === 'person';
+    case 'did': case 'go': return true;
     default: return k !== 'feel';
   }
+}
+function folderLit(cat) {
+  const st = curStarter();
+  if (!st || U.done || cat === 'start' || cat === 'saved') return true;
+  return catIds(cat).some((id) => compat(st, word(id)));
 }
 function sentHTML(text) {
   let i = 0;
   return text.split(/(\s+)/).map((part) => { const s = i; i += part.length; return /\s/.test(part) || !part ? part : `<span data-i="${s}" data-e="${i}">${esc(part)}</span>`; }).join('');
 }
-function karaoke(ci) {
-  $$('#sent span').forEach((el) => el.classList.toggle('on', +el.dataset.i <= ci && ci < +el.dataset.e));
-}
+function karaoke(ci) { $$('#sent span').forEach((el) => el.classList.toggle('on', +el.dataset.i <= ci && ci < +el.dataset.e)); }
 function viewBar() {
   const txt = U.flash || sentence();
   const toks = U.flash ? '' : U.toks.map((x) => {
@@ -1753,56 +2308,60 @@ function viewBar() {
     return `<span class="tok c-${colOf(x.w)}">${pic(x.w)}</span>`;
   }).join('');
   return `<div class="bar${U.done ? ' done' : ''}">
-    <button class="say" data-act="speak" aria-label="${t('speak')}">
-      <span class="toks">${toks}</span>
-      <span class="sent" id="sent">${txt ? sentHTML(txt) : `<em>${t('bar_empty')}</em>`}</span>
-    </button>
-    <div class="bar-tools">
-      <button class="tool" data-act="back" aria-label="${t('erase_last')}">${UI('back')}</button>
-      <button class="tool" data-act="clear" aria-label="${t('erase_all')}">${UI('clear')}</button>
-    </div>
-    <button class="speak" data-act="speak">${UI('speak')}<span>${t('speak')}</span></button>
-  </div>`;
+    <button class="say" data-act="speak" aria-label="${t('speak')}"><span class="toks">${toks}</span><span class="sent" id="sent">${txt ? sentHTML(txt) : `<em>${t('bar_empty')}</em>`}</span></button>
+    <div class="bar-tools"><button class="tool" data-act="back" aria-label="${t('erase_last')}">${UI('back')}</button><button class="tool" data-act="clear" aria-label="${t('erase_all')}">${UI('clear')}</button></div>
+    <button class="speak" data-act="speak">${UI('speak')}<span>${t('speak')}</span></button></div>`;
 }
-const longW = (s, n = 8) => String(s).split(/\s+/).some((x) => x.length > n);
-function cell(id) {
+function cellHTML(id) {
   const p = P();
+  if (id === '__') return '<div class="cell empty"></div>';
+  if (id === '__add') return `<button class="cell add" data-act="addWord">${UI('plus')}<span class="lbl">${t('add_word')}</span></button>`;
   if (id.startsWith('st:')) {
     const s = STARTERS.find((x) => 'st:' + x.id === id);
-    if (s.lvl > p.lvl) return '<div class="cell empty"></div>';
     return `<button class="cell c-${s.col}${longW(s[UIL()]) ? ' long' : ''}" data-act="starter" data-id="${s.id}"><span class="pic">${PICTO('st_' + s.id)}</span><span class="lbl">${esc(s[UIL()])}</span></button>`;
   }
   const w = word(id);
-  if (!w || p.hidden[id]) return '<div class="cell empty"></div>';
-  const dim = !U.done && !compat(curStarter(), w);
-  const L = label(w);
-  return `<button class="cell c-${colOf(w)}${dim ? ' dim' : ''}${longW(L) ? ' long' : ''}" data-act="word" data-id="${esc(id)}"><span class="pic">${pic(w)}</span><span class="lbl">${esc(L)}</span></button>`;
+  if (!w) return '<div class="cell empty"></div>';
+  const L = label(w), hid = p.hidden[id];
+  if (hid && !U.edit) return '<div class="cell empty"></div>';
+  const dim = !U.done && !U.edit && !compat(curStarter(), w);
+  return `<button class="cell c-${colOf(w)}${dim ? ' dim' : ''}${hid ? ' ghost' : ''}${longW(L) ? ' long' : ''}${U.spot === id ? ' spot' : ''}" data-act="word" data-id="${esc(id)}"><span class="pic">${pic(w)}</span><span class="lbl">${esc(L)}</span>${hid ? `<span class="badge">${UI('eyeoff')}</span>` : ''}</button>`;
+}
+function folderHTML(c) {
+  const col = FOLDER_COL[c.id] || 'neutral', lit = folderLit(c.id);
+  return `<button class="cell folder c-${col}${lit ? '' : ' dim'}${longW(c[UIL()], 9) ? ' long' : ''}${U.spot === 'cat:' + c.id ? ' spot' : ''}" data-act="folder" data-id="${c.id}"><span class="pic">${PICTO(c.ic)}</span><span class="lbl">${esc(c[UIL()])}</span></button>`;
 }
 function viewTalk() {
-  const p = P(), n = p.grid, side = Math.round(Math.sqrt(n));
-  const cats = CATS.filter((c) => (c.id !== 'mine' || p.custom.length) && (c.id !== 'start' || true));
-  if (!cats.find((c) => c.id === U.cat)) U.cat = 'start';
-  let body;
-  if (U.cat === 'saved') body = viewSaved();
-  else {
-    const ids = catIds(U.cat), pages = Math.max(1, Math.ceil(ids.length / n));
-    let pg = Math.min(U.page[U.cat] || 0, pages - 1);
-    U.page[U.cat] = pg;
-    const slice = ids.slice(pg * n, pg * n + n);
-    while (slice.length < n) slice.push('__');
-    body = `<div class="grid g${side}" style="--n:${side}">${slice.map((id) => (id === '__' ? '<div class="cell empty"></div>' : cell(id))).join('')}</div>` +
-      (pages > 1 ? `<div class="pager"><button class="pg" data-act="page" data-d="-1" ${pg === 0 ? 'disabled' : ''} aria-label="${t('prev')}">${UI('prev')}</button><span class="dots">${Array.from({ length: pages }, (_, i) => `<i class="${i === pg ? 'on' : ''}"></i>`).join('')}</span><button class="pg" data-act="page" data-d="1" ${pg === pages - 1 ? 'disabled' : ''} aria-label="${t('next')}">${UI('next')}</button></div>` : '');
+  const p = P();
+  let head, body;
+  if (U.cat === 'home') {
+    const cats = homeCats(), side = cats.length <= 4 ? 2 : 3;
+    U.homeRows = side;
+    head = `<div class="board-head"><span class="crumb on">${UI('home')}<span>${t('home')}</span></span><span class="grow"></span>${p.search ? `<button class="chip" data-act="search">${UI('search')}<span>${t('search')}</span></button>` : ''}</div>`;
+    body = `<div class="grid home g${side}" style="--n:${side}">${cats.map(folderHTML).join('')}</div>`;
+  } else {
+    const c = CATS.find((x) => x.id === U.cat) || CATS[0];
+    head = `<div class="board-head"><button class="crumb" data-act="folder" data-id="home">${UI('home')}<span>${t('home')}</span></button><span class="crumb-sep">${UI('next')}</span><span class="crumb on cur"><span class="crumb-ic">${PICTO(c.ic)}</span><span>${esc(c[UIL()])}</span></span><span class="grow"></span>${p.search ? `<button class="chip icon" data-act="search" aria-label="${t('search')}">${UI('search')}</button>` : ''}</div>`;
+    if (U.cat === 'saved') body = viewSaved();
+    else {
+      const n = p.grid, side = Math.round(Math.sqrt(n)), ids = catIds(U.cat).concat(U.edit ? ['__add'] : []);
+      const pages = Math.max(1, Math.ceil(ids.length / n));
+      const pg = Math.min(U.page[U.cat] || 0, pages - 1);
+      U.page[U.cat] = pg;
+      const slice = ids.slice(pg * n, pg * n + n);
+      while (slice.length < n) slice.push('__');
+      body = `<div class="grid g${side}" style="--n:${side}">${slice.map(cellHTML).join('')}</div>` +
+        (pages > 1 ? `<div class="pager"><button class="pg" data-act="page" data-d="-1" ${pg === 0 ? 'disabled' : ''} aria-label="${t('prev')}">${UI('prev')}</button><span class="dots" aria-label="${t('page_of', { a: pg + 1, b: pages })}">${Array.from({ length: pages }, (_, i) => `<i class="${i === pg ? 'on' : ''}"></i>`).join('')}</span><button class="pg" data-act="page" data-d="1" ${pg === pages - 1 ? 'disabled' : ''} aria-label="${t('next')}">${UI('next')}</button></div>` : '');
+    }
   }
-  const core = CORE.map((c) => `<button class="cell core c-${c.col}${longW(c[UIL()].w, 7) ? ' long' : ''}" data-act="core" data-id="${c.id}"><span class="pic">${PICTO(c.id)}</span><span class="lbl">${esc(c[UIL()].w)}</span></button>`).join('');
-  return viewBar() +
-    `<div class="cats" role="tablist">${cats.map((c) => `<button class="cat${U.cat === c.id ? ' on' : ''}" role="tab" aria-selected="${U.cat === c.id}" data-act="cat" data-id="${c.id}"><span class="cat-ic">${PICTO(c.ic)}</span><span>${esc(c[UIL()])}</span></button>`).join('')}</div>
-    <div class="board"><div class="board-main">${body}</div><aside class="core-rail" aria-label="${t('core_words')}">${core}</aside></div>`;
+  const core = CORE.map((c) => `<button class="cell core c-${c.col}${longW(c[UIL()].w, 7) ? ' long' : ''}" data-act="core" data-id="${c.id}"><span class="pic">${picFor('core:' + c.id, c.id)}</span><span class="lbl">${esc(c[UIL()].w)}</span></button>`).join('');
+  return viewBar() + head + `<div class="board"><div class="board-main">${body}</div><aside class="core-rail" aria-label="${t('core_words')}">${core}</aside></div>`;
 }
 function recentSaid() {
   const pid = P().id, seen = new Set(), out = [];
   for (let i = S.log.length - 1; i >= 0 && out.length < 8; i--) {
     const l = S.log[i];
-    if (l.p !== pid || !l.x || seen.has(l.x)) continue;
+    if (l.p !== pid || !l.x || seen.has(l.x) || !['say', 'core', 'write'].includes(l.k)) continue;
     seen.add(l.x); out.push(l.x);
   }
   return out;
@@ -1812,46 +2371,42 @@ function viewSaved() {
   const row = (x, on) => `<div class="ph"><button class="ph-say" data-act="sayph" data-x="${esc(x)}">${esc(x)}</button><button class="ph-star" data-act="fav" data-x="${esc(x)}" aria-label="${t(on ? 'unfav' : 'fav')}">${UI(on ? 'starf' : 'star')}</button></div>`;
   return `<div class="phrases">${fav.length ? `<h3>${t('favs')}</h3>${fav.map((x) => row(x, 1)).join('')}` : ''}<h3>${t('recent')}</h3>${rec.length ? rec.map((x) => row(x, 0)).join('') : `<p class="muted">${t('recent_none')}</p>`}</div>`;
 }
-function wordSpeech(w) {
-  const d = data(w);
-  if (w.k === 'social' || w.k === 'q') return d.p;
-  return label(w);
-}
+function wordSpeech(w) { return w.k === 'social' || w.k === 'q' ? data(w).p : label(w); }
 function tapWord(id) {
   const w = word(id), p = P();
   if (!w) return;
   if (U.done) { U.toks = []; U.done = false; }
-  U.flash = '';
+  U.flash = ''; U.spot = null;
   U.toks.push({ t: 'w', w });
   buzz();
+  if (data(w).chime) chime();
   const st = curStarter(), only = U.toks.length === 1;
-  const fullAuto = p.auto && w.k !== 'person' && ((only && !st && ['food', 'drink', 'thing', 'place', 'verb', 'feel', 'social', 'q'].includes(w.k)) || (st && U.toks[U.toks.length - 2].t === 'st'));
+  const fullAuto = p.auto && w.k !== 'person' && ((only && !st) || (st && U.toks[U.toks.length - 2].t === 'st'));
   if (fullAuto) speakNow();
   else if (p.speakWords) say(wordSpeech(w), { audio: media(id).voice });
   refreshTalk();
 }
 function tapStarter(id) {
   if (U.done) { U.toks = []; U.done = false; }
-  U.flash = '';
+  U.flash = ''; U.spot = null;
   U.toks.push({ t: 'st', id });
   buzz();
   const s = STARTERS.find((x) => x.id === id);
   if (P().speakWords) say(s[UIL()]);
   if (s.next) { U.cat = s.next; U.page[s.next] = 0; }
-  refreshTalk(true);
+  refreshTalk();
 }
 function tapCore(id) {
   const c = CORE.find((x) => x.id === id), L = c[UIL()];
   buzz(20);
-  const building = U.toks.length && !U.done;
-  if (building && (id === 'aide' || id === 'toilettes' || id === 'encore')) {
+  if (U.toks.length && !U.done && (id === 'aide' || id === 'toilettes' || id === 'encore')) {
     U.toks.push(id === 'encore' ? { t: 'more' } : { t: 'w', w: word(id) });
     if (P().speakWords) say(L.w);
     return refreshTalk();
   }
   const txt = LANG() === 'en-GB' && L.gb ? L.gb : L.say;
   sayOut(txt, 'core', { audio: media('core:' + id).voice });
-  if (id === 'mal') { U.tab = 'body'; U.pain = { z: null, l: 2, k: null }; return render(); }
+  if (id === 'mal') { U.tab = 'body'; U.bodySeg = 'pain'; U.pain = { z: null, lr: null, l: P().painScale === 10 ? 4 : 2, k: null, s: null }; return render(); }
   U.flash = txt;
   refreshTalk();
   clearTimeout(U.flashT);
@@ -1860,73 +2415,135 @@ function tapCore(id) {
 function speakNow() {
   const txt = U.flash || sentence();
   if (!txt) return;
-  const single = U.toks.length === 1 && U.toks[0].t === 'w' ? media(U.toks[0].w.id).voice : null;
+  const one = U.toks.length === 1 && U.toks[0].t === 'w' ? U.toks[0].w : null;
   U.done = true;
-  sayOut(txt, 'say', { audio: single && GRAMMAR.compose(U.toks, LANG(), { g: P().g }) === txt ? single : null, onWord: karaoke, onEnd: () => karaoke(-1) });
-  const bar = $('.bar'); if (bar) bar.classList.add('done', 'pulse');
+  sayOut(txt, 'say', { audio: one && !P().auto ? media(one.id).voice : null, onWord: karaoke, onEnd: () => karaoke(-1) });
+  if (P().autoHome && !U.edit) U.cat = 'home';
+  refreshTalk();
+  const bar = $('.bar'); if (bar) bar.classList.add('pulse');
 }
-function refreshTalk(full) {
-  if (U.tab !== 'talk') return;
-  if (full) return render();
-  const m = $('#main'), keep = $('.cats', m) ? $('.cats', m).scrollLeft : 0;
-  m.innerHTML = viewTalk();
-  const c = $('.cats', m); if (c) c.scrollLeft = keep;
+function refreshTalk() { if (U.tab === 'talk') $('#main').innerHTML = viewTalk(); }
+
+/* Recherche d'un mot : l'ajoute à la phrase et montre où il se trouve */
+function searchSheet() {
+  return `<div class="sheet-in"><div class="sheet-head"><h2>${t('search')}</h2><button class="ib" data-act="closeLayer" aria-label="${t('close')}">${UI('clear')}</button></div>
+    <input id="findIn" class="big-input" type="search" autocomplete="off" placeholder="${t('search_ph')}" aria-label="${t('search_ph')}" value="${esc(U.find || '')}">
+    <div class="find-res" id="findRes">${findResults(U.find || '')}</div></div>`;
+}
+const normS = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]+/g, ' ').trim();
+function findWords(q) {
+  q = normS(q);
+  if (!q) return [];
+  const out = [];
+  STARTERS.filter((s) => s.lvl <= P().lvl).forEach((s) => { if (normS(s[UIL()]).includes(q)) out.push({ id: 'st:' + s.id, cat: 'start', score: normS(s[UIL()]).startsWith(q) ? 0 : 1 }); });
+  WORDS.concat(P().custom).forEach((w) => {
+    if (w.cat === 'emo' || P().hidden[w.id]) return;
+    const d = GRAMMAR.data(w, LANG()) || {}, forms = [label(w), d.p, d.inf, d.v].filter(Boolean).map(normS);
+    const hit = forms.findIndex((f) => f.includes(q));
+    if (hit >= 0) out.push({ id: w.id, cat: w.cat, score: forms[hit].startsWith(q) ? 0 : 1 });
+  });
+  return out.sort((a, b) => a.score - b.score).slice(0, 12);
+}
+function findResults(q) {
+  if (!q.trim()) return `<p class="muted">${t('search_help')}</p>`;
+  const res = findWords(q);
+  if (!res.length) return `<p class="muted">${t('search_none')}</p>`;
+  return res.map((r) => {
+    const c = CATS.find((x) => x.id === r.cat), isSt = r.id.startsWith('st:'), s = isSt && STARTERS.find((x) => 'st:' + x.id === r.id), w = !isSt && word(r.id);
+    return `<button class="find-row" data-act="findPick" data-id="${esc(r.id)}"><span class="pic sm c-${isSt ? s.col : colOf(w)}">${isSt ? PICTO('st_' + s.id) : pic(w)}</span><span class="grow"><b>${esc(isSt ? s[UIL()] : label(w))}</b><small>${t('home')} › ${esc(c ? c[UIL()] : '')}</small></span>${UI('next')}</button>`;
+  }).join('');
+}
+function showWhere(id) {
+  const isSt = id.startsWith('st:'), w = !isSt && word(id), cat = isSt ? 'start' : w.cat;
+  const ids = catIds(cat), n = P().grid;
+  closeLayer();
+  U.cat = 'home'; U.spot = 'cat:' + cat; refreshTalk();
+  setTimeout(() => {
+    U.cat = cat; U.page[cat] = Math.max(0, Math.floor(ids.indexOf(id) / n)); U.spot = id;
+    if (isSt) tapStarter(id.slice(3)); else tapWord(id);
+    U.cat = cat; U.spot = id; refreshTalk();
+    setTimeout(() => { U.spot = null; $$('.spot').forEach((el) => el.classList.remove('spot')); }, 2600);
+  }, 900);
 }
 
-/* ---------- Corps ---------- */
-function painText() { return GRAMMAR.pain(U.pain.z, U.pain.l, U.pain.k, LANG()); }
+/* ---------- Corps : douleur (où, combien, comment, depuis quand) et symptômes ---------- */
+function painText() { return GRAMMAR.pain(Object.assign({ ten: P().painScale === 10 }, U.pain), LANG()); }
 function viewBody() {
-  const sides = [['front', t('front')], ['back', t('back_side')], ['face', t('face')]];
-  const lv = [[1, 'p1', t('pain1')], [2, 'p2', t('pain2')], [3, 'pain', t('pain3')]];
-  return `<button class="said" data-act="sayPain">${UI('speak')}<span>${esc(U.pain.z ? painText() : t('where_hurt'))}</span></button>
+  const p = P(), ten = p.painScale === 10, sides = [['front', t('front')], ['back', t('back_side')], ['face', t('face')]];
+  const segs = `<div class="seg wide" role="tablist">${[['pain', t('pain')], ['sym', t('symptoms')]].map(([k, l]) => `<button class="${U.bodySeg === k ? 'on' : ''}" data-act="bseg" data-seg="${k}">${l}</button>`).join('')}</div>`;
+  if (U.bodySeg === 'sym') {
+    return segs + `<div class="syms">${SYMPTOMS.map((s) => `<button class="cell c-${s.id === 'docteur' || s.id === 'medicament' ? 'yellow' : 'red'}" data-act="symptom" data-id="${s.id}"><span class="pic">${picFor('sym:' + s.id, s.id)}</span><span class="lbl">${esc(tx(s.w))}</span></button>`).join('')}</div>`;
+  }
+  const lv = ten ? [0, 2, 4, 6, 8, 10].map((n) => [n, ['p0', 'p1', 'p2', 'p2', 'pain', 'pain'][n / 2], String(n)]) : [[1, 'p1', t('pain1')], [2, 'p2', t('pain2')], [3, 'pain', t('pain3')]];
+  return segs + `<button class="said" data-act="sayPain">${UI('speak')}<span>${esc(U.pain.z ? painText() : t('where_hurt'))}</span></button>
   <div class="body-area">
     <div class="seg" role="tablist">${sides.map(([k, l]) => `<button class="${U.side === k ? 'on' : ''}" data-act="side" data-side="${k}">${l}</button>`).join('')}</div>
-    <div class="body-svg">${BODYMAP(U.side, U.pain.z)}</div>
+    <div class="body-svg">${BODYMAP(U.side, U.pain.z, U.pain.lr)}</div>
   </div>
   <div class="pain-ctl${U.pain.z ? '' : ' off'}">
-    <div class="lvl">${lv.map(([n, f, l]) => `<button class="lv${U.pain.l === n ? ' on' : ''}" data-act="plvl" data-l="${n}"><span class="lv-face">${PICTO.face(f)}</span><span class="lv-bars">${'<i></i>'.repeat(n)}</span><span>${l}</span></button>`).join('')}</div>
-    <div class="kinds">${PAIN_KIND.map((k) => `<button class="chip${U.pain.k === k.id ? ' on' : ''}" data-act="pkind" data-k="${k.id}">${esc(k[UIL()])}</button>`).join('')}</div>
+    <div class="lvl${ten ? ' ten' : ''}">${lv.map(([n, f, l]) => `<button class="lv${U.pain.l === n ? ' on' : ''}" data-act="plvl" data-l="${n}"><span class="lv-face">${PICTO.face(f === 'p0' ? 'happy' : f)}</span>${ten ? `<b class="lv-n">${l}</b>` : `<span class="lv-bars">${'<i></i>'.repeat(n)}</span><span>${l}</span>`}</button>`).join('')}</div>
+    <div class="chips-line"><span class="cl-l">${t('pain_how')}</span>${PAIN_KIND.map((k) => `<button class="chip${U.pain.k === k.id ? ' on' : ''}" data-act="pkind" data-k="${k.id}">${esc(k[UIL()])}</button>`).join('')}</div>
+    <div class="chips-line"><span class="cl-l">${t('pain_since')}</span>${PAIN_SINCE.map((k) => `<button class="chip${U.pain.s === k.id ? ' on' : ''}" data-act="psince" data-k="${k.id}">${esc(tx(k.w))}</button>`).join('')}</div>
   </div>`;
 }
 function painChanged() {
   const txt = painText();
   sayOut(txt, 'pain-say');
   const now = Date.now(), last = lastLog('pain');
-  if (last && last.z === U.pain.z && now - last.t < 90000) Object.assign(last, { l: U.pain.l, pk: U.pain.k, x: txt });
-  else logIt('pain', { z: U.pain.z, l: U.pain.l, pk: U.pain.k, x: txt });
-  U.painLog = now; save();
+  const rec = { z: U.pain.z, lr: U.pain.lr, l: U.pain.l, pk: U.pain.k, ps: U.pain.s, ten: P().painScale === 10, x: txt };
+  if (last && last.z === U.pain.z && last.lr === U.pain.lr && now - last.t < 120000) Object.assign(last, rec);
+  else logIt('pain', rec);
+  save();
   render();
 }
 
-/* ---------- Émotions ---------- */
+/* ---------- Émotions et besoins (listes modifiables sur place) ---------- */
+function emoItem(id) {
+  if (!id) return null;
+  if (id.startsWith('ue_')) { const c = P().emoCustom.find((x) => x.id === id); return c && { id, label: c.w, say: c.say, html: picFor('emo:' + id, 'content'), custom: 1 }; }
+  const w = word(id); if (!w) return null;
+  return { id, label: label(w), w, html: picFor('emo:' + id, id) };
+}
+function needItem(id) {
+  if (!id) return null;
+  if (id.startsWith('un_')) { const c = P().needCustom.find((x) => x.id === id); return c && { id, label: c.w, say: c.say, html: picFor('need:' + id, 'etoile'), custom: 1 }; }
+  const n = NEEDS.find((x) => x.id === id); if (!n) return null;
+  return { id, label: tx(n.w), say: tx(n), html: picFor('need:' + id, n.ic || n.id), col: id === 'aide' || id === 'touche' ? 'red' : id === 'calin' ? 'pink' : 'green' };
+}
+function feelText() {
+  const it = emoItem(U.emo);
+  if (!it) return t('how_feel');
+  return it.custom ? it.say : GRAMMAR.feeling(it.w, U.emoLvl, LANG(), P().g);
+}
 function viewFeel() {
-  const segs = [['feel', t('i_feel')], ['need', t('i_need')], ['calm', t('breathe')]];
+  const p = P(), segs = [['feel', t('i_feel')], ['need', t('i_need')], ['calm', t('breathe')]];
   let inner = '';
   if (U.feelSeg === 'feel') {
-    const w = U.emo && word(U.emo);
-    inner = `<button class="said" data-act="sayFeel">${UI('speak')}<span>${esc(w ? GRAMMAR.feeling(w, U.emoLvl, LANG(), P().g) : t('how_feel'))}</span></button>
-      <div class="emos">${EMOTIONS.map((id) => { const x = word(id); return `<button class="emo c-blue${U.emo === id ? ' on' : ''}" data-act="emo" data-id="${id}"><span class="pic">${PICTO(id)}</span><span class="lbl">${esc(label(x))}</span></button>`; }).join('')}</div>
-      <div class="intens${w ? '' : ' off'}">${[[1, t('a_little')], [2, t('normal')], [3, t('very')]].map(([n, l]) => `<button class="chip${U.emoLvl === n ? ' on' : ''}" data-act="elvl" data-l="${n}"><span class="sizes">${'<i></i>'.repeat(n)}</span>${l}</button>`).join('')}</div>`;
+    const items = p.emos.map(emoItem).filter(Boolean), cur = U.emo && emoItem(U.emo);
+    const n = items.length + (U.edit ? 1 : 0), cols = n <= 4 ? 2 : n <= 9 ? 3 : 4;
+    inner = `<button class="said" data-act="sayFeel">${UI('speak')}<span>${esc(feelText())}</span></button>
+      <div class="emos" style="--c:${cols}">${items.map((it) => `<button class="emo c-blue${U.emo === it.id ? ' on' : ''}" data-act="emo" data-id="${it.id}"><span class="pic">${it.html}</span><span class="lbl">${esc(it.label)}</span></button>`).join('')}${U.edit ? `<button class="cell add" data-act="addEmo">${UI('plus')}<span class="lbl">${t('add_emotion')}</span></button>` : ''}</div>
+      <div class="intens${cur && !cur.custom && !U.edit ? '' : ' off'}">${[[1, t('a_little')], [2, t('normal')], [3, t('very')]].map(([n2, l]) => `<button class="chip${U.emoLvl === n2 ? ' on' : ''}" data-act="elvl" data-l="${n2}"><span class="sizes">${'<i></i>'.repeat(n2)}</span>${l}</button>`).join('')}</div>`;
   } else if (U.feelSeg === 'need') {
-    inner = `<div class="needs">${NEEDS.map((n) => `<button class="cell c-${n.id === 'aide' ? 'red' : n.id === 'calin' ? 'pink' : 'green'}" data-act="need" data-id="${n.id}"><span class="pic">${PICTO(n.id === 'calin' ? 'calin' : n.id === 'aide' ? 'aide' : n.id)}</span><span class="lbl">${esc(n.w[UIL()])}</span></button>`).join('')}</div>`;
+    const items = p.needs.map(needItem).filter(Boolean), n = items.length + (U.edit ? 1 : 0), cols = n <= 4 ? 2 : n <= 9 ? 3 : 4;
+    inner = `<div class="needs" style="--c:${cols}">${items.map((it) => `<button class="cell c-${it.col || 'green'}" data-act="need" data-id="${it.id}"><span class="pic">${it.html}</span><span class="lbl">${esc(it.label)}</span></button>`).join('')}${U.edit ? `<button class="cell add" data-act="addNeed">${UI('plus')}<span class="lbl">${t('add_need')}</span></button>` : ''}</div>`;
   } else {
     inner = `<div class="calm-start"><button class="breathe-btn" data-act="breathe"><span class="pic">${PICTO('respirer')}</span><span>${t('breathe_start')}</span></button><p class="muted">${t('breathe_hint')}</p></div>`;
   }
   return `<div class="seg wide" role="tablist">${segs.map(([k, l]) => `<button class="${U.feelSeg === k ? 'on' : ''}" data-act="fseg" data-seg="${k}">${l}</button>`).join('')}</div>${inner}`;
 }
 function feelChanged() {
-  const txt = GRAMMAR.feeling(word(U.emo), U.emoLvl, LANG(), P().g);
-  sayOut(txt, 'feel-say');
+  const it = emoItem(U.emo), txt = feelText();
+  sayOut(txt, 'feel-say', { audio: U.emoLvl === 2 ? media('emo:' + U.emo).voice : null });
   const now = Date.now(), last = lastLog('feel');
-  if (last && last.e === U.emo && now - last.t < 60000) Object.assign(last, { l: U.emoLvl, x: txt });
-  else logIt('feel', { e: U.emo, l: U.emoLvl, x: txt });
-  U.feelLog = now; save();
+  if (last && last.e === U.emo && now - last.t < 60000) Object.assign(last, { l: U.emoLvl, x: txt, lb: it && it.label });
+  else logIt('feel', { e: U.emo, l: U.emoLvl, x: txt, lb: it && it.label });
   render();
 }
 
 /* ---------- Respirer ---------- */
 function openBreathe() {
-  openLayer('breathe', `<div class="breathe" data-act="closeLayer"><div class="b-circle"></div><p class="b-word" id="bWord">${t('in')}</p><p class="b-count" id="bCount"></p><button class="btn ghost" data-act="closeLayer">${t('stop_breathe')}</button></div>`);
+  openLayer('breathe', `<div class="breathe"><div class="b-circle"></div><p class="b-word" id="bWord">${t('in')}</p><p class="b-count" id="bCount"></p><button class="btn ghost" data-act="closeLayer">${t('stop_breathe')}</button></div>`);
   let phase = 0, n = 0;
   const steps = [['in', 4], ['hold', 2], ['out', 6]];
   const tick = () => {
@@ -1942,35 +2559,47 @@ function openBreathe() {
   tick();
 }
 
-/* ---------- Journée ---------- */
+/* ---------- Journée (par jour de la semaine, modifiable sur place) ---------- */
+const weekday = () => (new Date().getDay() + 6) % 7;
+function dayItems(wd) { return P().day.filter((it) => !it.days || !it.days.length || it.days.includes(wd)); }
 function dayState() {
   const p = P();
-  if (p.dayDone.d !== today()) p.dayDone = { d: today(), i: [] };
-  const cur = p.day.findIndex((_, i) => !p.dayDone.i.includes(i));
-  return { p, cur };
+  if (p.dayDone.d !== today()) p.dayDone = { d: today(), ids: [] };
+  const items = dayItems(weekday()), cur = items.findIndex((it) => !p.dayDone.ids.includes(it.id));
+  return { p, items, cur };
 }
 const actLabel = (a) => { const x = ACTIVITIES[a] || {}; return (LANG() === 'en-GB' && x.gb) || x[UIL()] || a; };
 const actIc = (a) => (ACTIVITIES[a] && ACTIVITIES[a].ic) || (PICTO.has(a) ? a : 'etoile');
-function actPic(a) { const m = media('act:' + a); return m.photo && URLS[m.photo] ? `<img src="${URLS[m.photo]}" alt="">` : PICTO(actIc(a)); }
+const actPic = (a) => picFor('act:' + a, actIc(a));
+const DAYS = () => t('days_short').split(',');
 function viewDay() {
-  const { p, cur } = dayState();
-  if (!p.day.length) return `<p class="empty-note">${t('day_empty')}</p>`;
+  if (U.edit) return viewDayEdit();
+  const { p, items, cur } = dayState();
+  if (!items.length) return `<p class="empty-note">${t('day_empty')}</p>`;
   if (cur < 0) return `<div class="day-done"><span class="pic big">${PICTO('bravo')}</span><p>${t('day_all_done')}</p><button class="btn" data-act="dayReset">${t('day_restart')}</button></div>`;
-  const now = p.day[cur], nxt = p.day[cur + 1];
+  const now = items[cur], nxt = items[cur + 1];
   return `<div class="day">
     <div class="day-now">
       <button class="now-card" data-act="sayDay"><span class="tag">${t('now')}</span><span class="pic">${actPic(now.a)}</span><span class="lbl">${esc(actLabel(now.a))}</span><span class="time">${esc(now.t || '')}</span></button>
       ${nxt ? `<button class="next-card" data-act="sayDay"><span class="tag">${t('then')}</span><span class="pic">${actPic(nxt.a)}</span><span class="lbl">${esc(actLabel(nxt.a))}</span></button>` : ''}
     </div>
     <button class="btn primary big" data-act="dayDone">${UI('check')}<span>${t('finished')}</span></button>
-    <ol class="strip">${p.day.map((it, i) => `<li class="${p.dayDone.i.includes(i) ? 'past' : ''}${i === cur ? ' cur' : ''}"><span class="pic">${actPic(it.a)}</span><span class="time">${esc(it.t || '')}</span>${p.dayDone.i.includes(i) ? `<span class="tick">${UI('check')}</span>` : ''}</li>`).join('')}</ol>
+    <ol class="strip">${items.map((it, i) => { const dn = p.dayDone.ids.includes(it.id); return `<li><button class="st-it${dn ? ' past' : ''}${i === cur ? ' cur' : ''}" data-act="dayUndo" data-id="${it.id}" aria-label="${esc(actLabel(it.a))}"><span class="pic">${actPic(it.a)}</span><span class="time">${esc(it.t || '')}</span>${dn ? `<span class="tick">${UI('check')}</span>` : ''}</button></li>`; }).join('')}</ol>
   </div>`;
 }
+function viewDayEdit() {
+  const wd = U.editDay == null ? weekday() : U.editDay, items = dayItems(wd);
+  return `<div class="day-edit">
+    <p class="muted">${t('day_edit_help')}</p>
+    <div class="seg wide days">${DAYS().map((d, i) => `<button class="${i === wd ? 'on' : ''}" data-act="dayView" data-d="${i}">${d}</button>`).join('')}</div>
+    <div class="wlist">${items.map((it) => `<button class="drow" data-act="dayItem" data-id="${it.id}"><span class="pic sm">${actPic(it.a)}</span><b class="grow">${esc(actLabel(it.a))}</b><span class="time">${esc(it.t || '—')}</span>${it.days && it.days.length && it.days.length < 7 ? `<small class="muted">${it.days.map((d) => DAYS()[d]).join(' ')}</small>` : ''}${UI('next')}</button>`).join('') || `<p class="muted pad">${t('day_empty')}</p>`}</div>
+    <div class="row"><button class="btn" data-act="dayAdd">${UI('plus')}<span>${t('add_activity')}</span></button><button class="btn ghost" data-act="dreset">${t('day_model')}</button></div></div>`;
+}
 function sayDay() {
-  const { p, cur } = dayState();
+  const { items, cur } = dayState();
   if (cur < 0) return;
-  const nxt = p.day[cur + 1];
-  sayOut(t('now') + ' : ' + actLabel(p.day[cur].a) + '.' + (nxt ? ' ' + t('then') + ' : ' + actLabel(nxt.a) + '.' : ''), 'day');
+  const nxt = items[cur + 1];
+  sayOut(t('now') + ' : ' + actLabel(items[cur].a) + '.' + (nxt ? ' ' + t('then') + ' : ' + actLabel(nxt.a) + '.' : ''), 'day');
 }
 
 /* ---------- Minuteur ---------- */
@@ -1982,8 +2611,8 @@ function startTimer(min) {
   $('#layer').innerHTML = `<div class="layer-in timer-run"><svg viewBox="0 0 200 200" class="t-disk"><circle cx="100" cy="100" r="90" class="t-bg"/><circle cx="100" cy="100" r="45" class="t-fg" id="tArc" stroke-dasharray="${C}" stroke-dashoffset="0" transform="rotate(-90 100 100)"/></svg><p class="t-left" id="tLeft"></p><button class="btn ghost" data-act="closeLayer">${t('stop')}</button></div>`;
   const tick = () => {
     if (U.layer !== 'timer') return;
-    const left = Math.max(0, end - Date.now());
-    const arc = $('#tArc'); if (!arc) return;
+    const left = Math.max(0, end - Date.now()), arc = $('#tArc');
+    if (!arc) return;
     arc.setAttribute('stroke-dashoffset', String(C * (1 - left / total)));
     const s = Math.ceil(left / 1000);
     $('#tLeft').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
@@ -1992,20 +2621,14 @@ function startTimer(min) {
   };
   tick();
 }
-function chime() {
-  try {
-    const A = new (window.AudioContext || window.webkitAudioContext)();
-    [660, 880].forEach((f, i) => { const o = A.createOscillator(), g = A.createGain(); o.frequency.value = f; o.connect(g); g.connect(A.destination); g.gain.setValueAtTime(0.0001, A.currentTime + i * 0.25); g.gain.exponentialRampToValueAtTime(0.3, A.currentTime + i * 0.25 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, A.currentTime + i * 0.25 + 0.6); o.start(A.currentTime + i * 0.25); o.stop(A.currentTime + i * 0.25 + 0.7); });
-  } catch (e) { /* pas de son */ }
-}
 
-/* ---------- Ensemble (face à face, interprète) ---------- */
+/* ---------- Questions : l'adulte demande, l'enfant répond en images ---------- */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-const norm = (s) => ' ' + String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+const norm = (s) => ' ' + normS(s) + ' ';
 function frequentWants() {
   const pid = P().id, n = {};
   S.log.forEach((l) => { if (l.p === pid && l.k === 'say' && l.x) WORDS.forEach((w) => { if (['food', 'drink', 'thing', 'verb', 'place'].includes(w.k) && norm(l.x).includes(norm(label(w)))) n[w.id] = (n[w.id] || 0) + 1; }); });
-  const top = Object.keys(n).sort((a, b) => n[b] - n[a]).slice(0, 6);
+  const top = Object.keys(n).sort((a, b) => n[b] - n[a]).filter((i) => !P().hidden[i]).slice(0, 6);
   ['eau', 'gouter', 'jouer', 'tablette', 'calin', 'dehors'].forEach((d) => { if (top.length < 6 && !top.includes(d)) top.push(d); });
   return top;
 }
@@ -2014,21 +2637,23 @@ function parseQuestion(text) {
   let ctx = 'want';
   if (fr) {
     if (/ (mal|douleur|bobo|blesse) /.test(q)) ctx = 'pain';
-    else if (/ (sens|ca va|humeur|emotion|triste|content) /.test(q)) ctx = 'feel';
+    else if (/ (sens|ca va|humeur|emotion) /.test(q)) ctx = 'feel';
     else if (/ (aimes|preferes|adores) /.test(q)) ctx = 'like';
     else if (/ besoin /.test(q)) ctx = 'need';
+    else if (/ (as fait|avez fait|etais|es alle) /.test(q)) ctx = 'did';
   } else {
     if (/ (hurt|hurts|pain|sore|ouch) /.test(q)) ctx = 'pain';
     else if (/ (feel|feeling|how are you|mood) /.test(q)) ctx = 'feel';
     else if (/ would you like /.test(q)) ctx = 'want';
     else if (/ (like|love) /.test(q)) ctx = 'like';
     else if (/ need /.test(q)) ctx = 'need';
+    else if (/ (did you|were you) /.test(q)) ctx = 'did';
   }
   const ids = [];
   WORDS.concat(P().custom).forEach((w) => {
-    if (['social', 'q'].includes(w.k)) return;
+    if (['social', 'q'].includes(w.k) || P().hidden[w.id]) return;
     const d = GRAMMAR.data(w, LANG()) || {};
-    const forms = [label(w), d.w, d.m, d.av, d.inf].filter(Boolean).map((x) => norm(x).trim()).filter((x) => x.length > 1);
+    const forms = [label(w), d.w, d.m, d.av, d.inf, d.v].filter(Boolean).map((x) => normS(x)).filter((x) => x.length > 1);
     if (forms.some((f) => q.includes(' ' + f + ' ') || q.includes(' ' + f + 's ')) && !ids.includes(w.id)) ids.push(w.id);
   });
   if (ctx === 'pain' && !ids.length) return { set: 'pain' };
@@ -2036,60 +2661,75 @@ function parseQuestion(text) {
   if (ids.length) return { set: 'words', ids: ids.slice(0, 6), ctx: ids.every((i) => word(i).k === 'feel') ? 'am' : ctx === 'pain' || ctx === 'feel' ? 'want' : ctx };
   return { set: 'yesno' };
 }
-function togChoices() {
-  const T = U.tog;
-  if (T.set === 'yesno') return ['core:oui', 'core:non', 'jsp'];
-  if (T.set === 'feel') return ['content', 'triste', 'colere', 'peur', 'fatigue', 'calme'];
-  if (T.set === 'want') return frequentWants();
-  if (T.set === 'words') return T.ids;
+function askChoices() {
+  const A = U.ask;
+  if (A.set === 'yesno') return ['core:oui', 'core:non', 'jsp'];
+  if (A.set === 'feel') return P().emos.slice(0, 9);
+  if (A.set === 'want') return frequentWants();
+  if (A.set === 'words') return A.ids;
   return [];
 }
-function togCell(id) {
-  if (id.startsWith('core:')) { const c = CORE.find((x) => 'core:' + x.id === id); return `<button class="cell c-${c.col}" data-act="tchoice" data-id="${id}"><span class="pic">${PICTO(c.id)}</span><span class="lbl">${esc(c[UIL()].w)}</span></button>`; }
+function askCell(id) {
+  if (id.startsWith('core:')) { const c = CORE.find((x) => 'core:' + x.id === id); return `<button class="cell c-${c.col}" data-act="answer" data-id="${id}"><span class="pic">${picFor(id, c.id)}</span><span class="lbl">${esc(c[UIL()].w)}</span></button>`; }
+  if (U.ask.set === 'feel') { const it = emoItem(id); return it ? `<button class="cell c-blue" data-act="answer" data-id="${id}"><span class="pic">${it.html}</span><span class="lbl">${esc(it.label)}</span></button>` : ''; }
   const w = word(id); if (!w) return '';
-  return `<button class="cell c-${colOf(w)}" data-act="tchoice" data-id="${id}"><span class="pic">${pic(w)}</span><span class="lbl">${esc(label(w))}</span></button>`;
+  return `<button class="cell c-${colOf(w)}" data-act="answer" data-id="${id}"><span class="pic">${pic(w)}</span><span class="lbl">${esc(label(w))}</span></button>`;
 }
-function viewTogether() {
-  const T = U.tog, ch = togChoices();
-  const qs = [['want', t('q_want')], ['yesno', t('q_yesno')], ['pain', t('q_pain')], ['feel', t('q_feel')]];
-  let child;
-  if (T.set === 'pain') child = `<div class="tog-body">${BODYMAP('front', null)}</div>`;
-  else child = `<div class="tog-grid n${Math.min(ch.length, 6)}">${ch.map(togCell).join('')}</div>`;
-  const picker = T.picking ? `<div class="picker"><div class="pk-cats">${CATS.filter((c) => !['start', 'saved'].includes(c.id) && (c.id !== 'mine' || P().custom.length)).map((c) => `<button class="chip${T.pcat === c.id ? ' on' : ''}" data-act="tpcat" data-id="${c.id}">${esc(c[UIL()])}</button>`).join('')}</div>
-      <div class="pk-words">${catIds(T.pcat).filter((i) => !P().hidden[i]).map((i) => { const w = word(i); return w ? `<button class="pk-w${T.pick.includes(i) ? ' on' : ''}" data-act="tpick" data-id="${i}"><span class="pic">${pic(w)}</span><span>${esc(label(w))}</span></button>` : ''; }).join('')}</div>
-      <div class="row"><button class="btn ghost" data-act="tpickCancel">${t('cancel')}</button><button class="btn primary" data-act="tpickGo" ${T.pick.length ? '' : 'disabled'}>${t('show_child', { n: T.pick.length })}</button></div></div>` : '';
-  return `<div class="tog${T.flip ? ' flip' : ''}">
-    <div class="tog-adult">
-      <div class="tog-said" id="togSaid" aria-live="polite">${esc(U.last || t('tog_hint'))}</div>
-      ${T.heard ? `<p class="heard">« ${esc(T.heard)} »</p>` : ''}
-      ${picker || `<div class="tog-qs">${qs.map(([k, l]) => `<button class="chip${T.set === k ? ' on' : ''}" data-act="tq" data-q="${k}">${l}</button>`).join('')}<button class="chip" data-act="tpickOpen">${UI('plus')}${t('q_choose')}</button></div>
-      <form class="tog-ask" data-form="ask">${SR ? `<button type="button" class="mic${U.listening ? ' on' : ''}" data-act="listen" aria-label="${t('listen')}">${UI('mic')}</button>` : ''}<input name="q" autocomplete="off" placeholder="${t('ask_ph')}" aria-label="${t('ask_ph')}"><button class="btn primary" type="submit">${t('ok')}</button></form>`}
-    </div>
-    <button class="tog-flip" data-act="tflip" aria-label="${t('flip')}">${UI('flip')}<span>${T.flip ? t('face_to_face') : t('side_by_side')}</span></button>
-    <div class="tog-child">${child}</div>
-  </div>`;
+const ASK_TILES = [['yesno', 'q_yesno', 'q_yesno'], ['choose', 'q_choice', 'q_choose'], ['want', 'st_want', 'q_want'], ['pain', 'mal', 'q_pain'], ['feel', 'content', 'q_feel']];
+function viewAsk() {
+  const A = U.ask, name = esc(P().name);
+  if (A.step === 'menu') {
+    return `<div class="ask">
+      <h2 class="ask-title">${t('ask_title', { n: name })}</h2>
+      <div class="ask-tiles">${ASK_TILES.map(([k, ic, l]) => `<button class="ask-tile" data-act="askGo" data-set="${k}"><span class="pic">${PICTO(ic)}</span><span>${t(l)}</span></button>`).join('')}</div>
+      <form class="ask-free card" data-form="ask"><label for="askQ"><b>${t('ask_free')}</b><small class="muted">${t('ask_free_help')}</small></label>
+        <div class="row nowrap">${SR ? `<button type="button" class="mic${U.listening ? ' on' : ''}" data-act="listen" aria-label="${t('listen')}">${UI('mic')}</button>` : ''}<input id="askQ" name="q" autocomplete="off" placeholder="${t('ask_ph')}"><button class="btn primary" type="submit">${t('ok')}</button></div></form>
+    </div>`;
+  }
+  if (A.step === 'pick') {
+    const ids = A.find ? findWords(A.find).filter((r) => !r.id.startsWith('st:')).map((r) => r.id) : catIds(A.pcat).filter((i) => !P().hidden[i]);
+    return `<div class="ask pick">
+      <div class="ask-bar"><button class="btn ghost" data-act="askBack">${UI('left')}<span>${t('back')}</span></button><b class="grow">${t('pick_title', { n: name })}</b></div>
+      <input class="big-input" id="pickFind" type="search" autocomplete="off" placeholder="${t('search_ph')}" value="${esc(A.find || '')}" aria-label="${t('search_ph')}">
+      ${A.find ? '' : `<div class="pk-cats">${CATS.filter((c) => !['start', 'saved'].includes(c.id) && (c.id !== 'mine' || P().custom.length)).map((c) => `<button class="chip${A.pcat === c.id ? ' on' : ''}" data-act="pickCat" data-id="${c.id}">${esc(c[UIL()])}</button>`).join('')}</div>`}
+      <div class="pk-words">${ids.map((i) => { const w = word(i); return w ? `<button class="pk-w${A.pick.includes(i) ? ' on' : ''}" data-act="pickWord" data-id="${i}"><span class="pic">${pic(w)}</span><span>${esc(label(w))}</span></button>` : ''; }).join('')}</div>
+      <button class="btn primary big" data-act="pickGo" ${A.pick.length >= 1 ? '' : 'disabled'}>${t('show_child', { n: name, c: A.pick.length })}</button></div>`;
+  }
+  if (A.step === 'answer') {
+    const ch = askChoices();
+    const body = A.set === 'pain' ? `<div class="tog-body">${BODYMAP('front', null, null)}</div>` : `<div class="tog-grid n${Math.min(ch.length, 9)}">${ch.map(askCell).join('')}</div>`;
+    return `<div class="ask answer">
+      <div class="ask-bar"><button class="btn ghost sm" data-act="askBack">${UI('left')}<span>${t('other_q')}</span></button></div>
+      <div class="ask-q"><span class="pic">${PICTO(A.set === 'pain' ? 'mal' : A.set === 'feel' ? 'content' : A.set === 'yesno' ? 'q_yesno' : 'q_choice')}</span><p>${esc(A.q || t('q_' + (A.set === 'words' ? 'pick' : A.set)))}</p></div>
+      ${body}</div>`;
+  }
+  const ans = A.answer || {};
+  return `<div class="ask result${A.flip ? ' flip' : ''}">
+    <div class="res-card"><span class="res-who">${t('answered', { n: name })}</span>${ans.html ? `<span class="pic">${ans.html}</span>` : ''}<p class="res-text">${esc(ans.text || '')}</p></div>
+    <div class="row center"><button class="btn" data-act="askRepeat">${UI('speak')}<span>${t('repeat')}</span></button><button class="btn" data-act="askFlip">${UI('flip')}<span>${t('turn_screen')}</span></button><button class="btn primary" data-act="askBack">${UI('ask')}<span>${t('new_q')}</span></button></div></div>`;
 }
-function togAnswer(id) {
-  let txt;
-  if (id.startsWith('core:')) { const c = CORE.find((x) => 'core:' + x.id === id); txt = c[UIL()].say; }
+function askAnswer(id) {
+  const A = U.ask;
+  let text, html;
+  if (id.startsWith('core:')) { const c = CORE.find((x) => 'core:' + x.id === id); text = c[UIL()].say; html = picFor(id, c.id); }
+  else if (A.set === 'feel') { const it = emoItem(id); text = it.custom ? it.say : GRAMMAR.feeling(it.w, 2, LANG(), P().g); html = it.html; }
   else {
-    const w = word(id), T = U.tog;
-    if (w.k === 'social' || w.k === 'q') txt = data(w).p;
-    else {
-      const ctx = w.k === 'feel' ? 'am' : w.k === 'person' && T.ctx === 'want' ? 'want' : T.ctx || 'want';
-      txt = GRAMMAR.compose([{ t: 'st', id: ctx }, { t: 'w', w }], LANG(), { g: P().g });
-    }
+    const w = word(id);
+    html = pic(w);
+    if (w.k === 'social' || w.k === 'q') text = data(w).p;
+    else text = GRAMMAR.compose([{ t: 'st', id: w.k === 'feel' ? 'am' : A.ctx || 'want' }, { t: 'w', w }], LANG(), { g: P().g });
   }
   buzz(20);
-  sayOut(txt, 'say');
-  $$('.tog-child .cell').forEach((b) => b.classList.toggle('on', b.dataset.id === id));
+  sayOut(text, 'say');
+  A.answer = { text, html }; A.step = 'result'; A.flip = false;
+  render();
 }
 function listen() {
   if (!SR) return;
   if (U.listening && U.rec) { U.rec.stop(); return; }
   const r = new SR();
   r.lang = P().lang; r.interimResults = false; r.maxAlternatives = 1;
-  r.onresult = (e) => { const txt = e.results[0][0].transcript; askText(txt); };
+  r.onresult = (e) => askText(e.results[0][0].transcript);
   r.onerror = (e) => { if (e.error === 'not-allowed') toast(t('mic_denied')); };
   r.onend = () => { U.listening = false; U.rec = null; const m = $('.mic'); if (m) m.classList.remove('on'); };
   U.rec = r; U.listening = true;
@@ -2097,14 +2737,14 @@ function listen() {
 }
 function askText(txt) {
   const res = parseQuestion(txt);
-  U.tog = Object.assign(U.tog, { heard: txt, set: res.set, ids: res.ids || [], ctx: res.ctx || 'want' });
+  Object.assign(U.ask, { q: txt, set: res.set, ids: res.ids || [], ctx: res.ctx || 'want', step: 'answer' });
   render();
 }
 
 /* ---------- Écrire ---------- */
 const SEED = {
-  fr: "je veux de l'eau. je veux manger. j'ai mal. j'ai besoin d'aide. je suis fatigué. je ne sais pas. merci beaucoup. s'il te plaît. je voudrais boire. je suis content. je n'aime pas ça. où est maman ? je peux sortir ? c'est bon. je t'aime. on peut parler plus tard ? j'ai besoin d'une pause. appelle le docteur. je veux rentrer à la maison.",
-  en: "i want some water. i want to eat. it hurts. i need help. i'm tired. i don't know. thank you very much. please. i would like a drink. i'm happy. i don't like that. where is mom ? can i go out ? it's good. i love you. can we talk later ? i need a break. call the doctor. i want to go home."
+  fr: "je veux de l'eau. je veux manger. j'ai mal. j'ai besoin d'aide. je suis fatigué. je ne sais pas. merci beaucoup. s'il te plaît. je voudrais boire. je suis content. je n'aime pas ça. où est maman ? je peux sortir ? c'est bon. je t'aime. on peut parler plus tard ? j'ai besoin d'une pause. appelle le docteur. je veux rentrer à la maison. laisse-moi le temps. je ne comprends pas. tu peux répéter ?",
+  en: "i want some water. i want to eat. it hurts. i need help. i'm tired. i don't know. thank you very much. please. i would like a drink. i'm happy. i don't like that. where is mom ? can i go out ? it's good. i love you. can we talk later ? i need a break. call the doctor. i want to go home. give me time. i don't understand. can you say that again ?"
 };
 function corpus() {
   const pid = P().id;
@@ -2117,7 +2757,7 @@ function predict(text) {
   split.forEach((ws) => ws.forEach((w) => { all[w] = (all[w] || 0) + 1; }));
   const by = (o) => (a, b) => (o[b] || 0) - (o[a] || 0);
   const comp = frag ? Object.keys(all).filter((w) => w.startsWith(frag) && w !== frag).sort(by(all)).slice(0, 4) : [];
-  const after = partial ? (all[frag] ? frag : null) : words[words.length - 2] === undefined ? '' : words.filter(Boolean).pop() || '';
+  const after = partial ? (all[frag] ? frag : null) : words.filter(Boolean).pop() || '';
   const nx = {};
   if (after !== null) split.forEach((ws) => ws.forEach((w, i) => { if ((i && ws[i - 1] === after) || (!i && !after)) nx[w] = (nx[w] || 0) + 1; }));
   const items = comp.map((w) => ({ w, f: frag })).concat(Object.keys(nx).filter((w) => !comp.includes(w)).sort(by(nx)).map((w) => ({ w, f: '' }))).slice(0, 6);
@@ -2127,10 +2767,8 @@ function predict(text) {
 function viewWrite() {
   return `<div class="write">
     <textarea id="wText" rows="3" placeholder="${t('write_ph')}" aria-label="${t('write_ph')}" autocomplete="off" autocapitalize="sentences" spellcheck="true">${esc(U.wtext || '')}</textarea>
-    <div class="w-sugg" id="wSugg"></div>
-    <div class="w-sents" id="wSents"></div>
-    <div class="row w-btns"><button class="btn ghost" data-act="wclear">${UI('clear')}<span>${t('erase_all')}</span></button><button class="btn ghost" data-act="wshow">${UI('eye')}<span>${t('show')}</span></button><button class="btn primary" data-act="wsay">${UI('speak')}<span>${t('speak')}</span></button></div>
-  </div>`;
+    <div class="w-sugg" id="wSugg"></div><div class="w-sents" id="wSents"></div>
+    <div class="row w-btns"><button class="btn ghost" data-act="wclear">${UI('clear')}<span>${t('erase_all')}</span></button><button class="btn ghost" data-act="wshow">${UI('eye')}<span>${t('show')}</span></button><button class="btn primary" data-act="wsay">${UI('speak')}<span>${t('speak')}</span></button></div></div>`;
 }
 function initWrite() {
   const ta = $('#wText');
@@ -2150,7 +2788,7 @@ function writeInsert(w, frag) {
   ta.value = v + w + ' '; ta.dispatchEvent(new Event('input')); ta.focus();
 }
 
-/* ---------- Calques (fenêtres par-dessus) et retour système ---------- */
+/* ---------- Fenêtres (calques, feuilles) et retour système ---------- */
 function openLayer(name, html) {
   const was = U.layer;
   U.layer = name;
@@ -2159,68 +2797,181 @@ function openLayer(name, html) {
   document.body.classList.add('has-layer');
   if (!was) history.pushState({ layer: name }, '');
 }
+function openSheet(fn) {
+  U.sheet = fn;
+  openLayer('sheet', `<div class="sheet-card" role="dialog" aria-modal="true">${fn()}</div>`);
+}
+function refreshSheet() { if (U.layer === 'sheet' && U.sheet) { $('.sheet-card').innerHTML = U.sheet(); } }
+function refreshAny() { if (U.layer === 'parent') renderParent(); else if (U.layer === 'sheet') { refreshSheet(); render(); } else render(); }
 function closeLayer(fromPop) {
   if (!U.layer) return;
   clearTimeout(U.breT); clearTimeout(U.timerT);
   if (U.recorder && U.recorder.state === 'recording') U.recorder.stop();
-  U.layer = null;
+  U.layer = null; U.sheet = null;
   $('#layer').innerHTML = ''; $('#layer').hidden = true;
   document.body.classList.remove('has-layer');
-  if (!fromPop) history.back();
+  if (fromPop !== true) history.back();
   render();
 }
 window.addEventListener('popstate', () => { if (U.layer) closeLayer(true); });
 
-/* ---------- Appui long sur le prénom → espace parents ---------- */
+/* ---------- Modification sur place (adulte) ---------- */
+const MOVE = (arr, id, d) => { const i = arr.indexOf(id), j = i + d; if (i < 0 || j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; };
+function mediaButtons(key) {
+  const m = media(key);
+  return `<div class="row"><label class="btn">${UI('cam')}<span>${t(m.photo ? 'photo_change' : 'photo_add')}</span><input type="file" accept="image/*" data-photo="${esc(key)}" hidden></label>
+    ${m.photo ? `<button class="btn ghost" data-act="mDel" data-k="${esc(key)}" data-kind="photo">${UI('clear')}<span>${t('photo_del')}</span></button>` : ''}</div>
+    <div class="row"><button class="btn${U.recFor === key ? ' rec' : ''}" data-act="mRec" data-k="${esc(key)}">${UI(U.recFor === key ? 'stopsq' : 'mic')}<span>${t(U.recFor === key ? 'rec_stop' : m.voice ? 'rec_again' : 'record')}</span></button>
+    ${m.voice ? `<button class="btn ghost" data-act="mPlay" data-k="${esc(key)}">${UI('play')}<span>${t('play')}</span></button><button class="btn ghost" data-act="mDel" data-k="${esc(key)}" data-kind="voice">${UI('trash')}<span>${t('voice_del')}</span></button>` : ''}</div>`;
+}
+function sheetHead(html, title) {
+  return `<div class="sheet-head"><span class="pic sm">${html}</span><h2 class="grow">${esc(title)}</h2><button class="ib" data-act="closeLayer" aria-label="${t('close')}">${UI('clear')}</button></div>`;
+}
+function wordSheet(id) {
+  return () => {
+    const core = id.startsWith('core:'), c = core && CORE.find((x) => 'core:' + x.id === id), w = !core && word(id), hid = P().hidden[id];
+    return sheetHead(core ? picFor(id, c.id) : pic(w), core ? c[UIL()].w : label(w)) +
+      (core ? `<p class="muted">${t('core_locked')}</p>` : `<button class="btn" data-act="eHide" data-id="${esc(id)}">${UI(hid ? 'eye' : 'eyeoff')}<span>${t(hid ? 'show_word' : 'hide_word')}</span></button>`) +
+      mediaButtons(id) + (w && w.custom ? `<button class="btn danger" data-act="eDelWord" data-id="${esc(id)}">${UI('trash')}<span>${t('delete')}</span></button>` : '');
+  };
+}
+function listSheet(kind, id) {
+  return () => {
+    const isEmo = kind === 'emo', it = isEmo ? emoItem(id) : needItem(id), arr = isEmo ? P().emos : P().needs;
+    if (!it) return '';
+    return sheetHead(it.html, it.label) +
+      `<div class="row"><button class="btn" data-act="eMove" data-kind="${kind}" data-id="${id}" data-d="-1" ${arr.indexOf(id) ? '' : 'disabled'}>${UI('prev')}<span>${t('move_before')}</span></button><button class="btn" data-act="eMove" data-kind="${kind}" data-id="${id}" data-d="1" ${arr.indexOf(id) < arr.length - 1 ? '' : 'disabled'}><span>${t('move_after')}</span>${UI('next')}</button></div>` +
+      mediaButtons(kind + ':' + id) +
+      `<button class="btn danger" data-act="eRemove" data-kind="${kind}" data-id="${id}">${UI('eyeoff')}<span>${t('remove_from_screen')}</span></button>`;
+  };
+}
+function bankSheet(kind) {
+  return () => {
+    const isEmo = kind === 'emo', p = P(), have = isEmo ? p.emos : p.needs;
+    const bank = isEmo ? EMOTIONS.concat(EMO_BANK).filter((x) => !have.includes(x)).map(emoItem) : NEEDS.map((n) => n.id).filter((x) => !have.includes(x)).map(needItem);
+    return `<div class="sheet-head"><h2 class="grow">${t(isEmo ? 'add_emotion' : 'add_need')}</h2><button class="ib" data-act="closeLayer" aria-label="${t('close')}">${UI('clear')}</button></div>
+      ${bank.length ? `<div class="act-grid">${bank.filter(Boolean).map((it) => `<button class="act" data-act="eAdd" data-kind="${kind}" data-id="${it.id}"><span class="pic">${it.html}</span><span>${esc(it.label)}</span></button>`).join('')}</div>` : ''}
+      <form class="card form" data-form="customItem" data-kind="${kind}"><h3>${t(isEmo ? 'create_emotion' : 'create_need')}</h3>
+        <label class="field"><span>${t('word_label')}</span><input name="w" required maxlength="30" autocomplete="off"></label>
+        <label class="field"><span>${t('sentence_said')}</span><input name="say" required maxlength="80" autocomplete="off" placeholder="${t(isEmo ? 'emo_ph' : 'need_ph')}"></label>
+        <label class="field"><span>${t('photo_opt')}</span><input type="file" accept="image/*" name="photo"></label>
+        <button class="btn primary" type="submit">${t('save')}</button></form>`;
+  };
+}
+function daySheet(itemId) {
+  return () => {
+    const it = P().day.find((x) => x.id === itemId);
+    if (!it) return '';
+    const days = it.days && it.days.length ? it.days : [0, 1, 2, 3, 4, 5, 6];
+    return sheetHead(actPic(it.a), actLabel(it.a)) +
+      `<label class="field"><span>${t('time')}</span><input type="time" value="${esc(it.t || '')}" data-dtime="${it.id}"></label>
+      <div class="field"><span>${t('which_days')}</span><div class="checks">${DAYS().map((d, i) => `<button class="chip${days.includes(i) ? ' on' : ''}" data-act="dDayTog" data-id="${it.id}" data-d="${i}" aria-pressed="${days.includes(i)}">${d}</button>`).join('')}</div></div>
+      <div class="row"><button class="btn" data-act="dMove" data-id="${it.id}" data-d="-1">${UI('up')}<span>${t('up')}</span></button><button class="btn" data-act="dMove" data-id="${it.id}" data-d="1">${UI('down')}<span>${t('down')}</span></button></div>
+      <details class="card"><summary><b>${t('change_activity')}</b></summary><div class="act-grid">${Object.keys(ACTIVITIES).map((a) => `<button class="act${a === it.a ? ' on' : ''}" data-act="dSetAct" data-id="${it.id}" data-a="${a}"><span class="pic">${actPic(a)}</span><span>${esc(actLabel(a))}</span></button>`).join('')}</div></details>
+      ${mediaButtons('act:' + it.a)}
+      <button class="btn danger" data-act="dDel" data-id="${it.id}">${UI('trash')}<span>${t('delete')}</span></button>`;
+  };
+}
+function dayAddSheet() {
+  return `<div class="sheet-head"><h2 class="grow">${t('choose_activity')}</h2><button class="ib" data-act="closeLayer" aria-label="${t('close')}">${UI('clear')}</button></div>
+    <div class="act-grid">${Object.keys(ACTIVITIES).map((a) => `<button class="act" data-act="dadd" data-a="${a}"><span class="pic">${actPic(a)}</span><span>${esc(actLabel(a))}</span></button>`).join('')}</div>`;
+}
+
+/* ---------- Appui long (prénom → espace parents, crayon → modifier) ---------- */
 function setupHold() {
-  const el = $('#who');
-  let tm;
-  const cancel = () => { clearTimeout(tm); el.classList.remove('holding'); };
-  el.addEventListener('pointerdown', (e) => { e.preventDefault(); el.classList.add('holding'); tm = setTimeout(() => { cancel(); buzz(30); askPin(); }, 1600); });
-  ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => el.addEventListener(ev, cancel));
-  el.addEventListener('click', () => { if (!el.classList.contains('holding')) toast(t('hold_hint')); });
-  el.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.shiftKey) askPin(); });
-  el.addEventListener('contextmenu', (e) => e.preventDefault());
+  let tm, el;
+  const cancel = () => { clearTimeout(tm); if (el) el.classList.remove('holding'); el = null; };
+  document.addEventListener('pointerdown', (e) => {
+    const h = e.target.closest('#who, [data-hold]');
+    if (!h || !S) return;
+    e.preventDefault(); el = h; h.classList.add('holding');
+    tm = setTimeout(() => { const kind = h.id === 'who' ? 'parent' : h.dataset.hold; cancel(); buzz(30); if (kind === 'edit') startEdit(); else askPin(); }, 1500);
+  });
+  ['pointerup', 'pointercancel'].forEach((ev) => document.addEventListener(ev, cancel));
+  document.addEventListener('pointerleave', cancel, true);
+  document.addEventListener('contextmenu', (e) => { if (e.target.closest('#who, [data-hold]')) e.preventDefault(); });
+  document.addEventListener('click', (e) => { const h = e.target.closest('#who, [data-hold]'); if (h && S) toast(h.id === 'who' ? t('hold_hint') : t('edit_hint')); });
+  document.addEventListener('keydown', (e) => { const h = e.target.closest && e.target.closest('#who, [data-hold]'); if (h && e.key === 'Enter' && e.shiftKey) { if (h.id === 'who') askPin(); else startEdit(); } });
+}
+
+/* ---------- Accès moteur : durée d'appui, appuis répétés ---------- */
+const CHILD_ACTS = new Set(['word', 'starter', 'core', 'folder', 'emo', 'need', 'answer', 'zone', 'symptom', 'sayph', 'dayDone', 'speak', 'plvl', 'pkind', 'psince', 'elvl']);
+let pd = { t: 0, el: null }, lastOk = 0;
+document.addEventListener('pointerdown', (e) => {
+  const el = e.target.closest('[data-act]');
+  pd = { t: Date.now(), el };
+  if (el && S && !U.edit && !U.layer && CHILD_ACTS.has(el.dataset.act) && P().holdMs) { el.style.setProperty('--hold-ms', P().holdMs + 'ms'); el.classList.add('pressing'); }
+}, true);
+['pointerup', 'pointercancel'].forEach((ev) => document.addEventListener(ev, () => { if (pd.el) pd.el.classList.remove('pressing'); }, true));
+function accessOk(el, e) {
+  if (!S || U.edit || !CHILD_ACTS.has(el.dataset.act)) return true;
+  const p = P(), now = Date.now();
+  if (p.holdMs && e.detail !== 0 && (pd.el !== el || now - pd.t < p.holdMs)) return false;
+  if (p.repeatMs && now - lastOk < p.repeatMs) return false;
+  lastOk = now;
+  return true;
 }
 
 /* ---------- Actions (délégation des appuis) ---------- */
 const ACT = {
-  tab: (el) => { U.tab = el.dataset.tab; U.flash = ''; render(); $('#main').scrollTop = 0; },
-  cat: (el) => { U.cat = el.dataset.id; refreshTalk(); },
+  tab: (el) => { U.tab = el.dataset.tab; U.flash = ''; if (U.tab === 'ask' && U.ask.step === 'result') U.ask.step = 'menu'; render(); $('#main').scrollTop = 0; },
+  folder: (el) => { const id = el.dataset.id; U.cat = id; U.spot = null; if (id !== 'home') U.page[id] = U.page[id] || 0; buzz(); refreshTalk(); },
   page: (el) => { U.page[U.cat] = (U.page[U.cat] || 0) + +el.dataset.d; refreshTalk(); },
-  word: (el) => tapWord(el.dataset.id),
+  word: (el) => (U.edit ? openSheet(wordSheet(el.dataset.id)) : tapWord(el.dataset.id)),
   starter: (el) => tapStarter(el.dataset.id),
-  core: (el) => tapCore(el.dataset.id),
+  core: (el) => (U.edit ? openSheet(wordSheet('core:' + el.dataset.id)) : tapCore(el.dataset.id)),
   speak: () => { if (U.flash) return say(U.flash); speakNow(); },
   back: () => { U.flash = ''; U.done = false; U.toks.pop(); refreshTalk(); },
   clear: () => { U.flash = ''; U.done = false; U.toks = []; refreshTalk(); },
   sayph: (el) => sayOut(el.dataset.x),
   fav: (el) => { const f = P().favs, x = el.dataset.x, i = f.indexOf(x); if (i >= 0) f.splice(i, 1); else f.push(x); save(); refreshTalk(); },
+  search: () => { U.find = ''; openSheet(searchSheet); setTimeout(() => { const i = $('#findIn'); if (i) i.focus(); }, 50); },
+  findPick: (el) => showWhere(el.dataset.id),
+  addWord: () => { U.pcat = U.cat; U.editWord = 'new'; openSheet(() => wordForm()); },
+  bseg: (el) => { U.bodySeg = el.dataset.seg; render(); },
   side: (el) => { U.side = el.dataset.side; render(); },
-  zone: (el) => { if (U.pain.z !== el.dataset.zone) { U.pain.l = 2; U.pain.k = null; } U.pain.z = el.dataset.zone; buzz(20); painChanged(); },
+  zone: (el) => {
+    const z = el.dataset.zone, lr = el.dataset.lr || null;
+    if (U.tab === 'ask') { buzz(20); const txt = GRAMMAR.pain({ z, lr, l: 2 }, LANG()); sayOut(txt, 'pain-say'); logIt('pain', { z, lr, l: 2, x: txt }); U.ask.answer = { text: txt, html: PICTO('mal') }; U.ask.step = 'result'; return render(); }
+    if (U.pain.z !== z || U.pain.lr !== lr) { U.pain.k = null; U.pain.s = null; U.pain.l = P().painScale === 10 ? 4 : 2; }
+    U.pain.z = z; U.pain.lr = lr; buzz(20); painChanged();
+  },
   plvl: (el) => { U.pain.l = +el.dataset.l; painChanged(); },
   pkind: (el) => { U.pain.k = U.pain.k === el.dataset.k ? null : el.dataset.k; painChanged(); },
+  psince: (el) => { U.pain.s = U.pain.s === el.dataset.k ? null : el.dataset.k; painChanged(); },
   sayPain: () => say(U.pain.z ? painText() : t('where_hurt')),
+  symptom: (el) => { const s = SYMPTOMS.find((x) => x.id === el.dataset.id); buzz(20); sayOut(tx(s), 'symptom', { audio: media('sym:' + s.id).voice }); logIt('pain', { sym: s.id, x: tx(s) }); $$('.syms .cell').forEach((b) => b.classList.toggle('on', b === el)); },
   fseg: (el) => { U.feelSeg = el.dataset.seg; render(); },
-  emo: (el) => { U.emo = el.dataset.id; U.emoLvl = 2; U.feelLog = 0; feelChanged(); },
+  emo: (el) => { if (U.edit) return openSheet(listSheet('emo', el.dataset.id)); U.emo = el.dataset.id; U.emoLvl = 2; feelChanged(); },
   elvl: (el) => { U.emoLvl = +el.dataset.l; feelChanged(); },
-  sayFeel: () => { if (U.emo) say(GRAMMAR.feeling(word(U.emo), U.emoLvl, LANG(), P().g)); else say(t('how_feel')); },
-  need: (el) => { const n = NEEDS.find((x) => x.id === el.dataset.id); buzz(20); sayOut(n[UIL()], 'need'); $$('.needs .cell').forEach((b) => b.classList.toggle('on', b === el)); },
+  sayFeel: () => say(feelText()),
+  need: (el) => {
+    if (U.edit) return openSheet(listSheet('need', el.dataset.id));
+    const it = needItem(el.dataset.id); buzz(20); sayOut(it.say, 'need', { audio: media('need:' + it.id).voice });
+    $$('.needs .cell').forEach((b) => b.classList.toggle('on', b === el));
+  },
+  addEmo: () => openSheet(bankSheet('emo')),
+  addNeed: () => openSheet(bankSheet('need')),
   breathe: () => openBreathe(),
   sayDay: () => sayDay(),
-  dayDone: () => { const { p, cur } = dayState(); if (cur >= 0) { p.dayDone.i.push(cur); save(); buzz(30); const nx = p.day[cur + 1]; if (nx) sayOut(t('now') + ' : ' + actLabel(nx.a) + '.', 'day'); else sayOut(t('day_all_done'), 'day'); render(); } },
-  dayReset: () => { P().dayDone = { d: today(), i: [] }; save(); render(); },
+  dayDone: () => { const { p, items, cur } = dayState(); if (cur < 0) return; p.dayDone.ids.push(items[cur].id); save(); buzz(30); const nx = items[cur + 1]; sayOut(nx ? t('now') + ' : ' + actLabel(nx.a) + '.' : t('day_all_done'), 'day'); render(); },
+  dayUndo: (el) => { const { p, items } = dayState(), i = items.findIndex((x) => x.id === el.dataset.id); if (i < 0 || !p.dayDone.ids.includes(el.dataset.id)) return; p.dayDone.ids = p.dayDone.ids.filter((id) => !items.slice(i).some((x) => x.id === id)); save(); render(); },
+  dayReset: () => { P().dayDone = { d: today(), ids: [] }; save(); render(); },
+  dayView: (el) => { U.editDay = +el.dataset.d; render(); },
+  dayItem: (el) => openSheet(daySheet(el.dataset.id)),
+  dayAdd: () => openSheet(dayAddSheet),
   timer: () => openTimer(),
   tstart: (el) => startTimer(+el.dataset.m),
   closeLayer: () => closeLayer(),
-  tq: (el) => { const q = el.dataset.q; U.tog = Object.assign(U.tog, { set: q, heard: '', ctx: q === 'feel' ? 'am' : 'want' }); render(); },
-  tchoice: (el) => togAnswer(el.dataset.id),
-  tflip: () => { U.tog.flip = !U.tog.flip; render(); },
-  tpickOpen: () => { U.tog.picking = true; U.tog.pick = []; render(); },
-  tpcat: (el) => { U.tog.pcat = el.dataset.id; render(); },
-  tpick: (el) => { const a = U.tog.pick, i = a.indexOf(el.dataset.id); if (i >= 0) a.splice(i, 1); else if (a.length < 6) a.push(el.dataset.id); render(); },
-  tpickCancel: () => { U.tog.picking = false; render(); },
-  tpickGo: () => { U.tog = Object.assign(U.tog, { picking: false, set: 'words', ids: U.tog.pick.slice(), ctx: 'want', heard: '' }); render(); },
+  editDone: () => { U.edit = false; U.editDay = null; render(); },
+  askGo: (el) => { const s = el.dataset.set; if (s === 'choose') Object.assign(U.ask, { step: 'pick', pick: [], find: '' }); else Object.assign(U.ask, { step: 'answer', set: s, q: '', ctx: s === 'feel' ? 'am' : 'want' }); render(); },
+  askBack: () => { U.ask.step = U.ask.step === 'pick' ? 'menu' : 'menu'; render(); },
+  pickCat: (el) => { U.ask.pcat = el.dataset.id; render(); },
+  pickWord: (el) => { const a = U.ask.pick, i = a.indexOf(el.dataset.id); if (i >= 0) a.splice(i, 1); else if (a.length < 6) a.push(el.dataset.id); else toast(t('pick_max')); render(); const f = $('#pickFind'); if (f && U.ask.find) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } },
+  pickGo: () => { Object.assign(U.ask, { step: 'answer', set: 'words', ids: U.ask.pick.slice(), ctx: 'want', q: '' }); render(); },
+  answer: (el) => askAnswer(el.dataset.id),
+  askRepeat: () => U.ask.answer && say(U.ask.answer.text),
+  askFlip: () => { U.ask.flip = !U.ask.flip; render(); },
   listen: () => listen(),
   wword: (el) => writeInsert(el.dataset.w, el.dataset.f),
   wsent: (el) => { const ta = $('#wText'); ta.value = el.dataset.s.charAt(0).toUpperCase() + el.dataset.s.slice(1); ta.dispatchEvent(new Event('input')); },
@@ -2232,11 +2983,18 @@ document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-act]');
   if (!el || el.disabled) return;
   const f = ACT[el.dataset.act] || (window.PACT && PACT[el.dataset.act]);
-  if (f) { e.preventDefault(); f(el, e); }
+  if (!f) return;
+  e.preventDefault();
+  if (!accessOk(el, e)) return;
+  f(el, e);
 });
 document.addEventListener('keydown', (e) => {
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('g.zone')) { e.preventDefault(); ACT.zone(e.target); }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('g.zone')) { e.preventDefault(); ACT.zone(e.target); }
   if (e.key === 'Escape' && U.layer) closeLayer();
+});
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'findIn') { U.find = e.target.value; $('#findRes').innerHTML = findResults(U.find); }
+  if (e.target.id === 'pickFind') { U.ask.find = e.target.value; const pos = e.target.selectionStart; render(); const f = $('#pickFind'); if (f) { f.focus(); f.setSelectionRange(pos, pos); } }
 });
 document.addEventListener('submit', (e) => {
   const f = e.target.dataset.form;
@@ -2292,7 +3050,7 @@ function pinPad(title, sub) {
     <button class="btn ghost" data-act="closeLayer">${t('cancel')}</button></div>`;
 }
 function askPin() {
-  if (U.layer === 'parent') return;
+  if (U.layer) return;
   pinBuf = '';
   openLayer('pin', pinPad(t('parents'), t('pin_enter')));
 }
@@ -2331,7 +3089,11 @@ const PVIEW = {
         <div class="field"><span>${t('level')}</span>${seg('lvl', p.lvl, [[1, t('lvl1')], [2, t('lvl2')], [3, t('lvl3')]])}<small>${t('level_help')}</small></div>
         <div class="field"><span>${t('grid')}</span>${seg('grid', p.grid, [[4, '4'], [9, '9'], [16, '16'], [25, '25']])}</div>
         <div class="field"><span>${t('tabs_shown')}</span><div class="checks">${TABS.map((x) => `<label class="chk"><input type="checkbox" name="tabs" value="${x}" ${p.tabs.includes(x) ? 'checked' : ''}>${UI(TAB_IC[x])}<span>${t('tab_' + x)}</span></label>`).join('')}</div><small>${t('tabs_help')}</small></div>
-        ${sw('auto', p.auto, t('auto'))}${sw('speakWords', p.speakWords, t('speak_words'))}
+        ${sw('auto', p.auto, t('auto'))}${sw('speakWords', p.speakWords, t('speak_words'))}${sw('autoHome', p.autoHome, t('auto_home'))}${sw('search', p.search, t('search_on'))}
+        <div class="field"><span>${t('pain_scale')}</span>${seg('painScale', p.painScale, [[3, t('scale3')], [10, t('scale10')]])}</div>
+        <fieldset class="card sub"><legend>${t('access')}</legend><small class="muted">${t('access_help')}</small>
+          <div class="field"><span>${t('hold_ms')}</span>${seg('holdMs', p.holdMs, [[0, t('off')], [300, '0,3 s'], [600, '0,6 s'], [1000, '1 s']])}</div>
+          <div class="field"><span>${t('repeat_ms')}</span>${seg('repeatMs', p.repeatMs, [[0, t('off')], [500, '0,5 s'], [1000, '1 s'], [2000, '2 s']])}</div></fieldset>
         <div class="field"><span>${t('color')}</span><div class="swatches">${COLORS.map((c) => `<label style="--c:${c}"><input type="radio" name="color" value="${c}" ${p.color === c ? 'checked' : ''} aria-label="${c}"></label>`).join('')}</div></div>
         <div class="row"><button type="button" class="btn ghost" data-act="pcancel">${t('cancel')}</button><button class="btn primary" type="submit">${t('save')}</button></div>
         ${e !== 'new' && S.profiles.length > 1 ? `<button type="button" class="btn danger" data-act="pdel" data-id="${p.id}">${UI('trash')}<span>${t('delete_person')}</span></button>` : ''}
@@ -2362,16 +3124,8 @@ const PVIEW = {
       ${U.pcat !== 'core' ? `<button class="btn" data-act="wnew">${UI('plus')}<span>${t('add_word')}</span></button>` : ''}`;
   },
   day() {
-    const p = P();
-    const rows = p.day.map((it, i) => `<div class="drow"><span class="pic sm">${actPic(it.a)}</span><b class="grow">${esc(actLabel(it.a))}</b>
-      <input type="time" value="${esc(it.t || '')}" data-dtime="${i}" aria-label="${t('time')}">
-      <label class="ib" title="${t('photo')}">${UI('cam')}<input type="file" accept="image/*" data-photo="act:${it.a}" hidden></label>
-      <button class="ib" data-act="dmove" data-i="${i}" data-d="-1" ${i ? '' : 'disabled'} aria-label="${t('up')}">${UI('up')}</button>
-      <button class="ib" data-act="dmove" data-i="${i}" data-d="1" ${i < p.day.length - 1 ? '' : 'disabled'} aria-label="${t('down')}">${UI('down')}</button>
-      <button class="ib" data-act="ddel" data-i="${i}" aria-label="${t('delete')}">${UI('trash')}</button></div>`).join('');
-    return `<p class="muted">${t('day_help')}</p><div class="wlist">${rows || `<p class="muted">${t('day_empty')}</p>`}</div>
-      ${U.dayPick ? `<div class="card"><h3>${t('choose_activity')}</h3><div class="act-grid">${Object.keys(ACTIVITIES).map((a) => `<button class="act" data-act="dadd" data-a="${a}"><span class="pic">${actPic(a)}</span><span>${esc(actLabel(a))}</span></button>`).join('')}</div><button class="btn ghost" data-act="dpickClose">${t('cancel')}</button></div>`
-        : `<div class="row"><button class="btn" data-act="dpick">${UI('plus')}<span>${t('add_activity')}</span></button><button class="btn ghost" data-act="dreset">${t('day_model')}</button></div>`}`;
+    return `<div class="card"><h3>${t('ps_day')}</h3><p class="muted">${t('day_parent_help')}</p><button class="btn primary" data-act="goEdit" data-tab="day">${UI('pen')}<span>${t('edit_on_screen')}</span></button></div>
+      <div class="card"><h3>${t('tab_feel')}</h3><p class="muted">${t('feel_parent_help')}</p><button class="btn" data-act="goEdit" data-tab="feel">${UI('pen')}<span>${t('edit_on_screen')}</span></button></div>`;
   },
   voice() {
     const p = P(), vs = voicesFor(p.lang);
@@ -2443,7 +3197,7 @@ function wordForm() {
     <label class="field"><span>${t('category')}</span><select name="cat">${CATS.filter((c) => !['start', 'saved'].includes(c.id)).map((c) => `<option value="${c.id}" ${c.id === cat ? 'selected' : ''}>${esc(c[UIL()])}</option>`).join('')}</select></label>
     ${dets.length ? `<div class="field"><span>${t('how_say')}</span>${seg('det', 0, dets.map((d, i) => [i, d[0]]))}<small id="wPrev"></small></div>` : ''}
     <label class="field"><span>${t('photo_opt')}</span><input type="file" accept="image/*" name="photo"></label>
-    <div class="row"><button type="button" class="btn ghost" data-act="wcancel">${t('cancel')}</button><button class="btn primary" type="submit">${t('save')}</button></div>
+    <div class="row"><button type="button" class="btn ghost" data-act="${U.layer === 'sheet' ? 'closeLayer' : 'wcancel'}">${t('cancel')}</button><button class="btn primary" type="submit">${t('save')}</button></div>
     <small class="muted">${t('add_word_help')}</small></form>`;
 }
 function wordPreview(form) {
@@ -2499,12 +3253,12 @@ async function toggleRecord(id) {
     stream.getTracks().forEach((x) => x.stop());
     clearTimeout(U.recT); U.recFor = null; U.recorder = null;
     if (chunks.length) { await setMedia(id, 'voice', new Blob(chunks, { type: rec.mimeType || 'audio/webm' })); toast(t('rec_saved')); }
-    renderParent();
+    refreshAny();
   };
   U.recorder = rec; U.recFor = id;
   rec.start();
   U.recT = setTimeout(() => rec.state === 'recording' && rec.stop(), 8000);
-  renderParent();
+  refreshAny();
 }
 
 /* ---------- Sauvegarde ---------- */
@@ -2527,7 +3281,7 @@ async function importAll(file) {
     for (const [k, d] of Object.entries(j.media || {})) { const b = await (await fetch(d)).blob(); await IDB.put(k, b); }
     S = j.state; save();
     await loadMedia();
-    toast(t('imported')); renderParent();
+    S.profiles.forEach(fillProfile); toast(t('imported')); renderParent();
   } catch (e) { toast(t('import_bad')); }
 }
 
@@ -2538,7 +3292,11 @@ window.PACT = {
     const k = el.dataset.k;
     if (k === 'del') pinBuf = pinBuf.slice(0, -1); else if (pinBuf.length < 4) pinBuf += k;
     if (pinBuf.length === 4) {
-      if (hashPin(pinBuf) === S.pin) { pinBuf = ''; pinFails = 0; return openParent(); }
+      if (hashPin(pinBuf) === S.pin) {
+        pinBuf = ''; pinFails = 0; U.unlockUntil = Date.now() + 10 * 60000;
+        const then = U.pinThen; U.pinThen = null;
+        return then ? then() : openParent();
+      }
       pinFails++; pinBuf = ''; buzz([60, 40, 60]);
       if (pinFails >= 5) { pinLockUntil = Date.now() + 30000; pinFails = 0; }
       pinRefresh(); $('.pin-dots').classList.add('shake'); return;
@@ -2565,12 +3323,26 @@ window.PACT = {
   wdel: async (el) => { const p = P(); if (!(await ask(t('delete_word'), t('delete')))) return; p.custom = p.custom.filter((c) => c.id !== el.dataset.id); save(); renderParent(); },
   wnew: () => { U.editWord = 'new'; renderParent(); },
   wcancel: () => { U.editWord = null; renderParent(); },
-  dpick: () => { U.dayPick = true; renderParent(); },
-  dpickClose: () => { U.dayPick = false; renderParent(); },
-  dadd: (el) => { P().day.push({ a: el.dataset.a, t: '' }); U.dayPick = false; save(); renderParent(); },
-  dmove: (el) => { const d = P().day, i = +el.dataset.i, j = i + +el.dataset.d; [d[i], d[j]] = [d[j], d[i]]; P().dayDone = { d: '', i: [] }; save(); renderParent(); },
-  ddel: (el) => { P().day.splice(+el.dataset.i, 1); P().dayDone = { d: '', i: [] }; save(); renderParent(); },
-  dreset: async () => { if (!(await ask(t('day_model_confirm'), t('day_model')))) return; P().day = DEFAULT_DAY.map(([a, x]) => ({ a, t: x })); P().dayDone = { d: '', i: [] }; save(); renderParent(); },
+  dadd: (el) => {
+    const wd = U.editDay == null ? weekday() : U.editDay, it = { id: uid('d'), a: el.dataset.a, t: '', days: [0, 1, 2, 3, 4, 5, 6] };
+    P().day.push(it); save(); toast(t('activity_added'));
+    U.sheet = daySheet(it.id); refreshSheet(); render();
+  },
+  dreset: async () => { if (!(await ask(t('day_model_confirm'), t('day_model')))) return; P().day = DEFAULT_DAY.map(([a, x]) => ({ id: uid('d'), a, t: x })); P().dayDone = { d: '', ids: [] }; save(); refreshAny(); },
+  goEdit: (el) => { closeLayer(); U.tab = el.dataset.tab; U.edit = true; render(); toast(t('edit_tip')); },
+  /* modification sur place */
+  eHide: (el) => { const h = P().hidden; if (h[el.dataset.id]) delete h[el.dataset.id]; else h[el.dataset.id] = 1; save(); refreshAny(); },
+  eDelWord: async (el) => { if (!(await ask(t('delete_word'), t('delete')))) return; const p = P(); p.custom = p.custom.filter((c) => c.id !== el.dataset.id); save(); closeLayer(); },
+  eMove: (el) => { const arr = el.dataset.kind === 'emo' ? P().emos : P().needs; MOVE(arr, el.dataset.id, +el.dataset.d); save(); refreshAny(); },
+  eRemove: (el) => { const p = P(), k = el.dataset.kind === 'emo' ? 'emos' : 'needs'; p[k] = p[k].filter((x) => x !== el.dataset.id); save(); closeLayer(); },
+  eAdd: (el) => { const p = P(), k = el.dataset.kind === 'emo' ? 'emos' : 'needs'; if (!p[k].includes(el.dataset.id)) p[k].push(el.dataset.id); save(); refreshAny(); toast(t('added')); },
+  mRec: (el) => toggleRecord(el.dataset.k),
+  mPlay: (el) => say('x', { audio: media(el.dataset.k).voice }),
+  mDel: async (el) => { await setMedia(el.dataset.k, el.dataset.kind, null); refreshAny(); },
+  dDayTog: (el) => { const it = P().day.find((x) => x.id === el.dataset.id), d = +el.dataset.d; let days = it.days && it.days.length ? it.days.slice() : [0, 1, 2, 3, 4, 5, 6]; days = days.includes(d) ? days.filter((x) => x !== d) : days.concat(d).sort(); if (!days.length) return toast(t('one_day_min')); it.days = days; save(); refreshAny(); },
+  dMove: (el) => { const d = P().day, i = d.findIndex((x) => x.id === el.dataset.id), j = i + +el.dataset.d; if (j < 0 || j >= d.length) return; [d[i], d[j]] = [d[j], d[i]]; save(); refreshAny(); },
+  dSetAct: (el) => { const it = P().day.find((x) => x.id === el.dataset.id); it.a = el.dataset.a; save(); refreshAny(); },
+  dDel: (el) => { P().day = P().day.filter((x) => x.id !== el.dataset.id); save(); closeLayer(); },
   vtest: () => say(t('voice_sample', { n: P().name })),
   rprint: () => { document.body.classList.add('printing'); window.print(); setTimeout(() => document.body.classList.remove('printing'), 500); },
   rclear: async () => { if (!(await ask(t('clear_confirm'), t('clear_history')))) return; const pid = P().id; S.log = S.log.filter((l) => l.p !== pid); save(); renderParent(); },
@@ -2582,9 +3354,9 @@ window.PFORM = {
   profile(f) {
     const fd = new FormData(f), e = U.editProfile;
     const tabs = fd.getAll('tabs').slice(0, 5);
-    const o = { name: String(fd.get('name')).trim(), g: fd.get('g'), who: fd.get('who'), lvl: +fd.get('lvl'), grid: +fd.get('grid'), tabs: tabs.length ? tabs : ['talk'], auto: !!fd.get('auto'), speakWords: !!fd.get('speakWords'), color: fd.get('color') || COLORS[0] };
+    const o = { name: String(fd.get('name')).trim(), g: fd.get('g'), who: fd.get('who'), lvl: +fd.get('lvl'), grid: +fd.get('grid'), tabs: tabs.length ? tabs : ['talk'], auto: !!fd.get('auto'), speakWords: !!fd.get('speakWords'), autoHome: !!fd.get('autoHome'), search: !!fd.get('search'), painScale: +fd.get('painScale') || 3, holdMs: +fd.get('holdMs') || 0, repeatMs: +fd.get('repeatMs') || 0, color: fd.get('color') || COLORS[0] };
     if (!o.name) return;
-    if (e === 'new') { const p = newProfile(Object.assign({ lang: P().lang }, o)); p.grid = o.grid; S.profiles.push(p); }
+    if (e === 'new') { const np = newProfile(Object.assign({ lang: P().lang }, o)); np.grid = o.grid; S.profiles.push(np); }
     else Object.assign(S.profiles.find((x) => x.id === e), o);
     if (fd.getAll('tabs').length > 5) toast(t('tabs_max'));
     U.editProfile = null; save(); renderParent(); toast(t('saved'));
@@ -2595,13 +3367,24 @@ window.PFORM = {
     const file = f.photo && f.photo.files[0];
     P().custom.push(w);
     if (file) { try { await setMedia(w.id, 'photo', await shrink(file)); } catch (e) { toast(t('photo_bad')); } }
-    U.editWord = null; U.pcat = w.cat; save(); renderParent(); toast(t('word_added'));
+    U.editWord = null; U.pcat = w.cat; save(); toast(t('word_added'));
+    if (U.layer === 'sheet') { U.cat = w.cat; closeLayer(); } else renderParent();
   },
   pin(f) {
     const fd = new FormData(f);
     if (hashPin(fd.get('old')) !== S.pin) return toast(t('pin_wrong'));
     if (!/^\d{4}$/.test(fd.get('a')) || fd.get('a') !== fd.get('b')) return toast(t('pin_mismatch'));
     S.pin = hashPin(fd.get('a')); save(); f.reset(); toast(t('pin_changed'));
+  },
+  async customItem(f) {
+    const fd = new FormData(f), kind = f.dataset.kind, p = P(), w = String(fd.get('w')).trim(), sayTxt = String(fd.get('say')).trim();
+    if (!w || !sayTxt) return;
+    const id = uid(kind === 'emo' ? 'ue_' : 'un_');
+    (kind === 'emo' ? p.emoCustom : p.needCustom).push({ id, w, say: sayTxt });
+    (kind === 'emo' ? p.emos : p.needs).push(id);
+    const file = f.photo && f.photo.files[0];
+    if (file) { try { await setMedia(kind + ':' + id, 'photo', await shrink(file)); } catch (e) { toast(t('photo_bad')); } }
+    save(); closeLayer(); toast(t('added'));
   },
   onb(f) { onbSubmit(f); }
 };
@@ -2611,10 +3394,10 @@ document.addEventListener('change', async (e) => {
   const el = e.target;
   if (el.dataset.photo !== undefined && el.files && el.files[0]) {
     try { await setMedia(el.dataset.photo, 'photo', await shrink(el.files[0])); toast(t('photo_saved')); } catch (x) { toast(t('photo_bad')); }
-    return renderParent();
+    return refreshAny();
   }
   if (el.dataset.import !== undefined && el.files && el.files[0]) return importAll(el.files[0]);
-  if (el.dataset.dtime !== undefined) { P().day[+el.dataset.dtime].t = el.value; save(); return; }
+  if (el.dataset.dtime !== undefined) { const it = P().day.find((x) => x.id === el.dataset.dtime); if (it) it.t = el.value; save(); return render(); }
   if (el.dataset.pset) { const k = el.dataset.pset; P()[k] = k === 'voice' ? el.value : +el.value; save(); const o = el.parentElement.querySelector('output'); if (o) o.textContent = (+el.value).toFixed(1); return; }
   if (el.name === 'plang' && U.layer === 'parent') { P().lang = el.value; U.toks = []; save(); return renderParent(); }
   if (el.name === 'theme' && U.layer === 'parent') { S.theme = el.value; save(); applyTheme(); return renderParent(); }
@@ -2672,7 +3455,7 @@ function onbSubmit(f) {
   }
   if (!/^\d{4}$/.test(fd.get('a')) || fd.get('a') !== fd.get('b')) return toast(t('pin_mismatch'));
   const p = newProfile({ name: o.name, g: o.g, who: o.who, lvl: o.lvl, lang: o.lang });
-  if (o.who === 'adult') { p.tabs = ['talk', 'write', 'body', 'feel', 'together']; p.speakWords = false; }
+  if (o.who === 'adult') { p.tabs = ['talk', 'write', 'body', 'feel', 'ask']; p.speakWords = false; p.painScale = 10; }
   S = { v: 1, pin: hashPin(fd.get('a')), theme: 'auto', profiles: [p], cur: p.id, log: [] };
   save();
   $('#layer').innerHTML = ''; $('#layer').hidden = true; $('#app').hidden = false;

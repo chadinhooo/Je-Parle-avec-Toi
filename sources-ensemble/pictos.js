@@ -37,6 +37,20 @@ const PICTO = (() => {
       case 'pain': return base() + p(`M${cx - ex - Rr * 0.16} ${ey - Rr * 0.12} l${Rr * 0.24} ${Rr * 0.12} l-${Rr * 0.24} ${Rr * 0.12} M${cx + ex + Rr * 0.16} ${ey - Rr * 0.12} l-${Rr * 0.24} ${Rr * 0.12} l${Rr * 0.24} ${Rr * 0.12}`) + r(cx - Rr * 0.32, m - Rr * 0.1, Rr * 0.64, Rr * 0.24, Rr * 0.1, W) + p(`M${cx - Rr * 0.32} ${m + Rr * 0.02} h${Rr * 0.64}`);
       case 'yum': return base() + lid(-Rr * 0.14) + arc(m - Rr * 0.12, m + Rr * 0.26) + e(cx + Rr * 0.12, m + Rr * 0.12, Rr * 0.1, Rr * 0.08, '#F07C8E');
       case 'open': return base() + eyes + e(cx, m + Rr * 0.02, Rr * 0.2, Rr * 0.16, '#8A2A2F');
+      case 'proud': return base() + lid(-Rr * 0.14) + arc(m - Rr * 0.12, m + Rr * 0.28) + c(cx - Rr * 0.6, cy + Rr * 0.18, Rr * 0.11, PK, n) + c(cx + Rr * 0.6, cy + Rr * 0.18, Rr * 0.11, PK, n);
+      case 'frustrated': return base('#F8BFA9') + eyes + brow(-Rr * 0.06, Rr * 0.1) + r(cx - Rr * 0.34, m - Rr * 0.12, Rr * 0.68, Rr * 0.26, Rr * 0.08, W) + p(`M${cx - Rr * 0.34} ${m + Rr * 0.01} l${Rr * 0.11} -${Rr * 0.1} l${Rr * 0.11} ${Rr * 0.1} l${Rr * 0.11} -${Rr * 0.1} l${Rr * 0.12} ${Rr * 0.1} l${Rr * 0.11} -${Rr * 0.1} l${Rr * 0.12} ${Rr * 0.1}`, 'none', ' stroke-width="1.6"');
+      case 'excited': return base() + big(Rr * 0.13) + p(`M${cx - Rr * 0.4} ${m - Rr * 0.12} Q${cx} ${m + Rr * 0.5} ${cx + Rr * 0.4} ${m - Rr * 0.12}Z`, '#8A2A2F') + e(cx, m + Rr * 0.16, Rr * 0.14, Rr * 0.07, '#F07C8E', n);
+      case 'bored': return base() + eyes + p(`M${cx - ex - Rr * 0.18} ${ey - Rr * 0.08} h${Rr * 0.36} M${cx + ex - Rr * 0.18} ${ey - Rr * 0.08} h${Rr * 0.36}`) + p(`M${cx - Rr * 0.2} ${m + Rr * 0.04} h${Rr * 0.4}`);
+      case 'disappointed': return base() + dot(cx - ex, ey + Rr * 0.1, er) + dot(cx + ex, ey + Rr * 0.1, er) + brow(Rr * 0.02, -Rr * 0.04) + arc(m + Rr * 0.1, m - Rr * 0.06, 0.24);
+      case 'embarrassed': return base() + lid(Rr * 0.12) + wav + e(cx - Rr * 0.58, cy + Rr * 0.16, Rr * 0.2, Rr * 0.11, '#F3889F', n) + e(cx + Rr * 0.58, cy + Rr * 0.16, Rr * 0.2, Rr * 0.11, '#F3889F', n);
+      case 'shy': return base() + dot(cx - ex - Rr * 0.08, ey + Rr * 0.1, er) + dot(cx + ex - Rr * 0.08, ey + Rr * 0.1, er) + arc(m, m + Rr * 0.1, 0.18) + c(cx - Rr * 0.6, cy + Rr * 0.18, Rr * 0.13, '#F3889F', n) + c(cx + Rr * 0.6, cy + Rr * 0.18, Rr * 0.13, '#F3889F', n);
+      case 'disgusted': return base('#DDEBC2') + p(`M${cx - ex - Rr * 0.16} ${ey} l${Rr * 0.28} -${Rr * 0.06} M${cx + ex + Rr * 0.16} ${ey} l-${Rr * 0.28} -${Rr * 0.06}`) + arc(m + Rr * 0.06, m - Rr * 0.08, 0.3) + e(cx, m + Rr * 0.16, Rr * 0.12, Rr * 0.14, '#F07C8E');
+      case 'stressed': return base() + eyes + brow(Rr * 0.1, -Rr * 0.1) + wav + drop(cx + Rr * 0.72, cy - Rr * 0.42, Rr * 0.016, LB);
+      case 'confused': return base() + eyes + p(`M${cx - ex - Rr * 0.18} ${ey - Rr * 0.28} L${cx - ex + Rr * 0.16} ${ey - Rr * 0.3} M${cx + ex - Rr * 0.16} ${ey - Rr * 0.46} q${Rr * 0.17} -${Rr * 0.1} ${Rr * 0.34} 0`) + p(`M${cx - Rr * 0.26} ${m + Rr * 0.08} L${cx + Rr * 0.26} ${m - Rr * 0.04}`);
+      case 'jealous': return base('#D8EBC4') + p(`M${cx - ex - Rr * 0.16} ${ey} h${Rr * 0.32} M${cx + ex - Rr * 0.16} ${ey} h${Rr * 0.32}`) + dot(cx - ex + Rr * 0.08, ey + Rr * 0.05, er * 0.8) + dot(cx + ex + Rr * 0.08, ey + Rr * 0.05, er * 0.8) + p(`M${cx - Rr * 0.1} ${m + Rr * 0.04} q${Rr * 0.18} -${Rr * 0.08} ${Rr * 0.34} 0`);
+      case 'annoyed': return base() + p(`M${cx - ex - Rr * 0.2} ${ey - Rr * 0.22} h${Rr * 0.36} M${cx + ex - Rr * 0.16} ${ey - Rr * 0.22} h${Rr * 0.36}`) + dot(cx - ex, ey + Rr * 0.04, er) + dot(cx + ex, ey + Rr * 0.04, er) + p(`M${cx - Rr * 0.02} ${m + Rr * 0.02} h${Rr * 0.32}`);
+      case 'vomit': return base('#CFE8B4') + lid(Rr * 0.12) + e(cx, m + Rr * 0.06, Rr * 0.16, Rr * 0.14, '#8A2A2F') + p(`M${cx - Rr * 0.1} ${m + Rr * 0.18} q-${Rr * 0.05} ${Rr * 0.4} ${Rr * 0.1} ${Rr * 0.5} q${Rr * 0.15} -${Rr * 0.1} ${Rr * 0.1} -${Rr * 0.5}Z`, '#9BC46A');
+      case 'dizzy': return base() + [cx - ex, cx + ex].map((x) => p(`M${x} ${ey} m-${Rr * 0.04} 0 a${Rr * 0.04} ${Rr * 0.04} 0 1 1 ${Rr * 0.08} 0 a${Rr * 0.1} ${Rr * 0.1} 0 1 1 -${Rr * 0.18} 0 a${Rr * 0.15} ${Rr * 0.15} 0 1 1 ${Rr * 0.28} 0`, 'none', ' stroke-width="1.8"')).join('') + wav;
       case 'p1': return base() + eyes + arc(m, m + Rr * 0.04, 0.26);
       case 'p2': return base() + eyes + brow(Rr * 0.06, -Rr * 0.06) + arc(m + Rr * 0.08, m - Rr * 0.08, 0.3);
       default: return base() + eyes + p(`M${cx - Rr * 0.24} ${m} h${Rr * 0.48}`);
@@ -278,6 +292,71 @@ const PICTO = (() => {
     bulle: () => p('M8 12 H56 Q60 12 60 16 V40 Q60 44 56 44 H26 L14 56 V44 H8 Q4 44 4 40 V16 Q4 12 8 12Z', W) + p('M14 24 H50 M14 32 H40', 'none', ` stroke="${GY}" stroke-width="3"`),
     vide: () => ''
   };
+  Object.assign(I, {
+    /* actions en plus */
+    aller: () => c(30, 10, 7, SK) + thick(p('M30 17 L28 36 M29 24 L40 30 M29 24 L18 30 M28 36 L38 46 L36 58 M28 36 L20 48 L12 50', 'none', ` stroke="${B}"`), 5) + arrowR(42, 12, 16, G),
+    aider: () => bust({ x: 22, s: 0.9, y: 6, hair: 'short', hc: HD, shirt: B }) + bust_me({ x: 46, s: 0.62, y: 24 }) + p('M30 46 Q38 38 44 40', 'none', ` stroke="${SK}" stroke-width="6"`) + heart(50, 8, 0.3, R),
+    ouvrir: () => p('M10 32 H54 V56 H10Z', BB) + p('M10 32 L4 18 L40 12 L46 26', BB) + thick(p('M32 48 V36 m-6 6 l6 -6 l6 6', 'none', ` stroke="${G}"`), 4),
+    fermer: () => r(10, 22, 44, 34, 2, BB) + p('M10 34 H54', 'none') + r(26, 28, 12, 10, 2, GY) + p('M29 28 v-4 q3 -4 6 0 v4', 'none', ' stroke-width="2.2"'),
+    arreter: () => c(32, 32, 26, R) + hand('translate(10 8) scale(.68)', W),
+    jeuvideo: () => p('M14 22 H50 Q60 22 60 36 Q60 50 50 50 Q44 50 40 42 H24 Q20 50 14 50 Q4 50 4 36 Q4 22 14 22Z', DK) + p('M15 30 v10 M10 35 h10', 'none', ` stroke="${W}" stroke-width="3"`) + c(46, 31, 3, R, n) + c(52, 38, 3, G, n),
+    promener: () => tree(50, 34, 0.7) + c(24, 12, 6, SK) + thick(p('M24 18 L22 36 M23 24 L32 30 M23 24 L14 30 M22 36 L30 46 L28 58 M22 36 L16 48 L10 50', 'none', ` stroke="${G}"`), 4.5) + p('M2 60 H62', 'none', ` stroke="${G}" stroke-width="3"`),
+    asseoir: () => r(16, 8, 8, 34, 3, BR) + r(16, 32, 34, 8, 3, BR) + p('M20 40 V58 M46 40 V58', 'none', ` stroke="${BR}" stroke-width="4"`) + thick(p('M44 34 L32 26', 'none'), 1),
+    /* discuter */
+    daccord: () => hand('rotate(-10 32 34) translate(6 6) scale(.8)') + c(52, 14, 8, G) + p('M48 14 l3 3 l6 -6', 'none', ` stroke="${W}" stroke-width="2.6"`),
+    peutetre: () => c(20, 32, 13, '#D8EBC4') + c(44, 32, 13, '#F9D1D1') + qmark(32, 30, 0.7),
+    moiaussi: () => bust_me({ x: 20, s: 0.6, y: 22 }) + bust({ x: 44, s: 0.6, y: 22, hair: 'long', shirt: PK }) + p('M32 10 v12 M26 16 h12', 'none', ` stroke="${G}" stroke-width="4"`),
+    quelquechose: () => bust_me({ x: 22, s: 0.7, y: 18 }) + p('M36 6 H58 Q62 6 62 10 V24 Q62 28 58 28 H44 L38 34 V28 Q34 28 34 24 V10 Q34 6 38 6Z', Y) + p('M48 10 v9 M48 23 v.5', 'none', ` stroke-width="3.4"`),
+    pasfini: () => hand('translate(-4 6) scale(.72)') + p('M44 30 h.1 M52 30 h.1 M60 30 h.1', 'none', ` stroke="${B}" stroke-width="6"`),
+    comprendspas: () => face(26, 34, 20, 'confused') + qmark(52, 22, 0.9),
+    repete: () => thick(p('M46 18 A18 18 0 1 0 50 34', 'none', ` stroke="${B}"`), 5) + p('M52 8 V20 H40', 'none', ` stroke="${B}" stroke-width="5"`) + p('M26 26 q6 -6 12 0 q4 6 -2 12 q-4 4 -4 8', 'none', ` stroke="${SK}" stroke-width="5"`),
+    pasdire: () => p('M8 10 H56 Q60 10 60 14 V40 Q60 44 56 44 H26 L14 56 V44 H8 Q4 44 4 40 V14 Q4 10 8 10Z', W) + thick(p('M20 18 L44 38 M44 18 L20 38', 'none', ` stroke="${R}"`), 4.5),
+    letemps: () => I.attends(),
+    arrete: () => I.arreter(),
+    super: () => r(26, 6, 11, 26, 5.5, SK) + r(14, 26, 34, 30, 9, SK) + p('M14 36 H40 M14 46 H40', 'none', ' stroke-width="2"') + star(52, 14, 8, Y),
+    drole: () => face(32, 34, 24, 'excited') + p('M8 10 l4 4 M56 10 l-4 4', 'none', ` stroke="${O}" stroke-width="3"`),
+    ohnon: () => face(32, 34, 24, 'surprised') + p('M8 34 q-4 -12 4 -20 M56 34 q4 -12 -4 -20', 'none', ` stroke="${SK}" stroke-width="5"`),
+    beurk: () => face(32, 32, 26, 'disgusted'),
+    ou: () => c(26, 26, 15, SB) + thick(p('M37 37 L54 54'), 7) + qmark(26, 27, 0.7),
+    comment: () => p('M14 14 l14 14 M14 28 l14 -14', 'none', ` stroke="${GY}" stroke-width="4"`) + p('M36 40 h18 M36 50 h12', 'none', ` stroke="${GY}" stroke-width="4"`) + qmark(46, 22, 0.85),
+    /* émotions en plus */
+    fier: () => face(30, 34, 24, 'proud') + star(52, 12, 9, Y),
+    frustre: () => face(32, 32, 26, 'frustrated'),
+    excite: () => face(32, 34, 24, 'excited') + star(54, 10, 6, Y) + star(10, 12, 5, Y),
+    ennuie: () => face(32, 32, 26, 'bored'),
+    decu: () => face(32, 32, 26, 'disappointed'),
+    gene: () => face(32, 32, 26, 'embarrassed'),
+    timide: () => face(32, 32, 26, 'shy'),
+    degoute: () => face(32, 32, 26, 'disgusted'),
+    stresse: () => face(32, 32, 26, 'stressed'),
+    perdu: () => face(28, 34, 22, 'confused') + qmark(52, 16, 0.7),
+    jaloux: () => face(32, 32, 26, 'jealous'),
+    enerve: () => face(32, 32, 26, 'annoyed'),
+    seule: () => c(32, 34, 26, '#EEF2F7', ' stroke-dasharray="3 6"') + bust_me({ s: 0.5, y: 22, mood: 'sad' }),
+    /* besoins en plus */
+    trop: () => p('M14 20 H50 L46 58 H18Z', W) + p('M16 30 H48 L46 58 H18Z', LB, n) + p('M14 20 H50 L46 58 H18Z') + p('M20 20 q4 -12 10 -4 q4 -10 10 -2 q4 -8 8 2', LB) + drop(10, 34, 0.5) + drop(56, 40, 0.5),
+    touche: () => hand('translate(2 4) scale(.8)') + c(48, 44, 13, R) + thick(p('M42 38 L54 50 M54 38 L42 50', 'none', ` stroke="${W}"`), 3.4),
+    coin: () => p('M6 56 L32 10 L58 56Z', '#C9B6EA') + p('M24 56 L32 34 L40 56Z', '#7E5BB8') + p('M2 56 H62', 'none', ' stroke-width="3"'),
+    eteindre: () => p('M20 10 H44 L50 30 H14Z', Y) + p('M32 30 V48 M24 56 H40', 'none', ` stroke="${DK}" stroke-width="4"`) + thick(p('M8 8 L56 56', 'none', ` stroke="${R}"`), 4),
+    medicament: () => g('rotate(-35 32 32)', r(12, 22, 40, 20, 10, W) + p('M32 22 H42 Q52 22 52 32 Q52 42 42 42 H32Z', R)) + c(50, 50, 6, B) + p('M46 50 h8', 'none', ` stroke="${W}" stroke-width="2"`),
+    /* symptômes */
+    vomir: () => face(32, 32, 26, 'vomit'),
+    tourne: () => face(32, 32, 26, 'dizzy') + p('M4 14 q6 -8 14 -2 M46 6 q8 -2 12 6', 'none', ` stroke="${P}" stroke-width="2.6"`),
+    respire: () => p('M30 12 V30 M30 30 q-8 -4 -14 6 q-6 12 0 20 q8 4 14 -6Z M34 12 V30 M34 30 q8 -4 14 6 q6 12 0 20 q-8 4 -14 -6Z', PK) + p('M30 10 h4', 'none', ' stroke-width="3"'),
+    fievre: () => r(26, 6, 12, 40, 6, W) + c(32, 50, 9, R) + r(29.5, 18, 5, 30, 2.5, R, n) + p('M38 14 h4 M38 22 h4 M38 30 h4', 'none', ' stroke-width="2"') + drop(52, 20, 0.6),
+    tombe: () => c(44, 40, 7, SK) + thick(p('M38 44 L18 40 M30 42 L34 30 M30 42 L28 54 M18 40 L10 30 M18 40 L8 48', 'none', ` stroke="${O}"`), 5) + p('M2 60 H62', 'none', ' stroke-width="3"') + p('M50 22 l4 -6 M56 26 l6 -2', 'none', ` stroke="${GY}" stroke-width="3"`),
+    cogne: () => face(32, 38, 22, 'pain') + star(32, 10, 9, Y) + p('M14 10 l4 4 M50 10 l-4 4', 'none', ` stroke="${O}" stroke-width="3"`),
+    saigne: () => drop(24, 30, 1.5, R) + drop(46, 42, 0.9, R) + drop(44, 16, 0.6, R),
+    toux: () => face(26, 34, 20, 'open') + cloud(50, 26, 0.55, '#E3E8EF') + cloud(54, 44, 0.4, '#E3E8EF'),
+    nezcoule: () => face(32, 30, 24, 'sick') + drop(32, 54, 0.6),
+    ventreva: () => I.toilettes() + p('M44 16 q6 -6 12 0 M46 24 q6 -6 12 0', 'none', ` stroke="${O}" stroke-width="2.6"`),
+    maldormi: () => face(30, 36, 22, 'tired') + p('M48 4 a10 10 0 1 0 10 13 a8 8 0 0 1 -10 -13Z', Y),
+    /* questions (écran Questions) */
+    q_yesno: () => c(20, 32, 15, G) + p('M13 32 l5 5 l10 -10', 'none', ` stroke="${W}" stroke-width="3.6"`) + c(44, 32, 15, R) + p('M38 26 l12 12 M50 26 l-12 12', 'none', ` stroke="${W}" stroke-width="3.6"`),
+    q_choice: () => r(4, 16, 24, 30, 5, O) + r(36, 16, 24, 30, 5, B) + qmark(32, 54, 0.4),
+    q_said: () => p('M8 10 H56 Q60 10 60 14 V40 Q60 44 56 44 H26 L14 56 V44 H8 Q4 44 4 40 V14 Q4 10 8 10Z', Y) + I.mic_s()
+  });
+  I.mic_s = () => r(28, 16, 8, 16, 4, DK) + p('M22 26 q0 10 10 10 q10 0 10 -10 M32 36 v4', 'none', ' stroke-width="2.4"');
   I.calin_n = I.calin;
   I.aide_n = I.aide;
   I.casque_n = I.casque;
