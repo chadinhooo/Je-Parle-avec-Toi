@@ -761,3 +761,72 @@ body[data-cm="edge"] .core { box-shadow: inset 0 0 0 2.5px var(--edge); }
 }
 @media (prefers-reduced-motion: reduce) { .fly { display: none; } }
 @media (max-width: 600px) { .grid.home .cell, .grid.home .cell.long { font-size: 14.5px; } }
+
+/* ==================== 2.1 ==================== */
+/* Dossiers sans la petite tache au-dessus */
+.cell.folder::before { display: none; }
+.cell.folder { margin-top: 0; }
+/* Mots essentiels : de 4 à 8, la colonne s'adapte */
+.core-rail { grid-template-rows: none; grid-auto-rows: minmax(0, 1fr); }
+.core.add { border: 2.5px dashed var(--ink-2); background: transparent; box-shadow: none; }
+@media (max-height: 560px) and (orientation: landscape) { .core-rail { grid-template-rows: none; grid-auto-rows: minmax(0, 1fr); } }
+
+/* Minuteur réglable */
+.t-ic { display: grid; place-items: center; }
+.t-dur { display: flex; align-items: center; justify-content: center; gap: 18px; }
+.t-big { min-width: 150px; text-align: center; font-size: 40px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.chips-row.center { justify-content: center; }
+.t-next { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 6px; max-height: 190px; overflow: auto; padding: 2px; }
+.ic-b .none { font-size: 11px; font-weight: 700; color: var(--ink-2); }
+.ic-b img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+.swatches { gap: 12px; }
+.sw-b { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--c); }
+.sw-b.on { box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--ink); }
+.tog-card { padding: 4px 16px; gap: 0; }
+.tog-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); font-weight: 700; font-size: 16px; text-align: left; }
+.tog-row:last-child { border-bottom: 0; }
+.sw.on { background: var(--ink); }
+.sw.on::after { left: 23px; background: var(--surface); }
+.l-timer { display: flex; }
+.timer-run { margin: auto; padding: 24px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; width: 100%; }
+.t-then { display: flex; align-items: center; gap: 12px; padding: 8px 18px 8px 8px; border-radius: 999px; background: var(--surface); box-shadow: var(--shadow); font-size: 18px; }
+.t-then > span:first-child { color: var(--ink-2); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; font-size: 13px; padding-left: 10px; }
+.t-then .pic { width: 52px; height: 52px; }
+.t-then .pic svg, .t-then .pic img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
+.t-barbox { width: min(86vw, 640px); height: 72px; border-radius: 36px; background: var(--surface-2); overflow: hidden; }
+.t-barfill { height: 100%; border-radius: 36px; transition: width .25s linear; }
+.t-sand { width: min(42vw, 200px); height: min(46vh, 340px); display: flex; align-items: flex-end; border-radius: 30px; background: var(--surface-2); overflow: hidden; box-shadow: inset 0 0 0 3px var(--line); }
+.t-sandfill { width: 100%; transition: height .25s linear; }
+.t-fg { transition: stroke-dashoffset .25s linear; }
+
+/* Questions : composer, questions prêtes, dernières réponses */
+.ask.home { gap: 12px; }
+.composer { display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 26px; background: var(--surface); box-shadow: var(--shadow); }
+.composer #askQ { flex: 1; min-width: 0; min-height: 56px; padding: 0 16px; border: 0; border-radius: 16px; background: var(--bg); color: var(--ink); font-size: 18px; font-weight: 700; }
+.composer .mic { width: 56px; height: 56px; border: 0; border-radius: 50%; background: var(--bg); }
+.comp-l { font-weight: 700; color: var(--ink-2); font-size: 14px; }
+.ans-prev { display: flex; flex-wrap: wrap; gap: 8px; min-height: 60px; align-items: center; }
+.ans-img { position: relative; width: 86px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border: 0; border-radius: 16px; background: var(--bg); color: var(--ink); font-size: 12px; font-weight: 700; }
+.ans-img .pic { width: 52px; height: 52px; }
+.ans-img .pic svg, .ans-img .pic img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
+.ans-img .x { position: absolute; top: -6px; right: -6px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--surface); }
+.ans-img .x .ui { width: 14px; height: 14px; }
+.ans-img.add { justify-content: center; min-height: 86px; box-shadow: inset 0 0 0 2px var(--ink-2); background: transparent; }
+.ans-img.add .ui { width: 26px; height: 26px; }
+.ans-mini, .qq-ans { display: flex; gap: 6px; align-items: center; }
+.mp { width: 46px; height: 46px; display: block; }
+.mp svg, .mp img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
+.qq-ans .mp { width: 34px; height: 34px; }
+.sec-t { margin: 6px 2px 0; font-size: 16px; color: var(--ink-2); }
+.qq-list, .qa-list { display: flex; flex-direction: column; gap: 8px; }
+.qq { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 12px 8px 18px; border: 0; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow); color: var(--ink); font-weight: 700; font-size: 17px; text-align: left; }
+.qq.ghost { opacity: .5; }
+.qa { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 10px 14px; border-radius: 16px; background: var(--surface); }
+.qa-q { grid-column: 1; color: var(--ink-2); font-size: 14px; }
+.qa b { grid-column: 1; }
+.qa small { grid-column: 2; grid-row: 1 / span 2; align-self: center; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+button.ask-q { width: 100%; text-align: left; color: var(--ink); }
+button.ask-q > .ui { width: 30px; height: 30px; flex: none; color: var(--ink-2); }
+.res-q { color: var(--ink-2); font-weight: 700; font-size: 17px; }
+.ans-types { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ans-types button { padding: 0 4px; font-size: 14px; }

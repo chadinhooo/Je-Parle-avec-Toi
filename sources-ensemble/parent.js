@@ -89,9 +89,10 @@ const PVIEW = {
       <button class="btn" data-act="pedit" data-id="new">${UI('plus')}<span>${t('add_person')}</span></button>`;
   },
   words() {
-    const p = P(), cats = CATS.filter((c) => !['start', 'saved', 'mine'].includes(c.id)).map((c) => [c.id, c[UIL()]]).concat([['mine', t('my_words')], ['core', t('core_words')]]);
+    const p = P(), cats = wordFolders().map((f) => [f.id, f.name]).concat([['core', t('core_words')]]);
+    if (!cats.find((c) => c[0] === U.pcat)) U.pcat = cats[0][0];
     if (U.editWord) return wordForm();
-    let ids = U.pcat === 'core' ? CORE.map((c) => 'core:' + c.id) : catIds(U.pcat);
+    let ids = U.pcat === 'core' ? CORE.map((c) => 'core:' + c.id) : catIds(U.pcat, true);
     const rows = ids.map((id) => {
       const core = id.startsWith('core:'), c = core && CORE.find((x) => 'core:' + x.id === id), w = !core && word(id);
       if (!c && !w) return '';
@@ -175,15 +176,17 @@ const DET_EN = {
   person: [['name', { t: 'name' }], ['my', { t: 'my' }], ['the', { t: 'the' }]],
   place: [['the', { t: 'the' }], ['my', { t: 'my' }], ['—', { t: 'none' }]]
 };
-const CAT_KIND = { food: 'food', do: 'verb', things: 'thing', people: 'person', places: 'place', feel: 'feel', talk: 'social', mine: 'thing' };
+const CAT_KIND = { food: 'food', do: 'verb', play: 'verb', things: 'thing', people: 'person', places: 'place', feel: 'feel', talk: 'social', mine: 'thing' };
+const KINDS = ['thing', 'food', 'verb', 'person', 'place', 'feel', 'social'];
 const detGroup = (k) => (k === 'person' ? 'person' : k === 'place' ? 'place' : ['food', 'thing'].includes(k) ? 'noun' : null);
 function wordForm() {
-  const cat = U.pcat === 'core' ? 'mine' : U.pcat, k = CAT_KIND[cat], grp = detGroup(k), fr = LANG() === 'fr';
-  const dets = grp ? (fr ? DET_FR : DET_EN)[grp] : [];
+  const fl = wordFolders(), cat = fl.find((f) => f.id === U.pcat) ? U.pcat : fl[0].id, k = U.wkind || CAT_KIND[cat] || 'thing', fr = LANG() === 'fr';
+  const detBlock = (grp) => { const dets = (fr ? DET_FR : DET_EN)[grp]; return `<div class="field det-${grp}" ${detGroup(k) === grp ? '' : 'hidden'}><span>${t('how_say')}</span>${seg('det_' + grp, 0, dets.map((d, i) => [i, d[0]]))}</div>`; };
   return `<form class="card form" data-form="word"><h3>${t('add_word')}</h3>
-    <label class="field"><span>${t(k === 'verb' ? 'word_verb' : k === 'social' ? 'word_phrase' : 'word_label')}</span><input name="w" required maxlength="40" autocomplete="off" data-wprev></label>
-    <label class="field"><span>${t('category')}</span><select name="cat">${CATS.filter((c) => !['start', 'saved'].includes(c.id)).map((c) => `<option value="${c.id}" ${c.id === cat ? 'selected' : ''}>${esc(c[UIL()])}</option>`).join('')}</select></label>
-    ${dets.length ? `<div class="field"><span>${t('how_say')}</span>${seg('det', 0, dets.map((d, i) => [i, d[0]]))}<small id="wPrev"></small></div>` : ''}
+    <label class="field"><span>${t('word_label')}</span><input name="w" required maxlength="40" autocomplete="off" data-wprev></label>
+    <label class="field"><span>${t('category')}</span><select name="cat" data-wcatsel>${fl.map((f) => `<option value="${f.id}" ${f.id === cat ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select></label>
+    <div class="field"><span>${t('word_kind')}</span>${seg('k', k, KINDS.map((x) => [x, t('kind_' + x)]))}<small>${t('word_kind_help')}</small></div>
+    ${['noun', 'person', 'place'].map(detBlock).join('')}<small id="wPrev" class="muted"></small>
     <div class="field"><span>${t('picto')}</span><input type="hidden" name="ic" value="etoile"><div class="ic-grid" id="wIcSug"><p class="muted">${t('picto_type')}</p></div>
       <details><summary>${t('all_pictos')}</summary><div class="ic-grid">${pictoGrid(ALL_PICTOS(), 'icChoose')}</div></details></div>
     <label class="field"><span>${t('photo_opt')}</span><input type="file" accept="image/*" name="photo"><small>${t('photo_over')}</small></label>
@@ -204,9 +207,9 @@ function wordPreview(form) {
   el.textContent = t('example') + ' ' + GRAMMAR.compose([{ t: 'st', id: st }, { t: 'w', w }], LANG(), { g: P().g });
 }
 function buildCustom(form) {
-  const fd = new FormData(form), lbl = String(fd.get('w') || '').trim(), cat = fd.get('cat') || 'mine', k = CAT_KIND[cat] || 'thing', fr = LANG() === 'fr';
+  const fd = new FormData(form), lbl = String(fd.get('w') || '').trim(), cat = fd.get('cat'), k = fd.get('k') || CAT_KIND[cat] || 'thing', fr = LANG() === 'fr';
   if (!lbl) return null;
-  const grp = detGroup(k), det = grp ? (fr ? DET_FR : DET_EN)[grp][+fd.get('det') || 0][1] : {};
+  const grp = detGroup(k), det = grp ? (fr ? DET_FR : DET_EN)[grp][+fd.get('det_' + grp) || 0][1] : {};
   let d;
   if (k === 'verb') d = fr ? { inf: lbl, w: lbl } : { v: lbl, w: lbl };
   else if (k === 'feel') d = fr ? { m: lbl } : { w: lbl };
@@ -386,6 +389,21 @@ window.PFORM = {
     if (file) { try { await setMedia(kind + ':' + id, 'photo', await shrink(file)); } catch (e) { toast(t('photo_bad')); } }
     save(); closeLayer(); toast(t('added'));
   },
+  folderNew(f) {
+    const fd = new FormData(f), name = String(fd.get('name')).trim();
+    if (!name) return;
+    const id = uid('f_'), p = P();
+    p.folders.push({ id, name, ic: fd.get('ic') || 'etoile', col: fd.get('col') || 'neutral' });
+    save(); closeLayer(); toast(t('folder_made', { n: name }));
+  },
+  coreNew(f) {
+    const fd = new FormData(f), w = String(fd.get('w')).trim(), sayTxt = String(fd.get('say')).trim(), r = f.dataset.r, p = P();
+    if (!w || !sayTxt) return;
+    const id = uid('cc_'), ic = suggestPictos(w)[0] || 'etoile';
+    p.coreCustom.push({ id, w, say: sayTxt, ic });
+    if (r) p.core.splice(p.core.indexOf(r), 1, id); else p.core.push(id);
+    save(); closeLayer(); toast(t('added'));
+  },
   onb(f) { onbSubmit(f); }
 };
 
@@ -412,7 +430,24 @@ document.addEventListener('change', async (e) => {
   }
   if (el.name === 'avatar' && el.files && el.files[0]) { const prev = el.closest('.row').querySelector('.ava'); if (prev) prev.innerHTML = `<img src="${URL.createObjectURL(el.files[0])}" alt="">`; }
   const sg = el.closest('.seg'); if (sg && el.type === 'radio') $$('label', sg).forEach((l) => l.classList.toggle('on', l.contains(el)));
-  if (el.form && el.form.dataset.form === 'word') wordPreview(el.form);
+  if (el.form && el.form.dataset.form === 'word') {
+    if (el.name === 'k') ['noun', 'person', 'place'].forEach((g) => { const b = $('.det-' + g, el.form); if (b) b.hidden = detGroup(el.value) !== g; });
+    if (el.dataset.wcatsel !== undefined) { const kk = CAT_KIND[el.value]; if (kk) { const r = el.form.querySelector(`input[name=k][value="${kk}"]`); if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); } } }
+    wordPreview(el.form);
+  }
+  if (el.dataset.wcat !== undefined) {
+    const id = el.dataset.wcat, w = word(id), p = P();
+    if (w.custom) w.cat = el.value; else if (el.value === w.cat) delete p.catOverride[id]; else p.catOverride[id] = el.value;
+    save(); toast(t('moved_to', { f: folder(el.value).name })); return refreshAny();
+  }
+  if (el.dataset.tcfg !== undefined) { timerCfg()[el.dataset.tcfg] = el.value.trim(); save(); return; }
+  if (el.dataset.coresay !== undefined) { const v = el.value.trim(); if (v) P().coreSay[el.dataset.coresay] = v; else delete P().coreSay[el.dataset.coresay]; save(); return render(); }
+  if (el.dataset.fname !== undefined) {
+    const id = el.dataset.fname, v = el.value.trim(), p = P(), f = p.folders.find((x) => x.id === id);
+    if (!v) return;
+    if (f) f.name = v; else p.catName[id] = v;
+    save(); return refreshAny();
+  }
 });
 document.addEventListener('input', (e) => {
   if (e.target.dataset.wprev !== undefined) wordPreview(e.target.form);
