@@ -1,5 +1,5 @@
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '2.2.0';
+const APP_VERSION = '2.3.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -603,15 +603,25 @@ function viewDay() {
   if (U.edit) return viewDayEdit();
   const { p, items, cur } = dayState();
   if (!items.length) return `<p class="empty-note">${t('day_empty')}</p>`;
-  if (cur < 0) return `<div class="day-done"><span class="pic big">${PICTO('bravo')}</span><p>${t('day_all_done')}</p><button class="btn" data-act="dayReset">${t('day_restart')}</button></div>`;
-  const now = items[cur], nxt = items[cur + 1];
-  return `<div class="day">
-    <div class="day-now">
-      <button class="now-card" data-act="sayDay"><span class="tag">${t('now')}</span><span class="pic">${actPic(now.a)}</span><span class="lbl">${esc(actLabel(now.a))}</span><span class="time">${esc(now.t || '')}</span></button>
-      ${nxt ? `<button class="next-card" data-act="sayDay"><span class="tag">${t('then')}</span><span class="pic">${actPic(nxt.a)}</span><span class="lbl">${esc(actLabel(nxt.a))}</span></button>` : ''}
-    </div>
-    <button class="btn primary big" data-act="dayDone">${UI('check')}<span>${t('finished')}</span></button>
-    <ol class="strip">${items.map((it, i) => { const dn = p.dayDone.ids.includes(it.id); return `<li><button class="st-it${dn ? ' past' : ''}${i === cur ? ' cur' : ''}" data-act="dayUndo" data-id="${it.id}" aria-label="${esc(actLabel(it.a))}"><span class="pic">${actPic(it.a)}</span><span class="time">${esc(it.t || '')}</span>${dn ? `<span class="tick">${UI('check')}</span>` : ''}</button></li>`; }).join('')}</ol>
+  const done = p.dayDone.ids.filter((id) => items.some((x) => x.id === id)).length, pct = Math.round((done / items.length) * 100);
+  const dayName = t('days_full').split(',')[weekday()];
+  const now = cur >= 0 ? items[cur] : null, nxt = cur >= 0 ? items[cur + 1] : null;
+  const hero = now
+    ? `<button class="now-card" data-act="sayDay"><span class="tag">${t('now')}${now.t ? ` · ${esc(now.t)}` : ''}</span><span class="pic">${actPic(now.a)}</span><span class="lbl">${esc(actLabel(now.a))}</span></button>
+      <button class="btn primary big done-big" data-act="dayDone">${UI('check')}<span>${t('finished')}</span></button>
+      ${nxt ? `<button class="next-row" data-act="sayDay"><span class="tag">${t('then')}</span><span class="pic">${actPic(nxt.a)}</span><b class="grow">${esc(actLabel(nxt.a))}</b><span class="time">${esc(nxt.t || '')}</span></button>` : ''}`
+    : `<div class="day-done"><span class="pic big">${PICTO('bravo')}</span><p>${t('day_all_done')}</p><button class="btn" data-act="dayReset">${t('day_restart')}</button></div>`;
+  const list = items.map((it, i) => {
+    const dn = p.dayDone.ids.includes(it.id), st = dn ? 'past' : i === cur ? 'cur' : 'todo';
+    return `<li class="tl-it ${st}"><button class="tl-main" data-act="dayItemSay" data-id="${it.id}"><span class="tl-time">${esc(it.t || '')}</span><span class="pic">${actPic(it.a)}</span><span class="tl-lbl">${esc(actLabel(it.a))}</span>${st === 'cur' ? `<span class="tl-now">${t('now')}</span>` : dn ? `<span class="tl-ok">${UI('check')}</span>` : ''}</button>${dn ? `<button class="tl-undo" data-act="dayUndo" data-id="${it.id}" aria-label="${t('not_done')}" title="${t('not_done')}">${UI('repeat')}</button>` : ''}</li>`;
+  }).join('');
+  return `<div class="day2">
+    <section class="day-hero">${hero}</section>
+    <section class="day-list">
+      <div class="day-head"><h3>${t('day_title')} · ${esc(dayName)}</h3><span class="prog-n">${t('day_progress', { a: done, b: items.length })}</span></div>
+      <div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${items.length}" aria-valuenow="${done}"><i style="width:${pct}%"></i></div>
+      <ol class="tl">${list}</ol>
+    </section>
   </div>`;
 }
 function viewDayEdit() {
@@ -1215,6 +1225,7 @@ const ACT = {
   addNeed: () => openSheet(bankSheet('need')),
   breathe: () => openBreathe(),
   sayDay: () => sayDay(),
+  dayItemSay: (el) => { const it = P().day.find((x) => x.id === el.dataset.id); if (it) { buzz(); say(actLabel(it.a) + (it.t ? ', ' + it.t.replace(':', (UIL() === 'fr' ? ' h ' : ':')).replace(/ h 00$/, ' h') : '')); } },
   dayDone: () => { const { p, items, cur } = dayState(); if (cur < 0) return; p.dayDone.ids.push(items[cur].id); save(); buzz(30); const nx = items[cur + 1]; sayOut(nx ? t('now') + ' : ' + actLabel(nx.a) + '.' : t('day_all_done'), 'day'); render(); },
   dayUndo: (el) => { const { p, items } = dayState(), i = items.findIndex((x) => x.id === el.dataset.id); if (i < 0 || !p.dayDone.ids.includes(el.dataset.id)) return; p.dayDone.ids = p.dayDone.ids.filter((id) => !items.slice(i).some((x) => x.id === id)); save(); render(); },
   dayReset: () => { P().dayDone = { d: today(), ids: [] }; save(); render(); },

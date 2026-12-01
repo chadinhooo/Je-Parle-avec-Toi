@@ -886,6 +886,49 @@ input[type="range"] { min-height: 40px; }
 
 .seg.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .seg.days button { padding: 0 2px; font-size: 14px; }
+
+/* ==================== 2.3 : Journée qui défile, plus claire ==================== */
+.main.scr-day { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.day2 { display: flex; flex-direction: column; gap: 16px; padding-bottom: 16px; }
+.day-hero { display: flex; flex-direction: column; gap: 10px; }
+.day2 .now-card { height: min(42vh, 360px); padding: 34px 14px 14px; gap: 6px; }
+.day2 .now-card .pic { flex: 1; min-height: 0; }
+.day2 .now-card .lbl { font-size: clamp(24px, 6.5vw, 38px); }
+.done-big { min-height: 64px; font-size: 20px; border-radius: 20px; }
+.next-row { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 16px 8px 10px; border: 0; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow); color: var(--ink); text-align: left; font-size: 18px; }
+.next-row .tag { flex: none; font-weight: 700; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.next-row .pic { width: 48px; height: 48px; flex: none; }
+.next-row .pic svg, .next-row .pic img, .tl-it .pic svg, .tl-it .pic img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
+.next-row .time { font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.day-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.day-head h3 { font-size: 18px; }
+.prog-n { font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.prog { height: 10px; border-radius: 5px; background: var(--surface-2); overflow: hidden; margin: 8px 0 10px; }
+.prog i { display: block; height: 100%; border-radius: 5px; background: var(--g-e); transition: width .3s ease; }
+.tl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.tl-it { display: flex; align-items: stretch; gap: 8px; }
+.tl-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 6px 14px 6px 12px; border: 0; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); color: var(--ink); text-align: left; }
+.tl-time { width: 48px; flex: none; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.tl-it .pic { width: 46px; height: 46px; flex: none; }
+.tl-lbl { flex: 1; min-width: 0; font-weight: 700; font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tl-it.past .tl-main { opacity: .5; box-shadow: none; background: var(--surface-2); }
+.tl-it.past .tl-lbl { text-decoration: line-through; text-decoration-thickness: 2px; }
+.tl-it.cur .tl-main { box-shadow: 0 0 0 3px var(--ink); }
+.tl-now { flex: none; padding: 4px 10px; border-radius: 999px; background: var(--ink); color: var(--surface); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.tl-ok { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--g-e); color: #fff; }
+.tl-ok .ui { width: 16px; height: 16px; }
+.tl-undo { width: 52px; flex: none; display: grid; place-items: center; border: 0; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); color: var(--ink-2); }
+.day2 .day-done { height: auto; padding: 18px; border-radius: 26px; background: var(--surface); box-shadow: var(--shadow); }
+.day2 .day-done .pic.big { width: 120px; height: 120px; }
+@media (min-width: 700px) and (orientation: landscape) {
+  .main.scr-day { overflow: hidden; }
+  .day2 { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; padding-bottom: 0; }
+  .day-hero { min-height: 0; }
+  .day2 .now-card { flex: 1; height: auto; min-height: 0; }
+  .day-list { min-height: 0; overflow-y: auto; padding: 2px 4px 16px; }
+}
+.next-row { position: relative; }
+.next-row .tag { position: static; }
 </style>
 </head>
 <body>
@@ -1106,7 +1149,11 @@ const I18N = {
     pick_ok: "Valider ({c})",
     starter_locked: "Les débuts de phrase gardent leur place. Vous pouvez changer leur image, leur photo ou enregistrer votre voix.",
     side_r: "droit",
-    side_l: "gauche"
+    side_l: "gauche",
+    day_title: "Ma journée",
+    day_progress: "{a} sur {b}",
+    not_done: "Pas encore fini",
+    days_full: "lundi,mardi,mercredi,jeudi,vendredi,samedi,dimanche"
   },
   en: {
     tab_talk: 'Talk', tab_body: 'Body', tab_feel: 'Feelings', tab_day: 'My day', tab_together: 'Together', tab_write: 'Write',
@@ -1316,7 +1363,11 @@ const I18N = {
     pick_ok: "Done ({c})",
     starter_locked: "Sentence starters keep their place. You can change their picture, photo or record your voice.",
     side_r: "right",
-    side_l: "left"
+    side_l: "left",
+    day_title: "My day",
+    day_progress: "{a} of {b}",
+    not_done: "Not done yet",
+    days_full: "Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday"
   }
 };
 
@@ -2605,7 +2656,7 @@ const UI = (n, cls = '') => `<svg class="ui ${cls}" viewBox="0 0 24 24" aria-hid
 
 
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '2.2.0';
+const APP_VERSION = '2.3.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -3209,15 +3260,25 @@ function viewDay() {
   if (U.edit) return viewDayEdit();
   const { p, items, cur } = dayState();
   if (!items.length) return `<p class="empty-note">${t('day_empty')}</p>`;
-  if (cur < 0) return `<div class="day-done"><span class="pic big">${PICTO('bravo')}</span><p>${t('day_all_done')}</p><button class="btn" data-act="dayReset">${t('day_restart')}</button></div>`;
-  const now = items[cur], nxt = items[cur + 1];
-  return `<div class="day">
-    <div class="day-now">
-      <button class="now-card" data-act="sayDay"><span class="tag">${t('now')}</span><span class="pic">${actPic(now.a)}</span><span class="lbl">${esc(actLabel(now.a))}</span><span class="time">${esc(now.t || '')}</span></button>
-      ${nxt ? `<button class="next-card" data-act="sayDay"><span class="tag">${t('then')}</span><span class="pic">${actPic(nxt.a)}</span><span class="lbl">${esc(actLabel(nxt.a))}</span></button>` : ''}
-    </div>
-    <button class="btn primary big" data-act="dayDone">${UI('check')}<span>${t('finished')}</span></button>
-    <ol class="strip">${items.map((it, i) => { const dn = p.dayDone.ids.includes(it.id); return `<li><button class="st-it${dn ? ' past' : ''}${i === cur ? ' cur' : ''}" data-act="dayUndo" data-id="${it.id}" aria-label="${esc(actLabel(it.a))}"><span class="pic">${actPic(it.a)}</span><span class="time">${esc(it.t || '')}</span>${dn ? `<span class="tick">${UI('check')}</span>` : ''}</button></li>`; }).join('')}</ol>
+  const done = p.dayDone.ids.filter((id) => items.some((x) => x.id === id)).length, pct = Math.round((done / items.length) * 100);
+  const dayName = t('days_full').split(',')[weekday()];
+  const now = cur >= 0 ? items[cur] : null, nxt = cur >= 0 ? items[cur + 1] : null;
+  const hero = now
+    ? `<button class="now-card" data-act="sayDay"><span class="tag">${t('now')}${now.t ? ` · ${esc(now.t)}` : ''}</span><span class="pic">${actPic(now.a)}</span><span class="lbl">${esc(actLabel(now.a))}</span></button>
+      <button class="btn primary big done-big" data-act="dayDone">${UI('check')}<span>${t('finished')}</span></button>
+      ${nxt ? `<button class="next-row" data-act="sayDay"><span class="tag">${t('then')}</span><span class="pic">${actPic(nxt.a)}</span><b class="grow">${esc(actLabel(nxt.a))}</b><span class="time">${esc(nxt.t || '')}</span></button>` : ''}`
+    : `<div class="day-done"><span class="pic big">${PICTO('bravo')}</span><p>${t('day_all_done')}</p><button class="btn" data-act="dayReset">${t('day_restart')}</button></div>`;
+  const list = items.map((it, i) => {
+    const dn = p.dayDone.ids.includes(it.id), st = dn ? 'past' : i === cur ? 'cur' : 'todo';
+    return `<li class="tl-it ${st}"><button class="tl-main" data-act="dayItemSay" data-id="${it.id}"><span class="tl-time">${esc(it.t || '')}</span><span class="pic">${actPic(it.a)}</span><span class="tl-lbl">${esc(actLabel(it.a))}</span>${st === 'cur' ? `<span class="tl-now">${t('now')}</span>` : dn ? `<span class="tl-ok">${UI('check')}</span>` : ''}</button>${dn ? `<button class="tl-undo" data-act="dayUndo" data-id="${it.id}" aria-label="${t('not_done')}" title="${t('not_done')}">${UI('repeat')}</button>` : ''}</li>`;
+  }).join('');
+  return `<div class="day2">
+    <section class="day-hero">${hero}</section>
+    <section class="day-list">
+      <div class="day-head"><h3>${t('day_title')} · ${esc(dayName)}</h3><span class="prog-n">${t('day_progress', { a: done, b: items.length })}</span></div>
+      <div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${items.length}" aria-valuenow="${done}"><i style="width:${pct}%"></i></div>
+      <ol class="tl">${list}</ol>
+    </section>
   </div>`;
 }
 function viewDayEdit() {
@@ -3821,6 +3882,7 @@ const ACT = {
   addNeed: () => openSheet(bankSheet('need')),
   breathe: () => openBreathe(),
   sayDay: () => sayDay(),
+  dayItemSay: (el) => { const it = P().day.find((x) => x.id === el.dataset.id); if (it) { buzz(); say(actLabel(it.a) + (it.t ? ', ' + it.t.replace(':', (UIL() === 'fr' ? ' h ' : ':')).replace(/ h 00$/, ' h') : '')); } },
   dayDone: () => { const { p, items, cur } = dayState(); if (cur < 0) return; p.dayDone.ids.push(items[cur].id); save(); buzz(30); const nx = items[cur + 1]; sayOut(nx ? t('now') + ' : ' + actLabel(nx.a) + '.' : t('day_all_done'), 'day'); render(); },
   dayUndo: (el) => { const { p, items } = dayState(), i = items.findIndex((x) => x.id === el.dataset.id); if (i < 0 || !p.dayDone.ids.includes(el.dataset.id)) return; p.dayDone.ids = p.dayDone.ids.filter((id) => !items.slice(i).some((x) => x.id === id)); save(); render(); },
   dayReset: () => { P().dayDone = { d: today(), ids: [] }; save(); render(); },

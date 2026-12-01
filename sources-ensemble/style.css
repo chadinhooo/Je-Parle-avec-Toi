@@ -870,3 +870,46 @@ input[type="range"] { min-height: 40px; }
 
 .seg.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .seg.days button { padding: 0 2px; font-size: 14px; }
+
+/* ==================== 2.3 : Journée qui défile, plus claire ==================== */
+.main.scr-day { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.day2 { display: flex; flex-direction: column; gap: 16px; padding-bottom: 16px; }
+.day-hero { display: flex; flex-direction: column; gap: 10px; }
+.day2 .now-card { height: min(42vh, 360px); padding: 34px 14px 14px; gap: 6px; }
+.day2 .now-card .pic { flex: 1; min-height: 0; }
+.day2 .now-card .lbl { font-size: clamp(24px, 6.5vw, 38px); }
+.done-big { min-height: 64px; font-size: 20px; border-radius: 20px; }
+.next-row { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 16px 8px 10px; border: 0; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow); color: var(--ink); text-align: left; font-size: 18px; }
+.next-row .tag { flex: none; font-weight: 700; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.next-row .pic { width: 48px; height: 48px; flex: none; }
+.next-row .pic svg, .next-row .pic img, .tl-it .pic svg, .tl-it .pic img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
+.next-row .time { font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.day-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.day-head h3 { font-size: 18px; }
+.prog-n { font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.prog { height: 10px; border-radius: 5px; background: var(--surface-2); overflow: hidden; margin: 8px 0 10px; }
+.prog i { display: block; height: 100%; border-radius: 5px; background: var(--g-e); transition: width .3s ease; }
+.tl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.tl-it { display: flex; align-items: stretch; gap: 8px; }
+.tl-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 6px 14px 6px 12px; border: 0; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); color: var(--ink); text-align: left; }
+.tl-time { width: 48px; flex: none; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.tl-it .pic { width: 46px; height: 46px; flex: none; }
+.tl-lbl { flex: 1; min-width: 0; font-weight: 700; font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tl-it.past .tl-main { opacity: .5; box-shadow: none; background: var(--surface-2); }
+.tl-it.past .tl-lbl { text-decoration: line-through; text-decoration-thickness: 2px; }
+.tl-it.cur .tl-main { box-shadow: 0 0 0 3px var(--ink); }
+.tl-now { flex: none; padding: 4px 10px; border-radius: 999px; background: var(--ink); color: var(--surface); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.tl-ok { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--g-e); color: #fff; }
+.tl-ok .ui { width: 16px; height: 16px; }
+.tl-undo { width: 52px; flex: none; display: grid; place-items: center; border: 0; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); color: var(--ink-2); }
+.day2 .day-done { height: auto; padding: 18px; border-radius: 26px; background: var(--surface); box-shadow: var(--shadow); }
+.day2 .day-done .pic.big { width: 120px; height: 120px; }
+@media (min-width: 700px) and (orientation: landscape) {
+  .main.scr-day { overflow: hidden; }
+  .day2 { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; padding-bottom: 0; }
+  .day-hero { min-height: 0; }
+  .day2 .now-card { flex: 1; height: auto; min-height: 0; }
+  .day-list { min-height: 0; overflow-y: auto; padding: 2px 4px 16px; }
+}
+.next-row { position: relative; }
+.next-row .tag { position: static; }

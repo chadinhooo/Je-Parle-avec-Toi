@@ -208,7 +208,11 @@ const I18N = {
     pick_ok: "Valider ({c})",
     starter_locked: "Les débuts de phrase gardent leur place. Vous pouvez changer leur image, leur photo ou enregistrer votre voix.",
     side_r: "droit",
-    side_l: "gauche"
+    side_l: "gauche",
+    day_title: "Ma journée",
+    day_progress: "{a} sur {b}",
+    not_done: "Pas encore fini",
+    days_full: "lundi,mardi,mercredi,jeudi,vendredi,samedi,dimanche"
   },
   en: {
     tab_talk: 'Talk', tab_body: 'Body', tab_feel: 'Feelings', tab_day: 'My day', tab_together: 'Together', tab_write: 'Write',
@@ -418,6 +422,10 @@ const I18N = {
     pick_ok: "Done ({c})",
     starter_locked: "Sentence starters keep their place. You can change their picture, photo or record your voice.",
     side_r: "right",
-    side_l: "left"
+    side_l: "left",
+    day_title: "My day",
+    day_progress: "{a} of {b}",
+    not_done: "Not done yet",
+    days_full: "Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday"
   }
 };
