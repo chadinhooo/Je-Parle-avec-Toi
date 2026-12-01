@@ -1,5 +1,5 @@
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '2.4.0';
+const APP_VERSION = '3.0.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -32,7 +32,7 @@ function fillProfile(p) {
     day: DEFAULT_DAY.map(([a, t]) => ({ id: uid('d'), a, t })), dayDone: { d: '', ids: [] },
     emos: EMOTIONS.slice(), emoCustom: [], needs: NEEDS_DEFAULT.slice(), needCustom: [],
     holdMs: 0, repeatMs: 0, autoHome: true, painScale: 3, search: true, colorMode: 'full', icons: {}, askSaved: [], askHidden: {},
-    corePos: 'auto', barSize: 'auto', lblSize: 'normal', folders: [], catHidden: {}, catName: {}, homeOrder: null, catOverride: {}, order: {}, core: CORE.map((c) => c.id), coreCustom: [], coreSay: {}, timer: {}
+    corePos: 'auto', barSize: 'auto', lblSize: 'normal', amb: 'douce', picSize: 'normal', sentMode: 'both', suggest: true, usage: {}, folders: [], catHidden: {}, catName: {}, homeOrder: null, catOverride: {}, order: {}, core: CORE.map((c) => c.id), coreCustom: [], coreSay: {}, timer: {}
   };
   Object.keys(d).forEach((k) => { if (p[k] === undefined) p[k] = d[k]; });
   p.tabs = p.tabs.map((x) => (x === 'together' ? 'ask' : x));
@@ -226,6 +226,9 @@ function renderShell() {
   document.body.dataset.core = p.corePos || 'auto';
   document.body.dataset.bar = p.barSize || 'auto';
   document.body.dataset.lbl = p.lblSize || 'normal';
+  document.body.dataset.amb = p.amb || 'douce';
+  document.body.dataset.pic = p.picSize || 'normal';
+  document.body.dataset.sent = p.sentMode || 'both';
   $('#who').innerHTML = `${avatarHTML(p)}<span class="who-name">${esc(p.name)}</span><span class="hold-ring" aria-hidden="true"></span>`;
   $('#who').setAttribute('aria-label', t('hold_hint'));
   const tabs = p.tabs.filter((x) => TABS.includes(x));
@@ -235,7 +238,7 @@ function renderShell() {
   document.body.classList.toggle('editing', U.edit);
   if (U.edit) {
     $('#topTitle').innerHTML = `<span class="edit-pill">${UI('pen')}<span>${t('edit_mode')}</span></span>`;
-    $('#topExtra').innerHTML = `<button class="btn primary sm" data-act="editDone">${UI('check')}<span>${t('done')}</span></button>`;
+    $('#topExtra').innerHTML = (U.tab === 'talk' ? `<button class="btn sm ap-btn" data-act="appearance" aria-label="${t('appearance')}">${UI('eye')}<span>${t('appearance')}</span></button>` : '') + `<button class="btn primary sm" data-act="editDone">${UI('check')}<span>${t('done')}</span></button>`;
     return;
   }
   $('#topTitle').textContent = U.tab === 'talk' ? '' : t('tab_' + U.tab);
@@ -295,7 +298,7 @@ function viewBar() {
     if (x.t === 'more') return `<span class="tok c-green">${PICTO('encore')}</span>`;
     return `<span class="tok c-${colOf(x.w)}">${pic(x.w)}</span>`;
   }).join('');
-  return `<div class="bar${U.done ? ' done' : ''}${txt ? '' : ' empty'}">
+  return `<div class="bar${U.done ? ' done' : ''}${txt ? '' : ' empty'}${U.talking ? ' talking' : ''}">
     <button class="say" data-act="speak" aria-label="${t('speak')}"><span class="toks">${toks}</span><span class="sent" id="sent">${txt ? sentHTML(txt) : `<em>${t('bar_empty')}</em>`}</span></button>
     <div class="bar-side">
       <button class="speak" data-act="speak" aria-label="${t('speak')}">${UI('speak')}</button>
@@ -327,7 +330,8 @@ function viewTalk() {
   let head, body, pgInfo = '';
   if (U.cat === 'home') {
     const cats = homeCats().concat(U.edit ? ['__addf'] : []), side = cats.length <= 4 ? 2 : 3, rows = Math.ceil(cats.length / side);
-    head = `<div class="board-head">${p.search ? `<button class="search-pill" data-act="search">${UI('search')}<span>${t('search_ph')}</span></button>` : `<h2 class="board-title">${t('home')}</h2>`}</div>`;
+    const hr = new Date().getHours(), hi = hr < 12 ? 'hello_m' : hr < 18 ? 'hello_a' : 'hello_e';
+    head = `<div class="board-head home-head"><h2 class="hello"><span class="hello-ic">${PICTO(hr >= 19 || hr < 6 ? 'dodo' : hr < 12 ? 'reveil' : 'dehors')}</span><span>${t(hi, { n: esc(p.name) })}</span></h2>${p.search ? `<button class="search-pill" data-act="search" aria-label="${t('search')}">${UI('search')}<span>${t('search')}</span></button>` : ''}</div>`;
     body = `<div class="grid home g${side}${cats.length > 9 ? ' many' : ''}" style="--n:${side};--rows:${rows}">${cats.map(folderHTML).join('')}</div>`;
   } else {
     const c = folder(U.cat);
@@ -354,7 +358,7 @@ function viewTalk() {
     (U.edit && items.length < 8 ? `<button class="cell core add" data-act="coreAdd" aria-label="${t('core_add')}">${UI('plus')}</button>` : '');
   const cn = items.length + (U.edit && items.length < 8 ? 1 : 0);
   const fc = U.cat !== 'home' ? folder(U.cat) : null;
-  return viewBar() + head + `<div class="board${fc ? ' in-folder c-' + fc.col : ''}"><div class="board-main">${body}</div><aside class="core-rail" style="--cn:${cn}" aria-label="${t('core_words')}">${core}</aside></div>`;
+  return viewBar() + head + `<div class="board${fc ? ' in-folder c-' + fc.col : ''}"><div class="board-main">${suggestHTML()}${body}</div><aside class="core-rail" style="--cn:${cn}" aria-label="${t('core_words')}">${core}</aside></div>`;
 }
 function recentSaid() {
   const pid = P().id, seen = new Set(), out = [];
@@ -371,9 +375,14 @@ function viewSaved() {
   return `<div class="phrases">${fav.length ? `<h3>${t('favs')}</h3>${fav.map((x) => row(x, 1)).join('')}` : ''}<h3>${t('recent')}</h3>${rec.length ? rec.map((x) => row(x, 0)).join('') : `<p class="muted">${t('recent_none')}</p>`}</div>`;
 }
 function wordSpeech(w) { return w.k === 'social' || w.k === 'q' ? data(w).p : label(w); }
+function learn(id) {
+  const p = P(), u = (p.usage = p.usage || {}), e = (u[id] = u[id] || { h: {}, s: {} }), h = new Date().getHours(), st = curStarter() || '_';
+  e.h[h] = (e.h[h] || 0) + 1; e.s[st] = (e.s[st] || 0) + 1;
+}
 function tapWord(id) {
   const w = word(id), p = P();
   if (!w) return;
+  learn(id);
   if (U.done) { U.toks = []; U.done = false; }
   U.flash = ''; U.spot = null;
   U.toks.push({ t: 'w', w });
@@ -429,12 +438,79 @@ function speakNow() {
   if (!txt) return;
   const one = U.toks.length === 1 && U.toks[0].t === 'w' ? U.toks[0].w : null;
   U.done = true;
-  sayOut(txt, 'say', { audio: one && !P().auto ? media(one.id).voice : null, onWord: karaoke, onEnd: () => karaoke(-1) });
+  sayOut(txt, 'say', { audio: one && !P().auto ? media(one.id).voice : null, onWord: (c) => { karaoke(c); talking(true); }, onEnd: () => { karaoke(-1); talking(false); } });
+  talking(true); clearTimeout(U.talkT); U.talkT = setTimeout(() => talking(false), 1200 + txt.length * 75);
   if (P().autoHome && !U.edit) U.cat = 'home';
   refreshTalk();
   const bar = $('.bar'); if (bar) bar.classList.add('pulse');
 }
 function refreshTalk() { if (U.tab === 'talk') $('#main').innerHTML = viewTalk(); }
+function talking(on) { U.talking = on; const b = $('.bar'); if (b) b.classList.toggle('talking', on); }
+
+/* « Pour toi » : suggestions qui apprennent de l'enfant (heure de la journée, début de phrase) — la grille, elle, ne bouge jamais */
+const SUG_TIME = [
+  [6, 10, ['lait', 'cereales', 'pain', 'jus', 'habiller', 'calin']],
+  [10, 12, ['jouer', 'dehors', 'eau', 'dessiner', 'ballon', 'tablette']],
+  [12, 14, ['manger', 'eau', 'pates', 'poulet', 'pain', 'yaourt']],
+  [14, 16, ['jouer', 'dehors', 'eau', 'livre', 'tablette', 'reposer']],
+  [16, 18, ['gouter', 'biscuit', 'jus', 'jouer', 'dehors', 'chocolat']],
+  [18, 20, ['bain', 'manger', 'soupe', 'regarder', 'jouer', 'calin']],
+  [20, 24, ['dormir', 'doudou', 'lire', 'calin', 'eau', 'pyjama']],
+  [0, 6, ['dormir', 'doudou', 'eau', 'calin', 'peur', 'toilettes']]
+];
+const SUG_ST = {
+  want: ['eau', 'gouter', 'jouer', 'tablette', 'calin', 'dehors'], notwant: ['manger', 'dormir', 'bain', 'soupe', 'ecole', 'habiller'],
+  am: ['content', 'fatigue', 'faim', 'triste', 'soif', 'malade'], need: ['aide', 'toilettes', 'eau', 'dormir', 'calin', 'reposer'],
+  like: ['chocolat', 'jouer', 'musique', 'maman', 'dehors', 'tablette'], dislike: ['soupe', 'bain', 'dormir', 'ecole', 'habiller', 'chien'],
+  where: ['maman', 'papa', 'doudou', 'chaussures', 'tablette', 'ballon'], youcan: ['aider', 'ouvrir', 'jouer', 'donner', 'lire', 'calin'],
+  see: ['chien', 'chat', 'maman', 'papa', 'ballon', 'voiture'], can: ['jouer', 'sortir', 'tablette', 'regarder', 'gouter', 'parc'],
+  itis: ['bon', 'chaud', 'froid', 'grand', 'petit', 'drole'], go: ['dehors', 'parc', 'maison', 'ecole', 'jouer', 'dormir'], did: ['manger', 'jouer', 'dormir', 'dessiner', 'parc', 'ecole']
+};
+function suggestions(n) {
+  const p = P(), u = p.usage || {}, h = new Date().getHours(), st = U.done ? null : curStarter();
+  const usable = (id) => { const w = word(id); return w && w.cat !== 'emo' && !p.hidden[id] && ((w.lvl || 2) <= p.lvl || (p.catOverride || {})[id]) && (!st || compat(st, w)) && w.k !== 'social' && w.k !== 'q'; };
+  const score = {};
+  const add = (id, s2) => { if (usable(id)) score[id] = (score[id] || 0) + s2; };
+  Object.keys(u).forEach((id) => {
+    const e = u[id];
+    for (let d = -1; d <= 1; d++) add(id, (e.h[(h + d + 24) % 24] || 0) * (d ? 1 : 2));
+    if (st) add(id, (e.s[st] || 0) * 4);
+    else add(id, Object.values(e.s).reduce((a, b) => a + b, 0) * 0.2);
+  });
+  (st ? SUG_ST[st] || [] : (SUG_TIME.find(([a, b]) => h >= a && h < b) || SUG_TIME[0])[2]).forEach((id, i) => add(id, 3 - i * 0.3));
+  return Object.keys(score).sort((a, b) => score[b] - score[a]).slice(0, n);
+}
+function suggestHTML() {
+  const p = P();
+  if (!p.suggest || U.edit || U.done) return '';
+  const st = curStarter(), last = U.toks[U.toks.length - 1];
+  if (U.cat !== 'home' && !(last && last.t === 'st')) return '';
+  const ids = suggestions(6);
+  if (!ids.length) return '';
+  return `<div class="sug" aria-label="${t('for_you')}"><span class="sug-l">${UI('starf')}<span>${t(st ? 'often' : 'for_you')}</span></span><div class="sug-row">${ids.map((id) => { const w = word(id); return `<button class="sug-it c-${colOf(w)}" data-act="word" data-id="${id}"><span class="pic">${pic(w)}</span><span class="lbl">${esc(label(w))}</span></button>`; }).join('')}</div></div>`;
+}
+
+/* Apparence : réglages visuels appliqués en direct, derrière la fenêtre */
+function apGroup(k, title, opts, help) {
+  const v = P()[k];
+  return `<div class="ap-g"><span class="ap-t">${title}</span><div class="ap-opts">${opts.map(([val, l, prev]) => `<button class="ap-o${String(v) === String(val) ? ' on' : ''}" data-act="apSet" data-k="${k}" data-v="${val}" aria-pressed="${String(v) === String(val)}">${prev || ''}<span>${l}</span></button>`).join('')}</div>${help ? `<small class="muted">${help}</small>` : ''}</div>`;
+}
+function appearanceSheet() {
+  const amb = (a) => `<span class="amb-prev" data-amb="${a}"><i class="c-orange"></i><i class="c-green"></i><i class="c-yellow"></i></span>`;
+  const cm = (m) => `<span class="amb-prev cm" data-cm="${m}"><i class="c-orange"></i><i class="c-green"></i></span>`;
+  return `<div class="ap"><div class="sheet-head"><span class="pic sm t-ic">${UI('eye')}</span><h2 class="grow">${t('appearance')}</h2><button class="ib" data-act="closeLayer" aria-label="${t('close')}">${UI('clear')}</button></div>
+    <p class="muted">${t('ap_help')}</p>
+    ${apGroup('amb', t('amb'), [['douce', t('amb_douce'), amb('douce')], ['calme', t('amb_calme'), amb('calme')], ['contraste', t('amb_contraste'), amb('contraste')], ['vive', t('amb_vive'), amb('vive')]], t('amb_help'))}
+    ${apGroup('colorMode', t('color_mode'), [['full', t('cm_full'), cm('full')], ['edge', t('cm_edge'), cm('edge')], ['neutral', t('cm_neutral'), cm('neutral')]])}
+    ${apGroup('grid', t('grid'), [[4, '4'], [9, '9'], [16, '16'], [25, '25']])}
+    ${apGroup('picSize', t('pic_size'), [['normal', t('pic_normal')], ['big', t('pic_big')]])}
+    ${apGroup('lblSize', t('lbl_size'), [['normal', t('lbl_normal')], ['large', t('lbl_large')], ['off', t('lbl_off')]])}
+    ${apGroup('sentMode', t('sent_mode'), [['both', t('sent_both')], ['pics', t('sent_pics')], ['text', t('sent_text')]], t('sent_help'))}
+    ${apGroup('barSize', t('bar_size'), [['auto', t('opt_auto')], ['compact', t('bar_compact')], ['large', t('bar_large')]])}
+    ${apGroup('corePos', t('core_pos'), [['auto', t('opt_auto')], ['side', t('core_side')], ['bottom', t('core_bottom')]])}
+    ${apGroup('suggest', t('suggest_on'), [[true, t('yes')], [false, t('off')]], t('suggest_help'))}
+  </div>`;
+}
 
 /* Animation : l'image touchée rejoint la phrase (désactivée si l'appareil demande moins de mouvement) */
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1199,6 +1275,12 @@ const ACT = {
   word: (el) => { if (U.edit) return openSheet(wordSheet(el.dataset.id)); const f = flyFrom(el); tapWord(el.dataset.id); flyTo(f); },
   starter: (el) => { if (U.edit) return openSheet(starterSheet(el.dataset.id)); const f = flyFrom(el); tapStarter(el.dataset.id); flyTo(f); },
   core: (el) => (U.edit ? openSheet(coreSheet(el.dataset.id)) : tapCore(el.dataset.id)),
+  appearance: () => { U.cat = U.cat || 'home'; openSheet(appearanceSheet); },
+  apSet: (el) => {
+    const p = P(), k = el.dataset.k, raw = el.dataset.v;
+    p[k] = raw === 'true' ? true : raw === 'false' ? false : k === 'grid' ? +raw : raw;
+    save(); render(); refreshSheet();
+  },
   speak: () => { if (U.flash) return say(U.flash); speakNow(); },
   back: () => { U.flash = ''; U.done = false; U.toks.pop(); refreshTalk(); },
   clear: () => { U.flash = ''; U.done = false; U.toks = []; refreshTalk(); },

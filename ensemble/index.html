@@ -1018,6 +1018,95 @@ body[data-bar="compact"] .bar .speak { width: 56px; height: 56px; }
 .grid.home .cell.add { gap: 2px; }
 .grid.home .cell.add .ui { width: 24px; height: 24px; }
 .grid.home .cell.add .lbl { font-size: clamp(10px, 12cqi, 15px); }
+
+/* ==================== 3.0 : Parler intelligent et apparence personnalisable ==================== */
+.main.scr-talk { display: flex; flex-direction: column; }
+.scr-talk .board { flex: 1; min-height: 0; }
+/* Accueil : salutation */
+.home-head { gap: 10px; }
+.hello { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; margin: 0; font-size: clamp(19px, 5vw, 26px); line-height: 1.1; }
+.hello > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hello-ic { width: 40px; height: 40px; flex: none; }
+.home-head .search-pill { flex: none; padding: 0 16px; }
+@media (max-width: 420px) { .home-head .search-pill span { display: none; } .home-head .search-pill { width: 52px; padding: 0; justify-content: center; } }
+/* Rangée « Pour toi » */
+.sug { display: flex; align-items: center; gap: 8px; min-height: 0; }
+.sug-l { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 46px; font-size: 11px; font-weight: 700; color: var(--ink-2); text-align: center; line-height: 1.1; }
+.sug-l .ui { width: 20px; height: 20px; color: #E3A008; }
+.sug-row { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.sug-it { container-type: inline-size; display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 4px 8px 4px 4px; border: 0; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow), inset 0 0 0 2px var(--edge); color: var(--ink); font-weight: 700; text-align: left; }
+.sug-it .pic { width: 40px; height: 40px; flex: none; }
+.sug-it .pic svg, .sug-it .pic img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
+.sug-it .lbl { min-width: 0; font-size: clamp(10px, 13cqi, 15px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sug-it:nth-child(n+5) { display: none; }
+@media (min-width: 760px) { .sug-row { grid-template-columns: repeat(6, minmax(0, 1fr)); } .sug-it:nth-child(n+5) { display: flex; } .sug-it { min-height: 60px; } .sug-it .pic { width: 48px; height: 48px; } }
+@media (max-height: 560px) and (orientation: landscape) { .sug { display: none; } }
+/* Quand l'appli parle, le bouton « Dire » bat comme une voix */
+.bar.talking .speak { animation: talk .6s ease-in-out infinite; box-shadow: 0 0 0 0 rgba(247, 206, 70, .6); }
+@keyframes talk { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(247, 206, 70, .55); } 50% { transform: scale(1.07); box-shadow: 0 0 0 10px rgba(247, 206, 70, 0); } }
+@media (prefers-reduced-motion: reduce) { .bar.talking .speak { animation: none; box-shadow: 0 0 0 4px var(--on-panel); } }
+/* Phrase en images seules / texte seul */
+body[data-sent="pics"] .bar .sent { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+body[data-sent="pics"] .bar .toks { flex-wrap: wrap; gap: 6px; }
+body[data-sent="pics"] .bar .tok { width: 54px !important; height: 54px !important; border-radius: 14px; }
+body[data-sent="pics"] .bar.empty .sent { position: static; width: auto; height: auto; clip: auto; }
+body[data-sent="text"] .bar .toks { display: none; }
+/* Grandes images */
+body[data-pic="big"] .grid .cell:not(.folder) { padding: 3px 3px 4px; gap: 1px; }
+body[data-pic="big"] .grid .cell:not(.folder) .lbl { font-size: clamp(9.5px, 12cqi, 15px); }
+body[data-pic="big"] .grid .cell .pic svg, body[data-pic="big"] .grid .cell .pic img { border-radius: 12px; }
+/* Ambiance calme : couleurs atténuées, peu d'ombres */
+body[data-amb="calme"] { --bg: #E7EAEE; --surface: #F6F7F9; --surface-2: #DCE0E6; --panel: #3A4049; --voice: #E6CC7A; --shadow: 0 1px 2px rgba(20, 22, 26, .05);
+  --y-t: #F4EFDC; --y-e: #C9B26A; --g-t: #E3ECE3; --g-e: #7FA585; --b-t: #E1E7F0; --b-e: #7E97BF; --o-t: #F3E8DE; --o-e: #C49A72; --p-t: #F1E4EA; --p-e: #BE8AA0; --v-t: #E9E4F1; --v-e: #9C8BBE; --r-t: #F2E2E2; --r-e: #C08A8A; }
+body[data-amb="calme"] .pk { filter: saturate(.65); }
+/* Ambiance contrastée : basse vision */
+body[data-amb="contraste"] { color-scheme: dark; --bg: #000; --surface: #000; --surface-2: #1A1A1A; --ink: #FFF; --ink-2: #E6E6E6; --line: #FFF; --panel: #000; --on-panel: #FFF; --voice: #FFE14D; --shadow: none; --plate: #FFF;
+  --y-t: #000; --y-e: #FFE14D; --g-t: #000; --g-e: #5CFF7A; --b-t: #000; --b-e: #6EB4FF; --o-t: #000; --o-e: #FFA94D; --p-t: #000; --p-e: #FF7AB8; --v-t: #000; --v-e: #C49BFF; --r-t: #000; --r-e: #FF6B6B; }
+body[data-amb="contraste"] .cell, body[data-amb="contraste"] .sug-it { box-shadow: inset 0 0 0 4px var(--edge) !important; }
+body[data-amb="contraste"] .bar { box-shadow: inset 0 0 0 3px #FFF; }
+body[data-amb="contraste"] .cell .lbl { font-weight: 700; }
+body[data-amb="contraste"] .tabs, body[data-amb="contraste"] .top { background: #000; }
+/* Ambiance vive : cases pleines de couleur franche */
+body[data-amb="vive"] .grid .cell:not(.empty):not(.add), body[data-amb="vive"] .core, body[data-amb="vive"] .sug-it { background: var(--edge); color: #FFF; box-shadow: var(--shadow); }
+body[data-amb="vive"] .grid .cell .pic svg, body[data-amb="vive"] .core .pic svg, body[data-amb="vive"] .sug-it .pic svg { background: #FFF; padding: 4%; border-radius: 14px; }
+body[data-amb="vive"] .c-yellow { --edge: #E0A400; }
+/* Panneau Apparence : bas d'écran, l'aperçu reste visible */
+.sheet-card:has(.ap) { max-height: 58vh; }
+.ap { display: flex; flex-direction: column; gap: 14px; }
+.ap-g { display: flex; flex-direction: column; gap: 6px; }
+.ap-t { font-weight: 700; }
+.ap-opts { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.ap-o { flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 76px; min-height: 48px; padding: 8px 12px; border: 0; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); color: var(--ink); font-weight: 700; font-size: 14px; }
+.ap-o.on { box-shadow: 0 0 0 3px var(--focus); }
+.amb-prev { display: flex; gap: 4px; padding: 6px; border-radius: 10px; background: #ECEEF2; }
+.amb-prev i { width: 18px; height: 22px; border-radius: 6px; background: var(--tint); box-shadow: inset 0 0 0 2px var(--edge); }
+.amb-prev[data-amb="calme"] { background: #E7EAEE; }
+.amb-prev[data-amb="calme"] i { filter: saturate(.45); }
+.amb-prev[data-amb="contraste"] { background: #000; }
+.amb-prev[data-amb="contraste"] i { background: #000; box-shadow: inset 0 0 0 3px var(--edge); }
+.amb-prev[data-amb="vive"] i { background: var(--edge); }
+.amb-prev.cm[data-cm="full"] i { background: var(--tint); box-shadow: none; }
+.amb-prev.cm[data-cm="edge"] i { background: #FFF; }
+.amb-prev.cm[data-cm="neutral"] i { background: #FFF; box-shadow: 0 1px 3px rgba(0, 0, 0, .15); }
+.ap-link { gap: 8px; }
+.ap-btn .ui { width: 20px; height: 20px; }
+@media (max-width: 440px) { .ap-btn span { display: none; } .ap-btn { width: 44px; padding: 0; } }
+/* 3.0 réglages fins */
+.sug-it { flex-direction: column; justify-content: center; gap: 2px; min-height: 66px; padding: 5px 3px 4px; text-align: center; }
+.sug-it .pic { width: 38px; height: 38px; }
+.sug-it .lbl { width: 100%; text-align: center; font-size: clamp(10px, 14cqi, 14px); }
+@media (min-width: 760px) { .sug-it { min-height: 78px; } .sug-it .pic { width: 46px; height: 46px; } }
+.ap-opts { flex-wrap: wrap; overflow: visible; }
+/* La rangée « Pour toi » vit dans la zone de la grille : la colonne des mots essentiels garde toute sa hauteur */
+.board-main > .sug { flex: none; }
+/* Téléphone à l'horizontale : colonne de gauche de largeur fixe, boutons du haut en icônes */
+@media (max-height: 560px) and (orientation: landscape) {
+  .top { width: 84px; }
+  .top-extra { flex-direction: column; }
+  .top-extra .btn span, .edit-pill span { display: none; }
+  .top-extra .btn { width: 48px; padding: 0; }
+  body.editing .who-name { display: none; }
+}
 </style>
 </head>
 <body>
@@ -1255,7 +1344,33 @@ const I18N = {
     lbl_normal: "Normaux",
     lbl_large: "Grands",
     lbl_off: "Cachés",
-    lbl_help: "Cachés : seules les images restent (les noms des dossiers restent écrits). Automatique : en bas et compacte sur téléphone, sur le côté et grande sur tablette."
+    lbl_help: "Cachés : seules les images restent (les noms des dossiers restent écrits). Automatique : en bas et compacte sur téléphone, sur le côté et grande sur tablette.",
+    hello_m: "Bonjour {n}",
+    hello_a: "Bon après-midi {n}",
+    hello_e: "Bonsoir {n}",
+    for_you: "Pour toi",
+    often: "Souvent",
+    appearance: "Apparence",
+    ap_help: "Chaque choix s’applique tout de suite à l’écran, derrière cette fenêtre.",
+    ap_open: "Régler l’apparence (aperçu en direct)",
+    ap_link_help: "Couleurs, taille des images, phrase, mots essentiels : réglés sur l’écran lui-même, en voyant le résultat.",
+    amb: "Ambiance",
+    amb_douce: "Douce",
+    amb_calme: "Calme",
+    amb_contraste: "Contrastée",
+    amb_vive: "Vive",
+    amb_help: "Calme : couleurs atténuées, pour les enfants vite submergés. Contrastée : fond noir et contours épais, pour la basse vision. Vive : couleurs franches.",
+    pic_size: "Taille des images",
+    pic_normal: "Normale",
+    pic_big: "Grande",
+    sent_mode: "La phrase s’affiche en",
+    sent_both: "Images et texte",
+    sent_pics: "Images seules",
+    sent_text: "Texte seul",
+    sent_help: "Images seules : pour un enfant qui ne lit pas encore, les images de la phrase sont plus grandes.",
+    suggest_on: "Rangée « Pour toi »",
+    suggest_help: "Propose les mots que l’enfant utilise le plus à cette heure-ci, ou après « Je veux », « Je suis »… Elle apprend toute seule. La grille, elle, ne bouge jamais.",
+    yes: "Oui"
   },
   en: {
     tab_talk: 'Talk', tab_body: 'Body', tab_feel: 'Feelings', tab_day: 'My day', tab_together: 'Together', tab_write: 'Write',
@@ -1482,7 +1597,33 @@ const I18N = {
     lbl_normal: "Normal",
     lbl_large: "Large",
     lbl_off: "Hidden",
-    lbl_help: "Hidden: only the pictures stay (folder names stay written). Automatic: at the bottom and compact on phones, on the side and large on tablets."
+    lbl_help: "Hidden: only the pictures stay (folder names stay written). Automatic: at the bottom and compact on phones, on the side and large on tablets.",
+    hello_m: "Good morning {n}",
+    hello_a: "Good afternoon {n}",
+    hello_e: "Good evening {n}",
+    for_you: "For you",
+    often: "Often",
+    appearance: "Appearance",
+    ap_help: "Each choice applies right away to the screen behind this window.",
+    ap_open: "Adjust appearance (live preview)",
+    ap_link_help: "Colours, picture size, sentence, core words: set on the screen itself, seeing the result.",
+    amb: "Mood",
+    amb_douce: "Soft",
+    amb_calme: "Calm",
+    amb_contraste: "High contrast",
+    amb_vive: "Bright",
+    amb_help: "Calm: muted colours, for children easily overwhelmed. High contrast: black background and thick outlines, for low vision. Bright: bold colours.",
+    pic_size: "Picture size",
+    pic_normal: "Normal",
+    pic_big: "Big",
+    sent_mode: "Show the sentence as",
+    sent_both: "Pictures and text",
+    sent_pics: "Pictures only",
+    sent_text: "Text only",
+    sent_help: "Pictures only: for a child who cannot read yet, the sentence pictures are bigger.",
+    suggest_on: "\"For you\" row",
+    suggest_help: "Offers the words the child uses most at this time of day, or after \"I want\", \"I am\"… It learns by itself. The grid never moves.",
+    yes: "Yes"
   }
 };
 
@@ -2771,7 +2912,7 @@ const UI = (n, cls = '') => `<svg class="ui ${cls}" viewBox="0 0 24 24" aria-hid
 
 
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '2.4.0';
+const APP_VERSION = '3.0.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -2804,7 +2945,7 @@ function fillProfile(p) {
     day: DEFAULT_DAY.map(([a, t]) => ({ id: uid('d'), a, t })), dayDone: { d: '', ids: [] },
     emos: EMOTIONS.slice(), emoCustom: [], needs: NEEDS_DEFAULT.slice(), needCustom: [],
     holdMs: 0, repeatMs: 0, autoHome: true, painScale: 3, search: true, colorMode: 'full', icons: {}, askSaved: [], askHidden: {},
-    corePos: 'auto', barSize: 'auto', lblSize: 'normal', folders: [], catHidden: {}, catName: {}, homeOrder: null, catOverride: {}, order: {}, core: CORE.map((c) => c.id), coreCustom: [], coreSay: {}, timer: {}
+    corePos: 'auto', barSize: 'auto', lblSize: 'normal', amb: 'douce', picSize: 'normal', sentMode: 'both', suggest: true, usage: {}, folders: [], catHidden: {}, catName: {}, homeOrder: null, catOverride: {}, order: {}, core: CORE.map((c) => c.id), coreCustom: [], coreSay: {}, timer: {}
   };
   Object.keys(d).forEach((k) => { if (p[k] === undefined) p[k] = d[k]; });
   p.tabs = p.tabs.map((x) => (x === 'together' ? 'ask' : x));
@@ -2998,6 +3139,9 @@ function renderShell() {
   document.body.dataset.core = p.corePos || 'auto';
   document.body.dataset.bar = p.barSize || 'auto';
   document.body.dataset.lbl = p.lblSize || 'normal';
+  document.body.dataset.amb = p.amb || 'douce';
+  document.body.dataset.pic = p.picSize || 'normal';
+  document.body.dataset.sent = p.sentMode || 'both';
   $('#who').innerHTML = `${avatarHTML(p)}<span class="who-name">${esc(p.name)}</span><span class="hold-ring" aria-hidden="true"></span>`;
   $('#who').setAttribute('aria-label', t('hold_hint'));
   const tabs = p.tabs.filter((x) => TABS.includes(x));
@@ -3007,7 +3151,7 @@ function renderShell() {
   document.body.classList.toggle('editing', U.edit);
   if (U.edit) {
     $('#topTitle').innerHTML = `<span class="edit-pill">${UI('pen')}<span>${t('edit_mode')}</span></span>`;
-    $('#topExtra').innerHTML = `<button class="btn primary sm" data-act="editDone">${UI('check')}<span>${t('done')}</span></button>`;
+    $('#topExtra').innerHTML = (U.tab === 'talk' ? `<button class="btn sm ap-btn" data-act="appearance" aria-label="${t('appearance')}">${UI('eye')}<span>${t('appearance')}</span></button>` : '') + `<button class="btn primary sm" data-act="editDone">${UI('check')}<span>${t('done')}</span></button>`;
     return;
   }
   $('#topTitle').textContent = U.tab === 'talk' ? '' : t('tab_' + U.tab);
@@ -3067,7 +3211,7 @@ function viewBar() {
     if (x.t === 'more') return `<span class="tok c-green">${PICTO('encore')}</span>`;
     return `<span class="tok c-${colOf(x.w)}">${pic(x.w)}</span>`;
   }).join('');
-  return `<div class="bar${U.done ? ' done' : ''}${txt ? '' : ' empty'}">
+  return `<div class="bar${U.done ? ' done' : ''}${txt ? '' : ' empty'}${U.talking ? ' talking' : ''}">
     <button class="say" data-act="speak" aria-label="${t('speak')}"><span class="toks">${toks}</span><span class="sent" id="sent">${txt ? sentHTML(txt) : `<em>${t('bar_empty')}</em>`}</span></button>
     <div class="bar-side">
       <button class="speak" data-act="speak" aria-label="${t('speak')}">${UI('speak')}</button>
@@ -3099,7 +3243,8 @@ function viewTalk() {
   let head, body, pgInfo = '';
   if (U.cat === 'home') {
     const cats = homeCats().concat(U.edit ? ['__addf'] : []), side = cats.length <= 4 ? 2 : 3, rows = Math.ceil(cats.length / side);
-    head = `<div class="board-head">${p.search ? `<button class="search-pill" data-act="search">${UI('search')}<span>${t('search_ph')}</span></button>` : `<h2 class="board-title">${t('home')}</h2>`}</div>`;
+    const hr = new Date().getHours(), hi = hr < 12 ? 'hello_m' : hr < 18 ? 'hello_a' : 'hello_e';
+    head = `<div class="board-head home-head"><h2 class="hello"><span class="hello-ic">${PICTO(hr >= 19 || hr < 6 ? 'dodo' : hr < 12 ? 'reveil' : 'dehors')}</span><span>${t(hi, { n: esc(p.name) })}</span></h2>${p.search ? `<button class="search-pill" data-act="search" aria-label="${t('search')}">${UI('search')}<span>${t('search')}</span></button>` : ''}</div>`;
     body = `<div class="grid home g${side}${cats.length > 9 ? ' many' : ''}" style="--n:${side};--rows:${rows}">${cats.map(folderHTML).join('')}</div>`;
   } else {
     const c = folder(U.cat);
@@ -3126,7 +3271,7 @@ function viewTalk() {
     (U.edit && items.length < 8 ? `<button class="cell core add" data-act="coreAdd" aria-label="${t('core_add')}">${UI('plus')}</button>` : '');
   const cn = items.length + (U.edit && items.length < 8 ? 1 : 0);
   const fc = U.cat !== 'home' ? folder(U.cat) : null;
-  return viewBar() + head + `<div class="board${fc ? ' in-folder c-' + fc.col : ''}"><div class="board-main">${body}</div><aside class="core-rail" style="--cn:${cn}" aria-label="${t('core_words')}">${core}</aside></div>`;
+  return viewBar() + head + `<div class="board${fc ? ' in-folder c-' + fc.col : ''}"><div class="board-main">${suggestHTML()}${body}</div><aside class="core-rail" style="--cn:${cn}" aria-label="${t('core_words')}">${core}</aside></div>`;
 }
 function recentSaid() {
   const pid = P().id, seen = new Set(), out = [];
@@ -3143,9 +3288,14 @@ function viewSaved() {
   return `<div class="phrases">${fav.length ? `<h3>${t('favs')}</h3>${fav.map((x) => row(x, 1)).join('')}` : ''}<h3>${t('recent')}</h3>${rec.length ? rec.map((x) => row(x, 0)).join('') : `<p class="muted">${t('recent_none')}</p>`}</div>`;
 }
 function wordSpeech(w) { return w.k === 'social' || w.k === 'q' ? data(w).p : label(w); }
+function learn(id) {
+  const p = P(), u = (p.usage = p.usage || {}), e = (u[id] = u[id] || { h: {}, s: {} }), h = new Date().getHours(), st = curStarter() || '_';
+  e.h[h] = (e.h[h] || 0) + 1; e.s[st] = (e.s[st] || 0) + 1;
+}
 function tapWord(id) {
   const w = word(id), p = P();
   if (!w) return;
+  learn(id);
   if (U.done) { U.toks = []; U.done = false; }
   U.flash = ''; U.spot = null;
   U.toks.push({ t: 'w', w });
@@ -3201,12 +3351,79 @@ function speakNow() {
   if (!txt) return;
   const one = U.toks.length === 1 && U.toks[0].t === 'w' ? U.toks[0].w : null;
   U.done = true;
-  sayOut(txt, 'say', { audio: one && !P().auto ? media(one.id).voice : null, onWord: karaoke, onEnd: () => karaoke(-1) });
+  sayOut(txt, 'say', { audio: one && !P().auto ? media(one.id).voice : null, onWord: (c) => { karaoke(c); talking(true); }, onEnd: () => { karaoke(-1); talking(false); } });
+  talking(true); clearTimeout(U.talkT); U.talkT = setTimeout(() => talking(false), 1200 + txt.length * 75);
   if (P().autoHome && !U.edit) U.cat = 'home';
   refreshTalk();
   const bar = $('.bar'); if (bar) bar.classList.add('pulse');
 }
 function refreshTalk() { if (U.tab === 'talk') $('#main').innerHTML = viewTalk(); }
+function talking(on) { U.talking = on; const b = $('.bar'); if (b) b.classList.toggle('talking', on); }
+
+/* « Pour toi » : suggestions qui apprennent de l'enfant (heure de la journée, début de phrase) — la grille, elle, ne bouge jamais */
+const SUG_TIME = [
+  [6, 10, ['lait', 'cereales', 'pain', 'jus', 'habiller', 'calin']],
+  [10, 12, ['jouer', 'dehors', 'eau', 'dessiner', 'ballon', 'tablette']],
+  [12, 14, ['manger', 'eau', 'pates', 'poulet', 'pain', 'yaourt']],
+  [14, 16, ['jouer', 'dehors', 'eau', 'livre', 'tablette', 'reposer']],
+  [16, 18, ['gouter', 'biscuit', 'jus', 'jouer', 'dehors', 'chocolat']],
+  [18, 20, ['bain', 'manger', 'soupe', 'regarder', 'jouer', 'calin']],
+  [20, 24, ['dormir', 'doudou', 'lire', 'calin', 'eau', 'pyjama']],
+  [0, 6, ['dormir', 'doudou', 'eau', 'calin', 'peur', 'toilettes']]
+];
+const SUG_ST = {
+  want: ['eau', 'gouter', 'jouer', 'tablette', 'calin', 'dehors'], notwant: ['manger', 'dormir', 'bain', 'soupe', 'ecole', 'habiller'],
+  am: ['content', 'fatigue', 'faim', 'triste', 'soif', 'malade'], need: ['aide', 'toilettes', 'eau', 'dormir', 'calin', 'reposer'],
+  like: ['chocolat', 'jouer', 'musique', 'maman', 'dehors', 'tablette'], dislike: ['soupe', 'bain', 'dormir', 'ecole', 'habiller', 'chien'],
+  where: ['maman', 'papa', 'doudou', 'chaussures', 'tablette', 'ballon'], youcan: ['aider', 'ouvrir', 'jouer', 'donner', 'lire', 'calin'],
+  see: ['chien', 'chat', 'maman', 'papa', 'ballon', 'voiture'], can: ['jouer', 'sortir', 'tablette', 'regarder', 'gouter', 'parc'],
+  itis: ['bon', 'chaud', 'froid', 'grand', 'petit', 'drole'], go: ['dehors', 'parc', 'maison', 'ecole', 'jouer', 'dormir'], did: ['manger', 'jouer', 'dormir', 'dessiner', 'parc', 'ecole']
+};
+function suggestions(n) {
+  const p = P(), u = p.usage || {}, h = new Date().getHours(), st = U.done ? null : curStarter();
+  const usable = (id) => { const w = word(id); return w && w.cat !== 'emo' && !p.hidden[id] && ((w.lvl || 2) <= p.lvl || (p.catOverride || {})[id]) && (!st || compat(st, w)) && w.k !== 'social' && w.k !== 'q'; };
+  const score = {};
+  const add = (id, s2) => { if (usable(id)) score[id] = (score[id] || 0) + s2; };
+  Object.keys(u).forEach((id) => {
+    const e = u[id];
+    for (let d = -1; d <= 1; d++) add(id, (e.h[(h + d + 24) % 24] || 0) * (d ? 1 : 2));
+    if (st) add(id, (e.s[st] || 0) * 4);
+    else add(id, Object.values(e.s).reduce((a, b) => a + b, 0) * 0.2);
+  });
+  (st ? SUG_ST[st] || [] : (SUG_TIME.find(([a, b]) => h >= a && h < b) || SUG_TIME[0])[2]).forEach((id, i) => add(id, 3 - i * 0.3));
+  return Object.keys(score).sort((a, b) => score[b] - score[a]).slice(0, n);
+}
+function suggestHTML() {
+  const p = P();
+  if (!p.suggest || U.edit || U.done) return '';
+  const st = curStarter(), last = U.toks[U.toks.length - 1];
+  if (U.cat !== 'home' && !(last && last.t === 'st')) return '';
+  const ids = suggestions(6);
+  if (!ids.length) return '';
+  return `<div class="sug" aria-label="${t('for_you')}"><span class="sug-l">${UI('starf')}<span>${t(st ? 'often' : 'for_you')}</span></span><div class="sug-row">${ids.map((id) => { const w = word(id); return `<button class="sug-it c-${colOf(w)}" data-act="word" data-id="${id}"><span class="pic">${pic(w)}</span><span class="lbl">${esc(label(w))}</span></button>`; }).join('')}</div></div>`;
+}
+
+/* Apparence : réglages visuels appliqués en direct, derrière la fenêtre */
+function apGroup(k, title, opts, help) {
+  const v = P()[k];
+  return `<div class="ap-g"><span class="ap-t">${title}</span><div class="ap-opts">${opts.map(([val, l, prev]) => `<button class="ap-o${String(v) === String(val) ? ' on' : ''}" data-act="apSet" data-k="${k}" data-v="${val}" aria-pressed="${String(v) === String(val)}">${prev || ''}<span>${l}</span></button>`).join('')}</div>${help ? `<small class="muted">${help}</small>` : ''}</div>`;
+}
+function appearanceSheet() {
+  const amb = (a) => `<span class="amb-prev" data-amb="${a}"><i class="c-orange"></i><i class="c-green"></i><i class="c-yellow"></i></span>`;
+  const cm = (m) => `<span class="amb-prev cm" data-cm="${m}"><i class="c-orange"></i><i class="c-green"></i></span>`;
+  return `<div class="ap"><div class="sheet-head"><span class="pic sm t-ic">${UI('eye')}</span><h2 class="grow">${t('appearance')}</h2><button class="ib" data-act="closeLayer" aria-label="${t('close')}">${UI('clear')}</button></div>
+    <p class="muted">${t('ap_help')}</p>
+    ${apGroup('amb', t('amb'), [['douce', t('amb_douce'), amb('douce')], ['calme', t('amb_calme'), amb('calme')], ['contraste', t('amb_contraste'), amb('contraste')], ['vive', t('amb_vive'), amb('vive')]], t('amb_help'))}
+    ${apGroup('colorMode', t('color_mode'), [['full', t('cm_full'), cm('full')], ['edge', t('cm_edge'), cm('edge')], ['neutral', t('cm_neutral'), cm('neutral')]])}
+    ${apGroup('grid', t('grid'), [[4, '4'], [9, '9'], [16, '16'], [25, '25']])}
+    ${apGroup('picSize', t('pic_size'), [['normal', t('pic_normal')], ['big', t('pic_big')]])}
+    ${apGroup('lblSize', t('lbl_size'), [['normal', t('lbl_normal')], ['large', t('lbl_large')], ['off', t('lbl_off')]])}
+    ${apGroup('sentMode', t('sent_mode'), [['both', t('sent_both')], ['pics', t('sent_pics')], ['text', t('sent_text')]], t('sent_help'))}
+    ${apGroup('barSize', t('bar_size'), [['auto', t('opt_auto')], ['compact', t('bar_compact')], ['large', t('bar_large')]])}
+    ${apGroup('corePos', t('core_pos'), [['auto', t('opt_auto')], ['side', t('core_side')], ['bottom', t('core_bottom')]])}
+    ${apGroup('suggest', t('suggest_on'), [[true, t('yes')], [false, t('off')]], t('suggest_help'))}
+  </div>`;
+}
 
 /* Animation : l'image touchée rejoint la phrase (désactivée si l'appareil demande moins de mouvement) */
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3971,6 +4188,12 @@ const ACT = {
   word: (el) => { if (U.edit) return openSheet(wordSheet(el.dataset.id)); const f = flyFrom(el); tapWord(el.dataset.id); flyTo(f); },
   starter: (el) => { if (U.edit) return openSheet(starterSheet(el.dataset.id)); const f = flyFrom(el); tapStarter(el.dataset.id); flyTo(f); },
   core: (el) => (U.edit ? openSheet(coreSheet(el.dataset.id)) : tapCore(el.dataset.id)),
+  appearance: () => { U.cat = U.cat || 'home'; openSheet(appearanceSheet); },
+  apSet: (el) => {
+    const p = P(), k = el.dataset.k, raw = el.dataset.v;
+    p[k] = raw === 'true' ? true : raw === 'false' ? false : k === 'grid' ? +raw : raw;
+    save(); render(); refreshSheet();
+  },
   speak: () => { if (U.flash) return say(U.flash); speakNow(); },
   back: () => { U.flash = ''; U.done = false; U.toks.pop(); refreshTalk(); },
   clear: () => { U.flash = ''; U.done = false; U.toks = []; refreshTalk(); },
@@ -4205,11 +4428,7 @@ const PVIEW = {
         <div class="field"><span>${t('grid')}</span>${seg('grid', p.grid, [[4, '4'], [9, '9'], [16, '16'], [25, '25']])}</div>
         <div class="field"><span>${t('tabs_shown')}</span><div class="checks">${TABS.map((x) => `<label class="chk"><input type="checkbox" name="tabs" value="${x}" ${p.tabs.includes(x) ? 'checked' : ''}>${UI(TAB_IC[x])}<span>${t('tab_' + x)}</span></label>`).join('')}</div><small>${t('tabs_help')}</small></div>
         ${sw('auto', p.auto, t('auto'))}${sw('speakWords', p.speakWords, t('speak_words'))}${sw('autoHome', p.autoHome, t('auto_home'))}${sw('search', p.search, t('search_on'))}
-        <fieldset class="card sub"><legend>${t('disp_talk')}</legend>
-          <div class="field"><span>${t('core_pos')}</span>${seg('corePos', p.corePos || 'auto', [['auto', t('opt_auto')], ['side', t('core_side')], ['bottom', t('core_bottom')]])}</div>
-          <div class="field"><span>${t('bar_size')}</span>${seg('barSize', p.barSize || 'auto', [['auto', t('opt_auto')], ['compact', t('bar_compact')], ['large', t('bar_large')]])}</div>
-          <div class="field"><span>${t('lbl_size')}</span>${seg('lblSize', p.lblSize || 'normal', [['normal', t('lbl_normal')], ['large', t('lbl_large')], ['off', t('lbl_off')]])}<small>${t('lbl_help')}</small></div>
-        </fieldset>
+        ${e !== 'new' ? `<div class="card sub ap-link"><b>${t('disp_talk')}</b><small class="muted">${t('ap_link_help')}</small><button type="button" class="btn" data-act="goAppearance" data-id="${p.id}">${UI('eye')}<span>${t('ap_open')}</span></button></div>` : ''}
         <div class="field"><span>${t('pain_scale')}</span>${seg('painScale', p.painScale, [[3, t('scale3')], [10, t('scale10')]])}</div>
         <fieldset class="card sub"><legend>${t('access')}</legend><small class="muted">${t('access_help')}</small>
           <div class="field"><span>${t('hold_ms')}</span>${seg('holdMs', p.holdMs, [[0, t('off')], [300, '0,3 s'], [600, '0,6 s'], [1000, '1 s']])}</div>
@@ -4469,6 +4688,7 @@ window.PACT = {
     U.sheet = daySheet(it.id); refreshSheet(); render();
   },
   dreset: async () => { if (!(await ask(t('day_model_confirm'), t('day_model')))) return; P().day = DEFAULT_DAY.map(([a, x]) => ({ id: uid('d'), a, t: x })); P().dayDone = { d: '', ids: [] }; save(); refreshAny(); },
+  goAppearance: (el) => { S.cur = el.dataset.id; save(); closeLayer(); U.tab = 'talk'; U.cat = 'home'; U.edit = true; render(); openSheet(appearanceSheet); },
   goEdit: (el) => { closeLayer(); U.tab = el.dataset.tab; U.edit = true; render(); toast(t('edit_tip')); },
   /* modification sur place */
   eHide: (el) => { const h = P().hidden; if (h[el.dataset.id]) delete h[el.dataset.id]; else h[el.dataset.id] = 1; save(); refreshAny(); },
@@ -4495,7 +4715,7 @@ window.PFORM = {
   async profile(f) {
     const fd = new FormData(f), e = U.editProfile, file = f.avatar && f.avatar.files[0];
     const tabs = fd.getAll('tabs').slice(0, 5);
-    const o = { name: String(fd.get('name')).trim(), g: fd.get('g'), who: fd.get('who'), lvl: +fd.get('lvl'), grid: +fd.get('grid'), tabs: tabs.length ? tabs : ['talk'], auto: !!fd.get('auto'), speakWords: !!fd.get('speakWords'), corePos: fd.get('corePos') || 'auto', barSize: fd.get('barSize') || 'auto', lblSize: fd.get('lblSize') || 'normal', autoHome: !!fd.get('autoHome'), search: !!fd.get('search'), painScale: +fd.get('painScale') || 3, holdMs: +fd.get('holdMs') || 0, repeatMs: +fd.get('repeatMs') || 0 };
+    const o = { name: String(fd.get('name')).trim(), g: fd.get('g'), who: fd.get('who'), lvl: +fd.get('lvl'), grid: +fd.get('grid'), tabs: tabs.length ? tabs : ['talk'], auto: !!fd.get('auto'), speakWords: !!fd.get('speakWords'), autoHome: !!fd.get('autoHome'), search: !!fd.get('search'), painScale: +fd.get('painScale') || 3, holdMs: +fd.get('holdMs') || 0, repeatMs: +fd.get('repeatMs') || 0 };
     if (!o.name) return;
     let target;
     if (e === 'new') { target = newProfile(Object.assign({ lang: P().lang, color: COLORS[S.profiles.length % COLORS.length] }, o)); target.grid = o.grid; S.profiles.push(target); }
