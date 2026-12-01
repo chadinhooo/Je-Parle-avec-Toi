@@ -76,6 +76,11 @@ const PVIEW = {
         <div class="field"><span>${t('grid')}</span>${seg('grid', p.grid, [[4, '4'], [9, '9'], [16, '16'], [25, '25']])}</div>
         <div class="field"><span>${t('tabs_shown')}</span><div class="checks">${TABS.map((x) => `<label class="chk"><input type="checkbox" name="tabs" value="${x}" ${p.tabs.includes(x) ? 'checked' : ''}>${UI(TAB_IC[x])}<span>${t('tab_' + x)}</span></label>`).join('')}</div><small>${t('tabs_help')}</small></div>
         ${sw('auto', p.auto, t('auto'))}${sw('speakWords', p.speakWords, t('speak_words'))}${sw('autoHome', p.autoHome, t('auto_home'))}${sw('search', p.search, t('search_on'))}
+        <fieldset class="card sub"><legend>${t('disp_talk')}</legend>
+          <div class="field"><span>${t('core_pos')}</span>${seg('corePos', p.corePos || 'auto', [['auto', t('opt_auto')], ['side', t('core_side')], ['bottom', t('core_bottom')]])}</div>
+          <div class="field"><span>${t('bar_size')}</span>${seg('barSize', p.barSize || 'auto', [['auto', t('opt_auto')], ['compact', t('bar_compact')], ['large', t('bar_large')]])}</div>
+          <div class="field"><span>${t('lbl_size')}</span>${seg('lblSize', p.lblSize || 'normal', [['normal', t('lbl_normal')], ['large', t('lbl_large')], ['off', t('lbl_off')]])}<small>${t('lbl_help')}</small></div>
+        </fieldset>
         <div class="field"><span>${t('pain_scale')}</span>${seg('painScale', p.painScale, [[3, t('scale3')], [10, t('scale10')]])}</div>
         <fieldset class="card sub"><legend>${t('access')}</legend><small class="muted">${t('access_help')}</small>
           <div class="field"><span>${t('hold_ms')}</span>${seg('holdMs', p.holdMs, [[0, t('off')], [300, '0,3 s'], [600, '0,6 s'], [1000, '1 s']])}</div>
@@ -361,7 +366,7 @@ window.PFORM = {
   async profile(f) {
     const fd = new FormData(f), e = U.editProfile, file = f.avatar && f.avatar.files[0];
     const tabs = fd.getAll('tabs').slice(0, 5);
-    const o = { name: String(fd.get('name')).trim(), g: fd.get('g'), who: fd.get('who'), lvl: +fd.get('lvl'), grid: +fd.get('grid'), tabs: tabs.length ? tabs : ['talk'], auto: !!fd.get('auto'), speakWords: !!fd.get('speakWords'), autoHome: !!fd.get('autoHome'), search: !!fd.get('search'), painScale: +fd.get('painScale') || 3, holdMs: +fd.get('holdMs') || 0, repeatMs: +fd.get('repeatMs') || 0 };
+    const o = { name: String(fd.get('name')).trim(), g: fd.get('g'), who: fd.get('who'), lvl: +fd.get('lvl'), grid: +fd.get('grid'), tabs: tabs.length ? tabs : ['talk'], auto: !!fd.get('auto'), speakWords: !!fd.get('speakWords'), corePos: fd.get('corePos') || 'auto', barSize: fd.get('barSize') || 'auto', lblSize: fd.get('lblSize') || 'normal', autoHome: !!fd.get('autoHome'), search: !!fd.get('search'), painScale: +fd.get('painScale') || 3, holdMs: +fd.get('holdMs') || 0, repeatMs: +fd.get('repeatMs') || 0 };
     if (!o.name) return;
     let target;
     if (e === 'new') { target = newProfile(Object.assign({ lang: P().lang, color: COLORS[S.profiles.length % COLORS.length] }, o)); target.grid = o.grid; S.profiles.push(target); }

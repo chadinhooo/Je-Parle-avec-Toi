@@ -28,8 +28,8 @@ const CATS = [
   { id: 'things', lvl: 2, fr: 'Mes affaires', en: 'My things', ic: 'doudou' },
   { id: 'people', lvl: 1, fr: 'Personnes', en: 'People', ic: 'maman' },
   { id: 'places', lvl: 2, fr: 'Lieux', en: 'Places', ic: 'maison' },
-  { id: 'feel', lvl: 2, fr: 'Décrire', en: 'Describe', ic: 'content' },
-  { id: 'talk', lvl: 2, fr: 'Discuter', en: 'Chat', ic: 'bulle' },
+  { id: 'feel', lvl: 2, fr: 'Comment c’est ?', en: 'What is it like?', ic: 'content' },
+  { id: 'talk', lvl: 2, fr: 'Bonjour, merci…', en: 'Hello, thanks…', ic: 'bonjour' },
   { id: 'saved', lvl: 2, fr: 'Mes phrases', en: 'My phrases', ic: 'etoile' },
   { id: 'mine', lvl: 1, fr: 'Mes mots', en: 'My words', ic: 'mesmots' }
 ];

@@ -1,5 +1,5 @@
 /* Hors ligne : tout est gardé en mémoire dès la première ouverture. Changer VERSION à chaque mise à jour. */
-const VERSION = 'ensemble-2.3.0';
+const VERSION = 'ensemble-2.4.0';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'fonts/Atkinson-400.woff2', 'fonts/Atkinson-700.woff2', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {

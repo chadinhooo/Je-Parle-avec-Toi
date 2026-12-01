@@ -212,7 +212,20 @@ const I18N = {
     day_title: "Ma journée",
     day_progress: "{a} sur {b}",
     not_done: "Pas encore fini",
-    days_full: "lundi,mardi,mercredi,jeudi,vendredi,samedi,dimanche"
+    days_full: "lundi,mardi,mercredi,jeudi,vendredi,samedi,dimanche",
+    disp_talk: "Écran Parler",
+    core_pos: "Mots essentiels",
+    opt_auto: "Automatique",
+    core_side: "Sur le côté",
+    core_bottom: "En bas",
+    bar_size: "Zone de la phrase",
+    bar_compact: "Compacte",
+    bar_large: "Grande",
+    lbl_size: "Mots sous les images",
+    lbl_normal: "Normaux",
+    lbl_large: "Grands",
+    lbl_off: "Cachés",
+    lbl_help: "Cachés : seules les images restent (les noms des dossiers restent écrits). Automatique : en bas et compacte sur téléphone, sur le côté et grande sur tablette."
   },
   en: {
     tab_talk: 'Talk', tab_body: 'Body', tab_feel: 'Feelings', tab_day: 'My day', tab_together: 'Together', tab_write: 'Write',
@@ -426,6 +439,19 @@ const I18N = {
     day_title: "My day",
     day_progress: "{a} of {b}",
     not_done: "Not done yet",
-    days_full: "Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday"
+    days_full: "Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday",
+    disp_talk: "Talk screen",
+    core_pos: "Core words",
+    opt_auto: "Automatic",
+    core_side: "On the side",
+    core_bottom: "At the bottom",
+    bar_size: "Sentence area",
+    bar_compact: "Compact",
+    bar_large: "Large",
+    lbl_size: "Words under pictures",
+    lbl_normal: "Normal",
+    lbl_large: "Large",
+    lbl_off: "Hidden",
+    lbl_help: "Hidden: only the pictures stay (folder names stay written). Automatic: at the bottom and compact on phones, on the side and large on tablets."
   }
 };

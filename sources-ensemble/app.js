@@ -1,5 +1,5 @@
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '2.3.0';
+const APP_VERSION = '2.4.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -32,7 +32,7 @@ function fillProfile(p) {
     day: DEFAULT_DAY.map(([a, t]) => ({ id: uid('d'), a, t })), dayDone: { d: '', ids: [] },
     emos: EMOTIONS.slice(), emoCustom: [], needs: NEEDS_DEFAULT.slice(), needCustom: [],
     holdMs: 0, repeatMs: 0, autoHome: true, painScale: 3, search: true, colorMode: 'full', icons: {}, askSaved: [], askHidden: {},
-    folders: [], catHidden: {}, catName: {}, homeOrder: null, catOverride: {}, order: {}, core: CORE.map((c) => c.id), coreCustom: [], coreSay: {}, timer: {}
+    corePos: 'auto', barSize: 'auto', lblSize: 'normal', folders: [], catHidden: {}, catName: {}, homeOrder: null, catOverride: {}, order: {}, core: CORE.map((c) => c.id), coreCustom: [], coreSay: {}, timer: {}
   };
   Object.keys(d).forEach((k) => { if (p[k] === undefined) p[k] = d[k]; });
   p.tabs = p.tabs.map((x) => (x === 'together' ? 'ask' : x));
@@ -223,6 +223,9 @@ function avatarHTML(p, cls) {
 function renderShell() {
   const p = P();
   document.body.dataset.cm = p.colorMode || 'edge';
+  document.body.dataset.core = p.corePos || 'auto';
+  document.body.dataset.bar = p.barSize || 'auto';
+  document.body.dataset.lbl = p.lblSize || 'normal';
   $('#who').innerHTML = `${avatarHTML(p)}<span class="who-name">${esc(p.name)}</span><span class="hold-ring" aria-hidden="true"></span>`;
   $('#who').setAttribute('aria-label', t('hold_hint'));
   const tabs = p.tabs.filter((x) => TABS.includes(x));
@@ -321,7 +324,7 @@ function folderHTML(f) {
 }
 function viewTalk() {
   const p = P();
-  let head, body;
+  let head, body, pgInfo = '';
   if (U.cat === 'home') {
     const cats = homeCats().concat(U.edit ? ['__addf'] : []), side = cats.length <= 4 ? 2 : 3, rows = Math.ceil(cats.length / side);
     head = `<div class="board-head">${p.search ? `<button class="search-pill" data-act="search">${UI('search')}<span>${t('search_ph')}</span></button>` : `<h2 class="board-title">${t('home')}</h2>`}</div>`;
@@ -329,7 +332,6 @@ function viewTalk() {
   } else {
     const c = folder(U.cat);
     if (!c) { U.cat = 'home'; return viewTalk(); }
-    head = `<div class="board-head"><button class="round-btn" data-act="folder" data-id="home" aria-label="${t('home')}">${UI('left')}</button><h2 class="board-title"><span class="crumb-ic">${picFor('cat:' + c.id, c.ic)}</span><span>${esc(c.name)}</span></h2>${p.search ? `<button class="round-btn" data-act="search" aria-label="${t('search')}">${UI('search')}</button>` : ''}</div>`;
     if (U.cat === 'saved') body = viewSaved();
     else {
       const n = p.grid, side = Math.round(Math.sqrt(n)), ids = catIds(U.cat).concat(U.edit && U.cat !== 'start' ? ['__add'] : []);
@@ -338,15 +340,21 @@ function viewTalk() {
       U.page[U.cat] = pg;
       const slice = ids.slice(pg * n, pg * n + n);
       while (slice.length < n) slice.push('__');
+      if (pages > 1) pgInfo = `<span class="pg-n" aria-label="${t('page_of', { a: pg + 1, b: pages })}">${pg + 1}/${pages}</span>`;
       body = `<div class="grid g${side}" style="--n:${side}">${slice.map(cellHTML).join('')}</div>` +
         (pages > 1 ? `<div class="pager"><button class="pg" data-act="page" data-d="-1" ${pg === 0 ? 'disabled' : ''} aria-label="${t('prev')}">${UI('prev')}</button><span class="dots" aria-label="${t('page_of', { a: pg + 1, b: pages })}">${Array.from({ length: pages }, (_, i) => `<i class="${i === pg ? 'on' : ''}"></i>`).join('')}</span><button class="pg" data-act="page" data-d="1" ${pg === pages - 1 ? 'disabled' : ''} aria-label="${t('next')}">${UI('next')}</button></div>` : '');
     }
+  }
+  if (U.cat !== 'home') {
+    const c = folder(U.cat);
+    head = `<div class="board-head in-folder c-${c.col}"><button class="home-btn" data-act="folder" data-id="home">${UI('home')}<span>${t('home')}</span></button><h2 class="board-title"><span class="crumb-ic">${picFor('cat:' + c.id, c.ic)}</span><span>${esc(c.name)}</span></h2>${pgInfo}${p.search ? `<button class="round-btn" data-act="search" aria-label="${t('search')}">${UI('search')}</button>` : ''}</div>`;
   }
   const items = p.core.map(coreItem).filter(Boolean);
   const core = items.map((c) => `<button class="cell core c-${c.col}${longW(c.label, 7) ? ' long' : ''}" data-act="core" data-id="${esc(c.id)}"><span class="pic">${c.html}</span><span class="lbl">${esc(c.label)}</span></button>`).join('') +
     (U.edit && items.length < 8 ? `<button class="cell core add" data-act="coreAdd" aria-label="${t('core_add')}">${UI('plus')}</button>` : '');
   const cn = items.length + (U.edit && items.length < 8 ? 1 : 0);
-  return viewBar() + head + `<div class="board"><div class="board-main">${body}</div><aside class="core-rail" style="--cn:${cn}" aria-label="${t('core_words')}">${core}</aside></div>`;
+  const fc = U.cat !== 'home' ? folder(U.cat) : null;
+  return viewBar() + head + `<div class="board${fc ? ' in-folder c-' + fc.col : ''}"><div class="board-main">${body}</div><aside class="core-rail" style="--cn:${cn}" aria-label="${t('core_words')}">${core}</aside></div>`;
 }
 function recentSaid() {
   const pid = P().id, seen = new Set(), out = [];

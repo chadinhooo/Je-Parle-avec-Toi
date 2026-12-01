@@ -929,6 +929,95 @@ input[type="range"] { min-height: 40px; }
 }
 .next-row { position: relative; }
 .next-row .tag { position: static; }
+
+/* ==================== 2.4 : Parler plus clair, phrase compacte, mots essentiels en bas ==================== */
+/* Dans un dossier : bandeau de la couleur du dossier, l'enfant sait où il est */
+.board-head.in-folder { gap: 8px; padding: 6px 8px 6px 6px; border-radius: 22px; background: var(--tint); box-shadow: inset 0 0 0 2.5px var(--edge); }
+.c-neutral.board-head.in-folder { background: var(--surface); }
+.home-btn { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 14px 0 10px; border: 0; border-radius: 999px; background: var(--surface); color: var(--ink); font-weight: 700; font-size: 15px; box-shadow: var(--shadow); }
+.home-btn .ui { width: 22px; height: 22px; }
+.in-folder .board-title { font-size: clamp(18px, 5vw, 24px); }
+.in-folder .board-title .crumb-ic { width: 44px; height: 44px; background: #fff; border-radius: 12px; padding: 3px; }
+.in-folder .round-btn { width: 48px; height: 48px; }
+.pg-n { flex: none; padding: 4px 10px; border-radius: 999px; background: var(--surface); font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.board.in-folder .board-main { padding: 8px; border-radius: 24px; background: color-mix(in srgb, var(--tint) 45%, transparent); }
+body[data-cm="full"] .board.in-folder .board-main { background: color-mix(in srgb, var(--edge) 10%, transparent); }
+
+/* Zone de la phrase compacte (téléphone, ou choisie) */
+body[data-bar="compact"] .bar { min-height: 0; padding: 8px 8px 8px 14px; border-radius: 22px; }
+body[data-bar="compact"] .bar .say { gap: 4px; }
+body[data-bar="compact"] .bar .tok { width: 30px; height: 30px; border-radius: 9px; padding: 2px; }
+body[data-bar="compact"] .bar .sent { font-size: 21px; -webkit-line-clamp: 2; }
+body[data-bar="compact"] .bar .sent em { font-size: 14px; }
+body[data-bar="compact"] .bar-tools { flex-direction: row; gap: 6px; }
+body[data-bar="compact"] .bar .speak { width: 60px; height: 60px; }
+body[data-bar="compact"] .bar .speak .ui { width: 30px; height: 30px; }
+@media (max-width: 600px) {
+  body[data-bar="auto"] .bar { min-height: 0; padding: 8px 8px 8px 14px; border-radius: 22px; }
+  body[data-bar="auto"] .bar .say { gap: 4px; }
+  body[data-bar="auto"] .bar .tok { width: 30px; height: 30px; border-radius: 9px; padding: 2px; }
+  body[data-bar="auto"] .bar .sent { font-size: 21px; -webkit-line-clamp: 2; }
+  body[data-bar="auto"] .bar .sent em { font-size: 14px; }
+  body[data-bar="auto"] .bar-tools { flex-direction: row; gap: 6px; }
+  body[data-bar="auto"] .bar .speak { width: 60px; height: 60px; }
+  body[data-bar="auto"] .bar .speak .ui { width: 30px; height: 30px; }
+}
+
+/* Mots essentiels en bas : la grille gagne toute la largeur */
+body[data-core="bottom"] .board { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: minmax(0, 1fr) auto; gap: 10px; }
+body[data-core="bottom"] .core-rail { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 54px; padding: 6px; border-radius: 22px; }
+body[data-core="bottom"] .core { flex-direction: row; justify-content: flex-start; gap: 6px; padding: 4px 8px 4px 4px; border-radius: 16px; }
+body[data-core="bottom"] .core .pic { flex: none; width: 40px; height: 40px; }
+body[data-core="bottom"] .core .lbl, body[data-core="bottom"] .core.long .lbl { text-align: left; font-size: clamp(11px, 12cqi, 15px); }
+body[data-core="bottom"] .core.add { justify-content: center; }
+@media (max-width: 600px) and (orientation: portrait) {
+  body[data-core="auto"] .board { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: minmax(0, 1fr) auto; gap: 10px; }
+  body[data-core="auto"] .core-rail { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 54px; padding: 6px; border-radius: 22px; }
+  body[data-core="auto"] .core { flex-direction: row; justify-content: flex-start; gap: 6px; padding: 4px 8px 4px 4px; border-radius: 16px; }
+  body[data-core="auto"] .core .pic { flex: none; width: 40px; height: 40px; }
+  body[data-core="auto"] .core .lbl, body[data-core="auto"] .core.long .lbl { text-align: left; font-size: clamp(11px, 12cqi, 15px); }
+  body[data-core="auto"] .core.add { justify-content: center; }
+}
+/* Mots essentiels sur le côté : plus lisibles */
+.core .pic svg, .core .pic img { border-radius: 10px; }
+
+/* Mots sous les images : grands ou cachés */
+body[data-lbl="large"] .grid .cell:not(.folder) .lbl { font-size: clamp(12px, 18cqi, 26px); }
+body[data-lbl="off"] .grid .cell:not(.folder):not(.add) .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* 2.4 réglages fins : mots essentiels en bas en colonnes lisibles, phrase plus serrée, colonne plus large sur tablette */
+body[data-core="bottom"] .core-rail { grid-auto-rows: 62px; }
+body[data-core="bottom"] .core { flex-direction: column; justify-content: center; gap: 1px; padding: 4px 2px 3px; }
+body[data-core="bottom"] .core .pic { flex: 1; width: 100%; height: auto; min-height: 0; }
+body[data-core="bottom"] .core .lbl, body[data-core="bottom"] .core.long .lbl { text-align: center; font-size: clamp(10px, 12.5cqi, 13px); }
+@media (max-width: 600px) and (orientation: portrait) {
+  body[data-core="auto"] .core-rail { grid-auto-rows: 62px; }
+  body[data-core="auto"] .core { flex-direction: column; justify-content: center; gap: 1px; padding: 4px 2px 3px; }
+  body[data-core="auto"] .core .pic { flex: 1; width: 100%; height: auto; min-height: 0; }
+  body[data-core="auto"] .core .lbl, body[data-core="auto"] .core.long .lbl { text-align: center; font-size: clamp(10px, 12.5cqi, 13px); }
+}
+body[data-bar="compact"] .bar { padding: 6px 6px 6px 14px; }
+body[data-bar="compact"] .bar .tok { width: 26px; height: 26px; }
+body[data-bar="compact"] .bar .sent { font-size: 19px; }
+body[data-bar="compact"] .bar .speak { width: 56px; height: 56px; }
+@media (max-width: 600px) {
+  body[data-bar="auto"] .bar { padding: 6px 6px 6px 14px; }
+  body[data-bar="auto"] .bar .tok { width: 26px; height: 26px; }
+  body[data-bar="auto"] .bar .sent { font-size: 19px; }
+  body[data-bar="auto"] .bar .speak { width: 56px; height: 56px; }
+  .in-folder .board-title { font-size: 18px; }
+  .in-folder .board-title .crumb-ic { width: 38px; height: 38px; }
+  .home-btn { padding: 0 12px 0 8px; font-size: 14px; }
+}
+@media (min-width: 760px) and (min-height: 561px) {
+  body:not([data-core="bottom"]) .board { grid-template-columns: minmax(0, 1fr) 156px !important; }
+  body:not([data-core="bottom"]) .core-rail .core { flex-direction: row; justify-content: flex-start; gap: 8px; padding: 4px 8px 4px 4px; }
+  body:not([data-core="bottom"]) .core-rail .core .pic { flex: none; height: 100%; width: auto; aspect-ratio: 1; max-height: 52px; }
+  body:not([data-core="bottom"]) .core-rail .core .lbl { text-align: left; font-size: clamp(12px, 11cqi, 16px); }
+}
+.grid.home .cell .lbl { -webkit-line-clamp: 3; line-height: 1.08; }
+.grid.home .cell.add { gap: 2px; }
+.grid.home .cell.add .ui { width: 24px; height: 24px; }
+.grid.home .cell.add .lbl { font-size: clamp(10px, 12cqi, 15px); }
 </style>
 </head>
 <body>
@@ -1153,7 +1242,20 @@ const I18N = {
     day_title: "Ma journée",
     day_progress: "{a} sur {b}",
     not_done: "Pas encore fini",
-    days_full: "lundi,mardi,mercredi,jeudi,vendredi,samedi,dimanche"
+    days_full: "lundi,mardi,mercredi,jeudi,vendredi,samedi,dimanche",
+    disp_talk: "Écran Parler",
+    core_pos: "Mots essentiels",
+    opt_auto: "Automatique",
+    core_side: "Sur le côté",
+    core_bottom: "En bas",
+    bar_size: "Zone de la phrase",
+    bar_compact: "Compacte",
+    bar_large: "Grande",
+    lbl_size: "Mots sous les images",
+    lbl_normal: "Normaux",
+    lbl_large: "Grands",
+    lbl_off: "Cachés",
+    lbl_help: "Cachés : seules les images restent (les noms des dossiers restent écrits). Automatique : en bas et compacte sur téléphone, sur le côté et grande sur tablette."
   },
   en: {
     tab_talk: 'Talk', tab_body: 'Body', tab_feel: 'Feelings', tab_day: 'My day', tab_together: 'Together', tab_write: 'Write',
@@ -1367,7 +1469,20 @@ const I18N = {
     day_title: "My day",
     day_progress: "{a} of {b}",
     not_done: "Not done yet",
-    days_full: "Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday"
+    days_full: "Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday",
+    disp_talk: "Talk screen",
+    core_pos: "Core words",
+    opt_auto: "Automatic",
+    core_side: "On the side",
+    core_bottom: "At the bottom",
+    bar_size: "Sentence area",
+    bar_compact: "Compact",
+    bar_large: "Large",
+    lbl_size: "Words under pictures",
+    lbl_normal: "Normal",
+    lbl_large: "Large",
+    lbl_off: "Hidden",
+    lbl_help: "Hidden: only the pictures stay (folder names stay written). Automatic: at the bottom and compact on phones, on the side and large on tablets."
   }
 };
 
@@ -1401,8 +1516,8 @@ const CATS = [
   { id: 'things', lvl: 2, fr: 'Mes affaires', en: 'My things', ic: 'doudou' },
   { id: 'people', lvl: 1, fr: 'Personnes', en: 'People', ic: 'maman' },
   { id: 'places', lvl: 2, fr: 'Lieux', en: 'Places', ic: 'maison' },
-  { id: 'feel', lvl: 2, fr: 'Décrire', en: 'Describe', ic: 'content' },
-  { id: 'talk', lvl: 2, fr: 'Discuter', en: 'Chat', ic: 'bulle' },
+  { id: 'feel', lvl: 2, fr: 'Comment c’est ?', en: 'What is it like?', ic: 'content' },
+  { id: 'talk', lvl: 2, fr: 'Bonjour, merci…', en: 'Hello, thanks…', ic: 'bonjour' },
   { id: 'saved', lvl: 2, fr: 'Mes phrases', en: 'My phrases', ic: 'etoile' },
   { id: 'mine', lvl: 1, fr: 'Mes mots', en: 'My words', ic: 'mesmots' }
 ];
@@ -2656,7 +2771,7 @@ const UI = (n, cls = '') => `<svg class="ui ${cls}" viewBox="0 0 24 24" aria-hid
 
 
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '2.3.0';
+const APP_VERSION = '2.4.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -2689,7 +2804,7 @@ function fillProfile(p) {
     day: DEFAULT_DAY.map(([a, t]) => ({ id: uid('d'), a, t })), dayDone: { d: '', ids: [] },
     emos: EMOTIONS.slice(), emoCustom: [], needs: NEEDS_DEFAULT.slice(), needCustom: [],
     holdMs: 0, repeatMs: 0, autoHome: true, painScale: 3, search: true, colorMode: 'full', icons: {}, askSaved: [], askHidden: {},
-    folders: [], catHidden: {}, catName: {}, homeOrder: null, catOverride: {}, order: {}, core: CORE.map((c) => c.id), coreCustom: [], coreSay: {}, timer: {}
+    corePos: 'auto', barSize: 'auto', lblSize: 'normal', folders: [], catHidden: {}, catName: {}, homeOrder: null, catOverride: {}, order: {}, core: CORE.map((c) => c.id), coreCustom: [], coreSay: {}, timer: {}
   };
   Object.keys(d).forEach((k) => { if (p[k] === undefined) p[k] = d[k]; });
   p.tabs = p.tabs.map((x) => (x === 'together' ? 'ask' : x));
@@ -2880,6 +2995,9 @@ function avatarHTML(p, cls) {
 function renderShell() {
   const p = P();
   document.body.dataset.cm = p.colorMode || 'edge';
+  document.body.dataset.core = p.corePos || 'auto';
+  document.body.dataset.bar = p.barSize || 'auto';
+  document.body.dataset.lbl = p.lblSize || 'normal';
   $('#who').innerHTML = `${avatarHTML(p)}<span class="who-name">${esc(p.name)}</span><span class="hold-ring" aria-hidden="true"></span>`;
   $('#who').setAttribute('aria-label', t('hold_hint'));
   const tabs = p.tabs.filter((x) => TABS.includes(x));
@@ -2978,7 +3096,7 @@ function folderHTML(f) {
 }
 function viewTalk() {
   const p = P();
-  let head, body;
+  let head, body, pgInfo = '';
   if (U.cat === 'home') {
     const cats = homeCats().concat(U.edit ? ['__addf'] : []), side = cats.length <= 4 ? 2 : 3, rows = Math.ceil(cats.length / side);
     head = `<div class="board-head">${p.search ? `<button class="search-pill" data-act="search">${UI('search')}<span>${t('search_ph')}</span></button>` : `<h2 class="board-title">${t('home')}</h2>`}</div>`;
@@ -2986,7 +3104,6 @@ function viewTalk() {
   } else {
     const c = folder(U.cat);
     if (!c) { U.cat = 'home'; return viewTalk(); }
-    head = `<div class="board-head"><button class="round-btn" data-act="folder" data-id="home" aria-label="${t('home')}">${UI('left')}</button><h2 class="board-title"><span class="crumb-ic">${picFor('cat:' + c.id, c.ic)}</span><span>${esc(c.name)}</span></h2>${p.search ? `<button class="round-btn" data-act="search" aria-label="${t('search')}">${UI('search')}</button>` : ''}</div>`;
     if (U.cat === 'saved') body = viewSaved();
     else {
       const n = p.grid, side = Math.round(Math.sqrt(n)), ids = catIds(U.cat).concat(U.edit && U.cat !== 'start' ? ['__add'] : []);
@@ -2995,15 +3112,21 @@ function viewTalk() {
       U.page[U.cat] = pg;
       const slice = ids.slice(pg * n, pg * n + n);
       while (slice.length < n) slice.push('__');
+      if (pages > 1) pgInfo = `<span class="pg-n" aria-label="${t('page_of', { a: pg + 1, b: pages })}">${pg + 1}/${pages}</span>`;
       body = `<div class="grid g${side}" style="--n:${side}">${slice.map(cellHTML).join('')}</div>` +
         (pages > 1 ? `<div class="pager"><button class="pg" data-act="page" data-d="-1" ${pg === 0 ? 'disabled' : ''} aria-label="${t('prev')}">${UI('prev')}</button><span class="dots" aria-label="${t('page_of', { a: pg + 1, b: pages })}">${Array.from({ length: pages }, (_, i) => `<i class="${i === pg ? 'on' : ''}"></i>`).join('')}</span><button class="pg" data-act="page" data-d="1" ${pg === pages - 1 ? 'disabled' : ''} aria-label="${t('next')}">${UI('next')}</button></div>` : '');
     }
+  }
+  if (U.cat !== 'home') {
+    const c = folder(U.cat);
+    head = `<div class="board-head in-folder c-${c.col}"><button class="home-btn" data-act="folder" data-id="home">${UI('home')}<span>${t('home')}</span></button><h2 class="board-title"><span class="crumb-ic">${picFor('cat:' + c.id, c.ic)}</span><span>${esc(c.name)}</span></h2>${pgInfo}${p.search ? `<button class="round-btn" data-act="search" aria-label="${t('search')}">${UI('search')}</button>` : ''}</div>`;
   }
   const items = p.core.map(coreItem).filter(Boolean);
   const core = items.map((c) => `<button class="cell core c-${c.col}${longW(c.label, 7) ? ' long' : ''}" data-act="core" data-id="${esc(c.id)}"><span class="pic">${c.html}</span><span class="lbl">${esc(c.label)}</span></button>`).join('') +
     (U.edit && items.length < 8 ? `<button class="cell core add" data-act="coreAdd" aria-label="${t('core_add')}">${UI('plus')}</button>` : '');
   const cn = items.length + (U.edit && items.length < 8 ? 1 : 0);
-  return viewBar() + head + `<div class="board"><div class="board-main">${body}</div><aside class="core-rail" style="--cn:${cn}" aria-label="${t('core_words')}">${core}</aside></div>`;
+  const fc = U.cat !== 'home' ? folder(U.cat) : null;
+  return viewBar() + head + `<div class="board${fc ? ' in-folder c-' + fc.col : ''}"><div class="board-main">${body}</div><aside class="core-rail" style="--cn:${cn}" aria-label="${t('core_words')}">${core}</aside></div>`;
 }
 function recentSaid() {
   const pid = P().id, seen = new Set(), out = [];
@@ -4082,6 +4205,11 @@ const PVIEW = {
         <div class="field"><span>${t('grid')}</span>${seg('grid', p.grid, [[4, '4'], [9, '9'], [16, '16'], [25, '25']])}</div>
         <div class="field"><span>${t('tabs_shown')}</span><div class="checks">${TABS.map((x) => `<label class="chk"><input type="checkbox" name="tabs" value="${x}" ${p.tabs.includes(x) ? 'checked' : ''}>${UI(TAB_IC[x])}<span>${t('tab_' + x)}</span></label>`).join('')}</div><small>${t('tabs_help')}</small></div>
         ${sw('auto', p.auto, t('auto'))}${sw('speakWords', p.speakWords, t('speak_words'))}${sw('autoHome', p.autoHome, t('auto_home'))}${sw('search', p.search, t('search_on'))}
+        <fieldset class="card sub"><legend>${t('disp_talk')}</legend>
+          <div class="field"><span>${t('core_pos')}</span>${seg('corePos', p.corePos || 'auto', [['auto', t('opt_auto')], ['side', t('core_side')], ['bottom', t('core_bottom')]])}</div>
+          <div class="field"><span>${t('bar_size')}</span>${seg('barSize', p.barSize || 'auto', [['auto', t('opt_auto')], ['compact', t('bar_compact')], ['large', t('bar_large')]])}</div>
+          <div class="field"><span>${t('lbl_size')}</span>${seg('lblSize', p.lblSize || 'normal', [['normal', t('lbl_normal')], ['large', t('lbl_large')], ['off', t('lbl_off')]])}<small>${t('lbl_help')}</small></div>
+        </fieldset>
         <div class="field"><span>${t('pain_scale')}</span>${seg('painScale', p.painScale, [[3, t('scale3')], [10, t('scale10')]])}</div>
         <fieldset class="card sub"><legend>${t('access')}</legend><small class="muted">${t('access_help')}</small>
           <div class="field"><span>${t('hold_ms')}</span>${seg('holdMs', p.holdMs, [[0, t('off')], [300, '0,3 s'], [600, '0,6 s'], [1000, '1 s']])}</div>
@@ -4367,7 +4495,7 @@ window.PFORM = {
   async profile(f) {
     const fd = new FormData(f), e = U.editProfile, file = f.avatar && f.avatar.files[0];
     const tabs = fd.getAll('tabs').slice(0, 5);
-    const o = { name: String(fd.get('name')).trim(), g: fd.get('g'), who: fd.get('who'), lvl: +fd.get('lvl'), grid: +fd.get('grid'), tabs: tabs.length ? tabs : ['talk'], auto: !!fd.get('auto'), speakWords: !!fd.get('speakWords'), autoHome: !!fd.get('autoHome'), search: !!fd.get('search'), painScale: +fd.get('painScale') || 3, holdMs: +fd.get('holdMs') || 0, repeatMs: +fd.get('repeatMs') || 0 };
+    const o = { name: String(fd.get('name')).trim(), g: fd.get('g'), who: fd.get('who'), lvl: +fd.get('lvl'), grid: +fd.get('grid'), tabs: tabs.length ? tabs : ['talk'], auto: !!fd.get('auto'), speakWords: !!fd.get('speakWords'), corePos: fd.get('corePos') || 'auto', barSize: fd.get('barSize') || 'auto', lblSize: fd.get('lblSize') || 'normal', autoHome: !!fd.get('autoHome'), search: !!fd.get('search'), painScale: +fd.get('painScale') || 3, holdMs: +fd.get('holdMs') || 0, repeatMs: +fd.get('repeatMs') || 0 };
     if (!o.name) return;
     let target;
     if (e === 'new') { target = newProfile(Object.assign({ lang: P().lang, color: COLORS[S.profiles.length % COLORS.length] }, o)); target.grid = o.grid; S.profiles.push(target); }
