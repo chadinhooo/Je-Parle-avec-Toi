@@ -419,6 +419,14 @@ const PICTO = (() => {
     c_mais: () => p('M8 48 H32 Q46 48 46 34 V18', 'none', ` stroke="${P}" stroke-width="5.5"`) + p('M37 25 L46 14 L55 25', 'none', ` stroke="${P}" stroke-width="5.5"`) + p('M32 48 H56', 'none', ` stroke="${GY}" stroke-width="5.5" stroke-dasharray="4 5"`),
     c_alors: () => p('M8 25 H38 M8 39 H38', 'none', ' stroke-width="5"') + p('M34 14 L52 32 L34 50', 'none', ' stroke-width="5"'),
     c_quand: () => clock(25, 34, 19) + arrowR(44, 34, 14, B),
+    garcon: () => boy({ hair: 'short', hc: HB, shirt: G }),
+    fille: () => girl({ hair: 'pig', hc: HD, shirt: P }),
+    adv_joie: () => face(28, 36, 21, 'happy') + note(50, 22, 0.8, P) + star(54, 46, 6, Y) + star(10, 12, 5, Y),
+    adv_vite: () => p('M4 22 h16 M2 32 h18 M6 42 h14', 'none', ` stroke="${GY}" stroke-width="4"`) + c(40, 12, 6, SK) + thick(p('M40 19 V36 M40 24 L30 30 M40 24 L52 20 M40 36 L32 48 L26 50 M40 36 L50 46 L56 44', 'none', ` stroke="${O}"`), 5),
+    adv_doux: () => p('M14 54 Q20 26 50 8 Q46 36 22 48 Z', W) + p('M14 54 Q30 30 48 12', 'none') + p('M24 40 l-6 -6 M30 32 l-6 -7 M36 25 l-5 -7', 'none', ' stroke-width="1.8"'),
+    adv_lent: () => p('M6 50 H58', 'none', ` stroke="${GY}" stroke-width="3"`) + c(36, 36, 13, BB) + p('M36 36 m-6 0 a6 6 0 1 1 6 6', 'none', ' stroke-width="2"') + p('M10 48 Q12 40 22 42 L26 48Z', '#B6D98C') + p('M14 41 l-3 -8 M19 41 l1 -8', 'none', ' stroke-width="2"'),
+    meteo_soleil: () => sun(32, 32, 13),
+    meteo_pluie: () => cloud(32, 26, 1.4, GY) + drop(20, 50, 0.6) + drop(32, 54, 0.6) + drop(44, 50, 0.6),
     apprendre: () => p('M6 16 Q20 10 32 18 Q44 10 58 16 V52 Q44 46 32 54 Q20 46 6 52Z', W) + p('M32 18 V54', 'none') + p('M12 24 q8 -3 15 1 M12 32 q8 -3 15 1 M37 25 q8 -4 15 -1', 'none', ` stroke="${GY}" stroke-width="2.4"`) + star(48, 38, 8, Y)
   });
   I.mic_s = () => r(28, 16, 8, 16, 4, DK) + p('M22 26 q0 10 10 10 q10 0 10 -10 M32 36 v4', 'none', ' stroke-width="2.4"');

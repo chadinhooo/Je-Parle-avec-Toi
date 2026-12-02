@@ -208,6 +208,23 @@ const extra = [
   [G.feeling(byId('peur'), 3, 'en-US', 'f'), "I'm very scared."]
 ];
 extra.forEach(([got, want]) => { if (got === want) ok++; else console.log('ÉCHEC', JSON.stringify(got), 'attendu', JSON.stringify(want)); });
-const total = cases.length + extra.length;
+
+/* Sujets nommés (étapes 3 à 5 d'Apprendre, et Parler dès l'étape 3) */
+const subjCases = [
+  ['fr', 'garcon manger pomme', 'Le garçon mange une pomme.'],
+  ['fr', 'garcon petit manger pomme rouge cuisine', 'Le petit garçon mange une pomme rouge dans la cuisine.'],
+  ['fr', 'garcon petit jouer joyeusement ballon parc copain parceque beautemps', "Le petit garçon joue joyeusement au ballon au parc avec son copain parce qu'il fait beau."],
+  ['fr', 'hier fille jouer ballon parc', 'Hier, la fille a joué au ballon au parc.'],
+  ['fr', 'demain papa nager piscine', 'Demain, Papa va nager à la piscine.'],
+  ['fr', 'fille content', 'La fille est contente.'],
+  ['fr', 'fille triste parceque pluie', "La fille est triste parce qu'il pleut."],
+  ['fr', 'papa dormir chambre', 'Papa dort dans sa chambre.'],
+  ['fr', 'maman @want eau', "Maman, je veux de l'eau."],
+  ['en-US', 'garcon petit jouer joyeusement ballon parc copain parceque beautemps', "The little boy is playing happily with the ball at the park with his friend because it's sunny."],
+  ['en-US', 'fille boire lait', 'The girl is drinking milk.'],
+  ['en-US', 'hier fille jouer ballon parc', 'Yesterday, the girl played with the ball at the park.']
+];
+subjCases.forEach(([lang, src, want]) => { const got = G.compose(tok(src), lang, { g: 'f', subj: true }); if (got === want) ok++; else console.log('ÉCHEC', lang, src, '→', JSON.stringify(got), 'attendu', JSON.stringify(want)); });
+const total = cases.length + extra.length + subjCases.length;
 console.log(ok + '/' + total + ' phrases correctes');
 process.exit(ok === total ? 0 : 1);

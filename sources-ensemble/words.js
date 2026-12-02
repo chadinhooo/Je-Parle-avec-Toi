@@ -154,6 +154,8 @@ W('bebe', 'people', 'person', { w: 'bébé', g: 'm', a: 'def' }, { w: 'baby', t:
 W('maitresse', 'people', 'person', { w: 'maîtresse', g: 'f', a: 'def' }, { w: 'teacher', t: 'my' });
 W('copain', 'people', 'person', { w: 'copain', g: 'm', a: 'poss' }, { w: 'friend', t: 'my' });
 W('copine', 'people', 'person', { w: 'copine', g: 'f', a: 'poss' }, { w: 'friend', t: 'my' });
+W('garcon', 'people', 'person', { w: 'garçon', g: 'm', a: 'def' }, { w: 'boy', t: 'the' });
+W('fille', 'people', 'person', { w: 'fille', g: 'f', a: 'def' }, { w: 'girl', t: 'the' });
 W('docteur', 'people', 'person', { w: 'docteur', g: 'm', a: 'def' }, { w: 'doctor', t: 'the' });
 
 /* Animaux (noms) */
@@ -207,6 +209,11 @@ W('propre', 'feel', 'feel', { m: 'propre', after: 1 }, { w: 'clean' });
 W('sale', 'feel', 'feel', { m: 'sale', after: 1 }, { w: 'dirty' });
 W('casse', 'feel', 'feel', { m: 'cassé', after: 1 }, { w: 'broken' });
 W('gentil', 'feel', 'feel', { m: 'gentil', f: 'gentille' }, { w: 'kind' });
+/* Comment ? (manière) : se place après le verbe */
+W('joyeusement', 'feel', 'adv', { w: 'joyeusement' }, { w: 'happily' }, 'adv_joie');
+W('vite', 'feel', 'adv', { w: 'vite' }, { w: 'fast' }, 'adv_vite');
+W('doucement', 'feel', 'adv', { w: 'doucement' }, { w: 'gently' }, 'adv_doux');
+W('lentement', 'feel', 'adv', { w: 'lentement' }, { w: 'slowly' }, 'adv_lent');
 
 /* Couleurs (adjectifs placés après le nom : « un ballon rouge ») */
 W('rouge', 'colors', 'feel', { m: 'rouge', after: 1 }, { w: 'red' }, 'col_rouge');
@@ -270,6 +277,8 @@ W('ohnon', 'talk', 'social', { p: 'Oh non !' }, { p: 'Oh no!' });
 W('beurk', 'talk', 'social', { p: 'Beurk !' }, { p: 'Yuck!' });
 W('jetaime', 'talk', 'social', { p: "Je t'aime" }, { p: 'I love you' });
 W('attends', 'talk', 'social', { p: 'Attends' }, { p: 'Wait' });
+W('beautemps', 'talk', 'social', { p: 'Il fait beau', w: 'Il fait beau' }, { p: "It's sunny", w: "It's sunny" }, 'meteo_soleil');
+W('pluie', 'talk', 'social', { p: 'Il pleut', w: 'Il pleut' }, { p: "It's raining", w: "It's raining" }, 'meteo_pluie');
 W('quoi', 'talk', 'q', { p: "C'est quoi ?", w: 'Quoi ?' }, { p: 'What is it?', w: 'What?' });
 W('qui', 'talk', 'q', { p: "C'est qui ?", w: 'Qui ?' }, { p: 'Who is it?', w: 'Who?' });
 W('ou', 'talk', 'q', { p: 'Où ?' }, { p: 'Where?' });
@@ -311,9 +320,10 @@ const LVL3 = ['soupe', 'poulet', 'oeuf', 'carotte', 'fromage', 'cereales', 'rega
   'brosser', 'habiller', 'reposer', 'rentrer', 'bisou', 'nager', 'pedaler', 'tshirt', 'pantalon', 'chaussettes', 'bonnet', 'docteur', 'piscine', 'plage', 'chaud',
   'froid', 'calme', 'quoi', 'qui', 'ou', 'sdb', 'cuisine', 'magasin', 'jardin', 'lunettes', 'mouchoir', 'telephone', 'velo', 'tele', 'surpris', 'inquiet', 'bon',
   'peutetre', 'moiaussi', 'drole', 'beurk', 'orange', 'rose', 'violet', 'noir', 'blanc', 'marron', 'beau', 'propre', 'sale', 'casse', 'gentil', 'cheval',
-  'mouton', 'lion'];
+  'mouton', 'lion', 'garcon', 'fille'];
 const LVL4 = ['telephoner', 'cuisiner', 'ranger', 'lever', 'coucher', 'chercher', 'promener', 'asseoir', 'changer', 'construire', 'cachecache', 'peindre', 'sauter',
-  'jeuvideo', 'pourquoi', 'quand', 'comment', 'pasdire', 'je', 'tu', 'il', 'elle', 'nous', 'hier', 'aujourdhui', 'demain', 'maintenant', 'et', 'parceque', 'apres'];
+  'jeuvideo', 'pourquoi', 'quand', 'comment', 'pasdire', 'je', 'tu', 'il', 'elle', 'nous', 'hier', 'aujourdhui', 'demain', 'maintenant', 'et', 'parceque', 'apres',
+  'joyeusement', 'vite', 'doucement', 'lentement', 'beautemps', 'pluie'];
 const LVL5 = ['on', 'vous', 'ils', 'elles', 'mais', 'alors', 'quandc'];
 WORDS.forEach((w) => { w.lvl = LVL1.includes(w.id) ? 1 : LVL3.includes(w.id) ? 3 : LVL4.includes(w.id) ? 4 : LVL5.includes(w.id) ? 5 : 2; });
 /* Ancienne échelle (1 à 3) → nouvelle : aucun mot connu ne disparaît */

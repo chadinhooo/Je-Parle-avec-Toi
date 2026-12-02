@@ -1,5 +1,5 @@
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.2.1';
+const APP_VERSION = '4.3.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -92,10 +92,10 @@ function word(id) { return WMAP[id] || (id === 'aide' ? AIDE : P().custom.find((
 function data(w) { return GRAMMAR.data(w, LANG()) || {}; }
 function label(w) {
   if (w.custom) return (w[LANG() === 'fr' ? 'fr' : 'en'] || {}).w || (w.fr && w.fr.w) || '';
-  if (w.k === 'feel' && LANG() === 'fr') return GRAMMAR.agree(w, P().g);
+  if (w.k === 'feel' && LANG() === 'fr' && w.cat !== 'colors' && !w.fr.before && !w.fr.after) return GRAMMAR.agree(w, P().g);
   return GRAMMAR.labelOf(w, LANG());
 }
-const KCOL = { person: 'yellow', pron: 'yellow', verb: 'green', feel: 'blue', social: 'pink', q: 'purple', conj: 'neutral', time: 'neutral' };
+const KCOL = { person: 'yellow', pron: 'yellow', verb: 'green', feel: 'blue', adv: 'blue', social: 'pink', q: 'purple', conj: 'neutral', time: 'neutral' };
 const colOf = (w) => KCOL[w.k] || 'orange';
 const FOLDER_COL = { start: 'green', who: 'yellow', food: 'orange', do: 'green', play: 'green', animals: 'orange', mine: 'neutral', things: 'orange', people: 'yellow', places: 'orange', feel: 'blue', colors: 'blue', link: 'neutral', talk: 'pink', saved: 'neutral' };
 /* Dossier où se trouve un mot (l'adulte peut le déplacer) */
@@ -276,12 +276,12 @@ function curStarter() {
   U.toks.forEach((x) => { if (x.t === 'st') st = x.id; });
   return st;
 }
-function sentence() { return GRAMMAR.compose(U.toks, LANG(), { g: P().g, auto: P().auto }); }
+function sentence() { return GRAMMAR.compose(U.toks, LANG(), { g: P().g, auto: P().auto, subj: P().lvl >= 3 }); }
 function compat(st, w) {
   if (!st || !w) return true;
   const k = w.k, noun = ['food', 'drink', 'thing', 'animal'].includes(k), adj = k === 'feel' && w.fr && (w.fr.before || w.fr.after);
   const last = U.toks[U.toks.length - 1];
-  if (k === 'pron' || k === 'conj' || k === 'time') return true;
+  if (k === 'pron' || k === 'conj' || k === 'time' || k === 'adv') return true;
   if (adj && last && last.t === 'w' && ['food', 'drink', 'thing', 'animal'].includes(last.w.k)) return true;
   if (k === 'social' || k === 'q') return false;
   switch (st) {
