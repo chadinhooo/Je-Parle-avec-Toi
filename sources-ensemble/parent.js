@@ -38,12 +38,12 @@ function askPin() {
 function pinRefresh() { $('.l-pin').innerHTML = pinPad(t('parents'), Date.now() < pinLockUntil ? t('pin_wait') : t('pin_enter')); }
 
 /* ---------- Espace parents ---------- */
-const PSEC = [['kids', 'user'], ['words', 'grid'], ['day', 'day'], ['voice', 'speak'], ['report', 'chart'], ['security', 'shield'], ['lang', 'globe'], ['backup', 'save'], ['about', 'info']];
+const PSEC = [['kids', 'user'], ['learn', 'learn'], ['words', 'grid'], ['day', 'day'], ['voice', 'speak'], ['report', 'chart'], ['security', 'shield'], ['lang', 'globe'], ['account', 'cloud'], ['backup', 'save'], ['about', 'info']];
 function openParent() {
   U.psec = null;
   openLayer('parent', parentHTML());
 }
-const PSEC_GROUPS = [['kids', 'words', 'day'], ['voice', 'lang'], ['report', 'security', 'backup', 'about']];
+const PSEC_GROUPS = [['kids', 'learn', 'words', 'day'], ['voice', 'lang'], ['account', 'backup', 'security'], ['report', 'about']];
 const wide = () => matchMedia('(min-width: 900px) and (orientation: landscape)').matches;
 function parentHTML() {
   const sec = U.psec || (wide() ? 'kids' : null), ic = Object.fromEntries(PSEC);
@@ -63,6 +63,8 @@ const seg = (name, val, opts) => `<div class="seg">${opts.map(([v, l]) => `<labe
 const sw = (name, on, l) => `<label class="switch"><input type="checkbox" name="${name}" ${on ? 'checked' : ''}><span class="sw"></span><span>${l}</span></label>`;
 
 const PVIEW = {
+  learn() { return lProgressHTML() + lSettingsHTML(); },
+  account() { return typeof cloudHTML === 'function' ? cloudHTML() : ''; },
   kids() {
     const e = U.editProfile;
     if (e) {
@@ -72,7 +74,7 @@ const PVIEW = {
         <label class="field"><span>${t('first_name')}</span><input name="name" value="${esc(p.name)}" required maxlength="24" autocomplete="off"></label>
         <div class="field"><span>${t('grammar_g')}</span>${seg('g', p.g, [['f', t('girl')], ['m', t('boy')]])}</div>
         <div class="field"><span>${t('who')}</span>${seg('who', p.who, [['child', t('child')], ['adult', t('adult')]])}</div>
-        <div class="field"><span>${t('level')}</span>${seg('lvl', p.lvl, [[1, t('lvl1')], [2, t('lvl2')], [3, t('lvl3')]])}<small id="lvlHelp">${lvlHelp(p.lvl)}</small></div>
+        <div class="field"><span>${t('level')}</span>${lvlPick(p.lvl)}<small id="lvlHelp">${lvlHelp(p.lvl)}</small><small class="muted">${t('level_help')}</small></div>
         <div class="field"><span>${t('grid')}</span>${seg('grid', p.grid, [[4, '4'], [9, '9'], [16, '16'], [25, '25']])}</div>
         <div class="field"><span>${t('tabs_shown')}</span><div class="checks">${TABS.map((x) => `<label class="chk"><input type="checkbox" name="tabs" value="${x}" ${p.tabs.includes(x) ? 'checked' : ''}>${UI(TAB_IC[x])}<span>${t('tab_' + x)}</span></label>`).join('')}</div><small>${t('tabs_help')}</small></div>
         ${sw('auto', p.auto, t('auto'))}${sw('speakWords', p.speakWords, t('speak_words'))}${sw('autoHome', p.autoHome, t('auto_home'))}${sw('search', p.search, t('search_on'))}
@@ -183,9 +185,9 @@ const DET_EN = {
   person: [['name', { t: 'name' }], ['my', { t: 'my' }], ['the', { t: 'the' }]],
   place: [['the', { t: 'the' }], ['my', { t: 'my' }], ['—', { t: 'none' }]]
 };
-const CAT_KIND = { food: 'food', do: 'verb', play: 'verb', things: 'thing', people: 'person', places: 'place', feel: 'feel', talk: 'social', mine: 'thing' };
-const KINDS = ['thing', 'food', 'verb', 'person', 'place', 'feel', 'social'];
-const detGroup = (k) => (k === 'person' ? 'person' : k === 'place' ? 'place' : ['food', 'thing'].includes(k) ? 'noun' : null);
+const CAT_KIND = { food: 'food', do: 'verb', play: 'verb', things: 'thing', animals: 'animal', people: 'person', places: 'place', feel: 'feel', colors: 'feel', who: 'person', link: 'social', talk: 'social', mine: 'thing' };
+const KINDS = ['thing', 'food', 'animal', 'verb', 'person', 'place', 'feel', 'social'];
+const detGroup = (k) => (k === 'person' ? 'person' : k === 'place' ? 'place' : ['food', 'thing', 'animal'].includes(k) ? 'noun' : null);
 function wordForm() {
   const fl = wordFolders(), cat = fl.find((f) => f.id === U.pcat) ? U.pcat : fl[0].id, k = U.wkind || CAT_KIND[cat] || 'thing', fr = LANG() === 'fr';
   const detBlock = (grp) => { const dets = (fr ? DET_FR : DET_EN)[grp]; return `<div class="field det-${grp}" ${detGroup(k) === grp ? '' : 'hidden'}><span>${t('how_say')}</span>${seg('det_' + grp, 0, dets.map((d, i) => [i, d[0]]))}</div>`; };
@@ -201,6 +203,8 @@ function wordForm() {
     <small class="muted">${t('add_word_help')}</small></form>`;
 }
 function lvlHelp(l) { return t('lvl_desc_' + l, { n: wordsAtLevel(l) }); }
+/* Choix de l'étape : 5 cartes numérotées (même fonctionnement qu'un groupe de boutons radio) */
+const lvlPick = (v) => `<div class="seg lvl-pick">${LEVELS.map((l) => `<label class="${+v === l ? 'on' : ''}"><input type="radio" name="lvl" value="${l}" ${+v === l ? 'checked' : ''}><b>${l}</b><span>${t('lvl' + l)}</span></label>`).join('')}</div>`;
 function wordPreview(form) {
   const box = $('#wIcSug', form);
   if (box) {
@@ -273,7 +277,7 @@ const toDataURL = (b) => new Promise((res) => { const r = new FileReader(); r.on
 async function exportAll() {
   const media = {};
   for (const p of S.profiles) for (const m of Object.values(p.media || {})) for (const k of [m.photo, m.voice]) if (k) { const b = await IDB.get(k).catch(() => null); if (b) media[k] = await toDataURL(b); }
-  const blob = new Blob([JSON.stringify({ app: 'ensemble', v: APP_VERSION, date: new Date().toISOString(), state: Object.assign({}, S, { pin: S.pin }), media })], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({ app: 'ensemble', v: APP_VERSION, date: new Date().toISOString(), state: Object.assign({}, S, { pin: S.pin, cloud: undefined, sync: undefined, cloudDel: undefined }), media })], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = 'ensemble-sauvegarde-' + today() + '.json';
   document.body.appendChild(a); a.click(); a.remove();
@@ -313,11 +317,12 @@ window.PACT = {
   psec: (el) => { U.psec = el.dataset.k || null; U.editProfile = null; U.editWord = null; renderParent(); const b = $('.p-body'); if (b) b.scrollTop = 0; },
   pedit: (el) => { U.editProfile = el.dataset.id; renderParent(); },
   pcancel: () => { U.editProfile = null; renderParent(); },
-  puse: (el) => { S.cur = el.dataset.id; U.toks = []; U.cat = 'start'; save(); renderParent(); toast(t('now_using', { n: P().name })); },
+  puse: (el) => { S.cur = el.dataset.id; U.toks = []; U.cat = 'start'; U.L = null; save(); renderParent(); toast(t('now_using', { n: P().name })); },
   pdel: async (el) => {
     const p = S.profiles.find((x) => x.id === el.dataset.id);
     if (!p || !(await ask(t('delete_confirm', { n: p.name }), t('delete')))) return;
     S.profiles = S.profiles.filter((x) => x !== p);
+    if (S.cloud) (S.cloudDel = S.cloudDel || []).push(p.id);
     if (S.cur === p.id) S.cur = S.profiles[0].id;
     U.editProfile = null; save(); renderParent();
   },
@@ -362,14 +367,14 @@ window.PACT = {
 window.PFORM = {
   async profile(f) {
     const fd = new FormData(f), e = U.editProfile, file = f.avatar && f.avatar.files[0];
-    const tabs = fd.getAll('tabs').slice(0, 5);
+    const tabs = fd.getAll('tabs').slice(0, 6);
     const o = { name: String(fd.get('name')).trim(), g: fd.get('g'), who: fd.get('who'), lvl: +fd.get('lvl'), grid: +fd.get('grid'), tabs: tabs.length ? tabs : ['talk'], auto: !!fd.get('auto'), speakWords: !!fd.get('speakWords'), autoHome: !!fd.get('autoHome'), search: !!fd.get('search'), painScale: +fd.get('painScale') || 3, holdMs: +fd.get('holdMs') || 0, repeatMs: +fd.get('repeatMs') || 0 };
     if (!o.name) return;
     let target;
     if (e === 'new') { target = newProfile(Object.assign({ lang: P().lang, color: COLORS[S.profiles.length % COLORS.length] }, o)); target.grid = o.grid; S.profiles.push(target); }
     else { target = S.profiles.find((x) => x.id === e); Object.assign(target, o); }
     if (file) { try { await setMedia('avatar', 'photo', await shrink(file, 320), target); } catch (x) { toast(t('photo_bad')); } }
-    if (fd.getAll('tabs').length > 5) toast(t('tabs_max'));
+    if (fd.getAll('tabs').length > 6) toast(t('tabs_max'));
     U.editProfile = null; save(); renderParent(); toast(t('saved'));
   },
   async word(f) {
@@ -483,7 +488,7 @@ function renderOnb() {
       <label class="field"><span>${t('first_name')}</span><input name="name" required maxlength="24" autocomplete="off" value="${esc(o.name || '')}"></label>
       <div class="field"><span>${t('grammar_g')}</span>${seg('g', o.g || 'f', [['f', t('girl')], ['m', t('boy')]])}<small>${t('grammar_help')}</small></div>
       <div class="field"><span>${t('who')}</span>${seg('who', o.who || 'child', [['child', t('child')], ['adult', t('adult')]])}</div>
-      <div class="field"><span>${t('level')}</span>${seg('lvl', o.lvl || 2, [[1, t('lvl1')], [2, t('lvl2')], [3, t('lvl3')]])}<small id="lvlHelp">${lvlHelp(o.lvl || 2)}</small></div>
+      <div class="field"><span>${t('level')}</span>${lvlPick(o.lvl || 2)}<small id="lvlHelp">${lvlHelp(o.lvl || 2)}</small></div>
       <button class="btn primary big" type="submit">${t('continue')}</button></form>`;
   } else {
     inner = `<form class="onb-form" data-form="onb"><h2>${t('onb_pin')}</h2><p class="muted">${t('onb_pin_help')}</p>

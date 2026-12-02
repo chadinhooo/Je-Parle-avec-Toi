@@ -1,6 +1,6 @@
 /* Hors ligne : tout est gardé en mémoire dès la première ouverture. Changer VERSION à chaque mise à jour. */
-const VERSION = 'ensemble-3.0.0';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'fonts/Atkinson-400.woff2', 'fonts/Atkinson-700.woff2', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
+const VERSION = 'ensemble-4.0.0';
+const FILES = ['./', 'index.html', 'cloud-config.js', 'manifest.webmanifest', 'fonts/Atkinson-400.woff2', 'fonts/Atkinson-700.woff2', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('ensemble-') && k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));

@@ -1,5 +1,5 @@
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '3.0.0';
+const APP_VERSION = '4.0.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -15,15 +15,16 @@ const U = {
   edit: false, unlockUntil: 0, editDay: null,
   layer: null, psec: 'kids', pcat: 'food', editProfile: null, editWord: null, onb: { step: 0 }
 };
-const LEVEL = { 1: { grid: 4, auto: true }, 2: { grid: 9, auto: false }, 3: { grid: 16, auto: false } };
-const TABS = ['talk', 'body', 'feel', 'day', 'ask', 'write'];
-const TAB_IC = { talk: 'talk', body: 'body', feel: 'feel', day: 'day', ask: 'ask', write: 'write' };
+const LEVEL = { 1: { grid: 4, auto: true }, 2: { grid: 9, auto: false }, 3: { grid: 16, auto: false }, 4: { grid: 16, auto: false }, 5: { grid: 25, auto: false } };
+const LEVELS = [1, 2, 3, 4, 5];
+const TABS = ['talk', 'learn', 'body', 'feel', 'day', 'ask', 'write'];
+const TAB_IC = { talk: 'talk', learn: 'learn', body: 'body', feel: 'feel', day: 'day', ask: 'ask', write: 'write' };
 const COLORS = ['#3D7FE0', '#E5484D', '#2F8A4E', '#9A6AD6', '#E07B1A', '#D9437A'];
 const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 
 function newProfile(o) {
   const lvl = (o && o.lvl) || 2;
-  return fillProfile(Object.assign({ id: uid('p'), name: '', g: 'f', who: 'child', lang: 'fr', lvl, grid: LEVEL[lvl].grid, auto: LEVEL[lvl].auto }, o || {}));
+  return fillProfile(Object.assign({ id: uid('p'), name: '', g: 'f', who: 'child', lang: 'fr', lvl, lvV: 2, grid: LEVEL[lvl].grid, auto: LEVEL[lvl].auto, tabs: ['talk', 'learn', 'body', 'feel', 'day', 'ask'] }, o || {}));
 }
 /* Complète un profil (nouveau ou venant d'une ancienne version) */
 function fillProfile(p) {
@@ -36,6 +37,10 @@ function fillProfile(p) {
   };
   Object.keys(d).forEach((k) => { if (p[k] === undefined) p[k] = d[k]; });
   p.tabs = p.tabs.map((x) => (x === 'together' ? 'ask' : x));
+  /* v4 : 5 étapes de langage et onglet Apprendre */
+  if (p.lvV !== 2) { p.lvl = LVL_FROM_V1[p.lvl] || 3; p.lvV = 2; if (!p.tabs.includes('learn')) p.tabs.splice(Math.min(1, p.tabs.length), 0, 'learn'); }
+  if (!LEVELS.includes(p.lvl)) p.lvl = 3;
+  if (typeof learnFill === 'function') learnFill(p);
   if (p.cmV !== 2) { p.colorMode = 'full'; p.cmV = 2; }
   if (!p.fv) {
     p.fv = 1;
@@ -51,7 +56,7 @@ function load() {
   return null;
 }
 let saveT;
-function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { toast(t('err_save')); } }, 120); }
+function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { toast(t('err_save')); } if (typeof cloudDirty === 'function') cloudDirty(); }, 120); }
 const P = () => S.profiles.find((p) => p.id === S.cur) || S.profiles[0];
 const LANG = () => (S ? P().lang : U.onb.lang || 'fr');
 const UIL = () => (LANG() === 'fr' ? 'fr' : 'en');
@@ -89,9 +94,9 @@ function label(w) {
   if (w.k === 'feel' && LANG() === 'fr') return GRAMMAR.agree(w, P().g);
   return GRAMMAR.labelOf(w, LANG());
 }
-const KCOL = { person: 'yellow', verb: 'green', feel: 'blue', social: 'pink', q: 'purple' };
+const KCOL = { person: 'yellow', pron: 'yellow', verb: 'green', feel: 'blue', social: 'pink', q: 'purple', conj: 'neutral', time: 'neutral' };
 const colOf = (w) => KCOL[w.k] || 'orange';
-const FOLDER_COL = { start: 'green', food: 'orange', do: 'green', play: 'green', mine: 'neutral', things: 'orange', people: 'yellow', places: 'orange', feel: 'blue', talk: 'pink', saved: 'neutral' };
+const FOLDER_COL = { start: 'green', who: 'yellow', food: 'orange', do: 'green', play: 'green', animals: 'orange', mine: 'neutral', things: 'orange', people: 'yellow', places: 'orange', feel: 'blue', colors: 'blue', link: 'neutral', talk: 'pink', saved: 'neutral' };
 /* Dossier où se trouve un mot (l'adulte peut le déplacer) */
 const effCat = (w) => (w.custom ? w.cat : (P().catOverride || {})[w.id] || w.cat);
 /* Un dossier : intégré (CATS) ou créé par l'adulte */
@@ -207,9 +212,11 @@ function applyTheme() {
   if (th === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = th;
   document.documentElement.lang = UIL();
 }
+let AC = null;
 function chime() {
   try {
-    const A = new (window.AudioContext || window.webkitAudioContext)();
+    const A = AC || (AC = new (window.AudioContext || window.webkitAudioContext)());
+    if (A.state === 'suspended') A.resume().catch(() => {});
     [660, 880].forEach((f, i) => { const o = A.createOscillator(), g = A.createGain(); o.frequency.value = f; o.connect(g); g.connect(A.destination); g.gain.setValueAtTime(0.0001, A.currentTime + i * 0.25); g.gain.exponentialRampToValueAtTime(0.3, A.currentTime + i * 0.25 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, A.currentTime + i * 0.25 + 0.6); o.start(A.currentTime + i * 0.25); o.stop(A.currentTime + i * 0.25 + 0.7); });
   } catch (e) { /* pas de son */ }
 }
@@ -252,7 +259,7 @@ function render() {
   const m = $('#main');
   m.className = 'main scr-' + U.tab;
   $$('.fly').forEach((x) => x.remove());
-  m.innerHTML = ({ talk: viewTalk, body: viewBody, feel: viewFeel, day: viewDay, ask: viewAsk, write: viewWrite }[U.tab] || viewTalk)();
+  m.innerHTML = ({ talk: viewTalk, learn: viewLearn, body: viewBody, feel: viewFeel, day: viewDay, ask: viewAsk, write: viewWrite }[U.tab] || viewTalk)();
   if (U.tab === 'write') initWrite();
 }
 function startEdit() {
@@ -270,9 +277,10 @@ function curStarter() {
 function sentence() { return GRAMMAR.compose(U.toks, LANG(), { g: P().g, auto: P().auto }); }
 function compat(st, w) {
   if (!st || !w) return true;
-  const k = w.k, noun = ['food', 'drink', 'thing'].includes(k), adj = k === 'feel' && w.fr && (w.fr.before || w.fr.after);
+  const k = w.k, noun = ['food', 'drink', 'thing', 'animal'].includes(k), adj = k === 'feel' && w.fr && (w.fr.before || w.fr.after);
   const last = U.toks[U.toks.length - 1];
-  if (adj && last && last.t === 'w' && ['food', 'drink', 'thing'].includes(last.w.k)) return true;
+  if (k === 'pron' || k === 'conj' || k === 'time') return true;
+  if (adj && last && last.t === 'w' && ['food', 'drink', 'thing', 'animal'].includes(last.w.k)) return true;
   if (k === 'social' || k === 'q') return false;
   switch (st) {
     case 'am': case 'itis': case 'did': case 'go': case 'can': return true;
@@ -321,7 +329,7 @@ function cellHTML(id) {
   return `<button class="cell c-${colOf(w)}${dim ? ' dim' : ''}${hid ? ' ghost' : ''}${longW(L) ? ' long' : ''}${U.spot === id ? ' spot' : ''}" data-act="word" data-id="${esc(id)}"><span class="pic">${pic(w)}</span><span class="lbl">${esc(L)}</span>${hid ? `<span class="badge">${UI('eyeoff')}</span>` : ''}</button>`;
 }
 function folderHTML(f) {
-  if (f === '__addf') return `<button class="cell add" data-act="addFolder">${UI('plus')}<span class="lbl">${t('folder_new')}</span></button>`;
+  if (f === '__addf') return `<button class="cell add" data-act="addFolder" aria-label="${t('folder_new')}">${UI('plus')}<span class="lbl">${t('folder_add_short')}</span></button>`;
   const lit = folderLit(f.id), hid = P().catHidden[f.id];
   return `<button class="cell folder c-${f.col}${lit ? '' : ' dim'}${hid ? ' ghost' : ''}${longW(f.name, 9) ? ' long' : ''}${U.spot === 'cat:' + f.id ? ' spot' : ''}" data-act="folder" data-id="${f.id}"><span class="pic">${picFor('cat:' + f.id, f.ic)}</span><span class="lbl">${esc(f.name)}</span>${hid ? `<span class="badge">${UI('eyeoff')}</span>` : ''}</button>`;
 }
@@ -389,7 +397,7 @@ function tapWord(id) {
   buzz();
   if (data(w).chime) chime();
   const st = curStarter(), only = U.toks.length === 1;
-  const fullAuto = p.auto && w.k !== 'person' && ((only && !st) || (st && U.toks[U.toks.length - 2].t === 'st'));
+  const fullAuto = p.auto && !['person', 'pron', 'conj', 'time'].includes(w.k) && ((only && !st) || (st && U.toks[U.toks.length - 2].t === 'st'));
   if (fullAuto) speakNow();
   else if (p.speakWords) say(wordSpeech(w), { audio: media(id).voice });
   refreshTalk();
@@ -820,7 +828,7 @@ function parseQuestion(text) {
   }
   let ids = [];
   WORDS.concat(P().custom).forEach((w) => {
-    if (['social', 'q'].includes(w.k) || P().hidden[w.id]) return;
+    if (['social', 'q', 'pron', 'conj', 'time'].includes(w.k) || P().hidden[w.id]) return;
     const d = GRAMMAR.data(w, LANG()) || {};
     const forms = [label(w), d.w, d.m, d.av, d.inf, d.v].filter(Boolean).map((x) => normS(x)).filter((x) => x.length > 1);
     if (forms.some((f) => q.includes(' ' + f + ' ') || q.includes(' ' + f + 's ')) && !ids.includes(w.id)) ids.push(w.id);
@@ -898,7 +906,7 @@ function viewAsk() {
     return `<div class="ask pick">
       <div class="ask-bar"><button class="btn ghost" data-act="pickDone">${UI('left')}<span>${t('back')}</span></button><b class="grow">${t('pick_title', { n: name })}</b></div>
       <input class="big-input" id="pickFind" type="search" autocomplete="off" placeholder="${t('search_ph')}" value="${esc(A.find || '')}" aria-label="${t('search_ph')}">
-      ${A.find ? '' : `<div class="pk-cats">${wordFolders().map((c) => `<button class="chip${A.pcat === c.id ? ' on' : ''}" data-act="pickCat" data-id="${c.id}">${esc(c.name)}</button>`).join('')}</div>`}
+      ${A.find ? '' : `<div class="pk-cats">${wordFolders().filter((c) => c.id !== 'who' && c.id !== 'link').map((c) => `<button class="chip${A.pcat === c.id ? ' on' : ''}" data-act="pickCat" data-id="${c.id}">${esc(c.name)}</button>`).join('')}</div>`}
       <div class="pk-words">${ids.map((i) => { const w = word(i); return w ? `<button class="pk-w${A.ids.includes(i) ? ' on' : ''}" data-act="pickWord" data-id="${i}"><span class="pic">${pic(w)}</span><span>${esc(label(w))}</span></button>` : ''; }).join('')}</div>
       <button class="btn primary big" data-act="pickDone">${UI('check')}<span>${t('pick_ok', { c: A.ids.length })}</span></button></div>`;
   }
@@ -1433,6 +1441,7 @@ function boot() {
   applyTheme();
   render();
   loadMedia().then(() => { if (!U.layer) render(); });
+  if (typeof cloudBoot === 'function') cloudBoot();
 }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('service-worker.js').catch(() => {});
 window.addEventListener('DOMContentLoaded', boot);

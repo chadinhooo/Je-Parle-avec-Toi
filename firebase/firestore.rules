@@ -1,0 +1,31 @@
+rules_version = '2';
+// Règles de sécurité d'Ensemble : chaque compte (l'adulte) ne peut lire et écrire que ses propres données.
+// Structure : users/{uid} (infos du compte) et users/{uid}/profiles/{pid} (un profil d'enfant, en texte JSON).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function me(uid) { return request.auth != null && request.auth.uid == uid; }
+
+    match /users/{uid} {
+      allow read, delete: if me(uid);
+      allow create, update: if me(uid)
+        && request.resource.data.keys().hasOnly(['v', 'app', 'updatedAt'])
+        && request.resource.data.app is string && request.resource.data.app.size() < 40;
+
+      match /profiles/{pid} {
+        allow read, delete: if me(uid);
+        // Écriture seulement si l'appareil a vu la dernière version (base == rev en ligne) : pas d'écrasement entre appareils.
+        allow create: if me(uid) && valid();
+        allow update: if me(uid) && valid() && request.resource.data.base == resource.data.rev;
+        function valid() { return pid.size() < 64
+          && request.resource.data.keys().hasOnly(['v', 'rev', 'base', 'dev', 'data', 'deleted'])
+          && request.resource.data.base is int
+          && request.resource.data.rev is int
+          && request.resource.data.dev is string && request.resource.data.dev.size() < 64
+          && request.resource.data.deleted is bool
+          && request.resource.data.data is string && request.resource.data.data.size() < 900000; }
+      }
+    }
+    // Tout le reste est fermé.
+    match /{document=**} { allow read, write: if false; }
+  }
+}

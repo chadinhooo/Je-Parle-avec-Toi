@@ -373,6 +373,54 @@ const PICTO = (() => {
     q_choice: () => r(4, 16, 24, 30, 5, O) + r(36, 16, 24, 30, 5, B) + qmark(32, 54, 0.4),
     q_said: () => p('M8 10 H56 Q60 10 60 14 V40 Q60 44 56 44 H26 L14 56 V44 H8 Q4 44 4 40 V14 Q4 10 8 10Z', Y) + I.mic_s()
   });
+  /* ---------- Étapes 2 à 5 : animaux, couleurs, pronoms, temps, mots pour relier ---------- */
+  const blob = (f) => p('M32 7 C45 7 55 16 54 28 C53 39 60 47 51 55 C42 62 32 54 23 57 C12 60 5 48 9 37 C13 27 7 15 19 10 C23 8 27 7 32 7Z', f) + e(23, 22, 6, 3.4, 'rgba(255,255,255,.55)', n);
+  const cal = () => r(8, 12, 48, 44, 6, W) + p('M8 26 H56', 'none') + r(8, 12, 48, 14, 6, R) + p('M19 6 v11 M45 6 v11', 'none', ' stroke-width="3.4"');
+  const ptr = (x1, y1, x2, y2, col = O) => {
+    const a = Math.atan2(y2 - y1, x2 - x1), h = 7, l = (d) => (x2 - h * Math.cos(a + d)).toFixed(1) + ' ' + (y2 - h * Math.sin(a + d)).toFixed(1);
+    return p(`M${x1} ${y1} L${x2} ${y2} M${l(0.6)} L${x2} ${y2} L${l(-0.6)}`, 'none', ` stroke="${col}" stroke-width="4.5"`);
+  };
+  const boy = (o = {}) => bust(Object.assign({ hair: 'short', hc: HD, shirt: B }, o));
+  const girl = (o = {}) => bust(Object.assign({ hair: 'long', hc: HB, shirt: PK }, o));
+  Object.assign(I, {
+    oiseau: () => e(28, 38, 18, 13, LB) + p('M16 36 q12 -12 24 1 q-12 6 -24 -1Z', B) + c(43, 25, 10, LB) + p('M52 23 l9 3 l-9 4Z', O) + dot(45, 23, 2.2) + p('M24 50 v8 M32 50 v8 M20 58 h8 M28 58 h8', 'none'),
+    poisson: () => p('M6 32 Q22 12 42 32 Q22 52 6 32Z', O) + p('M42 32 L58 18 V46Z', O) + c(16, 29, 3, W) + dot(16, 29, 1.8) + p('M26 23 q5 9 0 18 M32 26 q3 6 0 12', 'none', ' stroke-width="1.8"') + c(52, 12, 3, SB) + c(46, 6, 2, SB),
+    lapin: () => e(23, 16, 5.5, 14, W) + e(41, 16, 5.5, 14, W) + e(23, 17, 2.4, 9, PK, n) + e(41, 17, 2.4, 9, PK, n) + c(32, 41, 17, W) + dot(25, 38, 2.3) + dot(39, 38, 2.3) + p('M29.5 44 h5 l-2.5 2.6Z', PK) + p('M32 46.6 v3 M22 47 h-9 M42 47 h9 M22 50 l-8 3 M42 50 l8 3', 'none', ' stroke-width="1.6"'),
+    vache: () => p('M17 15 q-8 -8 -8 2 M47 15 q8 -8 8 2', 'none', ' stroke-width="3.4"') + e(11, 25, 7, 4.5, W) + e(53, 25, 7, 4.5, W) + p('M17 13 H47 Q52 30 47 42 H17 Q12 30 17 13Z', W) + p('M20 14 q8 4 5 12 q-7 0 -8 -7Z', K, n) + p('M44 30 q-6 2 -4 8 q5 0 6 -4Z', K, n) + e(32, 47, 15, 10, PK) + dot(27, 47, 2.2) + dot(37, 47, 2.2) + dot(25, 28, 2.5) + dot(39, 28, 2.5),
+    cochon: () => p('M15 20 L13 7 L25 15Z M49 20 L51 7 L39 15Z', PK) + c(32, 35, 21, PK) + e(32, 42, 9, 6.5, '#F07C9E') + e(29, 42, 1.8, 2.4, K, n) + e(35, 42, 1.8, 2.4, K, n) + dot(24, 31, 2.4) + dot(40, 31, 2.4),
+    canard: () => e(28, 42, 21, 13, Y) + p('M14 40 q10 -8 20 2', 'none') + c(43, 23, 11, Y) + p('M52 22 l10 3 l-10 4Z', O) + dot(46, 21, 2.3) + p('M4 46 q8 10 20 8', 'none', ` stroke="${LB}" stroke-width="3"`),
+    cheval: () => p('M20 60 L22 32 Q20 12 38 8 L43 3 L45 10 Q58 18 58 35 Q58 44 49 44 Q42 44 40 37 L38 60Z', BR) + p('M22 32 Q20 14 35 8 Q29 19 29 32Z', HD) + dot(45, 21, 2.5) + dot(53, 37, 1.6),
+    mouton: () => c(20, 30, 9, W) + c(29, 24, 9, W) + c(38, 29, 9, W) + c(27, 37, 10, W) + c(15, 39, 8, W) + c(38, 39, 8, W) + p('M20 47 v10 M34 47 v10', 'none', ' stroke-width="3.4"') + e(48, 31, 8, 10, DK) + e(41, 24, 4, 2.5, DK) + c(46, 29, 1.7, W, n) + c(51, 29, 1.7, W, n),
+    lion: () => c(32, 32, 27, O) + c(32, 34, 17, Y) + e(20, 20, 5, 5, Y) + e(44, 20, 5, 5, Y) + dot(26, 31, 2.3) + dot(38, 31, 2.3) + p('M28.5 37 h7 l-3.5 3.5Z', BR) + p('M32 40.5 q-3 4 -6.5 2 M32 40.5 q3 4 6.5 2', 'none', ' stroke-width="1.8"'),
+    couleurs: () => p('M32 7 C15 7 5 20 7 34 C9 49 24 58 33 53 C39 49 33 42 39 40 C47 37 58 40 58 27 C58 15 46 7 32 7Z', CR) + c(19, 24, 5.5, R, n) + c(31, 16, 5.5, Y, n) + c(44, 20, 5.5, B, n) + c(17, 38, 5.5, G, n) + c(29, 44, 4, P, n),
+    col_rouge: () => blob(R), col_bleu: () => blob(B), col_jaune: () => blob(Y), col_vert: () => blob(G), col_orange: () => blob(O),
+    col_rose: () => blob(PK), col_violet: () => blob(P), col_noir: () => blob('#2A2D33'), col_blanc: () => blob(W), col_marron: () => blob(BR),
+    beau: () => face(29, 37, 21, 'proud') + star(52, 12, 8, Y) + star(12, 12, 5, Y) + star(56, 32, 4, Y),
+    propre: () => tshirt(W) + c(49, 12, 6, SB) + c(56, 23, 4, SB) + c(44, 24, 3, SB) + star(13, 12, 6, Y),
+    sale: () => tshirt(W) + p('M23 30 q5 -5 9 0 q4 5 -1 9 q-7 2 -8 -3Z', BR, n) + c(38, 43, 4, BR, n) + c(27, 47, 3, BR, n) + c(41, 30, 2.4, BR, n),
+    casse: () => p('M13 18 H49 L45 55 H17Z', LB) + p('M31 18 L35 28 L28 36 L35 45 L31 55', 'none', ' stroke-width="3.2"') + p('M49 26 q11 0 9 10 q-2 8 -11 6', 'none') + p('M8 8 l5 5 M56 6 l-4 5', 'none', ` stroke="${O}" stroke-width="3"`),
+    gentil: () => face(26, 37, 21, 'happy') + heart(50, 17, 0.5, R),
+    pr_je: () => c(32, 34, 29, '#FFE9A8', n) + bust_me({ mood: 'happy' }) + ptr(56, 12, 44, 30, O),
+    pr_tu: () => boy({ x: 26, s: 0.8, y: 14 }) + ptr(40, 44, 58, 58, O) + c(58, 10, 5, Y),
+    pr_il: () => boy({ x: 26, s: 0.85, y: 10 }) + ptr(60, 14, 46, 28, O),
+    pr_elle: () => girl({ x: 26, s: 0.85, y: 10 }) + ptr(60, 14, 46, 28, O),
+    pr_nous: () => p('M6 60 Q32 28 58 60', 'none', ' stroke="#F7CE46" stroke-width="5"') + bust_me({ x: 20, s: 0.66, y: 22 }) + girl({ x: 44, s: 0.66, y: 22 }),
+    pr_vous: () => boy({ x: 18, s: 0.62, y: 26 }) + girl({ x: 42, s: 0.62, y: 26 }) + ptr(32, 6, 32, 22, O),
+    pr_ils: () => boy({ x: 20, s: 0.62, y: 26 }) + boy({ x: 44, s: 0.62, y: 26, shirt: G, hc: HY }) + ptr(60, 6, 48, 20, O),
+    pr_elles: () => girl({ x: 20, s: 0.62, y: 26 }) + girl({ x: 44, s: 0.62, y: 26, shirt: P, hair: 'pig' }) + ptr(60, 6, 48, 20, O),
+    lien: () => g('rotate(-35 32 32)', r(6, 23, 30, 18, 9, 'none', ' stroke-width="5.5"') + r(28, 23, 30, 18, 9, 'none', ` stroke="${B}" stroke-width="5.5"`)),
+    t_hier: () => cal() + g('rotate(180 32 41)', arrowR(19, 41, 26, B)),
+    t_demain: () => cal() + arrowR(19, 41, 26, GD),
+    t_auj: () => cal() + star(32, 41, 10, Y),
+    t_maint: () => clock(32, 35, 23) + c(32, 35, 2.4, K, n) + star(53, 10, 6, Y),
+    c_et: () => r(8, 8, 48, 48, 14, '#EEF1F5') + thick(p('M32 18 V46 M18 32 H46', 'none', ` stroke="${DK}"`), 7),
+    c_parceque: () => p('M32 6 a15 15 0 0 1 9 27 v7 h-18 v-7 a15 15 0 0 1 9 -27Z', Y) + r(24, 42, 16, 6, 2, GY) + r(26, 50, 12, 6, 3, GY) + p('M32 34 v-9 M28 21 l4 4 l4 -4', 'none', ' stroke-width="2"'),
+    c_apres: () => r(4, 20, 20, 24, 5, LB) + p('M10 32 h8', 'none') + arrowR(26, 32, 13, K) + r(42, 20, 18, 24, 5, '#B9E4BF') + c(51, 32, 3, GD, n),
+    c_mais: () => p('M8 48 H32 Q46 48 46 34 V18', 'none', ` stroke="${P}" stroke-width="5.5"`) + p('M37 25 L46 14 L55 25', 'none', ` stroke="${P}" stroke-width="5.5"`) + p('M32 48 H56', 'none', ` stroke="${GY}" stroke-width="5.5" stroke-dasharray="4 5"`),
+    c_alors: () => p('M8 25 H38 M8 39 H38', 'none', ' stroke-width="5"') + p('M34 14 L52 32 L34 50', 'none', ' stroke-width="5"'),
+    c_quand: () => clock(25, 34, 19) + arrowR(44, 34, 14, B),
+    apprendre: () => p('M6 16 Q20 10 32 18 Q44 10 58 16 V52 Q44 46 32 54 Q20 46 6 52Z', W) + p('M32 18 V54', 'none') + p('M12 24 q8 -3 15 1 M12 32 q8 -3 15 1 M37 25 q8 -4 15 -1', 'none', ` stroke="${GY}" stroke-width="2.4"`) + star(48, 38, 8, Y)
+  });
   I.mic_s = () => r(28, 16, 8, 16, 4, DK) + p('M22 26 q0 10 10 10 q10 0 10 -10 M32 36 v4', 'none', ' stroke-width="2.4"');
   I.calin_n = I.calin;
   I.aide_n = I.aide;

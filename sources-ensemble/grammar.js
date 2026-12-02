@@ -5,7 +5,7 @@
    Une phrase est découpée en propositions : chaque début de phrase en ouvre une. */
 
 const GRAMMAR = (() => {
-  const NOUNS = ['food', 'drink', 'thing', 'body'];
+  const NOUNS = ['food', 'drink', 'thing', 'body', 'animal'];
   const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
   const join = (a, and) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' ' + and + ' ' + a[a.length - 1]);
   const data = (w, lang) => {
@@ -40,7 +40,7 @@ const GRAMMAR = (() => {
       return Object.assign({}, f, { w: adj.before ? af + ' ' + f.w : f.w + ' ' + af });
     },
     def(f) { return f.pl ? 'les ' + f.w : vow(f.w) ? "l'" + f.w : (f.g === 'f' ? 'la ' : 'le ') + f.w; },
-    poss(f) { return (f.pl ? 'mes ' : f.g === 'f' && !vow(f.w) ? 'ma ' : 'mon ') + f.w; },
+    poss(f) { const P = POSS_FR[CX.pr]; return (f.pl ? P[2] : f.g === 'f' && !vow(f.w) ? P[1] : P[0]) + ' ' + f.w; },
     ind(f) { return f.pl ? 'des ' + f.w : (f.g === 'f' ? 'une ' : 'un ') + f.w; },
     part(f) { return f.pl ? 'des ' + f.w : vow(f.w) ? "de l'" + f.w : (f.g === 'f' ? 'de la ' : 'du ') + f.w; },
     direct(f) {
@@ -59,7 +59,7 @@ const GRAMMAR = (() => {
       return de(f.w);
     },
     generic(f) {
-      if (f.a === 'ind' && !f.pl) return 'les ' + plur(f.w);
+      if (f.a === 'ind' && !f.pl) return 'les ' + (f.pw || plur(f.w));
       if (f.a === 'part' || f.a === 'ind') return FR.def(f);
       return FR.direct(f);
     },
@@ -72,8 +72,8 @@ const GRAMMAR = (() => {
       return (f.g === 'f' ? 'à la ' : 'au ') + f.w;
     },
     vp(f) {
-      const t = f.inf;
-      return f.refl ? (vow(t) ? "m'" + t : 'me ' + t) : t;
+      const t = possFix(f.inf);
+      return f.refl ? refl(t) : t;
     }
   };
 
@@ -198,7 +198,7 @@ const GRAMMAR = (() => {
         case 'some': return e.t === 'mass' || e.t === 'pl' ? 'some ' + w : e.t === 'count' ? an(w) : EN.fixed(e, w);
         case 'any': return e.t === 'mass' || e.t === 'pl' ? 'any ' + w : e.t === 'count' ? an(w) : EN.fixed(e, w);
         case 'more': return e.t === 'mass' || e.t === 'pl' ? 'more ' + w : e.t === 'count' ? 'another ' + w : EN.fixed(e, w);
-        case 'gen': return e.t === 'count' ? (adj ? adj + ' ' : '') + plEN(e.w) : e.t === 'mass' || e.t === 'pl' ? w : EN.fixed(e, w);
+        case 'gen': return e.t === 'count' ? (adj ? adj + ' ' : '') + (e.plw || plEN(e.w)) : e.t === 'mass' || e.t === 'pl' ? w : EN.fixed(e, w);
         case 'the': return e.t === 'mass' || e.t === 'pl' || e.t === 'count' ? 'the ' + w : EN.fixed(e, w);
         case 'itis': return e.t === 'count' ? an(w) : e.t === 'mass' || e.t === 'pl' ? w : EN.fixed(e, w);
       }
@@ -303,13 +303,269 @@ const GRAMMAR = (() => {
     return it.map((i) => labelOf(i.w, lang)).join(' ');
   }
 
+  /* ---------- Sujet, temps et mots pour relier ----------
+     Une proposition peut avoir un sujet (pronom « il », « elle »…), un temps (hier = passé, demain = futur)
+     et un mot pour la relier à la précédente (et, parce que, mais…). Sans tout cela, les règles du dessus s'appliquent. */
+  const SUBJ_FR = { 1: 'je', 2: 'tu', 4: 'nous', 5: 'vous' };
+  const REFL = { 1: 'me', 2: 'te', 3: 'se', 4: 'nous', 5: 'vous', 6: 'se' };
+  const IMP_END = ['ais', 'ais', 'ait', 'ions', 'iez', 'aient'];
+  const IRR = {
+    'être': 'suis es est sommes êtes sont', 'avoir': 'ai as a avons avez ont', 'aller': 'vais vas va allons allez vont',
+    'faire': 'fais fais fait faisons faites font', 'prendre': 'prends prends prend prenons prenez prennent', 'boire': 'bois bois boit buvons buvez boivent',
+    'dormir': 'dors dors dort dormons dormez dorment', 'sortir': 'sors sors sort sortons sortez sortent', 'partir': 'pars pars part partons partez partent',
+    'ouvrir': 'ouvre ouvres ouvre ouvrons ouvrez ouvrent', 'voir': 'vois vois voit voyons voyez voient', 'lire': 'lis lis lit lisons lisez lisent',
+    'courir': 'cours cours court courons courez courent', 'construire': 'construis construis construit construisons construisez construisent',
+    'peindre': 'peins peins peint peignons peignez peignent', 'asseoir': 'assieds assieds assied asseyons asseyez asseyent',
+    'vouloir': 'veux veux veut voulons voulez veulent', 'pouvoir': 'peux peux peut pouvons pouvez peuvent', 'mettre': 'mets mets met mettons mettez mettent',
+    'dire': 'dis dis dit disons dites disent', 'venir': 'viens viens vient venons venez viennent', 'savoir': 'sais sais sait savons savez savent',
+    'écrire': 'écris écris écrit écrivons écrivez écrivent', 'ennuyer': 'ennuie ennuies ennuie ennuyons ennuyez ennuient',
+    'attendre': 'attends attends attend attendons attendez attendent', 'rire': 'ris ris rit rions riez rient'
+  };
+  function presFR(inf) {
+    if (IRR[inf]) return IRR[inf].split(' ');
+    const st = inf.slice(0, -2);
+    if (/er$/.test(inf)) {
+      const grave = st.replace(/[eé]([^aeiouyéèê])$/, 'è$1');
+      const nous = /g$/.test(st) ? st + 'eons' : /c$/.test(st) ? st.slice(0, -1) + 'çons' : st + 'ons';
+      return [grave + 'e', grave + 'es', grave + 'e', nous, st + 'ez', grave + 'ent'];
+    }
+    if (/ir$/.test(inf)) return [st + 'is', st + 'is', st + 'it', st + 'issons', st + 'issez', st + 'issent'];
+    if (/re$/.test(inf)) return [st + 's', st + 's', st, st + 'ons', st + 'ez', st + 'ent'];
+    return [inf, inf, inf, inf, inf, inf];
+  }
+  function conjFR(inf, pr, tense) {
+    const f = presFR(inf);
+    if (tense !== 'imp') return f[pr - 1];
+    const stem = inf === 'être' ? 'ét' : f[3].replace(/ons$/, '');
+    return stem + IMP_END[pr - 1];
+  }
+  function ppOf(inf) { return /er$/.test(inf) ? inf.slice(0, -2) + 'é' : /ir$/.test(inf) ? inf.slice(0, -2) + 'i' : /re$/.test(inf) ? inf.slice(0, -2) + 'u' : inf; }
+
+  let CX = { pr: 1, g: 'm', pl: false };
+  const POSS_FR = { 1: ['mon', 'ma', 'mes'], 2: ['ton', 'ta', 'tes'], 3: ['son', 'sa', 'ses'], 4: ['notre', 'notre', 'nos'], 5: ['votre', 'votre', 'vos'], 6: ['leur', 'leur', 'leurs'] };
+  const possFix = (s) => (CX.pr === 1 ? s : s.replace(/\b(mon|ma|mes)\b/g, (m) => POSS_FR[CX.pr][['mon', 'ma', 'mes'].indexOf(m)]));
+  const refl = (next) => { const r = REFL[CX.pr]; return r.length === 2 && vow(next) ? r[0] + "'" + next : r + ' ' + next; };
+  const aTo = (np) => (/^le /.test(np) ? 'au ' + np.slice(3) : /^les /.test(np) ? 'aux ' + np.slice(4) : 'à ' + np);
+  const neFR = (v) => (vow(v) ? "n'" : 'ne ') + v;
+  /* Infinitif d'un verbe du vocabulaire, réfléchi accordé au sujet (« se laver les mains ») */
+  function verbFR(w) {
+    const f = data(w, 'fr') || {};
+    let inf = f.inf || f.w || '', r = !!f.refl;
+    if (/^s(e |')/.test(inf)) { inf = inf.replace(/^s(e |')/, ''); r = true; }
+    const sp = inf.split(' ');
+    return { f, inf, r, head: sp[0], rest: sp.slice(1).join(' '), pp: possFix(f.pp || ppOf(sp[0]) + (sp.length > 1 ? ' ' + sp.slice(1).join(' ') : '')) };
+  }
+  const infFR = (v) => (v.r ? refl(possFix(v.inf)) : possFix(v.inf));
+  const ppAgreeN = (v) => {
+    let pp = v.f.pf && CX.g === 'f' ? v.f.pf : ppAgree({ pp: v.pp, inv: v.f.inv, pf: v.f.pf }, CX.g);
+    if (CX.pl && !v.f.inv) pp = pp.replace(/^(\S+)/, (m) => plur(m));
+    return pp;
+  };
+  /* Groupe verbal conjugué au sujet : présent, passé composé, futur proche */
+  function vpFR(v, tense) {
+    const pr = CX.pr, rest = v.rest ? ' ' + possFix(v.rest) : '';
+    if (tense === 'past') {
+      const etre = v.f.etre || v.r;
+      const aux = conjFR(etre ? 'être' : 'avoir', pr);
+      return (v.r ? refl(aux) : aux) + ' ' + (etre ? ppAgreeN(v) : v.pp);
+    }
+    if (tense === 'fut') return conjFR('aller', pr) + ' ' + infFR(v);
+    const h = conjFR(v.head, pr);
+    return (v.r ? refl(h) : h) + rest;
+  }
+  const isNoun = (w) => NOUNS.includes(w.k);
+  const DIRECT_P = ['voir', 'regard', 'aider', 'attendre', 'chercher', 'ecouter', 'prendre'];
+  const TO_P = ['calin', 'bisou', 'parler', 'donner', 'telephoner'];
+  /* Complément d'un verbe */
+  function compFR(i, verb, neg) {
+    const w = i.w, f = FR.withAdj(data(w, 'fr'), i.adj && data(i.adj, 'fr'));
+    if (w.k === 'place') return FR.loc(f);
+    if (verb && verb.id === 'jouer' && !neg) return aTo(FR.def(f));
+    if (w.k === 'person') { const np = FR.direct(f); return verb && DIRECT_P.includes(verb.id) ? np : verb && TO_P.includes(verb.id) ? aTo(np) : 'avec ' + np; }
+    return neg ? FR.neg(f) : FR.direct(f);
+  }
+  /* Regroupe un verbe et ses compléments : [manger, pomme] → { v: manger, objs: [pomme] } */
+  function groups(items) {
+    const out = [];
+    let cur = null;
+    items.forEach((i) => {
+      if (i.w.k === 'verb') { cur = { v: i, objs: [] }; out.push(cur); return; }
+      if (cur && (isNoun(i.w) || i.w.k === 'place' || i.w.k === 'person')) { cur.objs.push(i); return; }
+      cur = null;
+      out.push({ v: null, item: i });
+    });
+    return out;
+  }
+  const subjFR = (sub) => (sub ? data(sub, 'fr').w : 'je');
+  /* « je » + « aime » → « j'aime » */
+  const sv = (s, rest) => (s === 'je' && vow(rest) ? "j'" + rest : s + ' ' + rest);
+
+  function genFR(c, g0) {
+    const sp = c.sub ? data(c.sub, 'fr') : { pr: 1 };
+    const pr = sp.pr || 1, tense = c.tense === 'now' ? 'pres' : c.tense || 'pres';
+    CX = { pr, g: sp.g || (pr === 1 ? g0 || 'm' : 'm'), pl: pr >= 4 };
+    try {
+      const S = subjFR(c.sub), it = c.items, more = c.more ? ' encore' : '';
+      const G = groups(it), past = tense === 'past', fut = tense === 'fut';
+      const be = (adjs) => (fut ? conjFR('aller', pr) + ' être' : conjFR('être', pr, past ? 'imp' : '')) + ' ' + adjs;
+      const have = (x) => (fut ? conjFR('aller', pr) + ' avoir' : conjFR('avoir', pr, past ? 'imp' : '')) + ' ' + x;
+      const adjOf = (w) => { const f = data(w, 'fr'); return adjFR(f, CX.g, CX.pl); };
+      /* Infinitif + compléments (après « veut », « aime », « peut ») */
+      const infG = (gr, neg) => [infFR(verbFR(gr.v.w))].concat(gr.objs.map((o) => compFR(o, gr.v.w, neg))).join(' ');
+      const objsMode = (mode, neg) => G.map((gr) => (gr.v ? infG(gr, neg) : objFR(gr.item, mode, CX.g)));
+      const modal = (inf, mode, neg) => {
+        const h = conjFR(inf, pr, past ? 'imp' : '');
+        return G.length ? (neg ? sv(S, neFR(h) + ' pas ') : sv(S, h + more + ' ')) + join(objsMode(mode, neg), neg ? 'ni' : 'et') : sv(S, neg ? neFR(h) + ' pas' : h + more);
+      };
+      /* Décrire l'état ou l'action, sans début de phrase (ou avec « Je suis ») */
+      const describe = (doingForm) => {
+        const parts = [], adj = [], av = [], nouns = [];
+        G.forEach((gr) => {
+          if (gr.v) {
+            const v = verbFR(gr.v.w), objs = gr.objs.map((o) => compFR(o, gr.v.w)).join(' ');
+            const vp = doingForm ? (fut ? conjFR('aller', pr) + ' ' + infFR(v) : conjFR('être', pr, past ? 'imp' : '') + ' en train ' + de(infFR(v))) : vpFR(v, tense);
+            parts.push(sv(S, vp + (objs ? ' ' + objs : '')));
+            return;
+          }
+          const w = gr.item.w, f = data(w, 'fr');
+          if (w.k === 'feel' && f.se) parts.push(sv(S, refl(conjFR('ennuyer', pr, past ? 'imp' : ''))));
+          else if (w.k === 'feel') (f.av ? av : adj).push(f.av ? f.av : adjOf(w));
+          else if (isNoun(w)) nouns.push(FR.direct(FR.withAdj(f, gr.item.adj && data(gr.item.adj, 'fr'))));
+          else if (w.k === 'place') parts.push(sv(S, (past ? conjFR('être', pr) + ' ' + ppAgreeN({ f: { pp: 'allé' }, pp: 'allé' }) : fut ? conjFR('aller', pr) : conjFR('être', pr)) + ' ' + FR.loc(f)));
+          else if (w.k === 'person') parts.push(sv(S, (past ? conjFR('être', pr, 'imp') : fut ? conjFR('aller', pr) + ' être' : conjFR('être', pr)) + ' avec ' + FR.direct(f)));
+        });
+        if (nouns.length) parts.unshift(sv(S, have(join(nouns, 'et'))));
+        if (adj.length) parts.push(sv(S, be(join(adj, 'et')).replace(/^(\S+)/, '$1' + more)));
+        if (av.length) parts.push(sv(S, have(join(av, 'et'))));
+        return parts.join(' et ');
+      };
+      switch (c.st) {
+        case 'want': return modal('vouloir', 'direct');
+        case 'notwant': return modal('vouloir', 'neg', true);
+        case 'like': return modal('aimer', 'gen');
+        case 'dislike': return modal('aimer', 'gen', true);
+        case 'can': return modal('pouvoir', 'can') + ' ?';
+        case 'need': {
+          const h = have('besoin');
+          if (!G.length) return sv(S, h) + " d'aide";
+          return sv(S, h.replace(/^(\S+)/, '$1' + more)) + ' ' + join(G.map((gr) => (gr.v ? de(infG(gr)) : objFR(gr.item, 'de', CX.g))), 'et');
+        }
+        case 'see': {
+          const h = past ? conjFR('avoir', pr) + ' vu' : fut ? conjFR('aller', pr) + ' voir' : conjFR('voir', pr);
+          return G.length ? sv(S, h) + ' ' + join(objsMode('where'), 'et') : sv(S, h);
+        }
+        case 'go': {
+          if (!G.length) return sv(S, past ? conjFR('être', pr) + ' ' + ppAgreeN({ f: { pp: 'allé' }, pp: 'allé' }) : conjFR('aller', pr) + ' y aller').replace(/^je vais y aller$/, "j'y vais");
+          const goes = G.map((gr) => (gr.v ? infG(gr) : gr.item.w.k === 'place' ? FR.loc(data(gr.item.w, 'fr')) : goFR(gr.item, CX.g)));
+          const h = past ? conjFR('être', pr) + ' ' + ppAgreeN({ f: { pp: 'allé' }, pp: 'allé' }) : conjFR('aller', pr);
+          return sv(S, h) + ' ' + join(goes, 'et');
+        }
+        case 'did': {
+          if (!G.length) return sv(S, conjFR('avoir', pr) + ' fait ça');
+          return G.map((gr) => {
+            if (gr.v) { const objs = gr.objs.map((o) => compFR(o, gr.v.w)).join(' '); return sv(S, vpFR(verbFR(gr.v.w), 'past') + (objs ? ' ' + objs : '')); }
+            const w = gr.item.w, f = data(w, 'fr');
+            if (w.k === 'place') return sv(S, conjFR('être', pr) + ' ' + ppAgreeN({ f: { pp: 'allé' }, pp: 'allé' }) + ' ' + FR.loc(f));
+            if (w.k === 'person') return sv(S, conjFR('avoir', pr) + ' vu ' + FR.direct(f));
+            if (w.k === 'feel') return sv(S, f.av ? conjFR('avoir', pr, 'imp') + ' ' + f.av : conjFR('être', pr, 'imp') + ' ' + adjOf(w));
+            const n = FR.direct(FR.withAdj(f, gr.item.adj && data(gr.item.adj, 'fr')));
+            return sv(S, conjFR('avoir', pr) + (w.k === 'drink' ? ' bu ' : w.k === 'food' ? ' mangé ' : w.k === 'animal' ? ' vu ' : ' pris ') + n);
+          }).join(' et ');
+        }
+        case 'am': return G.length ? describe(true) : sv(S, past ? conjFR('être', pr, 'imp') + ' là' : conjFR('être', pr) + ' là');
+        default: return G.length ? describe(false) : (c.sub ? S.charAt(0).toUpperCase() + S.slice(1) : '');
+      }
+    } finally { CX = { pr: 1, g: 'm', pl: false }; }
+  }
+
+  /* Anglais */
+  const BE_EN = ['am', 'are', 'is', 'are', 'are', 'are'], BEP_EN = ['was', 'were', 'was', 'were', 'were', 'were'];
+  const POSS_EN = { 1: 'my', 2: 'your', 4: 'our', 5: 'your', 6: 'their' };
+  const s3 = (v) => { const p = v.split(' '), h = p[0]; p[0] = h === 'have' ? 'has' : h === 'be' ? 'is' : h === 'do' ? 'does' : h === 'go' ? 'goes' : /(s|x|z|ch|sh|o)$/.test(h) ? h + 'es' : /[^aeiou]y$/.test(h) ? h.slice(0, -1) + 'ies' : h + 's'; return p.join(' '); };
+  function genEN(c, lang, g0) {
+    const sp = c.sub ? data(c.sub, lang) : { pr: 1 }, spf = c.sub ? data(c.sub, 'fr') : {};
+    const pr = sp.pr || 1, tense = c.tense === 'now' ? 'pres' : c.tense || 'pres', past = tense === 'past', fut = tense === 'fut', he = pr === 3;
+    const S = c.sub ? sp.sw || sp.w : 'I';
+    const pos = (s) => (pr === 1 ? s : s.replace(/\bmy\b/g, pr === 3 ? (spf.g === 'f' ? 'her' : 'his') : POSS_EN[pr]).replace(/\bme\b/g, pr === 3 ? (spf.g === 'f' ? 'herself' : 'himself') : 'me'));
+    const beC = () => (past ? S + ' ' + BEP_EN[pr - 1] : pr === 1 ? "I'm" : S + (pr === 3 ? "'s" : "'re"));
+    const pres = (v) => (he ? s3(v) : v);
+    const doNot = () => (past ? "didn't" : he ? "doesn't" : "don't");
+    const G = groups(c.items), it = c.items, more = c.more;
+    const vEN = (w) => data(w, lang);
+    const compEN = (i, verb) => {
+      const w = i.w, e = data(w, lang);
+      if (w.k === 'place') return verb && verb.id === 'aller' ? EN.go(e) : EN.at(e);
+      if (verb && verb.id === 'jouer' && w.k !== 'person') return 'with ' + npEN(i, lang, 'the');
+      if (w.k === 'person') { const np = EN.fixed(e, e.w); return verb && (DIRECT_P.includes(verb.id) || verb.id === 'calin') ? np : verb && TO_P.includes(verb.id) ? 'to ' + np : 'with ' + np; }
+      return npEN(i, lang, 'itis');
+    };
+    const objs = (gr) => gr.objs.map((o) => compEN(o, gr.v.w)).join(' ');
+    const infG = (gr) => pos(vEN(gr.v.w).v) + (gr.objs.length ? ' ' + objs(gr) : '');
+    const objsMode = (mode) => G.map((gr) => (gr.v ? (mode === 'can' ? infG(gr) : (mode === 'gen' ? 'to ' : 'to ') + infG(gr)) : pos(objEN(gr.item, mode, lang, more))));
+    const verbAs = (gr, form) => {
+      const e = vEN(gr.v.w), o = gr.objs.length ? ' ' + objs(gr) : '';
+      if (form === 'past') return S + ' ' + pos(e.past) + o;
+      if (form === 'fut') return beC() + ' going to ' + pos(e.v) + o;
+      return beC() + ' ' + pos(ing(e.v)) + o;
+    };
+    const describe = (doing) => {
+      const parts = [], bes = [], nouns = [];
+      G.forEach((gr) => {
+        if (gr.v) { parts.push(verbAs(gr, past && !doing ? 'past' : fut ? 'fut' : 'prog')); return; }
+        const w = gr.item.w, e = data(w, lang);
+        if (isNoun(w)) nouns.push(pos(npEN(gr.item, lang, 'some')));
+        else if (w.k === 'place') parts.push(past ? S + ' went ' + EN.go(e).replace(/^to home$/, 'home') : fut ? beC() + ' going ' + EN.go(e) : beC() + ' ' + EN.at(e));
+        else if (w.k === 'person') parts.push((fut ? beC() + ' going to be' : beC()) + ' with ' + EN.fixed(e, e.w));
+        else bes.push(e.w);
+      });
+      if (nouns.length) parts.unshift(past ? S + ' had ' + join(nouns, 'and') : fut ? beC() + ' going to have ' + join(nouns, 'and') : S + ' ' + pres('have') + ' ' + join(nouns, 'and'));
+      if (bes.length) parts.push((fut ? beC() + ' going to be' : beC()) + (more && !past && !fut ? ' still' : '') + ' ' + join(bes, 'and'));
+      return parts.join(' and ');
+    };
+    const modal = (verb, mode, neg) => {
+      const h = neg ? doNot() + ' ' + verb : past ? (verb === 'like' ? 'liked' : verb + 'ed') : pres(verb);
+      const o = objsMode(mode);
+      return S + ' ' + h + (o.length ? ' ' + join(o, neg ? 'or' : 'and') : more && verb === 'want' ? ' more' : '');
+    };
+    switch (c.st) {
+      case 'want': return modal('want', 'some');
+      case 'notwant': return modal('want', 'any', true);
+      case 'need': return G.length ? modal('need', 'some') : S + ' ' + (past ? 'needed' : pres('need')) + ' help';
+      case 'like': return modal('like', 'gen');
+      case 'dislike': return modal('like', 'gen', true);
+      case 'can': return (past ? 'Could ' : 'Can ') + (c.sub ? S : 'I') + (G.length ? ' ' + join(objsMode('can'), 'and') : '') + '?';
+      case 'see': {
+        const h = past ? S + ' saw' : fut ? beC() + ' going to see' : S + ' ' + pres('see');
+        return G.length ? h + ' ' + join(G.map((gr) => (gr.v ? infG(gr) : gr.item.w.k === 'person' || gr.item.w.k === 'place' ? EN.fixed(data(gr.item.w, lang), data(gr.item.w, lang).w) : npEN(gr.item, lang, 'itis'))), 'and') : h;
+      }
+      case 'go': {
+        if (!G.length) return past ? S + ' went' : beC() + ' going';
+        const goes = G.map((gr) => (gr.v ? 'to ' + infG(gr) : gr.item.w.k === 'place' ? EN.go(data(gr.item.w, lang)) : goEN(gr.item, lang)));
+        return (past ? S + ' went ' : beC() + ' going ') + join(goes, 'and').replace(/^to home\b/, 'home');
+      }
+      case 'did': {
+        if (!G.length) return S + ' did it';
+        return G.map((gr) => {
+          if (gr.v) return verbAs(gr, 'past');
+          const w = gr.item.w, e = data(w, lang);
+          if (w.k === 'place') return S + ' went ' + EN.go(e).replace(/^to home$/, 'home');
+          if (w.k === 'person' || w.k === 'animal') return S + ' saw ' + (w.k === 'person' ? EN.fixed(e, e.w) : npEN(gr.item, lang, 'itis'));
+          if (w.k === 'feel') return S + ' ' + BEP_EN[pr - 1] + ' ' + e.w;
+          return S + (w.k === 'drink' ? ' drank ' : w.k === 'food' ? ' ate ' : ' took ') + npEN(gr.item, lang, 'itis');
+        }).join(' and ');
+      }
+      case 'am': return G.length ? describe(true) : beC() + ' here';
+      default: return G.length ? describe(false) : (c.sub ? S.charAt(0).toUpperCase() + S.slice(1) : '');
+    }
+  }
+
   /* ---------- Commun ---------- */
   function labelOf(w, lang) {
     const d = data(w, lang);
     if (!d) return w.id;
     if (w.k === 'verb') return d.w || (lang === 'fr' ? d.inf : d.v);
     if (w.k === 'feel') return lang === 'fr' ? d.m || d.av : d.w;
-    return d.w || d.p;
+    return d.lw || d.w || d.p;
   }
   function vocName(w, lang) {
     const d = data(w, lang);
@@ -329,12 +585,24 @@ const GRAMMAR = (() => {
     const open = (o) => { cur = Object.assign({ voc, items: [], more: false }, o); voc = []; out.push(cur); };
     tokens.forEach((t, i) => {
       const next = tokens[i + 1];
-      if (t.t === 'st') return open({ st: t.id });
+      if (t.t === 'st') {
+        if (cur && !cur.phrase && !cur.st && !cur.items.length && (cur.sub || cur.pend)) { cur.st = t.id; return; }
+        return open({ st: t.id });
+      }
       if (t.t === 'more') { if (!cur || cur.phrase) open({ st: null }); cur.more = true; return; }
       const w = t.w;
+      if (w.k === 'conj') return open({ st: null, conj: w, pend: true });
+      if (w.k === 'time') {
+        if (cur && !cur.phrase && !cur.timeW) { cur.timeW = w; cur.tense = data(w, 'fr').tense; return; }
+        return open({ st: null, timeW: w, tense: data(w, 'fr').tense, pend: true });
+      }
+      if (w.k === 'pron') {
+        if (cur && !cur.phrase && !cur.sub && !cur.st && !cur.items.length && cur.pend) { cur.sub = w; return; }
+        return open({ st: null, sub: w });
+      }
       if (w.k === 'social' || w.k === 'q') return open({ phrase: w });
       if (w.k === 'person') {
-        if (next && next.t === 'st') { voc.push(w); return; }
+        if (next && (next.t === 'st' || (next.t === 'w' && next.w.k === 'pron'))) { voc.push(w); return; }
         if (cur && cur.phrase && !cur.addr) { cur.addr = w; return; }
         if (!cur || cur.phrase) { voc.push(w); return; }
       }
@@ -354,30 +622,66 @@ const GRAMMAR = (() => {
     return null;
   }
 
+  const GEN_ST = [null, 'want', 'notwant', 'need', 'like', 'dislike', 'can', 'am', 'go', 'did', 'see'];
+  /* Un verbe suivi de son complément (« manger » + « pomme ») */
+  function verbObj(c) {
+    let v = false;
+    return c.items.some((i) => { if (i.w.k === 'verb') { v = true; return false; } return v && (isNoun(i.w) || i.w.k === 'place' || i.w.k === 'person'); });
+  }
+  const lowerFirst = (s, lang) => (lang !== 'fr' && /^I\b/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
   function compose(tokens, lang, opts) {
     opts = opts || {};
-    const fr = lang === 'fr';
-    return clauses(tokens).map((c) => {
+    const fr = lang === 'fr', parts = [];
+    clauses(tokens).forEach((c) => {
       let s;
       if (c.phrase) {
         const p = data(c.phrase, lang).p;
         if (c.voc.length) s = join(c.voc.map((v) => vocName(v, lang)), fr ? 'et' : 'and') + ', ' + (fr ? p.charAt(0).toLowerCase() + p.slice(1) : p);
         else s = p + (c.addr ? ' ' + vocName(c.addr, lang) : '');
       } else {
-        if (c.st === null && c.items.length && opts.auto) c.st = defaultStarter(c.items[0]);
-        if (c.st === null && !c.items.length && !c.more) s = '';
-        else if (c.st === null && !c.items.length) s = fr ? 'encore' : 'more';
-        else s = fr ? clauseFR(c, opts.g) : clauseEN(c, lang);
+        const narr = !!(c.sub || c.tense === 'past' || c.tense === 'fut');
+        if (c.st === null && c.items.length && opts.auto && !narr) c.st = defaultStarter(c.items[0]);
+        const gen = GEN_ST.includes(c.st) && (narr || verbObj(c));
+        if (c.st === null && !c.items.length && !c.more && !c.sub) s = '';
+        else if (c.st === null && !c.items.length && !c.sub) s = fr ? 'encore' : 'more';
+        else s = gen ? (fr ? genFR(c, opts.g) : genEN(c, lang, opts.g)) : fr ? clauseFR(c, opts.g) : clauseEN(c, lang);
         if (c.voc.length) {
           const names = join(c.voc.map((v) => vocName(v, lang)), fr ? 'et' : 'and');
           s = s ? names + ', ' + (fr || !/^I\b/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s) : names + ' !';
           if (!fr) s = s.replace(/ !$/, '!');
         }
       }
-      s = cap(s.trim());
-      if (s && !/[.!?…]$/.test(s)) s += '.';
-      return s;
-    }).filter(Boolean).join(' ');
+      s = s.trim();
+      const m = s.match(/\s*([.!?…])$/), punct = m ? m[1] : '.';
+      if (m) s = s.slice(0, m.index);
+      if (c.timeW) {
+        const tw = data(c.timeW, lang).w;
+        if (!s) s = tw;
+        else if (c.timeW.id === 'maintenant') s += ' ' + tw;
+        else s = tw + ', ' + (c.voc.length ? s : lowerFirst(s, lang));
+      }
+      if (s || c.conj) parts.push({ s, punct, conj: c.conj, voc: c.voc.length });
+    });
+    /* Mots pour relier : « Je joue » + « parce que » + « je suis content » → une seule phrase */
+    const glue = (cw, body, first) => {
+      const j = first ? cw.w : cw.j || cw.w;
+      if (!body) return j;
+      return fr && cw.el && vow(body) ? j.replace(/que$/, "qu'") + body : j + ' ' + body;
+    };
+    const res = [];
+    parts.forEach((p) => {
+      const prev = res[res.length - 1], body = p.voc ? p.s : lowerFirst(p.s, lang);
+      if (p.conj && prev) {
+        prev.s += ' ' + glue(data(p.conj, lang), body, prev.bare);
+        prev.bare = !body;
+        prev.punct = prev.punct === '?' || p.punct === '?' ? '?' : p.punct;
+        prev.when = false;
+      } else if (prev && prev.when && !p.conj) {
+        prev.s += ', ' + body; prev.punct = p.punct; prev.when = false;
+      } else if (p.conj) res.push({ s: glue(data(p.conj, lang), body, true), punct: p.punct, when: p.conj.id === 'quandc', bare: !body });
+      else res.push(Object.assign({}, p));
+    });
+    return res.filter((p) => p.s).map((p) => cap(p.s) + (p.punct === '.' || p.punct === '…' ? p.punct : (fr ? ' ' : '') + p.punct)).join(' ');
   }
 
   /* Douleur. p : { z zone, lr 'g'|'d' (côté), l intensité (1-3, ou 0-10 si ten), k sensation, s depuis quand } */

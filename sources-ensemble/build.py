@@ -4,7 +4,7 @@ here = pathlib.Path(__file__).parent
 out = here.parent / 'ensemble' / 'index.html'
 shell = (here / 'shell.html').read_text()
 css = (here / 'style.css').read_text()
-js = '\n'.join((here / f).read_text() for f in ['i18n.js', 'words.js', 'grammar.js', 'pictos.js', 'body.js', 'ui.js', 'app.js', 'parent.js'])
+js = '\n'.join((here / f).read_text() for f in ['i18n.js', 'words.js', 'grammar.js', 'pictos.js', 'body.js', 'ui.js', 'app.js', 'learn.js', 'parent.js', 'cloud.js'])
 js = js.replace("if (typeof module !== 'undefined')", "if (false)")
 html = shell.replace('/*STYLE*/', css).replace('/*SCRIPT*/', js)
 out.write_text(html)
@@ -21,6 +21,7 @@ if len(sys.argv) > 2 and sys.argv[1] == '--apercu':
     a = re.sub(r'<!doctype html>\s*<html[^>]*>\s*<head>\s*', '', a)
     a = re.sub(r'<meta charset[^>]*>\s*<meta name="viewport"[^>]*>\s*', '', a)
     a = re.sub(r'<link rel="(manifest|icon|apple-touch-icon|preload)"[^>]*>\s*', '', a)
+    a = a.replace('<script src="cloud-config.js"></script>\n', '')
     a = a.replace('</head>\n<body>\n', '').replace('</body>\n</html>', '')
     a = a.replace('#app { height: 100vh; height: 100dvh;', '#app { height: 100%;')
     pathlib.Path(sys.argv[2]).write_text(a)

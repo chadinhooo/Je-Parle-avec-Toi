@@ -1,0 +1,7 @@
+{
+  "name": "ensemble-cloud-sdk",
+  "private": true,
+  "description": "Module Firebase d'Ensemble (comptes et synchronisation). Construire avec ./build_cloud.sh",
+  "dependencies": { "firebase": "11.10.0" },
+  "devDependencies": { "esbuild": "0.25.5" }
+}

@@ -2,7 +2,8 @@
    Chaque mot : id, cat (onglet), k (nature), fr, en, ic (pictogramme, par défaut = id).
    fr : w (mot), g (m/f), a (part = du/de la, ind = un/une, def = le/la, poss = mon/ma, name = prénom), pl (pluriel)
    en : w, t (mass = some, count = a/an, pl = pluriel, the, my, name, none), gb = variante anglais UK
-   Nature → couleur Fitzgerald : person jaune, verb vert, feel bleu, noms orange, social rose, q violet. */
+   Nature → couleur Fitzgerald : person et pron jaune, verb vert, feel bleu (adjectifs, couleurs), noms et animal orange,
+   social rose, q violet, conj (mots pour relier) et time (hier, demain) neutres. */
 
 const STARTERS = [
   { id: 'want', lvl: 1, col: 'green', fr: 'Je veux', en: 'I want', next: 'food' },
@@ -11,24 +12,28 @@ const STARTERS = [
   { id: 'need', lvl: 2, col: 'green', fr: "J'ai besoin de", en: 'I need', next: 'do' },
   { id: 'like', lvl: 2, col: 'green', fr: "J'aime", en: 'I like', next: 'food' },
   { id: 'dislike', lvl: 2, col: 'red', fr: "Je n'aime pas", en: "I don't like", next: 'food' },
-  { id: 'where', lvl: 2, col: 'purple', fr: 'Où est… ?', en: 'Where is…?', next: 'people' },
-  { id: 'youcan', lvl: 2, col: 'purple', fr: 'Tu peux… ?', en: 'Can you…?', next: 'do' },
+  { id: 'where', lvl: 3, col: 'purple', fr: 'Où est… ?', en: 'Where is…?', next: 'people' },
+  { id: 'youcan', lvl: 3, col: 'purple', fr: 'Tu peux… ?', en: 'Can you…?', next: 'do' },
   { id: 'see', lvl: 2, col: 'green', fr: 'Je vois', en: 'I see', next: 'people' },
   { id: 'can', lvl: 3, col: 'purple', fr: 'Je peux… ?', en: 'Can I…?', next: 'do' },
-  { id: 'itis', lvl: 3, col: 'blue', fr: "C'est", en: "It's", next: 'feel' },
-  { id: 'go', lvl: 3, col: 'green', fr: 'Je vais', en: "I'm going to", next: 'places' },
-  { id: 'did', lvl: 3, col: 'green', fr: "J'ai fait", en: 'I did', next: 'do' }
+  { id: 'itis', lvl: 2, col: 'blue', fr: "C'est", en: "It's", next: 'feel' },
+  { id: 'go', lvl: 4, col: 'green', fr: 'Je vais', en: "I'm going to", next: 'places' },
+  { id: 'did', lvl: 4, col: 'green', fr: "J'ai fait", en: 'I did', next: 'do' }
 ];
 
 const CATS = [
   { id: 'start', lvl: 2, fr: 'Je veux, je suis…', en: 'I want, I am…', ic: 'st_want' },
+  { id: 'who', lvl: 4, fr: 'Il, elle, nous…', en: 'He, she, we…', ic: 'pr_il' },
   { id: 'food', lvl: 1, fr: 'Manger, boire', en: 'Food, drinks', ic: 'pomme' },
   { id: 'do', lvl: 1, fr: 'Faire', en: 'Actions', ic: 'aller' },
   { id: 'play', lvl: 1, fr: 'Jouer', en: 'Play', ic: 'jouer' },
+  { id: 'animals', lvl: 1, fr: 'Animaux', en: 'Animals', ic: 'chat' },
   { id: 'things', lvl: 2, fr: 'Mes affaires', en: 'My things', ic: 'doudou' },
   { id: 'people', lvl: 1, fr: 'Personnes', en: 'People', ic: 'maman' },
   { id: 'places', lvl: 2, fr: 'Lieux', en: 'Places', ic: 'maison' },
   { id: 'feel', lvl: 2, fr: 'Comment c’est ?', en: 'What is it like?', ic: 'content' },
+  { id: 'colors', lvl: 2, fr: 'Couleurs', en: 'Colors', ic: 'couleurs' },
+  { id: 'link', lvl: 4, fr: 'Hier, et, parce que…', en: 'Yesterday, and, because…', ic: 'lien' },
   { id: 'talk', lvl: 2, fr: 'Bonjour, merci…', en: 'Hello, thanks…', ic: 'bonjour' },
   { id: 'saved', lvl: 2, fr: 'Mes phrases', en: 'My phrases', ic: 'etoile' },
   { id: 'mine', lvl: 1, fr: 'Mes mots', en: 'My words', ic: 'mesmots' }
@@ -150,8 +155,19 @@ W('maitresse', 'people', 'person', { w: 'maîtresse', g: 'f', a: 'def' }, { w: '
 W('copain', 'people', 'person', { w: 'copain', g: 'm', a: 'poss' }, { w: 'friend', t: 'my' });
 W('copine', 'people', 'person', { w: 'copine', g: 'f', a: 'poss' }, { w: 'friend', t: 'my' });
 W('docteur', 'people', 'person', { w: 'docteur', g: 'm', a: 'def' }, { w: 'doctor', t: 'the' });
-W('chien', 'people', 'person', { w: 'chien', g: 'm', a: 'def' }, { w: 'dog', t: 'the' });
-W('chat', 'people', 'person', { w: 'chat', g: 'm', a: 'def' }, { w: 'cat', t: 'the' });
+
+/* Animaux (noms) */
+W('chien', 'animals', 'animal', { w: 'chien', g: 'm', a: 'def' }, { w: 'dog', t: 'the' });
+W('chat', 'animals', 'animal', { w: 'chat', g: 'm', a: 'def' }, { w: 'cat', t: 'the' });
+W('oiseau', 'animals', 'animal', { w: 'oiseau', g: 'm', a: 'ind' }, { w: 'bird', t: 'count' });
+W('poisson', 'animals', 'animal', { w: 'poisson', g: 'm', a: 'ind' }, { w: 'fish', t: 'count', plw: 'fish' });
+W('lapin', 'animals', 'animal', { w: 'lapin', g: 'm', a: 'ind' }, { w: 'rabbit', t: 'count' });
+W('vache', 'animals', 'animal', { w: 'vache', g: 'f', a: 'ind' }, { w: 'cow', t: 'count' });
+W('cochon', 'animals', 'animal', { w: 'cochon', g: 'm', a: 'ind' }, { w: 'pig', t: 'count' });
+W('canard', 'animals', 'animal', { w: 'canard', g: 'm', a: 'ind' }, { w: 'duck', t: 'count' });
+W('cheval', 'animals', 'animal', { w: 'cheval', g: 'm', a: 'ind', pw: 'chevaux' }, { w: 'horse', t: 'count' });
+W('mouton', 'animals', 'animal', { w: 'mouton', g: 'm', a: 'ind' }, { w: 'sheep', t: 'count', plw: 'sheep' });
+W('lion', 'animals', 'animal', { w: 'lion', g: 'm', a: 'ind' }, { w: 'lion', t: 'count' });
 
 /* Lieux */
 W('maison', 'places', 'place', { w: 'maison', g: 'f', a: 'def' }, { w: 'home', t: 'none', go: 'home', at: 'at home', like: 'being at home' });
@@ -185,6 +201,47 @@ W('inquiet', 'feel', 'feel', { m: 'inquiet', f: 'inquiète' }, { w: 'worried' })
 W('bon', 'feel', 'feel', { m: 'bon', f: 'bonne', before: 1 }, { w: 'good' });
 W('grand', 'feel', 'feel', { m: 'grand', before: 1 }, { w: 'big' });
 W('petit', 'feel', 'feel', { m: 'petit', before: 1 }, { w: 'little' });
+
+W('beau', 'feel', 'feel', { m: 'beau', f: 'belle', before: 1 }, { w: 'beautiful' });
+W('propre', 'feel', 'feel', { m: 'propre', after: 1 }, { w: 'clean' });
+W('sale', 'feel', 'feel', { m: 'sale', after: 1 }, { w: 'dirty' });
+W('casse', 'feel', 'feel', { m: 'cassé', after: 1 }, { w: 'broken' });
+W('gentil', 'feel', 'feel', { m: 'gentil', f: 'gentille' }, { w: 'kind' });
+
+/* Couleurs (adjectifs placés après le nom : « un ballon rouge ») */
+W('rouge', 'colors', 'feel', { m: 'rouge', after: 1 }, { w: 'red' }, 'col_rouge');
+W('bleu', 'colors', 'feel', { m: 'bleu', after: 1 }, { w: 'blue' }, 'col_bleu');
+W('jaune', 'colors', 'feel', { m: 'jaune', after: 1 }, { w: 'yellow' }, 'col_jaune');
+W('vert', 'colors', 'feel', { m: 'vert', after: 1 }, { w: 'green' }, 'col_vert');
+W('orange', 'colors', 'feel', { m: 'orange', after: 1, inv: 1 }, { w: 'orange' }, 'col_orange');
+W('rose', 'colors', 'feel', { m: 'rose', after: 1 }, { w: 'pink' }, 'col_rose');
+W('violet', 'colors', 'feel', { m: 'violet', f: 'violette', after: 1 }, { w: 'purple' }, 'col_violet');
+W('noir', 'colors', 'feel', { m: 'noir', after: 1 }, { w: 'black' }, 'col_noir');
+W('blanc', 'colors', 'feel', { m: 'blanc', f: 'blanche', after: 1 }, { w: 'white' }, 'col_blanc');
+W('marron', 'colors', 'feel', { m: 'marron', after: 1, inv: 1 }, { w: 'brown' }, 'col_marron');
+
+/* Qui ? Pronoms sujets : pr = personne (1 je … 6 ils), g = genre */
+W('je', 'who', 'pron', { w: 'je', pr: 1 }, { w: 'I', pr: 1 }, 'pr_je');
+W('tu', 'who', 'pron', { w: 'tu', pr: 2 }, { w: 'you', pr: 2 }, 'pr_tu');
+W('il', 'who', 'pron', { w: 'il', pr: 3, g: 'm' }, { w: 'he', pr: 3 }, 'pr_il');
+W('elle', 'who', 'pron', { w: 'elle', pr: 3, g: 'f' }, { w: 'she', pr: 3 }, 'pr_elle');
+W('on', 'who', 'pron', { w: 'on', pr: 3, on: 1 }, { w: 'we', pr: 4 }, 'pr_nous');
+W('nous', 'who', 'pron', { w: 'nous', pr: 4 }, { w: 'we', pr: 4 }, 'pr_nous');
+W('vous', 'who', 'pron', { w: 'vous', pr: 5 }, { w: 'you all', pr: 5, sw: 'you' }, 'pr_vous');
+W('ils', 'who', 'pron', { w: 'ils', pr: 6, g: 'm' }, { w: 'they', pr: 6 }, 'pr_ils');
+W('elles', 'who', 'pron', { w: 'elles', pr: 6, g: 'f' }, { w: 'they', pr: 6, lw: 'they (girls)' }, 'pr_elles');
+
+/* Relier et situer dans le temps */
+W('hier', 'link', 'time', { w: 'hier', tense: 'past' }, { w: 'yesterday', tense: 'past' }, 't_hier');
+W('aujourdhui', 'link', 'time', { w: "aujourd'hui", tense: 'now' }, { w: 'today', tense: 'now' }, 't_auj');
+W('demain', 'link', 'time', { w: 'demain', tense: 'fut' }, { w: 'tomorrow', tense: 'fut' }, 't_demain');
+W('maintenant', 'link', 'time', { w: 'maintenant', tense: 'now' }, { w: 'now', tense: 'now' }, 't_maint');
+W('et', 'link', 'conj', { w: 'et' }, { w: 'and' }, 'c_et');
+W('parceque', 'link', 'conj', { w: 'parce que', el: 1 }, { w: 'because' }, 'c_parceque');
+W('apres', 'link', 'conj', { w: 'après', j: 'et après' }, { w: 'then', j: 'and then' }, 'c_apres');
+W('mais', 'link', 'conj', { w: 'mais' }, { w: 'but' }, 'c_mais');
+W('alors', 'link', 'conj', { w: 'alors' }, { w: 'so' }, 'c_alors');
+W('quandc', 'link', 'conj', { w: 'quand' }, { w: 'when' }, 'c_quand');
 
 /* Discuter : politesse, réactions, se faire comprendre, questions */
 W('bonjour', 'talk', 'social', { p: 'Bonjour' }, { p: 'Hello' });
@@ -240,15 +297,27 @@ const FOLDER_ORDER = {
   play: ['jouer', 'ballon', 'tablette', 'regarder', 'livre', 'lire', 'dessiner', 'bulles', 'musique', 'jeuvideo', 'crayons', 'peindre', 'danser', 'chanter', 'cubes', 'construire', 'puzzle', 'petitevoiture', 'cachecache', 'courir', 'sauter', 'pedaler', 'nager']
 };
 
-/* Niveaux de vocabulaire : 1 = premiers mots, 2 = (par défaut), 3 = avancé */
+/* Étapes de langage (1 à 5). Une étape montre ses mots et ceux des étapes d'avant.
+   1 Premiers mots : demander, refuser, choisir en un appui (objets du quotidien, personnes, animaux familiers).
+   2 Deux mots : début de phrase + mot ; couleurs, grand/petit, plus de verbes et de lieux.
+   3 Petites phrases : 3-4 mots, description (adjectifs), questions où/quoi/qui.
+   4 Phrases complètes : parler des autres (il, elle, nous), du passé et du futur, relier (et, parce que, après).
+   5 Raconter : tous les pronoms, mais, alors, quand ; tout le vocabulaire. */
 const LVL1 = ['eau', 'lait', 'jus', 'gouter', 'pain', 'pomme', 'banane', 'gateau', 'manger', 'boire', 'dormir', 'aider', 'sortir', 'calin', 'bain', 'arreter',
   'jouer', 'ballon', 'tablette', 'regarder', 'livre', 'dessiner', 'bulles', 'musique', 'maman', 'papa', 'frere', 'soeur', 'mamie', 'papi', 'maitresse', 'chien',
-  'doudou', 'casque', 'manteau', 'chaussures', 'maison', 'ecole', 'parc', 'dehors', 'content', 'triste', 'colere', 'fatigue', 'faim', 'soif', 'malade', 'peur',
-  'bonjour', 'aurevoir', 'merci', 'svp', 'jsp', 'regarde', 'amoi', 'atoi'];
-const LVL3 = ['telephoner', 'cuisiner', 'ranger', 'lever', 'coucher', 'chercher', 'promener', 'asseoir', 'changer', 'construire', 'cachecache', 'peindre', 'sauter',
-  'jeuvideo', 'pourquoi', 'quand', 'comment', 'pasdire', 'peutetre', 'moiaussi', 'drole', 'beurk', 'grand', 'petit', 'bon', 'sdb', 'cuisine', 'magasin', 'jardin',
-  'lunettes', 'mouchoir', 'telephone', 'velo', 'tele', 'surpris', 'inquiet'];
-WORDS.forEach((w) => { w.lvl = LVL1.includes(w.id) ? 1 : LVL3.includes(w.id) ? 3 : 2; });
+  'chat', 'oiseau', 'poisson', 'doudou', 'casque', 'manteau', 'chaussures', 'maison', 'ecole', 'parc', 'dehors', 'content', 'triste', 'colere', 'fatigue', 'faim',
+  'soif', 'malade', 'peur', 'bonjour', 'aurevoir', 'merci', 'svp', 'jsp', 'regarde', 'amoi', 'atoi'];
+const LVL3 = ['soupe', 'poulet', 'oeuf', 'carotte', 'fromage', 'cereales', 'regard', 'ecouter', 'parler', 'prendre', 'ouvrir', 'fermer', 'attendre', 'mains',
+  'brosser', 'habiller', 'reposer', 'rentrer', 'bisou', 'nager', 'pedaler', 'tshirt', 'pantalon', 'chaussettes', 'bonnet', 'docteur', 'piscine', 'plage', 'chaud',
+  'froid', 'calme', 'quoi', 'qui', 'ou', 'sdb', 'cuisine', 'magasin', 'jardin', 'lunettes', 'mouchoir', 'telephone', 'velo', 'tele', 'surpris', 'inquiet', 'bon',
+  'peutetre', 'moiaussi', 'drole', 'beurk', 'orange', 'rose', 'violet', 'noir', 'blanc', 'marron', 'beau', 'propre', 'sale', 'casse', 'gentil', 'cheval',
+  'mouton', 'lion'];
+const LVL4 = ['telephoner', 'cuisiner', 'ranger', 'lever', 'coucher', 'chercher', 'promener', 'asseoir', 'changer', 'construire', 'cachecache', 'peindre', 'sauter',
+  'jeuvideo', 'pourquoi', 'quand', 'comment', 'pasdire', 'je', 'tu', 'il', 'elle', 'nous', 'hier', 'aujourdhui', 'demain', 'maintenant', 'et', 'parceque', 'apres'];
+const LVL5 = ['on', 'vous', 'ils', 'elles', 'mais', 'alors', 'quandc'];
+WORDS.forEach((w) => { w.lvl = LVL1.includes(w.id) ? 1 : LVL3.includes(w.id) ? 3 : LVL4.includes(w.id) ? 4 : LVL5.includes(w.id) ? 5 : 2; });
+/* Ancienne échelle (1 à 3) → nouvelle : aucun mot connu ne disparaît */
+const LVL_FROM_V1 = { 1: 1, 2: 3, 3: 5 };
 
 /* Mots essentiels : toujours visibles, à la même place, parlent en un appui */
 const CORE = [

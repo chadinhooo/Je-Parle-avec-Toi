@@ -1107,6 +1107,218 @@ body[data-amb="vive"] .c-yellow { --edge: #E0A400; }
   .top-extra .btn { width: 48px; padding: 0; }
   body.editing .who-name { display: none; }
 }
+
+/* ---------- v4.0 : Apprendre ---------- */
+.scr-learn { display: flex; flex-direction: column; min-height: 0; padding-bottom: 12px; }
+.learn { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
+.l-home, .l-end, .l-bookv { overflow-y: auto; padding: 4px 2px 18px; -webkit-overflow-scrolling: touch; }
+.lh-hero { display: flex; align-items: center; gap: 16px; padding: 18px; border-radius: 26px; background: var(--panel); color: var(--on-panel); }
+.lh-hero h2 { font-size: 24px; }
+.lh-hero p { margin: 4px 0 0; color: var(--on-panel-2); font-weight: 700; }
+.lh-pic { width: 72px; height: 72px; flex: none; }
+.lh-pic .pk { width: 100%; height: 100%; background: #fff; padding: 6px; border-radius: 20px; }
+.l-go { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 84px; border: 0; border-radius: 26px; background: var(--voice); color: #16181D; font-weight: 700; font-size: 26px; box-shadow: 0 6px 0 rgba(0, 0, 0, .12); transition: transform .1s ease; }
+.l-go:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(0, 0, 0, .12); }
+.l-go-ic { width: 52px; height: 52px; border-radius: 50%; background: #16181D; color: var(--voice); display: grid; place-items: center; }
+.l-go-ic .ui { width: 26px; height: 26px; fill: currentColor; }
+.l-h { font-size: 17px; color: var(--ink-2); margin-top: 4px; }
+.l-acts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.l-act { display: flex; align-items: center; gap: 10px; min-height: 76px; padding: 10px 12px; border: 0; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow); text-align: left; font-weight: 700; font-size: 16px; line-height: 1.15; }
+.l-act-ic { width: 52px; height: 52px; flex: none; }
+.l-act-ic .pk, .l-book-ic .pk { width: 100%; height: 100%; }
+.l-book-btn { display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 8px 18px 8px 10px; border: 2px dashed var(--line); border-radius: 20px; background: transparent; font-weight: 700; font-size: 17px; }
+.l-book-btn b { min-width: 44px; height: 36px; padding: 0 10px; border-radius: 999px; background: var(--panel); color: var(--voice); display: grid; place-items: center; }
+.l-book-ic { width: 48px; height: 48px; }
+.grow { flex: 1; min-width: 0; }
+
+/* Séance */
+.l-play { gap: 10px; }
+.l-top { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+.l-top h2 { font-size: 21px; }
+.l-x { width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--surface); box-shadow: var(--shadow); display: grid; place-items: center; flex: none; }
+.l-dots { flex: 1; display: flex; gap: 6px; align-items: center; }
+.l-dots i { flex: 1; max-width: 46px; height: 10px; border-radius: 999px; background: var(--surface-2); transition: background .3s ease; }
+.l-dots i.done { background: var(--g-e); }
+.l-dots i.cur { background: var(--voice); box-shadow: 0 0 0 2px var(--ink) inset; }
+.l-sk { width: 44px; height: 44px; flex: none; }
+.l-sk .pk { width: 100%; height: 100%; }
+.l-prompt { display: flex; align-items: center; gap: 14px; padding: 12px 16px 12px 12px; border-radius: 24px; background: var(--panel); color: var(--on-panel); min-height: 84px; }
+.l-ear { width: 64px; height: 64px; flex: none; border-radius: 50%; border: 0; background: var(--voice); color: #16181D; display: grid; place-items: center; box-shadow: 0 4px 0 rgba(0, 0, 0, .25); }
+.l-ear .ui { width: 32px; height: 32px; }
+.l-q { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.l-q b { font-size: 22px; line-height: 1.2; }
+.l-q .l-listen { color: var(--on-panel-2); font-size: 20px; }
+.l-model-strip { display: flex; gap: 6px; flex-wrap: wrap; }
+.l-model-strip .tok { width: 46px; height: 46px; border-radius: 12px; background: #fff; padding: 3px; box-shadow: inset 0 0 0 2.5px var(--edge); }
+.l-model-strip .tok .pk { width: 100%; height: 100%; }
+.l-stage { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+.l-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(var(--c), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 12px; }
+.l-grid.n2 { max-height: 420px; }
+.l-card { font-size: 18px; gap: 6px; padding: 10px 8px 9px; }
+.l-card .pic { width: 100%; }
+.l-card.l-ok { animation: lOk .5s cubic-bezier(.3, 1.6, .5, 1); box-shadow: 0 0 0 4px var(--surface), 0 0 0 9px var(--g-e) !important; }
+.l-card.l-ok::after, .l-tile.l-ok::after { content: ''; position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border-radius: 50%; background: var(--g-e) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 22px no-repeat; }
+.l-no { animation: lNo .45s ease; opacity: .5; }
+.l-hint { animation: lHint 1.2s ease-in-out infinite; box-shadow: 0 0 0 4px var(--surface), 0 0 0 9px var(--voice) !important; }
+.l-model { animation: lHint .7s ease-in-out infinite; box-shadow: 0 0 0 4px var(--surface), 0 0 0 10px var(--voice), 0 0 28px 6px var(--voice) !important; opacity: 1 !important; }
+.l-solved .cell:not(.l-ok) { opacity: .35; transition: opacity .3s ease; }
+@keyframes lOk { 0% { transform: scale(.94); } 60% { transform: scale(1.05); } 100% { transform: scale(1); } }
+@keyframes lNo { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
+@keyframes lHint { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+@media (prefers-reduced-motion: reduce) { .l-card.l-ok, .l-no, .l-hint, .l-model { animation: none; } }
+
+/* Cartes qui combinent deux idées */
+.cb { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; gap: 4%; position: relative; }
+.cb .pk, .cb img { height: 100%; width: auto; max-width: 100%; aspect-ratio: 1; }
+.cb-two .cb-a, .cb-two .cb-b { height: 100%; flex: 0 1 48%; display: flex; align-items: center; justify-content: center; }
+.cb-two .pk { max-height: 100%; }
+.cb-adj .cb-a { height: 100%; display: flex; justify-content: center; }
+.cb-adj .cb-col { position: absolute; right: 4%; bottom: 0; height: 46%; aspect-ratio: 1; }
+.cb-adj .cb-col .pk { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .25)); }
+.cb-size .cb-a { height: 100%; display: flex; align-items: flex-end; justify-content: center; }
+.cb-size .pk { transform-origin: 50% 92%; }
+.cb-size.petit .pk { transform: scale(.5); }
+.cb-adj .cb-a .pk, .cb-adj .cb-a img { filter: grayscale(1) contrast(.9); opacity: .8; }
+
+/* Fais la phrase / Dans l'ordre */
+.l-slots { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 8px; min-height: 92px; padding: 10px; border-radius: 22px; background: var(--surface-2); }
+.l-slot { position: relative; border: 2.5px dashed var(--line); border-radius: 16px; min-height: 72px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px; font-weight: 700; font-size: 14px; text-align: center; line-height: 1.05; }
+.l-slot.next { border-color: var(--ink-2); background: var(--surface); }
+.l-slot.full { border: 0; background: var(--tint, var(--surface)); box-shadow: inset 0 0 0 2.5px var(--edge, var(--line)); animation: lOk .35s ease; }
+.l-slot .pic { width: 52px; height: 52px; }
+.l-slot .pic .pk, .l-slot .pic img { width: 100%; height: 100%; }
+.l-slot .lbl { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.l-n { position: absolute; top: 4px; left: 8px; font-size: 15px; color: var(--ink-2); }
+.l-slots.story .l-slot { min-height: 96px; }
+.l-slots.story .l-slot .pic { width: 70px; height: 70px; }
+.l-tiles { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 190px)); grid-auto-rows: minmax(110px, 170px); gap: 10px; align-content: start; justify-content: center; overflow-y: auto; }
+.l-tile { font-size: 16px; }
+.l-tile.gone { visibility: hidden; }
+.l-board { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.l-board .grid { flex: 1; }
+
+/* Bilan de séance et livre de mots */
+.l-end-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 20px 16px; border-radius: 26px; background: var(--panel); color: var(--on-panel); }
+.l-end-hero h2 { font-size: 28px; }
+.l-end-hero p { margin: 0; color: var(--on-panel-2); font-weight: 700; }
+.l-end-pic { width: 96px; height: 96px; }
+.l-end-pic .pk { width: 100%; height: 100%; background: #fff; border-radius: 26px; padding: 6px; animation: lOk .6s cubic-bezier(.3, 1.6, .5, 1); }
+.l-new, .l-seen { display: flex; flex-direction: column; gap: 8px; }
+.l-new { padding: 12px; border-radius: 20px; background: var(--y-t); box-shadow: inset 0 0 0 2px var(--y-e); }
+.l-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.l-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 4px 14px 4px 4px; border-radius: 16px; border: 0; background: var(--surface); box-shadow: var(--shadow); font-weight: 700; font-size: 16px; }
+.l-chip .pic { width: 44px; height: 44px; flex: none; }
+.l-chip .pic .pk, .l-chip .pic img { width: 100%; height: 100%; border-radius: 10px; object-fit: cover; }
+.l-chip.sm { min-height: 44px; font-size: 14.5px; padding-right: 12px; }
+.l-chip.sm .pic { width: 36px; height: 36px; }
+.l-chip.on { box-shadow: inset 0 0 0 3px var(--ink); }
+.l-chip.on .ui { width: 18px; height: 18px; }
+.l-chip.doing { opacity: .7; }
+.l-chips.big .l-chip { min-height: 64px; font-size: 18px; }
+.l-chips.big .l-chip .pic { width: 56px; height: 56px; }
+.l-chips.pick { max-height: 260px; overflow-y: auto; padding: 4px; }
+.l-end-btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.l-tip { border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); padding: 4px 14px; }
+.l-tip summary { display: flex; align-items: center; gap: 10px; min-height: 48px; font-weight: 700; cursor: pointer; }
+.l-tip p { margin: 0 0 12px; line-height: 1.45; }
+
+/* Espace parents : progrès */
+.lprog, .pg-set { display: flex; flex-direction: column; gap: 12px; }
+.pg-set { margin-top: 26px; padding-top: 18px; border-top: 1.5px solid var(--line); }
+.lprog h3, .pg-set h3 { margin-top: 8px; }
+.pg-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.pg-card { display: flex; flex-direction: column; gap: 2px; padding: 14px; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); }
+.pg-card b { font-size: 30px; line-height: 1; }
+.pg-card span { color: var(--ink-2); font-weight: 700; font-size: 14px; }
+.pg-card.warn b { color: var(--o-e); }
+.pg-step { display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); }
+.pg-step small, .pg-row small { display: block; color: var(--ink-2); font-size: 14px; }
+.pg-bar { height: 12px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.pg-bar i { display: block; height: 100%; border-radius: inherit; background: var(--g-e); }
+.pg-up { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px; border-radius: 18px; background: var(--y-t); box-shadow: inset 0 0 0 2px var(--y-e); }
+.pg-up small { display: block; color: var(--ink-2); }
+.pg-list { display: flex; flex-direction: column; gap: 8px; }
+.pg-row { display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); }
+.pg-ic { width: 44px; height: 44px; flex: none; }
+.pg-ic .pk { width: 100%; height: 100%; }
+.pg-lvl { display: flex; gap: 4px; }
+.pg-lvl i { width: 10px; height: 10px; border-radius: 50%; background: var(--surface-2); }
+.pg-lvl i.on { background: var(--ink); }
+.pg-cando { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.pg-cando li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--g-t); font-weight: 700; }
+.pg-cando .ui { color: var(--g-e); }
+.pg-ses { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.pg-togs { display: flex; flex-direction: column; gap: 6px; }
+.pg-togs .tog-row { gap: 10px; }
+.small { font-size: 14px; }
+.seg.wide button { flex: 1; }
+
+/* Choix de l'étape */
+.seg.lvl-pick { display: flex; flex-direction: column; gap: 6px; background: none; padding: 0; }
+.seg.lvl-pick label { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 14px 6px 8px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); justify-content: flex-start; text-align: left; }
+.seg.lvl-pick label b { width: 36px; height: 36px; border-radius: 50%; background: var(--surface-2); display: grid; place-items: center; flex: none; }
+.seg.lvl-pick label.on { border-color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.seg.lvl-pick label.on b { background: var(--ink); color: var(--surface); }
+
+/* Écrans étroits et paysage */
+@media (max-width: 420px) {
+  .tab { font-size: 11px; }
+  .l-q b { font-size: 19px; }
+  .l-prompt { min-height: 72px; padding: 10px 12px 10px 10px; }
+  .l-ear { width: 56px; height: 56px; }
+  .l-go { min-height: 76px; font-size: 23px; }
+  .l-tiles { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); grid-auto-rows: minmax(98px, 1fr); }
+  .l-slot .pic { width: 40px; height: 40px; }
+  .l-slot { min-height: 64px; font-size: 12.5px; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .l-play { display: grid; grid-template-columns: minmax(240px, 34%) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 10px 14px; }
+  .l-play .l-top { grid-column: 1 / -1; min-height: 40px; }
+  .l-play .l-prompt { align-self: start; flex-direction: column; align-items: flex-start; }
+  .l-play .l-stage { min-height: 0; }
+  .l-slots { min-height: 70px; padding: 6px; }
+  .l-slot { min-height: 56px; }
+  .l-tiles { grid-auto-rows: minmax(84px, 1fr); }
+  .lh-hero { padding: 12px; }
+  .l-go { min-height: 64px; }
+}
+
+/* 6 onglets sur téléphone : rien ne déborde */
+.tabs { min-width: 0; }
+.tab { min-width: 0; }
+.tab-l { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 420px) { .tabs { gap: 0; padding-left: 4px; padding-right: 4px; } .tab { padding: 2px 0; font-size: 10.5px; letter-spacing: -.1px; } }
+.cell.add .lbl { font-size: 14px; }
+
+/* ---------- v4.0 : compte et synchronisation ---------- */
+.cl { display: flex; flex-direction: column; gap: 12px; }
+.cl-why { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.cl-why li { display: flex; gap: 10px; align-items: flex-start; font-weight: 700; }
+.cl-why .ui { color: var(--g-e); }
+.cl-google { background: #fff; color: #1F1F1F; border: 1.5px solid #747775; gap: 12px; }
+.g-logo { display: grid; place-items: center; }
+.cl-or { display: flex; align-items: center; gap: 10px; color: var(--ink-2); font-weight: 700; font-size: 14px; }
+.cl-or::before, .cl-or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.cl-err { margin: 0; padding: 12px 14px; border-radius: 14px; background: var(--r-t); color: var(--ink); font-weight: 700; box-shadow: inset 0 0 0 2px var(--r-e); }
+.cl-off { display: flex; align-items: center; gap: 14px; }
+.cl-off p { margin: 4px 0 0; }
+.cl-big { width: 56px; height: 56px; border-radius: 16px; background: var(--surface-2); display: grid; place-items: center; flex: none; }
+.cl-big .ui { width: 30px; height: 30px; }
+.cl-big.spin .ui { animation: clPulse 1.2s ease-in-out infinite; }
+@keyframes clPulse { 50% { opacity: .35; } }
+.cl-me, .cl-state { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.cl-me small, .cl-state small { display: block; color: var(--ink-2); }
+.cl-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--g-e); flex: none; box-shadow: 0 0 0 4px var(--g-t); }
+.cl-state.off .cl-dot { background: var(--o-e); box-shadow: 0 0 0 4px var(--o-t); }
+.cl-state.bad .cl-dot { background: var(--r-e); box-shadow: 0 0 0 4px var(--r-t); }
+.cl-priv summary { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; cursor: pointer; }
+.cl-priv ul { margin: 6px 0 4px; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; line-height: 1.45; }
+.ava.big { width: 48px; height: 48px; font-size: 21px; }
+.row.wrap { flex-wrap: wrap; }
+.chk { display: flex; gap: 10px; align-items: flex-start; line-height: 1.4; }
+.chk input { width: 22px; height: 22px; flex: none; margin-top: 1px; }
+.grid.home .cell.add { gap: 6px; min-height: 44px; flex-direction: row; padding-top: 4px; padding-bottom: 4px; } .grid.home .cell.add .ui { width: 24px; height: 24px; }
+.l-grid { justify-content: center; } @media (min-width: 900px) { .l-grid { grid-template-columns: repeat(var(--c), minmax(0, 260px)); } .l-play .l-stage { align-items: stretch; } }
 </style>
 </head>
 <body>
@@ -1117,6 +1329,7 @@ body[data-amb="vive"] .c-yellow { --edge: #E0A400; }
 </div>
 <div id="layer" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="cloud-config.js"></script>
 <script>/* ---------- Textes de l'interface (aucun texte en dur ailleurs) ---------- */
 const I18N = {
   fr: {
@@ -1141,9 +1354,9 @@ const I18N = {
     ps_kids: 'Personnes', ps_words: 'Mots', ps_day: 'Journée', ps_voice: 'Voix', ps_report: 'Bilan', ps_security: 'Sécurité', ps_lang: 'Langue', ps_backup: 'Sauvegarde', ps_about: 'À propos',
     add_person: 'Ajouter une personne', edit_person: 'Modifier {n}', first_name: 'Prénom', grammar_g: 'Pour accorder les phrases', girl: 'Fille', boy: 'Garçon',
     grammar_help: '« Je suis contente » ou « Je suis content ».', who: "Qui utilise l'appli ?", child: 'Enfant', adult: 'Adulte',
-    level: 'Niveau', lvl1: 'Premiers mots', lvl2: 'Petites phrases', lvl3: 'Phrases complètes',
+    level: 'Étape de langage',
     level_help: 'Le niveau règle le nombre de débuts de phrase. On peut le changer à tout moment.',
-    grid: 'Cases par page', tabs_shown: 'Onglets visibles', tabs_help: '5 au maximum. « Questions » sert à l’adulte pour interroger l’enfant.', tabs_max: 'Seuls les 5 premiers onglets sont gardés.',
+    grid: 'Cases par page', tabs_shown: 'Onglets visibles', tabs_help: '6 au maximum. « Questions » sert à l’adulte pour interroger l’enfant.', tabs_max: 'Seuls les 6 premiers onglets sont gardés.',
     auto: 'Phrase complète en un appui (« eau » dit « Je veux de l’eau »)', speak_words: 'Dire chaque mot touché', color: 'Couleur',
     save: 'Enregistrer', saved: 'Enregistré', delete_person: 'Supprimer cette personne', delete_confirm: 'Supprimer {n} et ses réglages ?',
     cells: 'cases', in_use: 'en cours', use: 'Utiliser', edit: 'Modifier', now_using: "L'appli est maintenant à {n}.",
@@ -1261,9 +1474,6 @@ const I18N = {
     cm_edge: "Contour",
     cm_neutral: "Neutres",
     color_mode_help: "Les couleurs aident à repérer la nature des mots (personnes en jaune, actions en vert…). En neutre, les cases sont blanches et seuls les pictogrammes sont en couleur.",
-    lvl_desc_1: "4 grandes cases, une image dit une phrase entière (« eau » → « Je veux de l’eau »), {n} mots essentiels.",
-    lvl_desc_2: "9 cases, phrases en deux appuis (« Je veux » + « eau »), {n} mots, Décrire, Lieux et Discuter.",
-    lvl_desc_3: "16 cases, tout le vocabulaire ({n} mots) : questions, passé (« J’ai fait »), futur (« Je vais »).",
     folder_new: "Nouveau dossier",
     folder_open: "Ouvrir le dossier",
     folder_name: "Nom du dossier",
@@ -1278,7 +1488,7 @@ const I18N = {
     moved_to: "Rangé dans « {f} »",
     word_kind: "Type de mot",
     word_kind_help: "Il sert à construire les phrases correctement.",
-    kind_thing: "Objet",
+    kind_thing: "Objet", kind_animal: 'Animal',
     kind_food: "À manger, à boire",
     kind_verb: "Action",
     kind_person: "Personne",
@@ -1370,7 +1580,193 @@ const I18N = {
     sent_help: "Images seules : pour un enfant qui ne lit pas encore, les images de la phrase sont plus grandes.",
     suggest_on: "Rangée « Pour toi »",
     suggest_help: "Propose les mots que l’enfant utilise le plus à cette heure-ci, ou après « Je veux », « Je suis »… Elle apprend toute seule. La grille, elle, ne bouge jamais.",
-    yes: "Oui"
+    yes: "Oui",
+    tab_learn: "Apprendre",
+    ps_learn: "Apprendre et progrès",
+    ps_account: "Compte et synchronisation",
+    lvl1: "Premiers mots",
+    lvl2: "Deux mots",
+    lvl3: "Petites phrases",
+    lvl4: "Phrases complètes",
+    lvl5: "Raconter",
+    lvl_desc_1: "4 grandes cases. Un appui dit une phrase entière (« eau » → « Je veux de l’eau »). Objets du quotidien, personnes, animaux familiers : {n} mots.",
+    lvl_desc_2: "9 cases. Deux appuis : un début de phrase + un mot (« Je veux » + « eau »). Couleurs, grand et petit, « C’est… » : {n} mots.",
+    lvl_desc_3: "16 cases. Petites phrases de 3 ou 4 mots qui décrivent (« Je veux le ballon rouge »). Questions où, quoi, qui : {n} mots.",
+    lvl_desc_4: "16 cases. Parler des autres (il, elle, nous), d’hier et de demain, relier avec « et », « parce que », « après » : {n} mots.",
+    lvl_desc_5: "25 cases. Raconter et expliquer : mais, alors, quand, tous les pronoms, tout le vocabulaire : {n} mots.",
+    lvl_goal_1: "Objectif : demander, refuser et choisir en montrant une image.",
+    lvl_goal_2: "Objectif : associer deux mots et décrire avec une couleur ou une taille.",
+    lvl_goal_3: "Objectif : faire des phrases de 3 mots et comprendre des consignes à 2 éléments.",
+    lvl_goal_4: "Objectif : dire qui fait quoi, quand, et pourquoi (parce que).",
+    lvl_goal_5: "Objectif : raconter dans l’ordre et nuancer (mais, alors, quand).",
+    level_help: "L’étape règle les mots montrés dans Parler et les exercices d’Apprendre. Les mots déjà connus ne disparaissent jamais en montant d’étape.",
+    l_title: "On apprend, {n} ?",
+    l_step: "Étape {n} · {s}",
+    l_today: "{n} séance(s) aujourd’hui",
+    l_go: "Commencer",
+    l_go_again: "C’est parti !",
+    l_choose: "Ou choisis une activité",
+    l_sk_vocab: "Montre-moi",
+    l_sk_find: "Trouve dans ton tableau",
+    l_sk_sort: "Range",
+    l_sk_build: "Fais la phrase",
+    l_sk_listen: "Écoute bien",
+    l_sk_story: "Dans l’ordre",
+    l_book: "Mon livre de mots",
+    l_book_help: "{a} mots appris sur {b}. Touche un mot pour l’entendre.",
+    l_book_empty: "Les mots appris viendront ici.",
+    l_book_doing: "En train d’apprendre",
+    l_show: "Montre : {w}",
+    l_find: "Trouve « {w} » dans ton tableau.",
+    l_story: "Mets les images dans l’ordre.",
+    l_ok1: "Oui !",
+    l_ok2: "Bien vu !",
+    l_ok3: "C’est ça !",
+    l_try: "Regarde bien.",
+    l_model: "C’est celui-là : {w}. Touche-le.",
+    l_listen: "Écoute…",
+    l_replay: "Réécouter la consigne",
+    l_stop: "Arrêter",
+    l_progress: "Exercice {a} sur {b}",
+    l_none: "Pas assez de mots à cette étape pour cet exercice.",
+    l_end: "Tu as bien travaillé !",
+    l_end_none: "À bientôt !",
+    l_end_n: "{n} exercices faits.",
+    l_end_say: "Tu as bien travaillé !",
+    l_new_words: "Nouveau dans ton livre de mots :",
+    l_seen: "Les mots d’aujourd’hui :",
+    l_more: "Encore",
+    l_go_talk: "Aller parler",
+    l_done: "Fini",
+    l_first: "D’abord,",
+    l_then: "Ensuite,",
+    l_last: "Enfin,",
+    l_tip_title: "Pour l’adulte : à refaire dans la vie",
+    l_tip_vocab: "Au goûter, posez deux aliments devant l’enfant et demandez « montre-moi la pomme ». Attendez sans aider pendant 5 secondes.",
+    l_tip_find: "Quand vous parlez à l’enfant, touchez vous-même les mots sur son tableau (« on va AU PARC »). Il apprend en vous voyant faire.",
+    l_tip_sort: "En rangeant les courses ou les jouets, demandez : « ça, c’est un fruit ? un animal ? ».",
+    l_tip_build: "Quand l’enfant dit un mot, ajoutez-en un seul : « pomme » → « je veux pomme ». Montrez-le sur le tableau.",
+    l_tip_listen: "Donnez des consignes à deux éléments : « donne-moi la petite voiture rouge », « c’est elle qui mange ? ».",
+    l_tip_story: "Le soir, racontez la journée avec trois images : d’abord, ensuite, enfin.",
+    l_sort_food: "Qu’est-ce qui se mange ?",
+    l_sort_drink: "Qu’est-ce qui se boit ?",
+    l_sort_animal: "Lequel est un animal ?",
+    l_sort_person: "Qui est une personne ?",
+    l_sort_place: "Où peut-on aller ?",
+    l_sort_clothes: "Qu’est-ce qu’on met sur soi ?",
+    l_sort_color: "Laquelle est une couleur ?",
+    l_sort_action: "Laquelle est une action ?",
+    l_odd_food: "Lequel ne se mange pas ?",
+    l_odd_drink: "Lequel ne se boit pas ?",
+    l_odd_animal: "Lequel n’est pas un animal ?",
+    l_odd_person: "Lequel n’est pas une personne ?",
+    l_odd_place: "Lequel n’est pas un lieu ?",
+    l_odd_clothes: "Lequel ne se met pas sur soi ?",
+    l_odd_color: "Laquelle n’est pas une couleur ?",
+    l_odd_action: "Laquelle n’est pas une action ?",
+    cd_words: "Reconnaît {n} mots quand on les dit",
+    cd_build: "Construit des phrases de {n} mots avec un modèle",
+    cd_adj: "Comprend une consigne à deux éléments (objet + couleur ou taille)",
+    cd_pron: "Fait la différence entre « il » et « elle »",
+    cd_tense: "Comprend le passé et le futur (hier, demain)",
+    cd_sort: "Range les mots par catégorie",
+    cd_story: "Remet une petite histoire dans l’ordre",
+    cd_find: "Retrouve les mots dans son tableau",
+    pg_intro: "Ce que {n} a travaillé dans Apprendre. Un mot est « acquis » après 3 réussites du premier coup, à des jours différents.",
+    pg_known: "mots acquis",
+    pg_doing: "en cours",
+    pg_review: "à revoir",
+    pg_week: "séances en 7 jours ({m} min)",
+    pg_ready: "{n} % des mots de l’étape bien partis",
+    pg_up_t: "{n} est peut-être prêt(e) pour l’étape suivante",
+    pg_up_s: "Étape suivante : {s}. À décider avec l’orthophoniste : les mots actuels restent.",
+    pg_up_btn: "Passer à l’étape {n}",
+    pg_up_confirm: "Passer à l’étape {n} ({s}) ? De nouveaux mots apparaîtront dans Parler.",
+    pg_up_done: "Étape {n} activée.",
+    pg_cando: "Ce que {n} sait faire",
+    pg_skills: "Par activité",
+    pg_never: "Pas encore essayé",
+    pg_rate: "{n} % réussi du premier coup (derniers essais)",
+    pg_diff: "Difficulté {n} sur 5",
+    pg_review_t: "Mots à retravailler",
+    pg_focus_add: "Les ajouter aux mots à travailler",
+    pg_focus_done: "Ajoutés aux mots à travailler.",
+    pg_sessions: "Dernières séances",
+    pg_no_ses: "Aucune séance pour l’instant.",
+    pg_ses: "{n} exercices · {m} min",
+    pg_method: "Méthode : consignes courtes et dites à voix haute, aide graduée (indice puis modèle), révisions espacées, difficulté qui s’adapte. Aucune note, aucun chrono.",
+    ls_title: "Réglages d’Apprendre",
+    ls_len: "Exercices par séance",
+    ls_len_help: "Court si l’enfant se fatigue vite. On peut toujours arrêter avec la croix.",
+    ls_acts: "Activités proposées",
+    ls_from: "à partir de l’étape {n}",
+    ls_text: "Mot écrit dans les consignes",
+    ls_auto: "Auto",
+    ls_always: "Toujours",
+    ls_never: "Jamais",
+    ls_text_help: "Auto : écrit à partir de l’étape 3. Sans le mot écrit, l’enfant travaille l’écoute.",
+    ls_sound: "Petit son quand c’est réussi",
+    ls_focus: "Mots à travailler en priorité",
+    ls_focus_help: "Ces mots reviennent plus souvent dans les exercices (30 au plus).",
+    ls_focus_none: "Aucun : l’appli choisit selon l’étape.",
+    ls_reset: "Effacer la progression",
+    ls_reset_confirm: "Effacer toute la progression d’Apprendre de {n} ? Les réglages sont gardés.",
+    cl_off_t: "Les comptes ne sont pas encore activés pour cette version",
+    cl_off_s: "Tout est enregistré sur cet appareil et fonctionne sans Internet. Pour retrouver les profils sur plusieurs appareils, l’éditeur de l’appli doit activer les comptes (guide COMPTES.md). En attendant : Sauvegarde → Exporter.",
+    cl_loading: "Connexion au compte…",
+    cl_intro: "Un compte pour l’adulte permet de retrouver les profils et les progrès sur la tablette, le téléphone ou l’ordinateur.",
+    cl_why_1: "Enregistrement automatique, même après la fermeture de l’appli",
+    cl_why_2: "Les changements arrivent sur les autres appareils en quelques secondes",
+    cl_why_3: "Sans Internet, l’appli continue ; tout part dès le retour du réseau",
+    cl_google: "Continuer avec Google",
+    cl_or: "ou avec une adresse e-mail",
+    cl_have: "J’ai un compte",
+    cl_new: "Créer un compte",
+    cl_email: "E-mail",
+    cl_pass: "Mot de passe",
+    cl_pass_help: "8 caractères au moins.",
+    cl_adult: "Je suis un adulte (parent, accompagnant ou professionnel) et j’accepte que les profils soient enregistrés en ligne.",
+    cl_create: "Créer le compte",
+    cl_signin: "Se connecter",
+    cl_forgot: "Mot de passe oublié",
+    cl_reset_sent: "E-mail envoyé pour changer le mot de passe.",
+    cl_offline: "Hors ligne : les changements partiront au retour d’Internet",
+    cl_sending: "Envoi en cours…",
+    cl_synced: "Synchronisé {t}",
+    cl_waiting: "Connexion à la base…",
+    cl_now: "à l’instant",
+    cl_min: "il y a {n} min",
+    cl_hour: "il y a {n} h",
+    cl_what: "{n} profil(s) : réglages, mots, journée et progrès d’Apprendre.",
+    cl_sync_now: "Synchroniser",
+    cl_profiles: "Profils du compte",
+    cl_local_only: "Restent seulement sur cet appareil : photos, voix enregistrées, historique du Bilan et code parent.",
+    cl_out: "Se déconnecter",
+    cl_out_q: "Se déconnecter du compte ? Les profils restent sur cet appareil.",
+    cl_delete: "Supprimer le compte",
+    cl_delete_q: "Supprimer le compte et toutes les données en ligne ? Les profils restent sur cet appareil. C’est définitif.",
+    cl_deleted: "Compte et données en ligne supprimés.",
+    cl_first_q: "Ce compte contient déjà : {a}. Sur cet appareil : {b}. Utiliser les profils du compte (ceux de cet appareil seront remplacés) ?",
+    cl_first_replace: "Utiliser ceux du compte",
+    cl_child: "Enfant", folder_add_short: "Dossier",
+    cl_priv_t: "Données personnelles et sécurité",
+    cl_priv_1: "Le compte est celui de l’adulte. L’enfant ne se connecte jamais : cet écran est protégé par le code parent.",
+    cl_priv_2: "Seul ce compte peut lire ses données (règles de sécurité de la base). Aucune publicité, aucune revente, aucun suivi.",
+    cl_priv_3: "Ne sont envoyés que les profils (prénom, réglages, mots, progrès). Les données de santé du Bilan, les photos et les voix restent sur l’appareil.",
+    cl_priv_4: "Les données sont hébergées par Google Firebase, dans l’Union européenne quand l’éditeur choisit cette région.",
+    cl_priv_5: "Vous pouvez tout exporter (Sauvegarde) et tout supprimer (bouton Supprimer le compte) à tout moment.",
+    cl_e_email: "Adresse e-mail invalide.",
+    cl_e_cred: "E-mail ou mot de passe incorrect.",
+    cl_e_used: "Un compte existe déjà avec cet e-mail : choisissez « J’ai un compte ».",
+    cl_e_weak: "Mot de passe trop court (8 caractères au moins).",
+    cl_e_closed: "Connexion annulée.",
+    cl_e_net: "Pas de connexion Internet. Réessayez plus tard.",
+    cl_e_many: "Trop d’essais. Attendez quelques minutes.",
+    cl_e_recent: "Par sécurité, déconnectez-vous puis reconnectez-vous avant de supprimer le compte.",
+    cl_e_domain: "Ce site n’est pas autorisé dans Firebase (Authentication → Paramètres → Domaines autorisés).",
+    cl_e_method: "Ce mode de connexion n’est pas activé dans Firebase.",
+    cl_e_perm: "Accès refusé par les règles de sécurité.",
+    cl_e_other: "Un problème est survenu. Réessayez."
   },
   en: {
     tab_talk: 'Talk', tab_body: 'Body', tab_feel: 'Feelings', tab_day: 'My day', tab_together: 'Together', tab_write: 'Write',
@@ -1394,9 +1790,9 @@ const I18N = {
     ps_kids: 'People', ps_words: 'Words', ps_day: 'My day', ps_voice: 'Voice', ps_report: 'Report', ps_security: 'Security', ps_lang: 'Language', ps_backup: 'Backup', ps_about: 'About',
     add_person: 'Add a person', edit_person: 'Edit {n}', first_name: 'First name', grammar_g: 'For French grammar', girl: 'Girl', boy: 'Boy',
     grammar_help: 'Used for agreement in French sentences.', who: 'Who uses the app?', child: 'Child', adult: 'Adult',
-    level: 'Level', lvl1: 'First words', lvl2: 'Short sentences', lvl3: 'Full sentences',
+    level: 'Language stage',
     level_help: 'The level sets how many sentence starters are shown. You can change it any time.',
-    grid: 'Cells per page', tabs_shown: 'Visible tabs', tabs_help: '5 at most. "Questions" lets the adult ask the child.', tabs_max: 'Only the first 5 tabs are kept.',
+    grid: 'Cells per page', tabs_shown: 'Visible tabs', tabs_help: '6 at most. "Questions" lets the adult ask the child.', tabs_max: 'Only the first 6 tabs are kept.',
     auto: 'Full sentence in one tap ("water" says "I want some water")', speak_words: 'Speak each word tapped', color: 'Colour',
     save: 'Save', saved: 'Saved', delete_person: 'Delete this person', delete_confirm: 'Delete {n} and their settings?',
     cells: 'cells', in_use: 'in use', use: 'Use', edit: 'Edit', now_using: 'The app is now set for {n}.',
@@ -1514,9 +1910,6 @@ const I18N = {
     cm_edge: "Outline",
     cm_neutral: "Neutral",
     color_mode_help: "Colours help spot the kind of word (people in yellow, actions in green…). In neutral, cells are white and only the pictograms are in colour.",
-    lvl_desc_1: "4 big cells, one picture says a whole sentence (\"water\" → \"I want some water\"), {n} core words.",
-    lvl_desc_2: "9 cells, sentences in two taps (\"I want\" + \"water\"), {n} words, Describe, Places and Chat.",
-    lvl_desc_3: "16 cells, the whole vocabulary ({n} words): questions, past (\"I did\"), future (\"I'm going to\").",
     folder_new: "New folder",
     folder_open: "Open folder",
     folder_name: "Folder name",
@@ -1531,7 +1924,7 @@ const I18N = {
     moved_to: "Moved to \"{f}\"",
     word_kind: "Kind of word",
     word_kind_help: "It is used to build correct sentences.",
-    kind_thing: "Thing",
+    kind_thing: "Thing", kind_animal: 'Animal',
     kind_food: "Food, drink",
     kind_verb: "Action",
     kind_person: "Person",
@@ -1623,7 +2016,193 @@ const I18N = {
     sent_help: "Pictures only: for a child who cannot read yet, the sentence pictures are bigger.",
     suggest_on: "\"For you\" row",
     suggest_help: "Offers the words the child uses most at this time of day, or after \"I want\", \"I am\"… It learns by itself. The grid never moves.",
-    yes: "Yes"
+    yes: "Yes",
+    tab_learn: "Learn",
+    ps_learn: "Learning and progress",
+    ps_account: "Account and sync",
+    lvl1: "First words",
+    lvl2: "Two words",
+    lvl3: "Short sentences",
+    lvl4: "Full sentences",
+    lvl5: "Storytelling",
+    lvl_desc_1: "4 big cells. One tap says a whole sentence (\"water\" → \"I want some water\"). Everyday things, people, pets: {n} words.",
+    lvl_desc_2: "9 cells. Two taps: a sentence starter + a word (\"I want\" + \"water\"). Colors, big and little, \"It's…\": {n} words.",
+    lvl_desc_3: "16 cells. Short describing sentences of 3 or 4 words (\"I want the red ball\"). Where, what, who questions: {n} words.",
+    lvl_desc_4: "16 cells. Talk about others (he, she, we), yesterday and tomorrow, link with \"and\", \"because\", \"then\": {n} words.",
+    lvl_desc_5: "25 cells. Tell and explain: but, so, when, every pronoun, the whole vocabulary: {n} words.",
+    lvl_goal_1: "Goal: ask, refuse and choose by pointing at a picture.",
+    lvl_goal_2: "Goal: combine two words and describe with a color or a size.",
+    lvl_goal_3: "Goal: make 3-word sentences and follow 2-part instructions.",
+    lvl_goal_4: "Goal: say who does what, when, and why (because).",
+    lvl_goal_5: "Goal: tell things in order and add nuance (but, so, when).",
+    level_help: "The stage sets the words shown in Talk and the Learn activities. Words already known never disappear when moving up.",
+    l_title: "Ready to learn, {n}?",
+    l_step: "Stage {n} · {s}",
+    l_today: "{n} session(s) today",
+    l_go: "Start",
+    l_go_again: "Let's go!",
+    l_choose: "Or pick an activity",
+    l_sk_vocab: "Show me",
+    l_sk_find: "Find it on your board",
+    l_sk_sort: "Sort",
+    l_sk_build: "Make the sentence",
+    l_sk_listen: "Listen carefully",
+    l_sk_story: "In order",
+    l_book: "My word book",
+    l_book_help: "{a} words learned out of {b}. Tap a word to hear it.",
+    l_book_empty: "Learned words will show up here.",
+    l_book_doing: "Learning now",
+    l_show: "Show me: {w}",
+    l_find: "Find \"{w}\" on your board.",
+    l_story: "Put the pictures in order.",
+    l_ok1: "Yes!",
+    l_ok2: "Good looking!",
+    l_ok3: "That's it!",
+    l_try: "Look carefully.",
+    l_model: "It's this one: {w}. Tap it.",
+    l_listen: "Listen…",
+    l_replay: "Hear it again",
+    l_stop: "Stop",
+    l_progress: "Activity {a} of {b}",
+    l_none: "Not enough words at this stage for this activity.",
+    l_end: "You worked well!",
+    l_end_none: "See you soon!",
+    l_end_n: "{n} activities done.",
+    l_end_say: "You worked well!",
+    l_new_words: "New in your word book:",
+    l_seen: "Today's words:",
+    l_more: "More",
+    l_go_talk: "Go and talk",
+    l_done: "Done",
+    l_first: "First,",
+    l_then: "Then,",
+    l_last: "Finally,",
+    l_tip_title: "For the adult: try it in real life",
+    l_tip_vocab: "At snack time, put two foods in front of the child and ask \"show me the apple\". Wait 5 seconds without helping.",
+    l_tip_find: "When you talk to the child, tap the words on their board yourself (\"we're going to THE PARK\"). They learn by watching you.",
+    l_tip_sort: "While putting away shopping or toys, ask: \"is this a fruit? an animal?\".",
+    l_tip_build: "When the child says one word, add just one more: \"apple\" → \"I want apple\". Show it on the board.",
+    l_tip_listen: "Give 2-part instructions: \"give me the little red car\", \"is she the one eating?\".",
+    l_tip_story: "In the evening, tell the day with three pictures: first, then, finally.",
+    l_sort_food: "Which one can you eat?",
+    l_sort_drink: "Which one can you drink?",
+    l_sort_animal: "Which one is an animal?",
+    l_sort_person: "Who is a person?",
+    l_sort_place: "Where can you go?",
+    l_sort_clothes: "What do you wear?",
+    l_sort_color: "Which one is a color?",
+    l_sort_action: "Which one is an action?",
+    l_odd_food: "Which one can't you eat?",
+    l_odd_drink: "Which one can't you drink?",
+    l_odd_animal: "Which one is not an animal?",
+    l_odd_person: "Which one is not a person?",
+    l_odd_place: "Which one is not a place?",
+    l_odd_clothes: "Which one don't you wear?",
+    l_odd_color: "Which one is not a color?",
+    l_odd_action: "Which one is not an action?",
+    cd_words: "Recognizes {n} words when they are said",
+    cd_build: "Builds {n}-word sentences from a model",
+    cd_adj: "Follows a 2-part instruction (object + color or size)",
+    cd_pron: "Tells \"he\" and \"she\" apart",
+    cd_tense: "Understands past and future (yesterday, tomorrow)",
+    cd_sort: "Sorts words by category",
+    cd_story: "Puts a short story in order",
+    cd_find: "Finds words on their board",
+    pg_intro: "What {n} practiced in Learn. A word is \"learned\" after 3 first-try successes on different days.",
+    pg_known: "words learned",
+    pg_doing: "in progress",
+    pg_review: "to review",
+    pg_week: "sessions in 7 days ({m} min)",
+    pg_ready: "{n}% of this stage's words well under way",
+    pg_up_t: "{n} may be ready for the next stage",
+    pg_up_s: "Next stage: {s}. Decide with the speech therapist: current words stay.",
+    pg_up_btn: "Move to stage {n}",
+    pg_up_confirm: "Move to stage {n} ({s})? New words will appear in Talk.",
+    pg_up_done: "Stage {n} is on.",
+    pg_cando: "What {n} can do",
+    pg_skills: "By activity",
+    pg_never: "Not tried yet",
+    pg_rate: "{n}% right on the first try (recent tries)",
+    pg_diff: "Difficulty {n} of 5",
+    pg_review_t: "Words to practice again",
+    pg_focus_add: "Add them to the focus words",
+    pg_focus_done: "Added to the focus words.",
+    pg_sessions: "Recent sessions",
+    pg_no_ses: "No session yet.",
+    pg_ses: "{n} activities · {m} min",
+    pg_method: "Method: short spoken instructions, graded help (hint then model), spaced review, difficulty that adapts. No grades, no timer.",
+    ls_title: "Learn settings",
+    ls_len: "Activities per session",
+    ls_len_help: "Keep it short if the child tires quickly. The cross always stops.",
+    ls_acts: "Activities offered",
+    ls_from: "from stage {n}",
+    ls_text: "Written word in instructions",
+    ls_auto: "Auto",
+    ls_always: "Always",
+    ls_never: "Never",
+    ls_text_help: "Auto: written from stage 3. Without the written word, the child practices listening.",
+    ls_sound: "Soft sound on success",
+    ls_focus: "Focus words",
+    ls_focus_help: "These words come back more often in activities (30 at most).",
+    ls_focus_none: "None: the app picks by stage.",
+    ls_reset: "Erase progress",
+    ls_reset_confirm: "Erase all of {n}'s Learn progress? Settings are kept.",
+    cl_off_t: "Accounts are not turned on for this version yet",
+    cl_off_s: "Everything is saved on this device and works offline. To find profiles on several devices, the app publisher must turn on accounts (COMPTES.md guide). Meanwhile: Backup → Export.",
+    cl_loading: "Connecting to the account…",
+    cl_intro: "An account for the adult lets you find profiles and progress on the tablet, the phone or the computer.",
+    cl_why_1: "Saved automatically, even after closing the app",
+    cl_why_2: "Changes reach the other devices within seconds",
+    cl_why_3: "Without Internet the app keeps working; everything is sent once back online",
+    cl_google: "Continue with Google",
+    cl_or: "or with an email address",
+    cl_have: "I have an account",
+    cl_new: "Create an account",
+    cl_email: "Email",
+    cl_pass: "Password",
+    cl_pass_help: "At least 8 characters.",
+    cl_adult: "I am an adult (parent, carer or professional) and I agree that profiles are saved online.",
+    cl_create: "Create the account",
+    cl_signin: "Sign in",
+    cl_forgot: "Forgot password",
+    cl_reset_sent: "Email sent to change the password.",
+    cl_offline: "Offline: changes will be sent when Internet is back",
+    cl_sending: "Sending…",
+    cl_synced: "Synced {t}",
+    cl_waiting: "Connecting to the database…",
+    cl_now: "just now",
+    cl_min: "{n} min ago",
+    cl_hour: "{n} h ago",
+    cl_what: "{n} profile(s): settings, words, day and Learn progress.",
+    cl_sync_now: "Sync",
+    cl_profiles: "Account profiles",
+    cl_local_only: "Stay only on this device: photos, recorded voices, Report history and parent code.",
+    cl_out: "Sign out",
+    cl_out_q: "Sign out of the account? Profiles stay on this device.",
+    cl_delete: "Delete the account",
+    cl_delete_q: "Delete the account and all online data? Profiles stay on this device. This cannot be undone.",
+    cl_deleted: "Account and online data deleted.",
+    cl_first_q: "This account already has: {a}. On this device: {b}. Use the account's profiles (this device's ones will be replaced)?",
+    cl_first_replace: "Use the account's",
+    cl_child: "Child", folder_add_short: "Folder",
+    cl_priv_t: "Personal data and security",
+    cl_priv_1: "The account belongs to the adult. The child never signs in: this screen is behind the parent code.",
+    cl_priv_2: "Only this account can read its data (database security rules). No ads, no resale, no tracking.",
+    cl_priv_3: "Only profiles are sent (first name, settings, words, progress). Report health data, photos and voices stay on the device.",
+    cl_priv_4: "Data is hosted by Google Firebase, in the European Union when the publisher picks that region.",
+    cl_priv_5: "You can export everything (Backup) and delete everything (Delete the account button) at any time.",
+    cl_e_email: "Invalid email address.",
+    cl_e_cred: "Wrong email or password.",
+    cl_e_used: "An account already exists with this email: choose \"I have an account\".",
+    cl_e_weak: "Password too short (at least 8 characters).",
+    cl_e_closed: "Sign-in cancelled.",
+    cl_e_net: "No Internet connection. Try again later.",
+    cl_e_many: "Too many attempts. Wait a few minutes.",
+    cl_e_recent: "For security, sign out and sign in again before deleting the account.",
+    cl_e_domain: "This site is not authorized in Firebase (Authentication → Settings → Authorized domains).",
+    cl_e_method: "This sign-in method is not enabled in Firebase.",
+    cl_e_perm: "Access denied by the security rules.",
+    cl_e_other: "Something went wrong. Try again."
   }
 };
 
@@ -1631,7 +2210,8 @@ const I18N = {
    Chaque mot : id, cat (onglet), k (nature), fr, en, ic (pictogramme, par défaut = id).
    fr : w (mot), g (m/f), a (part = du/de la, ind = un/une, def = le/la, poss = mon/ma, name = prénom), pl (pluriel)
    en : w, t (mass = some, count = a/an, pl = pluriel, the, my, name, none), gb = variante anglais UK
-   Nature → couleur Fitzgerald : person jaune, verb vert, feel bleu, noms orange, social rose, q violet. */
+   Nature → couleur Fitzgerald : person et pron jaune, verb vert, feel bleu (adjectifs, couleurs), noms et animal orange,
+   social rose, q violet, conj (mots pour relier) et time (hier, demain) neutres. */
 
 const STARTERS = [
   { id: 'want', lvl: 1, col: 'green', fr: 'Je veux', en: 'I want', next: 'food' },
@@ -1640,24 +2220,28 @@ const STARTERS = [
   { id: 'need', lvl: 2, col: 'green', fr: "J'ai besoin de", en: 'I need', next: 'do' },
   { id: 'like', lvl: 2, col: 'green', fr: "J'aime", en: 'I like', next: 'food' },
   { id: 'dislike', lvl: 2, col: 'red', fr: "Je n'aime pas", en: "I don't like", next: 'food' },
-  { id: 'where', lvl: 2, col: 'purple', fr: 'Où est… ?', en: 'Where is…?', next: 'people' },
-  { id: 'youcan', lvl: 2, col: 'purple', fr: 'Tu peux… ?', en: 'Can you…?', next: 'do' },
+  { id: 'where', lvl: 3, col: 'purple', fr: 'Où est… ?', en: 'Where is…?', next: 'people' },
+  { id: 'youcan', lvl: 3, col: 'purple', fr: 'Tu peux… ?', en: 'Can you…?', next: 'do' },
   { id: 'see', lvl: 2, col: 'green', fr: 'Je vois', en: 'I see', next: 'people' },
   { id: 'can', lvl: 3, col: 'purple', fr: 'Je peux… ?', en: 'Can I…?', next: 'do' },
-  { id: 'itis', lvl: 3, col: 'blue', fr: "C'est", en: "It's", next: 'feel' },
-  { id: 'go', lvl: 3, col: 'green', fr: 'Je vais', en: "I'm going to", next: 'places' },
-  { id: 'did', lvl: 3, col: 'green', fr: "J'ai fait", en: 'I did', next: 'do' }
+  { id: 'itis', lvl: 2, col: 'blue', fr: "C'est", en: "It's", next: 'feel' },
+  { id: 'go', lvl: 4, col: 'green', fr: 'Je vais', en: "I'm going to", next: 'places' },
+  { id: 'did', lvl: 4, col: 'green', fr: "J'ai fait", en: 'I did', next: 'do' }
 ];
 
 const CATS = [
   { id: 'start', lvl: 2, fr: 'Je veux, je suis…', en: 'I want, I am…', ic: 'st_want' },
+  { id: 'who', lvl: 4, fr: 'Il, elle, nous…', en: 'He, she, we…', ic: 'pr_il' },
   { id: 'food', lvl: 1, fr: 'Manger, boire', en: 'Food, drinks', ic: 'pomme' },
   { id: 'do', lvl: 1, fr: 'Faire', en: 'Actions', ic: 'aller' },
   { id: 'play', lvl: 1, fr: 'Jouer', en: 'Play', ic: 'jouer' },
+  { id: 'animals', lvl: 1, fr: 'Animaux', en: 'Animals', ic: 'chat' },
   { id: 'things', lvl: 2, fr: 'Mes affaires', en: 'My things', ic: 'doudou' },
   { id: 'people', lvl: 1, fr: 'Personnes', en: 'People', ic: 'maman' },
   { id: 'places', lvl: 2, fr: 'Lieux', en: 'Places', ic: 'maison' },
   { id: 'feel', lvl: 2, fr: 'Comment c’est ?', en: 'What is it like?', ic: 'content' },
+  { id: 'colors', lvl: 2, fr: 'Couleurs', en: 'Colors', ic: 'couleurs' },
+  { id: 'link', lvl: 4, fr: 'Hier, et, parce que…', en: 'Yesterday, and, because…', ic: 'lien' },
   { id: 'talk', lvl: 2, fr: 'Bonjour, merci…', en: 'Hello, thanks…', ic: 'bonjour' },
   { id: 'saved', lvl: 2, fr: 'Mes phrases', en: 'My phrases', ic: 'etoile' },
   { id: 'mine', lvl: 1, fr: 'Mes mots', en: 'My words', ic: 'mesmots' }
@@ -1779,8 +2363,19 @@ W('maitresse', 'people', 'person', { w: 'maîtresse', g: 'f', a: 'def' }, { w: '
 W('copain', 'people', 'person', { w: 'copain', g: 'm', a: 'poss' }, { w: 'friend', t: 'my' });
 W('copine', 'people', 'person', { w: 'copine', g: 'f', a: 'poss' }, { w: 'friend', t: 'my' });
 W('docteur', 'people', 'person', { w: 'docteur', g: 'm', a: 'def' }, { w: 'doctor', t: 'the' });
-W('chien', 'people', 'person', { w: 'chien', g: 'm', a: 'def' }, { w: 'dog', t: 'the' });
-W('chat', 'people', 'person', { w: 'chat', g: 'm', a: 'def' }, { w: 'cat', t: 'the' });
+
+/* Animaux (noms) */
+W('chien', 'animals', 'animal', { w: 'chien', g: 'm', a: 'def' }, { w: 'dog', t: 'the' });
+W('chat', 'animals', 'animal', { w: 'chat', g: 'm', a: 'def' }, { w: 'cat', t: 'the' });
+W('oiseau', 'animals', 'animal', { w: 'oiseau', g: 'm', a: 'ind' }, { w: 'bird', t: 'count' });
+W('poisson', 'animals', 'animal', { w: 'poisson', g: 'm', a: 'ind' }, { w: 'fish', t: 'count', plw: 'fish' });
+W('lapin', 'animals', 'animal', { w: 'lapin', g: 'm', a: 'ind' }, { w: 'rabbit', t: 'count' });
+W('vache', 'animals', 'animal', { w: 'vache', g: 'f', a: 'ind' }, { w: 'cow', t: 'count' });
+W('cochon', 'animals', 'animal', { w: 'cochon', g: 'm', a: 'ind' }, { w: 'pig', t: 'count' });
+W('canard', 'animals', 'animal', { w: 'canard', g: 'm', a: 'ind' }, { w: 'duck', t: 'count' });
+W('cheval', 'animals', 'animal', { w: 'cheval', g: 'm', a: 'ind', pw: 'chevaux' }, { w: 'horse', t: 'count' });
+W('mouton', 'animals', 'animal', { w: 'mouton', g: 'm', a: 'ind' }, { w: 'sheep', t: 'count', plw: 'sheep' });
+W('lion', 'animals', 'animal', { w: 'lion', g: 'm', a: 'ind' }, { w: 'lion', t: 'count' });
 
 /* Lieux */
 W('maison', 'places', 'place', { w: 'maison', g: 'f', a: 'def' }, { w: 'home', t: 'none', go: 'home', at: 'at home', like: 'being at home' });
@@ -1814,6 +2409,47 @@ W('inquiet', 'feel', 'feel', { m: 'inquiet', f: 'inquiète' }, { w: 'worried' })
 W('bon', 'feel', 'feel', { m: 'bon', f: 'bonne', before: 1 }, { w: 'good' });
 W('grand', 'feel', 'feel', { m: 'grand', before: 1 }, { w: 'big' });
 W('petit', 'feel', 'feel', { m: 'petit', before: 1 }, { w: 'little' });
+
+W('beau', 'feel', 'feel', { m: 'beau', f: 'belle', before: 1 }, { w: 'beautiful' });
+W('propre', 'feel', 'feel', { m: 'propre', after: 1 }, { w: 'clean' });
+W('sale', 'feel', 'feel', { m: 'sale', after: 1 }, { w: 'dirty' });
+W('casse', 'feel', 'feel', { m: 'cassé', after: 1 }, { w: 'broken' });
+W('gentil', 'feel', 'feel', { m: 'gentil', f: 'gentille' }, { w: 'kind' });
+
+/* Couleurs (adjectifs placés après le nom : « un ballon rouge ») */
+W('rouge', 'colors', 'feel', { m: 'rouge', after: 1 }, { w: 'red' }, 'col_rouge');
+W('bleu', 'colors', 'feel', { m: 'bleu', after: 1 }, { w: 'blue' }, 'col_bleu');
+W('jaune', 'colors', 'feel', { m: 'jaune', after: 1 }, { w: 'yellow' }, 'col_jaune');
+W('vert', 'colors', 'feel', { m: 'vert', after: 1 }, { w: 'green' }, 'col_vert');
+W('orange', 'colors', 'feel', { m: 'orange', after: 1, inv: 1 }, { w: 'orange' }, 'col_orange');
+W('rose', 'colors', 'feel', { m: 'rose', after: 1 }, { w: 'pink' }, 'col_rose');
+W('violet', 'colors', 'feel', { m: 'violet', f: 'violette', after: 1 }, { w: 'purple' }, 'col_violet');
+W('noir', 'colors', 'feel', { m: 'noir', after: 1 }, { w: 'black' }, 'col_noir');
+W('blanc', 'colors', 'feel', { m: 'blanc', f: 'blanche', after: 1 }, { w: 'white' }, 'col_blanc');
+W('marron', 'colors', 'feel', { m: 'marron', after: 1, inv: 1 }, { w: 'brown' }, 'col_marron');
+
+/* Qui ? Pronoms sujets : pr = personne (1 je … 6 ils), g = genre */
+W('je', 'who', 'pron', { w: 'je', pr: 1 }, { w: 'I', pr: 1 }, 'pr_je');
+W('tu', 'who', 'pron', { w: 'tu', pr: 2 }, { w: 'you', pr: 2 }, 'pr_tu');
+W('il', 'who', 'pron', { w: 'il', pr: 3, g: 'm' }, { w: 'he', pr: 3 }, 'pr_il');
+W('elle', 'who', 'pron', { w: 'elle', pr: 3, g: 'f' }, { w: 'she', pr: 3 }, 'pr_elle');
+W('on', 'who', 'pron', { w: 'on', pr: 3, on: 1 }, { w: 'we', pr: 4 }, 'pr_nous');
+W('nous', 'who', 'pron', { w: 'nous', pr: 4 }, { w: 'we', pr: 4 }, 'pr_nous');
+W('vous', 'who', 'pron', { w: 'vous', pr: 5 }, { w: 'you all', pr: 5, sw: 'you' }, 'pr_vous');
+W('ils', 'who', 'pron', { w: 'ils', pr: 6, g: 'm' }, { w: 'they', pr: 6 }, 'pr_ils');
+W('elles', 'who', 'pron', { w: 'elles', pr: 6, g: 'f' }, { w: 'they', pr: 6, lw: 'they (girls)' }, 'pr_elles');
+
+/* Relier et situer dans le temps */
+W('hier', 'link', 'time', { w: 'hier', tense: 'past' }, { w: 'yesterday', tense: 'past' }, 't_hier');
+W('aujourdhui', 'link', 'time', { w: "aujourd'hui", tense: 'now' }, { w: 'today', tense: 'now' }, 't_auj');
+W('demain', 'link', 'time', { w: 'demain', tense: 'fut' }, { w: 'tomorrow', tense: 'fut' }, 't_demain');
+W('maintenant', 'link', 'time', { w: 'maintenant', tense: 'now' }, { w: 'now', tense: 'now' }, 't_maint');
+W('et', 'link', 'conj', { w: 'et' }, { w: 'and' }, 'c_et');
+W('parceque', 'link', 'conj', { w: 'parce que', el: 1 }, { w: 'because' }, 'c_parceque');
+W('apres', 'link', 'conj', { w: 'après', j: 'et après' }, { w: 'then', j: 'and then' }, 'c_apres');
+W('mais', 'link', 'conj', { w: 'mais' }, { w: 'but' }, 'c_mais');
+W('alors', 'link', 'conj', { w: 'alors' }, { w: 'so' }, 'c_alors');
+W('quandc', 'link', 'conj', { w: 'quand' }, { w: 'when' }, 'c_quand');
 
 /* Discuter : politesse, réactions, se faire comprendre, questions */
 W('bonjour', 'talk', 'social', { p: 'Bonjour' }, { p: 'Hello' });
@@ -1869,15 +2505,27 @@ const FOLDER_ORDER = {
   play: ['jouer', 'ballon', 'tablette', 'regarder', 'livre', 'lire', 'dessiner', 'bulles', 'musique', 'jeuvideo', 'crayons', 'peindre', 'danser', 'chanter', 'cubes', 'construire', 'puzzle', 'petitevoiture', 'cachecache', 'courir', 'sauter', 'pedaler', 'nager']
 };
 
-/* Niveaux de vocabulaire : 1 = premiers mots, 2 = (par défaut), 3 = avancé */
+/* Étapes de langage (1 à 5). Une étape montre ses mots et ceux des étapes d'avant.
+   1 Premiers mots : demander, refuser, choisir en un appui (objets du quotidien, personnes, animaux familiers).
+   2 Deux mots : début de phrase + mot ; couleurs, grand/petit, plus de verbes et de lieux.
+   3 Petites phrases : 3-4 mots, description (adjectifs), questions où/quoi/qui.
+   4 Phrases complètes : parler des autres (il, elle, nous), du passé et du futur, relier (et, parce que, après).
+   5 Raconter : tous les pronoms, mais, alors, quand ; tout le vocabulaire. */
 const LVL1 = ['eau', 'lait', 'jus', 'gouter', 'pain', 'pomme', 'banane', 'gateau', 'manger', 'boire', 'dormir', 'aider', 'sortir', 'calin', 'bain', 'arreter',
   'jouer', 'ballon', 'tablette', 'regarder', 'livre', 'dessiner', 'bulles', 'musique', 'maman', 'papa', 'frere', 'soeur', 'mamie', 'papi', 'maitresse', 'chien',
-  'doudou', 'casque', 'manteau', 'chaussures', 'maison', 'ecole', 'parc', 'dehors', 'content', 'triste', 'colere', 'fatigue', 'faim', 'soif', 'malade', 'peur',
-  'bonjour', 'aurevoir', 'merci', 'svp', 'jsp', 'regarde', 'amoi', 'atoi'];
-const LVL3 = ['telephoner', 'cuisiner', 'ranger', 'lever', 'coucher', 'chercher', 'promener', 'asseoir', 'changer', 'construire', 'cachecache', 'peindre', 'sauter',
-  'jeuvideo', 'pourquoi', 'quand', 'comment', 'pasdire', 'peutetre', 'moiaussi', 'drole', 'beurk', 'grand', 'petit', 'bon', 'sdb', 'cuisine', 'magasin', 'jardin',
-  'lunettes', 'mouchoir', 'telephone', 'velo', 'tele', 'surpris', 'inquiet'];
-WORDS.forEach((w) => { w.lvl = LVL1.includes(w.id) ? 1 : LVL3.includes(w.id) ? 3 : 2; });
+  'chat', 'oiseau', 'poisson', 'doudou', 'casque', 'manteau', 'chaussures', 'maison', 'ecole', 'parc', 'dehors', 'content', 'triste', 'colere', 'fatigue', 'faim',
+  'soif', 'malade', 'peur', 'bonjour', 'aurevoir', 'merci', 'svp', 'jsp', 'regarde', 'amoi', 'atoi'];
+const LVL3 = ['soupe', 'poulet', 'oeuf', 'carotte', 'fromage', 'cereales', 'regard', 'ecouter', 'parler', 'prendre', 'ouvrir', 'fermer', 'attendre', 'mains',
+  'brosser', 'habiller', 'reposer', 'rentrer', 'bisou', 'nager', 'pedaler', 'tshirt', 'pantalon', 'chaussettes', 'bonnet', 'docteur', 'piscine', 'plage', 'chaud',
+  'froid', 'calme', 'quoi', 'qui', 'ou', 'sdb', 'cuisine', 'magasin', 'jardin', 'lunettes', 'mouchoir', 'telephone', 'velo', 'tele', 'surpris', 'inquiet', 'bon',
+  'peutetre', 'moiaussi', 'drole', 'beurk', 'orange', 'rose', 'violet', 'noir', 'blanc', 'marron', 'beau', 'propre', 'sale', 'casse', 'gentil', 'cheval',
+  'mouton', 'lion'];
+const LVL4 = ['telephoner', 'cuisiner', 'ranger', 'lever', 'coucher', 'chercher', 'promener', 'asseoir', 'changer', 'construire', 'cachecache', 'peindre', 'sauter',
+  'jeuvideo', 'pourquoi', 'quand', 'comment', 'pasdire', 'je', 'tu', 'il', 'elle', 'nous', 'hier', 'aujourdhui', 'demain', 'maintenant', 'et', 'parceque', 'apres'];
+const LVL5 = ['on', 'vous', 'ils', 'elles', 'mais', 'alors', 'quandc'];
+WORDS.forEach((w) => { w.lvl = LVL1.includes(w.id) ? 1 : LVL3.includes(w.id) ? 3 : LVL4.includes(w.id) ? 4 : LVL5.includes(w.id) ? 5 : 2; });
+/* Ancienne échelle (1 à 3) → nouvelle : aucun mot connu ne disparaît */
+const LVL_FROM_V1 = { 1: 1, 2: 3, 3: 5 };
 
 /* Mots essentiels : toujours visibles, à la même place, parlent en un appui */
 const CORE = [
@@ -2002,7 +2650,7 @@ if (false) module.exports = { FOLDER_ORDER, STARTERS, CATS, WORDS, CORE, BODY, P
    Une phrase est découpée en propositions : chaque début de phrase en ouvre une. */
 
 const GRAMMAR = (() => {
-  const NOUNS = ['food', 'drink', 'thing', 'body'];
+  const NOUNS = ['food', 'drink', 'thing', 'body', 'animal'];
   const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
   const join = (a, and) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' ' + and + ' ' + a[a.length - 1]);
   const data = (w, lang) => {
@@ -2037,7 +2685,7 @@ const GRAMMAR = (() => {
       return Object.assign({}, f, { w: adj.before ? af + ' ' + f.w : f.w + ' ' + af });
     },
     def(f) { return f.pl ? 'les ' + f.w : vow(f.w) ? "l'" + f.w : (f.g === 'f' ? 'la ' : 'le ') + f.w; },
-    poss(f) { return (f.pl ? 'mes ' : f.g === 'f' && !vow(f.w) ? 'ma ' : 'mon ') + f.w; },
+    poss(f) { const P = POSS_FR[CX.pr]; return (f.pl ? P[2] : f.g === 'f' && !vow(f.w) ? P[1] : P[0]) + ' ' + f.w; },
     ind(f) { return f.pl ? 'des ' + f.w : (f.g === 'f' ? 'une ' : 'un ') + f.w; },
     part(f) { return f.pl ? 'des ' + f.w : vow(f.w) ? "de l'" + f.w : (f.g === 'f' ? 'de la ' : 'du ') + f.w; },
     direct(f) {
@@ -2056,7 +2704,7 @@ const GRAMMAR = (() => {
       return de(f.w);
     },
     generic(f) {
-      if (f.a === 'ind' && !f.pl) return 'les ' + plur(f.w);
+      if (f.a === 'ind' && !f.pl) return 'les ' + (f.pw || plur(f.w));
       if (f.a === 'part' || f.a === 'ind') return FR.def(f);
       return FR.direct(f);
     },
@@ -2069,8 +2717,8 @@ const GRAMMAR = (() => {
       return (f.g === 'f' ? 'à la ' : 'au ') + f.w;
     },
     vp(f) {
-      const t = f.inf;
-      return f.refl ? (vow(t) ? "m'" + t : 'me ' + t) : t;
+      const t = possFix(f.inf);
+      return f.refl ? refl(t) : t;
     }
   };
 
@@ -2195,7 +2843,7 @@ const GRAMMAR = (() => {
         case 'some': return e.t === 'mass' || e.t === 'pl' ? 'some ' + w : e.t === 'count' ? an(w) : EN.fixed(e, w);
         case 'any': return e.t === 'mass' || e.t === 'pl' ? 'any ' + w : e.t === 'count' ? an(w) : EN.fixed(e, w);
         case 'more': return e.t === 'mass' || e.t === 'pl' ? 'more ' + w : e.t === 'count' ? 'another ' + w : EN.fixed(e, w);
-        case 'gen': return e.t === 'count' ? (adj ? adj + ' ' : '') + plEN(e.w) : e.t === 'mass' || e.t === 'pl' ? w : EN.fixed(e, w);
+        case 'gen': return e.t === 'count' ? (adj ? adj + ' ' : '') + (e.plw || plEN(e.w)) : e.t === 'mass' || e.t === 'pl' ? w : EN.fixed(e, w);
         case 'the': return e.t === 'mass' || e.t === 'pl' || e.t === 'count' ? 'the ' + w : EN.fixed(e, w);
         case 'itis': return e.t === 'count' ? an(w) : e.t === 'mass' || e.t === 'pl' ? w : EN.fixed(e, w);
       }
@@ -2300,13 +2948,269 @@ const GRAMMAR = (() => {
     return it.map((i) => labelOf(i.w, lang)).join(' ');
   }
 
+  /* ---------- Sujet, temps et mots pour relier ----------
+     Une proposition peut avoir un sujet (pronom « il », « elle »…), un temps (hier = passé, demain = futur)
+     et un mot pour la relier à la précédente (et, parce que, mais…). Sans tout cela, les règles du dessus s'appliquent. */
+  const SUBJ_FR = { 1: 'je', 2: 'tu', 4: 'nous', 5: 'vous' };
+  const REFL = { 1: 'me', 2: 'te', 3: 'se', 4: 'nous', 5: 'vous', 6: 'se' };
+  const IMP_END = ['ais', 'ais', 'ait', 'ions', 'iez', 'aient'];
+  const IRR = {
+    'être': 'suis es est sommes êtes sont', 'avoir': 'ai as a avons avez ont', 'aller': 'vais vas va allons allez vont',
+    'faire': 'fais fais fait faisons faites font', 'prendre': 'prends prends prend prenons prenez prennent', 'boire': 'bois bois boit buvons buvez boivent',
+    'dormir': 'dors dors dort dormons dormez dorment', 'sortir': 'sors sors sort sortons sortez sortent', 'partir': 'pars pars part partons partez partent',
+    'ouvrir': 'ouvre ouvres ouvre ouvrons ouvrez ouvrent', 'voir': 'vois vois voit voyons voyez voient', 'lire': 'lis lis lit lisons lisez lisent',
+    'courir': 'cours cours court courons courez courent', 'construire': 'construis construis construit construisons construisez construisent',
+    'peindre': 'peins peins peint peignons peignez peignent', 'asseoir': 'assieds assieds assied asseyons asseyez asseyent',
+    'vouloir': 'veux veux veut voulons voulez veulent', 'pouvoir': 'peux peux peut pouvons pouvez peuvent', 'mettre': 'mets mets met mettons mettez mettent',
+    'dire': 'dis dis dit disons dites disent', 'venir': 'viens viens vient venons venez viennent', 'savoir': 'sais sais sait savons savez savent',
+    'écrire': 'écris écris écrit écrivons écrivez écrivent', 'ennuyer': 'ennuie ennuies ennuie ennuyons ennuyez ennuient',
+    'attendre': 'attends attends attend attendons attendez attendent', 'rire': 'ris ris rit rions riez rient'
+  };
+  function presFR(inf) {
+    if (IRR[inf]) return IRR[inf].split(' ');
+    const st = inf.slice(0, -2);
+    if (/er$/.test(inf)) {
+      const grave = st.replace(/[eé]([^aeiouyéèê])$/, 'è$1');
+      const nous = /g$/.test(st) ? st + 'eons' : /c$/.test(st) ? st.slice(0, -1) + 'çons' : st + 'ons';
+      return [grave + 'e', grave + 'es', grave + 'e', nous, st + 'ez', grave + 'ent'];
+    }
+    if (/ir$/.test(inf)) return [st + 'is', st + 'is', st + 'it', st + 'issons', st + 'issez', st + 'issent'];
+    if (/re$/.test(inf)) return [st + 's', st + 's', st, st + 'ons', st + 'ez', st + 'ent'];
+    return [inf, inf, inf, inf, inf, inf];
+  }
+  function conjFR(inf, pr, tense) {
+    const f = presFR(inf);
+    if (tense !== 'imp') return f[pr - 1];
+    const stem = inf === 'être' ? 'ét' : f[3].replace(/ons$/, '');
+    return stem + IMP_END[pr - 1];
+  }
+  function ppOf(inf) { return /er$/.test(inf) ? inf.slice(0, -2) + 'é' : /ir$/.test(inf) ? inf.slice(0, -2) + 'i' : /re$/.test(inf) ? inf.slice(0, -2) + 'u' : inf; }
+
+  let CX = { pr: 1, g: 'm', pl: false };
+  const POSS_FR = { 1: ['mon', 'ma', 'mes'], 2: ['ton', 'ta', 'tes'], 3: ['son', 'sa', 'ses'], 4: ['notre', 'notre', 'nos'], 5: ['votre', 'votre', 'vos'], 6: ['leur', 'leur', 'leurs'] };
+  const possFix = (s) => (CX.pr === 1 ? s : s.replace(/\b(mon|ma|mes)\b/g, (m) => POSS_FR[CX.pr][['mon', 'ma', 'mes'].indexOf(m)]));
+  const refl = (next) => { const r = REFL[CX.pr]; return r.length === 2 && vow(next) ? r[0] + "'" + next : r + ' ' + next; };
+  const aTo = (np) => (/^le /.test(np) ? 'au ' + np.slice(3) : /^les /.test(np) ? 'aux ' + np.slice(4) : 'à ' + np);
+  const neFR = (v) => (vow(v) ? "n'" : 'ne ') + v;
+  /* Infinitif d'un verbe du vocabulaire, réfléchi accordé au sujet (« se laver les mains ») */
+  function verbFR(w) {
+    const f = data(w, 'fr') || {};
+    let inf = f.inf || f.w || '', r = !!f.refl;
+    if (/^s(e |')/.test(inf)) { inf = inf.replace(/^s(e |')/, ''); r = true; }
+    const sp = inf.split(' ');
+    return { f, inf, r, head: sp[0], rest: sp.slice(1).join(' '), pp: possFix(f.pp || ppOf(sp[0]) + (sp.length > 1 ? ' ' + sp.slice(1).join(' ') : '')) };
+  }
+  const infFR = (v) => (v.r ? refl(possFix(v.inf)) : possFix(v.inf));
+  const ppAgreeN = (v) => {
+    let pp = v.f.pf && CX.g === 'f' ? v.f.pf : ppAgree({ pp: v.pp, inv: v.f.inv, pf: v.f.pf }, CX.g);
+    if (CX.pl && !v.f.inv) pp = pp.replace(/^(\S+)/, (m) => plur(m));
+    return pp;
+  };
+  /* Groupe verbal conjugué au sujet : présent, passé composé, futur proche */
+  function vpFR(v, tense) {
+    const pr = CX.pr, rest = v.rest ? ' ' + possFix(v.rest) : '';
+    if (tense === 'past') {
+      const etre = v.f.etre || v.r;
+      const aux = conjFR(etre ? 'être' : 'avoir', pr);
+      return (v.r ? refl(aux) : aux) + ' ' + (etre ? ppAgreeN(v) : v.pp);
+    }
+    if (tense === 'fut') return conjFR('aller', pr) + ' ' + infFR(v);
+    const h = conjFR(v.head, pr);
+    return (v.r ? refl(h) : h) + rest;
+  }
+  const isNoun = (w) => NOUNS.includes(w.k);
+  const DIRECT_P = ['voir', 'regard', 'aider', 'attendre', 'chercher', 'ecouter', 'prendre'];
+  const TO_P = ['calin', 'bisou', 'parler', 'donner', 'telephoner'];
+  /* Complément d'un verbe */
+  function compFR(i, verb, neg) {
+    const w = i.w, f = FR.withAdj(data(w, 'fr'), i.adj && data(i.adj, 'fr'));
+    if (w.k === 'place') return FR.loc(f);
+    if (verb && verb.id === 'jouer' && !neg) return aTo(FR.def(f));
+    if (w.k === 'person') { const np = FR.direct(f); return verb && DIRECT_P.includes(verb.id) ? np : verb && TO_P.includes(verb.id) ? aTo(np) : 'avec ' + np; }
+    return neg ? FR.neg(f) : FR.direct(f);
+  }
+  /* Regroupe un verbe et ses compléments : [manger, pomme] → { v: manger, objs: [pomme] } */
+  function groups(items) {
+    const out = [];
+    let cur = null;
+    items.forEach((i) => {
+      if (i.w.k === 'verb') { cur = { v: i, objs: [] }; out.push(cur); return; }
+      if (cur && (isNoun(i.w) || i.w.k === 'place' || i.w.k === 'person')) { cur.objs.push(i); return; }
+      cur = null;
+      out.push({ v: null, item: i });
+    });
+    return out;
+  }
+  const subjFR = (sub) => (sub ? data(sub, 'fr').w : 'je');
+  /* « je » + « aime » → « j'aime » */
+  const sv = (s, rest) => (s === 'je' && vow(rest) ? "j'" + rest : s + ' ' + rest);
+
+  function genFR(c, g0) {
+    const sp = c.sub ? data(c.sub, 'fr') : { pr: 1 };
+    const pr = sp.pr || 1, tense = c.tense === 'now' ? 'pres' : c.tense || 'pres';
+    CX = { pr, g: sp.g || (pr === 1 ? g0 || 'm' : 'm'), pl: pr >= 4 };
+    try {
+      const S = subjFR(c.sub), it = c.items, more = c.more ? ' encore' : '';
+      const G = groups(it), past = tense === 'past', fut = tense === 'fut';
+      const be = (adjs) => (fut ? conjFR('aller', pr) + ' être' : conjFR('être', pr, past ? 'imp' : '')) + ' ' + adjs;
+      const have = (x) => (fut ? conjFR('aller', pr) + ' avoir' : conjFR('avoir', pr, past ? 'imp' : '')) + ' ' + x;
+      const adjOf = (w) => { const f = data(w, 'fr'); return adjFR(f, CX.g, CX.pl); };
+      /* Infinitif + compléments (après « veut », « aime », « peut ») */
+      const infG = (gr, neg) => [infFR(verbFR(gr.v.w))].concat(gr.objs.map((o) => compFR(o, gr.v.w, neg))).join(' ');
+      const objsMode = (mode, neg) => G.map((gr) => (gr.v ? infG(gr, neg) : objFR(gr.item, mode, CX.g)));
+      const modal = (inf, mode, neg) => {
+        const h = conjFR(inf, pr, past ? 'imp' : '');
+        return G.length ? (neg ? sv(S, neFR(h) + ' pas ') : sv(S, h + more + ' ')) + join(objsMode(mode, neg), neg ? 'ni' : 'et') : sv(S, neg ? neFR(h) + ' pas' : h + more);
+      };
+      /* Décrire l'état ou l'action, sans début de phrase (ou avec « Je suis ») */
+      const describe = (doingForm) => {
+        const parts = [], adj = [], av = [], nouns = [];
+        G.forEach((gr) => {
+          if (gr.v) {
+            const v = verbFR(gr.v.w), objs = gr.objs.map((o) => compFR(o, gr.v.w)).join(' ');
+            const vp = doingForm ? (fut ? conjFR('aller', pr) + ' ' + infFR(v) : conjFR('être', pr, past ? 'imp' : '') + ' en train ' + de(infFR(v))) : vpFR(v, tense);
+            parts.push(sv(S, vp + (objs ? ' ' + objs : '')));
+            return;
+          }
+          const w = gr.item.w, f = data(w, 'fr');
+          if (w.k === 'feel' && f.se) parts.push(sv(S, refl(conjFR('ennuyer', pr, past ? 'imp' : ''))));
+          else if (w.k === 'feel') (f.av ? av : adj).push(f.av ? f.av : adjOf(w));
+          else if (isNoun(w)) nouns.push(FR.direct(FR.withAdj(f, gr.item.adj && data(gr.item.adj, 'fr'))));
+          else if (w.k === 'place') parts.push(sv(S, (past ? conjFR('être', pr) + ' ' + ppAgreeN({ f: { pp: 'allé' }, pp: 'allé' }) : fut ? conjFR('aller', pr) : conjFR('être', pr)) + ' ' + FR.loc(f)));
+          else if (w.k === 'person') parts.push(sv(S, (past ? conjFR('être', pr, 'imp') : fut ? conjFR('aller', pr) + ' être' : conjFR('être', pr)) + ' avec ' + FR.direct(f)));
+        });
+        if (nouns.length) parts.unshift(sv(S, have(join(nouns, 'et'))));
+        if (adj.length) parts.push(sv(S, be(join(adj, 'et')).replace(/^(\S+)/, '$1' + more)));
+        if (av.length) parts.push(sv(S, have(join(av, 'et'))));
+        return parts.join(' et ');
+      };
+      switch (c.st) {
+        case 'want': return modal('vouloir', 'direct');
+        case 'notwant': return modal('vouloir', 'neg', true);
+        case 'like': return modal('aimer', 'gen');
+        case 'dislike': return modal('aimer', 'gen', true);
+        case 'can': return modal('pouvoir', 'can') + ' ?';
+        case 'need': {
+          const h = have('besoin');
+          if (!G.length) return sv(S, h) + " d'aide";
+          return sv(S, h.replace(/^(\S+)/, '$1' + more)) + ' ' + join(G.map((gr) => (gr.v ? de(infG(gr)) : objFR(gr.item, 'de', CX.g))), 'et');
+        }
+        case 'see': {
+          const h = past ? conjFR('avoir', pr) + ' vu' : fut ? conjFR('aller', pr) + ' voir' : conjFR('voir', pr);
+          return G.length ? sv(S, h) + ' ' + join(objsMode('where'), 'et') : sv(S, h);
+        }
+        case 'go': {
+          if (!G.length) return sv(S, past ? conjFR('être', pr) + ' ' + ppAgreeN({ f: { pp: 'allé' }, pp: 'allé' }) : conjFR('aller', pr) + ' y aller').replace(/^je vais y aller$/, "j'y vais");
+          const goes = G.map((gr) => (gr.v ? infG(gr) : gr.item.w.k === 'place' ? FR.loc(data(gr.item.w, 'fr')) : goFR(gr.item, CX.g)));
+          const h = past ? conjFR('être', pr) + ' ' + ppAgreeN({ f: { pp: 'allé' }, pp: 'allé' }) : conjFR('aller', pr);
+          return sv(S, h) + ' ' + join(goes, 'et');
+        }
+        case 'did': {
+          if (!G.length) return sv(S, conjFR('avoir', pr) + ' fait ça');
+          return G.map((gr) => {
+            if (gr.v) { const objs = gr.objs.map((o) => compFR(o, gr.v.w)).join(' '); return sv(S, vpFR(verbFR(gr.v.w), 'past') + (objs ? ' ' + objs : '')); }
+            const w = gr.item.w, f = data(w, 'fr');
+            if (w.k === 'place') return sv(S, conjFR('être', pr) + ' ' + ppAgreeN({ f: { pp: 'allé' }, pp: 'allé' }) + ' ' + FR.loc(f));
+            if (w.k === 'person') return sv(S, conjFR('avoir', pr) + ' vu ' + FR.direct(f));
+            if (w.k === 'feel') return sv(S, f.av ? conjFR('avoir', pr, 'imp') + ' ' + f.av : conjFR('être', pr, 'imp') + ' ' + adjOf(w));
+            const n = FR.direct(FR.withAdj(f, gr.item.adj && data(gr.item.adj, 'fr')));
+            return sv(S, conjFR('avoir', pr) + (w.k === 'drink' ? ' bu ' : w.k === 'food' ? ' mangé ' : w.k === 'animal' ? ' vu ' : ' pris ') + n);
+          }).join(' et ');
+        }
+        case 'am': return G.length ? describe(true) : sv(S, past ? conjFR('être', pr, 'imp') + ' là' : conjFR('être', pr) + ' là');
+        default: return G.length ? describe(false) : (c.sub ? S.charAt(0).toUpperCase() + S.slice(1) : '');
+      }
+    } finally { CX = { pr: 1, g: 'm', pl: false }; }
+  }
+
+  /* Anglais */
+  const BE_EN = ['am', 'are', 'is', 'are', 'are', 'are'], BEP_EN = ['was', 'were', 'was', 'were', 'were', 'were'];
+  const POSS_EN = { 1: 'my', 2: 'your', 4: 'our', 5: 'your', 6: 'their' };
+  const s3 = (v) => { const p = v.split(' '), h = p[0]; p[0] = h === 'have' ? 'has' : h === 'be' ? 'is' : h === 'do' ? 'does' : h === 'go' ? 'goes' : /(s|x|z|ch|sh|o)$/.test(h) ? h + 'es' : /[^aeiou]y$/.test(h) ? h.slice(0, -1) + 'ies' : h + 's'; return p.join(' '); };
+  function genEN(c, lang, g0) {
+    const sp = c.sub ? data(c.sub, lang) : { pr: 1 }, spf = c.sub ? data(c.sub, 'fr') : {};
+    const pr = sp.pr || 1, tense = c.tense === 'now' ? 'pres' : c.tense || 'pres', past = tense === 'past', fut = tense === 'fut', he = pr === 3;
+    const S = c.sub ? sp.sw || sp.w : 'I';
+    const pos = (s) => (pr === 1 ? s : s.replace(/\bmy\b/g, pr === 3 ? (spf.g === 'f' ? 'her' : 'his') : POSS_EN[pr]).replace(/\bme\b/g, pr === 3 ? (spf.g === 'f' ? 'herself' : 'himself') : 'me'));
+    const beC = () => (past ? S + ' ' + BEP_EN[pr - 1] : pr === 1 ? "I'm" : S + (pr === 3 ? "'s" : "'re"));
+    const pres = (v) => (he ? s3(v) : v);
+    const doNot = () => (past ? "didn't" : he ? "doesn't" : "don't");
+    const G = groups(c.items), it = c.items, more = c.more;
+    const vEN = (w) => data(w, lang);
+    const compEN = (i, verb) => {
+      const w = i.w, e = data(w, lang);
+      if (w.k === 'place') return verb && verb.id === 'aller' ? EN.go(e) : EN.at(e);
+      if (verb && verb.id === 'jouer' && w.k !== 'person') return 'with ' + npEN(i, lang, 'the');
+      if (w.k === 'person') { const np = EN.fixed(e, e.w); return verb && (DIRECT_P.includes(verb.id) || verb.id === 'calin') ? np : verb && TO_P.includes(verb.id) ? 'to ' + np : 'with ' + np; }
+      return npEN(i, lang, 'itis');
+    };
+    const objs = (gr) => gr.objs.map((o) => compEN(o, gr.v.w)).join(' ');
+    const infG = (gr) => pos(vEN(gr.v.w).v) + (gr.objs.length ? ' ' + objs(gr) : '');
+    const objsMode = (mode) => G.map((gr) => (gr.v ? (mode === 'can' ? infG(gr) : (mode === 'gen' ? 'to ' : 'to ') + infG(gr)) : pos(objEN(gr.item, mode, lang, more))));
+    const verbAs = (gr, form) => {
+      const e = vEN(gr.v.w), o = gr.objs.length ? ' ' + objs(gr) : '';
+      if (form === 'past') return S + ' ' + pos(e.past) + o;
+      if (form === 'fut') return beC() + ' going to ' + pos(e.v) + o;
+      return beC() + ' ' + pos(ing(e.v)) + o;
+    };
+    const describe = (doing) => {
+      const parts = [], bes = [], nouns = [];
+      G.forEach((gr) => {
+        if (gr.v) { parts.push(verbAs(gr, past && !doing ? 'past' : fut ? 'fut' : 'prog')); return; }
+        const w = gr.item.w, e = data(w, lang);
+        if (isNoun(w)) nouns.push(pos(npEN(gr.item, lang, 'some')));
+        else if (w.k === 'place') parts.push(past ? S + ' went ' + EN.go(e).replace(/^to home$/, 'home') : fut ? beC() + ' going ' + EN.go(e) : beC() + ' ' + EN.at(e));
+        else if (w.k === 'person') parts.push((fut ? beC() + ' going to be' : beC()) + ' with ' + EN.fixed(e, e.w));
+        else bes.push(e.w);
+      });
+      if (nouns.length) parts.unshift(past ? S + ' had ' + join(nouns, 'and') : fut ? beC() + ' going to have ' + join(nouns, 'and') : S + ' ' + pres('have') + ' ' + join(nouns, 'and'));
+      if (bes.length) parts.push((fut ? beC() + ' going to be' : beC()) + (more && !past && !fut ? ' still' : '') + ' ' + join(bes, 'and'));
+      return parts.join(' and ');
+    };
+    const modal = (verb, mode, neg) => {
+      const h = neg ? doNot() + ' ' + verb : past ? (verb === 'like' ? 'liked' : verb + 'ed') : pres(verb);
+      const o = objsMode(mode);
+      return S + ' ' + h + (o.length ? ' ' + join(o, neg ? 'or' : 'and') : more && verb === 'want' ? ' more' : '');
+    };
+    switch (c.st) {
+      case 'want': return modal('want', 'some');
+      case 'notwant': return modal('want', 'any', true);
+      case 'need': return G.length ? modal('need', 'some') : S + ' ' + (past ? 'needed' : pres('need')) + ' help';
+      case 'like': return modal('like', 'gen');
+      case 'dislike': return modal('like', 'gen', true);
+      case 'can': return (past ? 'Could ' : 'Can ') + (c.sub ? S : 'I') + (G.length ? ' ' + join(objsMode('can'), 'and') : '') + '?';
+      case 'see': {
+        const h = past ? S + ' saw' : fut ? beC() + ' going to see' : S + ' ' + pres('see');
+        return G.length ? h + ' ' + join(G.map((gr) => (gr.v ? infG(gr) : gr.item.w.k === 'person' || gr.item.w.k === 'place' ? EN.fixed(data(gr.item.w, lang), data(gr.item.w, lang).w) : npEN(gr.item, lang, 'itis'))), 'and') : h;
+      }
+      case 'go': {
+        if (!G.length) return past ? S + ' went' : beC() + ' going';
+        const goes = G.map((gr) => (gr.v ? 'to ' + infG(gr) : gr.item.w.k === 'place' ? EN.go(data(gr.item.w, lang)) : goEN(gr.item, lang)));
+        return (past ? S + ' went ' : beC() + ' going ') + join(goes, 'and').replace(/^to home\b/, 'home');
+      }
+      case 'did': {
+        if (!G.length) return S + ' did it';
+        return G.map((gr) => {
+          if (gr.v) return verbAs(gr, 'past');
+          const w = gr.item.w, e = data(w, lang);
+          if (w.k === 'place') return S + ' went ' + EN.go(e).replace(/^to home$/, 'home');
+          if (w.k === 'person' || w.k === 'animal') return S + ' saw ' + (w.k === 'person' ? EN.fixed(e, e.w) : npEN(gr.item, lang, 'itis'));
+          if (w.k === 'feel') return S + ' ' + BEP_EN[pr - 1] + ' ' + e.w;
+          return S + (w.k === 'drink' ? ' drank ' : w.k === 'food' ? ' ate ' : ' took ') + npEN(gr.item, lang, 'itis');
+        }).join(' and ');
+      }
+      case 'am': return G.length ? describe(true) : beC() + ' here';
+      default: return G.length ? describe(false) : (c.sub ? S.charAt(0).toUpperCase() + S.slice(1) : '');
+    }
+  }
+
   /* ---------- Commun ---------- */
   function labelOf(w, lang) {
     const d = data(w, lang);
     if (!d) return w.id;
     if (w.k === 'verb') return d.w || (lang === 'fr' ? d.inf : d.v);
     if (w.k === 'feel') return lang === 'fr' ? d.m || d.av : d.w;
-    return d.w || d.p;
+    return d.lw || d.w || d.p;
   }
   function vocName(w, lang) {
     const d = data(w, lang);
@@ -2326,12 +3230,24 @@ const GRAMMAR = (() => {
     const open = (o) => { cur = Object.assign({ voc, items: [], more: false }, o); voc = []; out.push(cur); };
     tokens.forEach((t, i) => {
       const next = tokens[i + 1];
-      if (t.t === 'st') return open({ st: t.id });
+      if (t.t === 'st') {
+        if (cur && !cur.phrase && !cur.st && !cur.items.length && (cur.sub || cur.pend)) { cur.st = t.id; return; }
+        return open({ st: t.id });
+      }
       if (t.t === 'more') { if (!cur || cur.phrase) open({ st: null }); cur.more = true; return; }
       const w = t.w;
+      if (w.k === 'conj') return open({ st: null, conj: w, pend: true });
+      if (w.k === 'time') {
+        if (cur && !cur.phrase && !cur.timeW) { cur.timeW = w; cur.tense = data(w, 'fr').tense; return; }
+        return open({ st: null, timeW: w, tense: data(w, 'fr').tense, pend: true });
+      }
+      if (w.k === 'pron') {
+        if (cur && !cur.phrase && !cur.sub && !cur.st && !cur.items.length && cur.pend) { cur.sub = w; return; }
+        return open({ st: null, sub: w });
+      }
       if (w.k === 'social' || w.k === 'q') return open({ phrase: w });
       if (w.k === 'person') {
-        if (next && next.t === 'st') { voc.push(w); return; }
+        if (next && (next.t === 'st' || (next.t === 'w' && next.w.k === 'pron'))) { voc.push(w); return; }
         if (cur && cur.phrase && !cur.addr) { cur.addr = w; return; }
         if (!cur || cur.phrase) { voc.push(w); return; }
       }
@@ -2351,30 +3267,66 @@ const GRAMMAR = (() => {
     return null;
   }
 
+  const GEN_ST = [null, 'want', 'notwant', 'need', 'like', 'dislike', 'can', 'am', 'go', 'did', 'see'];
+  /* Un verbe suivi de son complément (« manger » + « pomme ») */
+  function verbObj(c) {
+    let v = false;
+    return c.items.some((i) => { if (i.w.k === 'verb') { v = true; return false; } return v && (isNoun(i.w) || i.w.k === 'place' || i.w.k === 'person'); });
+  }
+  const lowerFirst = (s, lang) => (lang !== 'fr' && /^I\b/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
   function compose(tokens, lang, opts) {
     opts = opts || {};
-    const fr = lang === 'fr';
-    return clauses(tokens).map((c) => {
+    const fr = lang === 'fr', parts = [];
+    clauses(tokens).forEach((c) => {
       let s;
       if (c.phrase) {
         const p = data(c.phrase, lang).p;
         if (c.voc.length) s = join(c.voc.map((v) => vocName(v, lang)), fr ? 'et' : 'and') + ', ' + (fr ? p.charAt(0).toLowerCase() + p.slice(1) : p);
         else s = p + (c.addr ? ' ' + vocName(c.addr, lang) : '');
       } else {
-        if (c.st === null && c.items.length && opts.auto) c.st = defaultStarter(c.items[0]);
-        if (c.st === null && !c.items.length && !c.more) s = '';
-        else if (c.st === null && !c.items.length) s = fr ? 'encore' : 'more';
-        else s = fr ? clauseFR(c, opts.g) : clauseEN(c, lang);
+        const narr = !!(c.sub || c.tense === 'past' || c.tense === 'fut');
+        if (c.st === null && c.items.length && opts.auto && !narr) c.st = defaultStarter(c.items[0]);
+        const gen = GEN_ST.includes(c.st) && (narr || verbObj(c));
+        if (c.st === null && !c.items.length && !c.more && !c.sub) s = '';
+        else if (c.st === null && !c.items.length && !c.sub) s = fr ? 'encore' : 'more';
+        else s = gen ? (fr ? genFR(c, opts.g) : genEN(c, lang, opts.g)) : fr ? clauseFR(c, opts.g) : clauseEN(c, lang);
         if (c.voc.length) {
           const names = join(c.voc.map((v) => vocName(v, lang)), fr ? 'et' : 'and');
           s = s ? names + ', ' + (fr || !/^I\b/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s) : names + ' !';
           if (!fr) s = s.replace(/ !$/, '!');
         }
       }
-      s = cap(s.trim());
-      if (s && !/[.!?…]$/.test(s)) s += '.';
-      return s;
-    }).filter(Boolean).join(' ');
+      s = s.trim();
+      const m = s.match(/\s*([.!?…])$/), punct = m ? m[1] : '.';
+      if (m) s = s.slice(0, m.index);
+      if (c.timeW) {
+        const tw = data(c.timeW, lang).w;
+        if (!s) s = tw;
+        else if (c.timeW.id === 'maintenant') s += ' ' + tw;
+        else s = tw + ', ' + (c.voc.length ? s : lowerFirst(s, lang));
+      }
+      if (s || c.conj) parts.push({ s, punct, conj: c.conj, voc: c.voc.length });
+    });
+    /* Mots pour relier : « Je joue » + « parce que » + « je suis content » → une seule phrase */
+    const glue = (cw, body, first) => {
+      const j = first ? cw.w : cw.j || cw.w;
+      if (!body) return j;
+      return fr && cw.el && vow(body) ? j.replace(/que$/, "qu'") + body : j + ' ' + body;
+    };
+    const res = [];
+    parts.forEach((p) => {
+      const prev = res[res.length - 1], body = p.voc ? p.s : lowerFirst(p.s, lang);
+      if (p.conj && prev) {
+        prev.s += ' ' + glue(data(p.conj, lang), body, prev.bare);
+        prev.bare = !body;
+        prev.punct = prev.punct === '?' || p.punct === '?' ? '?' : p.punct;
+        prev.when = false;
+      } else if (prev && prev.when && !p.conj) {
+        prev.s += ', ' + body; prev.punct = p.punct; prev.when = false;
+      } else if (p.conj) res.push({ s: glue(data(p.conj, lang), body, true), punct: p.punct, when: p.conj.id === 'quandc', bare: !body });
+      else res.push(Object.assign({}, p));
+    });
+    return res.filter((p) => p.s).map((p) => cap(p.s) + (p.punct === '.' || p.punct === '…' ? p.punct : (fr ? ' ' : '') + p.punct)).join(' ');
   }
 
   /* Douleur. p : { z zone, lr 'g'|'d' (côté), l intensité (1-3, ou 0-10 si ten), k sensation, s depuis quand } */
@@ -2793,6 +3745,54 @@ const PICTO = (() => {
     q_choice: () => r(4, 16, 24, 30, 5, O) + r(36, 16, 24, 30, 5, B) + qmark(32, 54, 0.4),
     q_said: () => p('M8 10 H56 Q60 10 60 14 V40 Q60 44 56 44 H26 L14 56 V44 H8 Q4 44 4 40 V14 Q4 10 8 10Z', Y) + I.mic_s()
   });
+  /* ---------- Étapes 2 à 5 : animaux, couleurs, pronoms, temps, mots pour relier ---------- */
+  const blob = (f) => p('M32 7 C45 7 55 16 54 28 C53 39 60 47 51 55 C42 62 32 54 23 57 C12 60 5 48 9 37 C13 27 7 15 19 10 C23 8 27 7 32 7Z', f) + e(23, 22, 6, 3.4, 'rgba(255,255,255,.55)', n);
+  const cal = () => r(8, 12, 48, 44, 6, W) + p('M8 26 H56', 'none') + r(8, 12, 48, 14, 6, R) + p('M19 6 v11 M45 6 v11', 'none', ' stroke-width="3.4"');
+  const ptr = (x1, y1, x2, y2, col = O) => {
+    const a = Math.atan2(y2 - y1, x2 - x1), h = 7, l = (d) => (x2 - h * Math.cos(a + d)).toFixed(1) + ' ' + (y2 - h * Math.sin(a + d)).toFixed(1);
+    return p(`M${x1} ${y1} L${x2} ${y2} M${l(0.6)} L${x2} ${y2} L${l(-0.6)}`, 'none', ` stroke="${col}" stroke-width="4.5"`);
+  };
+  const boy = (o = {}) => bust(Object.assign({ hair: 'short', hc: HD, shirt: B }, o));
+  const girl = (o = {}) => bust(Object.assign({ hair: 'long', hc: HB, shirt: PK }, o));
+  Object.assign(I, {
+    oiseau: () => e(28, 38, 18, 13, LB) + p('M16 36 q12 -12 24 1 q-12 6 -24 -1Z', B) + c(43, 25, 10, LB) + p('M52 23 l9 3 l-9 4Z', O) + dot(45, 23, 2.2) + p('M24 50 v8 M32 50 v8 M20 58 h8 M28 58 h8', 'none'),
+    poisson: () => p('M6 32 Q22 12 42 32 Q22 52 6 32Z', O) + p('M42 32 L58 18 V46Z', O) + c(16, 29, 3, W) + dot(16, 29, 1.8) + p('M26 23 q5 9 0 18 M32 26 q3 6 0 12', 'none', ' stroke-width="1.8"') + c(52, 12, 3, SB) + c(46, 6, 2, SB),
+    lapin: () => e(23, 16, 5.5, 14, W) + e(41, 16, 5.5, 14, W) + e(23, 17, 2.4, 9, PK, n) + e(41, 17, 2.4, 9, PK, n) + c(32, 41, 17, W) + dot(25, 38, 2.3) + dot(39, 38, 2.3) + p('M29.5 44 h5 l-2.5 2.6Z', PK) + p('M32 46.6 v3 M22 47 h-9 M42 47 h9 M22 50 l-8 3 M42 50 l8 3', 'none', ' stroke-width="1.6"'),
+    vache: () => p('M17 15 q-8 -8 -8 2 M47 15 q8 -8 8 2', 'none', ' stroke-width="3.4"') + e(11, 25, 7, 4.5, W) + e(53, 25, 7, 4.5, W) + p('M17 13 H47 Q52 30 47 42 H17 Q12 30 17 13Z', W) + p('M20 14 q8 4 5 12 q-7 0 -8 -7Z', K, n) + p('M44 30 q-6 2 -4 8 q5 0 6 -4Z', K, n) + e(32, 47, 15, 10, PK) + dot(27, 47, 2.2) + dot(37, 47, 2.2) + dot(25, 28, 2.5) + dot(39, 28, 2.5),
+    cochon: () => p('M15 20 L13 7 L25 15Z M49 20 L51 7 L39 15Z', PK) + c(32, 35, 21, PK) + e(32, 42, 9, 6.5, '#F07C9E') + e(29, 42, 1.8, 2.4, K, n) + e(35, 42, 1.8, 2.4, K, n) + dot(24, 31, 2.4) + dot(40, 31, 2.4),
+    canard: () => e(28, 42, 21, 13, Y) + p('M14 40 q10 -8 20 2', 'none') + c(43, 23, 11, Y) + p('M52 22 l10 3 l-10 4Z', O) + dot(46, 21, 2.3) + p('M4 46 q8 10 20 8', 'none', ` stroke="${LB}" stroke-width="3"`),
+    cheval: () => p('M20 60 L22 32 Q20 12 38 8 L43 3 L45 10 Q58 18 58 35 Q58 44 49 44 Q42 44 40 37 L38 60Z', BR) + p('M22 32 Q20 14 35 8 Q29 19 29 32Z', HD) + dot(45, 21, 2.5) + dot(53, 37, 1.6),
+    mouton: () => c(20, 30, 9, W) + c(29, 24, 9, W) + c(38, 29, 9, W) + c(27, 37, 10, W) + c(15, 39, 8, W) + c(38, 39, 8, W) + p('M20 47 v10 M34 47 v10', 'none', ' stroke-width="3.4"') + e(48, 31, 8, 10, DK) + e(41, 24, 4, 2.5, DK) + c(46, 29, 1.7, W, n) + c(51, 29, 1.7, W, n),
+    lion: () => c(32, 32, 27, O) + c(32, 34, 17, Y) + e(20, 20, 5, 5, Y) + e(44, 20, 5, 5, Y) + dot(26, 31, 2.3) + dot(38, 31, 2.3) + p('M28.5 37 h7 l-3.5 3.5Z', BR) + p('M32 40.5 q-3 4 -6.5 2 M32 40.5 q3 4 6.5 2', 'none', ' stroke-width="1.8"'),
+    couleurs: () => p('M32 7 C15 7 5 20 7 34 C9 49 24 58 33 53 C39 49 33 42 39 40 C47 37 58 40 58 27 C58 15 46 7 32 7Z', CR) + c(19, 24, 5.5, R, n) + c(31, 16, 5.5, Y, n) + c(44, 20, 5.5, B, n) + c(17, 38, 5.5, G, n) + c(29, 44, 4, P, n),
+    col_rouge: () => blob(R), col_bleu: () => blob(B), col_jaune: () => blob(Y), col_vert: () => blob(G), col_orange: () => blob(O),
+    col_rose: () => blob(PK), col_violet: () => blob(P), col_noir: () => blob('#2A2D33'), col_blanc: () => blob(W), col_marron: () => blob(BR),
+    beau: () => face(29, 37, 21, 'proud') + star(52, 12, 8, Y) + star(12, 12, 5, Y) + star(56, 32, 4, Y),
+    propre: () => tshirt(W) + c(49, 12, 6, SB) + c(56, 23, 4, SB) + c(44, 24, 3, SB) + star(13, 12, 6, Y),
+    sale: () => tshirt(W) + p('M23 30 q5 -5 9 0 q4 5 -1 9 q-7 2 -8 -3Z', BR, n) + c(38, 43, 4, BR, n) + c(27, 47, 3, BR, n) + c(41, 30, 2.4, BR, n),
+    casse: () => p('M13 18 H49 L45 55 H17Z', LB) + p('M31 18 L35 28 L28 36 L35 45 L31 55', 'none', ' stroke-width="3.2"') + p('M49 26 q11 0 9 10 q-2 8 -11 6', 'none') + p('M8 8 l5 5 M56 6 l-4 5', 'none', ` stroke="${O}" stroke-width="3"`),
+    gentil: () => face(26, 37, 21, 'happy') + heart(50, 17, 0.5, R),
+    pr_je: () => c(32, 34, 29, '#FFE9A8', n) + bust_me({ mood: 'happy' }) + ptr(56, 12, 44, 30, O),
+    pr_tu: () => boy({ x: 26, s: 0.8, y: 14 }) + ptr(40, 44, 58, 58, O) + c(58, 10, 5, Y),
+    pr_il: () => boy({ x: 26, s: 0.85, y: 10 }) + ptr(60, 14, 46, 28, O),
+    pr_elle: () => girl({ x: 26, s: 0.85, y: 10 }) + ptr(60, 14, 46, 28, O),
+    pr_nous: () => p('M6 60 Q32 28 58 60', 'none', ' stroke="#F7CE46" stroke-width="5"') + bust_me({ x: 20, s: 0.66, y: 22 }) + girl({ x: 44, s: 0.66, y: 22 }),
+    pr_vous: () => boy({ x: 18, s: 0.62, y: 26 }) + girl({ x: 42, s: 0.62, y: 26 }) + ptr(32, 6, 32, 22, O),
+    pr_ils: () => boy({ x: 20, s: 0.62, y: 26 }) + boy({ x: 44, s: 0.62, y: 26, shirt: G, hc: HY }) + ptr(60, 6, 48, 20, O),
+    pr_elles: () => girl({ x: 20, s: 0.62, y: 26 }) + girl({ x: 44, s: 0.62, y: 26, shirt: P, hair: 'pig' }) + ptr(60, 6, 48, 20, O),
+    lien: () => g('rotate(-35 32 32)', r(6, 23, 30, 18, 9, 'none', ' stroke-width="5.5"') + r(28, 23, 30, 18, 9, 'none', ` stroke="${B}" stroke-width="5.5"`)),
+    t_hier: () => cal() + g('rotate(180 32 41)', arrowR(19, 41, 26, B)),
+    t_demain: () => cal() + arrowR(19, 41, 26, GD),
+    t_auj: () => cal() + star(32, 41, 10, Y),
+    t_maint: () => clock(32, 35, 23) + c(32, 35, 2.4, K, n) + star(53, 10, 6, Y),
+    c_et: () => r(8, 8, 48, 48, 14, '#EEF1F5') + thick(p('M32 18 V46 M18 32 H46', 'none', ` stroke="${DK}"`), 7),
+    c_parceque: () => p('M32 6 a15 15 0 0 1 9 27 v7 h-18 v-7 a15 15 0 0 1 9 -27Z', Y) + r(24, 42, 16, 6, 2, GY) + r(26, 50, 12, 6, 3, GY) + p('M32 34 v-9 M28 21 l4 4 l4 -4', 'none', ' stroke-width="2"'),
+    c_apres: () => r(4, 20, 20, 24, 5, LB) + p('M10 32 h8', 'none') + arrowR(26, 32, 13, K) + r(42, 20, 18, 24, 5, '#B9E4BF') + c(51, 32, 3, GD, n),
+    c_mais: () => p('M8 48 H32 Q46 48 46 34 V18', 'none', ` stroke="${P}" stroke-width="5.5"`) + p('M37 25 L46 14 L55 25', 'none', ` stroke="${P}" stroke-width="5.5"`) + p('M32 48 H56', 'none', ` stroke="${GY}" stroke-width="5.5" stroke-dasharray="4 5"`),
+    c_alors: () => p('M8 25 H38 M8 39 H38', 'none', ' stroke-width="5"') + p('M34 14 L52 32 L34 50', 'none', ' stroke-width="5"'),
+    c_quand: () => clock(25, 34, 19) + arrowR(44, 34, 14, B),
+    apprendre: () => p('M6 16 Q20 10 32 18 Q44 10 58 16 V52 Q44 46 32 54 Q20 46 6 52Z', W) + p('M32 18 V54', 'none') + p('M12 24 q8 -3 15 1 M12 32 q8 -3 15 1 M37 25 q8 -4 15 -1', 'none', ` stroke="${GY}" stroke-width="2.4"`) + star(48, 38, 8, Y)
+  });
   I.mic_s = () => r(28, 16, 8, 16, 4, DK) + p('M22 26 q0 10 10 10 q10 0 10 -10 M32 36 v4', 'none', ' stroke-width="2.4"');
   I.calin_n = I.calin;
   I.aide_n = I.aide;
@@ -2868,6 +3868,10 @@ const UIC = {
   day: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h3"/>',
   together: '<circle cx="8" cy="7" r="3"/><circle cx="16.5" cy="8.5" r="2.5"/><path d="M2.5 20v-1.5A5.5 5.5 0 0 1 13.5 18.5V20M14 14.5a4.5 4.5 0 0 1 7.5 3.5v2"/>',
   write: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
+  learn: '<path d="M3 5.5c3-1 6-1 9 1.5 3-2.5 6-2.5 9-1.5V19c-3-1-6-1-9 1.5-3-2.5-6-2.5-9-1.5z"/><path d="M12 7v13.5"/>',
+  cloud: '<path d="M7 18.5h10.5a4 4 0 0 0 .5-8 6 6 0 0 0-11.5-1A4.5 4.5 0 0 0 7 18.5z"/>',
+  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4.5a3.5 3.5 0 0 0 4 4M16 6h3.5a3.5 3.5 0 0 1-4 4M12 13v4M8.5 20.5h7l-1-3.5h-5z"/>',
+  bulb: '<path d="M9 17.5h6M10 20.5h4M12 3.5a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V17h5v-.6c0-.8.4-1.5 1-2A6 6 0 0 0 12 3.5z"/>',
   speak: '<path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
   back: '<path d="M21 6H9l-6 6 6 6h12z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/>',
   clear: '<path d="M6 6l12 12M18 6L6 18"/>',
@@ -2912,7 +3916,7 @@ const UI = (n, cls = '') => `<svg class="ui ${cls}" viewBox="0 0 24 24" aria-hid
 
 
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '3.0.0';
+const APP_VERSION = '4.0.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -2928,15 +3932,16 @@ const U = {
   edit: false, unlockUntil: 0, editDay: null,
   layer: null, psec: 'kids', pcat: 'food', editProfile: null, editWord: null, onb: { step: 0 }
 };
-const LEVEL = { 1: { grid: 4, auto: true }, 2: { grid: 9, auto: false }, 3: { grid: 16, auto: false } };
-const TABS = ['talk', 'body', 'feel', 'day', 'ask', 'write'];
-const TAB_IC = { talk: 'talk', body: 'body', feel: 'feel', day: 'day', ask: 'ask', write: 'write' };
+const LEVEL = { 1: { grid: 4, auto: true }, 2: { grid: 9, auto: false }, 3: { grid: 16, auto: false }, 4: { grid: 16, auto: false }, 5: { grid: 25, auto: false } };
+const LEVELS = [1, 2, 3, 4, 5];
+const TABS = ['talk', 'learn', 'body', 'feel', 'day', 'ask', 'write'];
+const TAB_IC = { talk: 'talk', learn: 'learn', body: 'body', feel: 'feel', day: 'day', ask: 'ask', write: 'write' };
 const COLORS = ['#3D7FE0', '#E5484D', '#2F8A4E', '#9A6AD6', '#E07B1A', '#D9437A'];
 const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 
 function newProfile(o) {
   const lvl = (o && o.lvl) || 2;
-  return fillProfile(Object.assign({ id: uid('p'), name: '', g: 'f', who: 'child', lang: 'fr', lvl, grid: LEVEL[lvl].grid, auto: LEVEL[lvl].auto }, o || {}));
+  return fillProfile(Object.assign({ id: uid('p'), name: '', g: 'f', who: 'child', lang: 'fr', lvl, lvV: 2, grid: LEVEL[lvl].grid, auto: LEVEL[lvl].auto, tabs: ['talk', 'learn', 'body', 'feel', 'day', 'ask'] }, o || {}));
 }
 /* Complète un profil (nouveau ou venant d'une ancienne version) */
 function fillProfile(p) {
@@ -2949,6 +3954,10 @@ function fillProfile(p) {
   };
   Object.keys(d).forEach((k) => { if (p[k] === undefined) p[k] = d[k]; });
   p.tabs = p.tabs.map((x) => (x === 'together' ? 'ask' : x));
+  /* v4 : 5 étapes de langage et onglet Apprendre */
+  if (p.lvV !== 2) { p.lvl = LVL_FROM_V1[p.lvl] || 3; p.lvV = 2; if (!p.tabs.includes('learn')) p.tabs.splice(Math.min(1, p.tabs.length), 0, 'learn'); }
+  if (!LEVELS.includes(p.lvl)) p.lvl = 3;
+  if (typeof learnFill === 'function') learnFill(p);
   if (p.cmV !== 2) { p.colorMode = 'full'; p.cmV = 2; }
   if (!p.fv) {
     p.fv = 1;
@@ -2964,7 +3973,7 @@ function load() {
   return null;
 }
 let saveT;
-function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { toast(t('err_save')); } }, 120); }
+function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { toast(t('err_save')); } if (typeof cloudDirty === 'function') cloudDirty(); }, 120); }
 const P = () => S.profiles.find((p) => p.id === S.cur) || S.profiles[0];
 const LANG = () => (S ? P().lang : U.onb.lang || 'fr');
 const UIL = () => (LANG() === 'fr' ? 'fr' : 'en');
@@ -3002,9 +4011,9 @@ function label(w) {
   if (w.k === 'feel' && LANG() === 'fr') return GRAMMAR.agree(w, P().g);
   return GRAMMAR.labelOf(w, LANG());
 }
-const KCOL = { person: 'yellow', verb: 'green', feel: 'blue', social: 'pink', q: 'purple' };
+const KCOL = { person: 'yellow', pron: 'yellow', verb: 'green', feel: 'blue', social: 'pink', q: 'purple', conj: 'neutral', time: 'neutral' };
 const colOf = (w) => KCOL[w.k] || 'orange';
-const FOLDER_COL = { start: 'green', food: 'orange', do: 'green', play: 'green', mine: 'neutral', things: 'orange', people: 'yellow', places: 'orange', feel: 'blue', talk: 'pink', saved: 'neutral' };
+const FOLDER_COL = { start: 'green', who: 'yellow', food: 'orange', do: 'green', play: 'green', animals: 'orange', mine: 'neutral', things: 'orange', people: 'yellow', places: 'orange', feel: 'blue', colors: 'blue', link: 'neutral', talk: 'pink', saved: 'neutral' };
 /* Dossier où se trouve un mot (l'adulte peut le déplacer) */
 const effCat = (w) => (w.custom ? w.cat : (P().catOverride || {})[w.id] || w.cat);
 /* Un dossier : intégré (CATS) ou créé par l'adulte */
@@ -3120,9 +4129,11 @@ function applyTheme() {
   if (th === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = th;
   document.documentElement.lang = UIL();
 }
+let AC = null;
 function chime() {
   try {
-    const A = new (window.AudioContext || window.webkitAudioContext)();
+    const A = AC || (AC = new (window.AudioContext || window.webkitAudioContext)());
+    if (A.state === 'suspended') A.resume().catch(() => {});
     [660, 880].forEach((f, i) => { const o = A.createOscillator(), g = A.createGain(); o.frequency.value = f; o.connect(g); g.connect(A.destination); g.gain.setValueAtTime(0.0001, A.currentTime + i * 0.25); g.gain.exponentialRampToValueAtTime(0.3, A.currentTime + i * 0.25 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, A.currentTime + i * 0.25 + 0.6); o.start(A.currentTime + i * 0.25); o.stop(A.currentTime + i * 0.25 + 0.7); });
   } catch (e) { /* pas de son */ }
 }
@@ -3165,7 +4176,7 @@ function render() {
   const m = $('#main');
   m.className = 'main scr-' + U.tab;
   $$('.fly').forEach((x) => x.remove());
-  m.innerHTML = ({ talk: viewTalk, body: viewBody, feel: viewFeel, day: viewDay, ask: viewAsk, write: viewWrite }[U.tab] || viewTalk)();
+  m.innerHTML = ({ talk: viewTalk, learn: viewLearn, body: viewBody, feel: viewFeel, day: viewDay, ask: viewAsk, write: viewWrite }[U.tab] || viewTalk)();
   if (U.tab === 'write') initWrite();
 }
 function startEdit() {
@@ -3183,9 +4194,10 @@ function curStarter() {
 function sentence() { return GRAMMAR.compose(U.toks, LANG(), { g: P().g, auto: P().auto }); }
 function compat(st, w) {
   if (!st || !w) return true;
-  const k = w.k, noun = ['food', 'drink', 'thing'].includes(k), adj = k === 'feel' && w.fr && (w.fr.before || w.fr.after);
+  const k = w.k, noun = ['food', 'drink', 'thing', 'animal'].includes(k), adj = k === 'feel' && w.fr && (w.fr.before || w.fr.after);
   const last = U.toks[U.toks.length - 1];
-  if (adj && last && last.t === 'w' && ['food', 'drink', 'thing'].includes(last.w.k)) return true;
+  if (k === 'pron' || k === 'conj' || k === 'time') return true;
+  if (adj && last && last.t === 'w' && ['food', 'drink', 'thing', 'animal'].includes(last.w.k)) return true;
   if (k === 'social' || k === 'q') return false;
   switch (st) {
     case 'am': case 'itis': case 'did': case 'go': case 'can': return true;
@@ -3234,7 +4246,7 @@ function cellHTML(id) {
   return `<button class="cell c-${colOf(w)}${dim ? ' dim' : ''}${hid ? ' ghost' : ''}${longW(L) ? ' long' : ''}${U.spot === id ? ' spot' : ''}" data-act="word" data-id="${esc(id)}"><span class="pic">${pic(w)}</span><span class="lbl">${esc(L)}</span>${hid ? `<span class="badge">${UI('eyeoff')}</span>` : ''}</button>`;
 }
 function folderHTML(f) {
-  if (f === '__addf') return `<button class="cell add" data-act="addFolder">${UI('plus')}<span class="lbl">${t('folder_new')}</span></button>`;
+  if (f === '__addf') return `<button class="cell add" data-act="addFolder" aria-label="${t('folder_new')}">${UI('plus')}<span class="lbl">${t('folder_add_short')}</span></button>`;
   const lit = folderLit(f.id), hid = P().catHidden[f.id];
   return `<button class="cell folder c-${f.col}${lit ? '' : ' dim'}${hid ? ' ghost' : ''}${longW(f.name, 9) ? ' long' : ''}${U.spot === 'cat:' + f.id ? ' spot' : ''}" data-act="folder" data-id="${f.id}"><span class="pic">${picFor('cat:' + f.id, f.ic)}</span><span class="lbl">${esc(f.name)}</span>${hid ? `<span class="badge">${UI('eyeoff')}</span>` : ''}</button>`;
 }
@@ -3302,7 +4314,7 @@ function tapWord(id) {
   buzz();
   if (data(w).chime) chime();
   const st = curStarter(), only = U.toks.length === 1;
-  const fullAuto = p.auto && w.k !== 'person' && ((only && !st) || (st && U.toks[U.toks.length - 2].t === 'st'));
+  const fullAuto = p.auto && !['person', 'pron', 'conj', 'time'].includes(w.k) && ((only && !st) || (st && U.toks[U.toks.length - 2].t === 'st'));
   if (fullAuto) speakNow();
   else if (p.speakWords) say(wordSpeech(w), { audio: media(id).voice });
   refreshTalk();
@@ -3733,7 +4745,7 @@ function parseQuestion(text) {
   }
   let ids = [];
   WORDS.concat(P().custom).forEach((w) => {
-    if (['social', 'q'].includes(w.k) || P().hidden[w.id]) return;
+    if (['social', 'q', 'pron', 'conj', 'time'].includes(w.k) || P().hidden[w.id]) return;
     const d = GRAMMAR.data(w, LANG()) || {};
     const forms = [label(w), d.w, d.m, d.av, d.inf, d.v].filter(Boolean).map((x) => normS(x)).filter((x) => x.length > 1);
     if (forms.some((f) => q.includes(' ' + f + ' ') || q.includes(' ' + f + 's ')) && !ids.includes(w.id)) ids.push(w.id);
@@ -3811,7 +4823,7 @@ function viewAsk() {
     return `<div class="ask pick">
       <div class="ask-bar"><button class="btn ghost" data-act="pickDone">${UI('left')}<span>${t('back')}</span></button><b class="grow">${t('pick_title', { n: name })}</b></div>
       <input class="big-input" id="pickFind" type="search" autocomplete="off" placeholder="${t('search_ph')}" value="${esc(A.find || '')}" aria-label="${t('search_ph')}">
-      ${A.find ? '' : `<div class="pk-cats">${wordFolders().map((c) => `<button class="chip${A.pcat === c.id ? ' on' : ''}" data-act="pickCat" data-id="${c.id}">${esc(c.name)}</button>`).join('')}</div>`}
+      ${A.find ? '' : `<div class="pk-cats">${wordFolders().filter((c) => c.id !== 'who' && c.id !== 'link').map((c) => `<button class="chip${A.pcat === c.id ? ' on' : ''}" data-act="pickCat" data-id="${c.id}">${esc(c.name)}</button>`).join('')}</div>`}
       <div class="pk-words">${ids.map((i) => { const w = word(i); return w ? `<button class="pk-w${A.ids.includes(i) ? ' on' : ''}" data-act="pickWord" data-id="${i}"><span class="pic">${pic(w)}</span><span>${esc(label(w))}</span></button>` : ''; }).join('')}</div>
       <button class="btn primary big" data-act="pickDone">${UI('check')}<span>${t('pick_ok', { c: A.ids.length })}</span></button></div>`;
   }
@@ -4346,9 +5358,588 @@ function boot() {
   applyTheme();
   render();
   loadMedia().then(() => { if (!U.layer) render(); });
+  if (typeof cloudBoot === 'function') cloudBoot();
 }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('service-worker.js').catch(() => {});
 window.addEventListener('DOMContentLoaded', boot);
+
+/* ---------- Apprendre : séances courtes adaptées à l'étape de langage ----------
+   Principes (orthophonie et sciences cognitives) :
+   - consigne courte, dite à voix haute, rejouable ; jamais de chrono ni de « faux » affiché ;
+   - aide graduée : 1re erreur → indice (la bonne réponse brille), 2e erreur → modèle (on montre et on dit) ;
+   - répétition espacée (boîtes de Leitner) : un mot est « acquis » après 3 réussites du premier coup, à des jours différents ;
+   - difficulté qui s'adapte : 4 réussites d'affilée → plus de choix ; 2 erreurs sur 3 → plus simple ;
+   - au plus 2 mots nouveaux par séance, on commence par une réussite probable ;
+   - transfert : « Trouve dans ton tableau » s'entraîne sur le vrai tableau Parler, aux mêmes places. */
+
+const LBOX = [0, 1, 2, 4, 7, 14];
+const DAYMS = 864e5;
+const LSKILLS = [
+  { id: 'vocab', lvl: 1, ic: 'regarde' },
+  { id: 'find', lvl: 1, ic: 'mesmots' },
+  { id: 'sort', lvl: 2, ic: 'ranger' },
+  { id: 'build', lvl: 2, ic: 'parler' },
+  { id: 'listen', lvl: 2, ic: 'ecouter' },
+  { id: 'story', lvl: 3, ic: 'c_apres' }
+];
+const LKINDS = ['food', 'drink', 'thing', 'animal', 'person', 'place', 'verb', 'feel'];
+const NOUNK = ['food', 'drink', 'thing', 'animal', 'person', 'place'];
+
+function learnFill(p) {
+  const L = (p.learn = p.learn || {});
+  L.items = L.items || {}; L.skills = L.skills || {}; L.sessions = L.sessions || [];
+  L.set = Object.assign({ len: 6, off: {}, text: 'auto', sound: true, focus: [] }, L.set || {});
+  return L;
+}
+const LP = () => learnFill(P());
+const lShuf = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const lRnd = (a) => a[Math.floor(Math.random() * a.length)];
+const lOk = (id) => { const w = word(id), p = P(); return !!w && w.cat !== 'emo' && (w.custom || (w.lvl || 2) <= p.lvl) && !p.hidden[id]; };
+const lLv = (ids) => ids.filter(lOk);
+const lSt = (ids) => ids.filter((id) => { const s = STARTERS.find((x) => x.id === id); return s && s.lvl <= P().lvl; });
+const TK = { st: (id) => ({ t: 'st', id }), w: (id) => ({ t: 'w', w: word(id) }) };
+const tokId = (x) => (x.t === 'st' ? 'st:' + x.id : x.w.id);
+const lSay = (toks) => GRAMMAR.compose(toks, LANG(), { g: P().g });
+
+/* Mots utilisables à l'étape de l'enfant (vocabulaire + mots ajoutés par l'adulte) */
+function lWords(kinds) {
+  const p = P();
+  return WORDS.filter((w) => kinds.includes(w.k) && lOk(w.id) && PICTO.has(w.ic)).map((w) => w.id)
+    .concat(p.custom.filter((c) => kinds.includes(c.k) && !p.hidden[c.id]).map((c) => c.id));
+}
+
+/* ---------- Mémoire : boîtes de Leitner et difficulté par activité ---------- */
+function lSkill(sk) {
+  const s = LP().skills;
+  if (!s[sk]) s[sk] = { d: ['vocab', 'sort', 'listen'].includes(sk) ? Math.min(4, Math.max(1, P().lvl - 1)) : 1, h: [], last: 0 };
+  return s[sk];
+}
+function lAdapt(sk, first) {
+  const s = lSkill(sk);
+  s.h.push(first ? 1 : 0); if (s.h.length > 20) s.h.shift();
+  s.last = Date.now();
+  s.run = first ? (s.run || 0) + 1 : 0;
+  s.rec = (s.rec || []).concat(first ? 1 : 0).slice(-3);
+  if (s.run >= 4 && s.d < 5) { s.d++; s.run = 0; s.rec = []; } else if (s.rec.length === 3 && s.rec.filter((x) => !x).length >= 2 && s.d > 1) { s.d--; s.rec = []; }
+}
+/* res : 2 du premier coup, 1 après un indice, 0 avec le modèle */
+function lMark(key, res) {
+  const I = LP().items, now = Date.now(), m = (I[key] = I[key] || { b: 0, n: 0, ok: 0, e: 0, due: 0, t: 0 });
+  m.n++; m.t = now;
+  if (res === 2) { m.ok++; if (now >= m.due - DAYMS / 4 || m.b === 0) m.b = Math.min(5, m.b + 1); } else { m.e++; m.b = res === 1 ? Math.max(0, m.b - 1) : 0; }
+  m.due = now + LBOX[m.b] * DAYMS;
+  return m;
+}
+const lState = (m) => (!m ? 'new' : m.b >= 3 ? 'known' : m.due <= Date.now() && m.e ? 'review' : 'doing');
+
+/* Choisit n mots : une réussite probable d'abord, les révisions dues, 2 nouveaux au plus, puis ceux en cours */
+function lPick(n, ids, prefix) {
+  const now = Date.now(), I = LP().items, focus = LP().set.focus;
+  const due = [], fresh = [], doing = [], known = [];
+  lShuf(ids).forEach((id) => {
+    const m = I[prefix + id];
+    if (!m) fresh.push(id); else if (m.due <= now && m.b < 5) due.push(id); else if (m.b < 3) doing.push(id); else known.push(id);
+  });
+  const fz = (a) => a.sort((x, y) => focus.includes(y) - focus.includes(x));
+  due.sort((a, b) => I[prefix + a].due - I[prefix + b].due); fz(fresh); fz(doing); fz(due);
+  const out = [], take = (a, k) => { while (k-- > 0 && a.length && out.length < n) out.push(a.shift()); };
+  take(known, 1); take(due, Math.ceil(n * 0.4)); take(fresh, 2); take(doing, n); take(due, n); take(fresh, n); take(known, n);
+  return out;
+}
+function lDistract(id, k, d, pool) {
+  const w = word(id), L = label(w);
+  const c = pool.filter((x) => x !== id && word(x) && word(x).ic !== w.ic && label(word(x)) !== L);
+  const same = lShuf(c.filter((x) => word(x).cat === w.cat || word(x).k === w.k)), other = lShuf(c.filter((x) => word(x).cat !== w.cat && word(x).k !== w.k));
+  return (d >= 3 ? same.concat(other) : other.concat(same)).slice(0, k);
+}
+const NCH = [2, 2, 3, 4, 4, 6];
+const lText = () => { const m = LP().set.text; return m === 'always' || (m === 'auto' && P().lvl >= 3); };
+
+/* ---------- Consignes ---------- */
+function lWhere(w) {
+  if (NOUNK.includes(w.k)) return lSay([TK.st('where'), { t: 'w', w }]);
+  return t('l_show', { w: label(w) });
+}
+function lPraise() { return t('l_ok' + (1 + Math.floor(Math.random() * 3))); }
+function lOkText(w) {
+  if (!w) return lPraise();
+  const it = NOUNK.includes(w.k) ? lSay([TK.st('itis'), { t: 'w', w }]) : cap1(label(w)) + '.';
+  return lPraise() + ' ' + it;
+}
+const cap1 = (s) => String(s).charAt(0).toUpperCase() + String(s).slice(1);
+
+/* ---------- Matière des exercices ---------- */
+const CLOTHES = ['tshirt', 'pantalon', 'chaussettes', 'chaussures', 'bonnet', 'manteau', 'pyjama'];
+const LSORT = [
+  { id: 'food', test: (w) => w.k === 'food' }, { id: 'drink', test: (w) => w.k === 'drink' }, { id: 'animal', test: (w) => w.k === 'animal' },
+  { id: 'person', test: (w) => w.k === 'person' }, { id: 'place', test: (w) => w.k === 'place' }, { id: 'clothes', test: (w) => CLOTHES.includes(w.id) },
+  { id: 'color', test: (w) => w.cat === 'colors' }, { id: 'action', test: (w) => w.k === 'verb' }
+];
+const PAIRS = {
+  manger: ['pomme', 'banane', 'pain', 'gateau', 'pates', 'yaourt', 'biscuit', 'fromage', 'pizza', 'soupe', 'carotte', 'frites', 'riz', 'chocolat'],
+  boire: ['eau', 'lait', 'jus'], jouer: ['ballon', 'cubes', 'puzzle', 'bulles', 'petitevoiture'], lire: ['livre'], prendre: ['doudou', 'manteau', 'velo', 'ballon']
+};
+const SOLO = ['manger', 'boire', 'dormir', 'jouer', 'courir', 'danser', 'chanter', 'lire', 'nager', 'sauter', 'dessiner'];
+const FUN = ['jouer', 'danser', 'chanter', 'nager', 'dessiner', 'courir', 'lire'];
+const COLOK = {
+  ballon: 0, petitevoiture: 0, cubes: 0, crayons: 0, tshirt: 0, pantalon: 0, bonnet: 0, chaussettes: 0, chaussures: 0, manteau: 0, velo: 0, doudou: 0, livre: 0,
+  chat: ['noir', 'blanc', 'marron', 'orange'], chien: ['noir', 'blanc', 'marron'], cheval: ['noir', 'blanc', 'marron'], lapin: ['blanc', 'marron', 'noir'],
+  canard: ['jaune', 'blanc'], poisson: ['rouge', 'orange', 'jaune', 'bleu'], oiseau: ['bleu', 'jaune', 'rouge', 'vert'], mouton: ['blanc', 'noir'],
+  vache: ['noir', 'blanc', 'marron'], pomme: ['rouge', 'vert', 'jaune']
+};
+const ALLCOL = ['rouge', 'bleu', 'jaune', 'vert', 'orange', 'rose', 'violet', 'noir', 'blanc', 'marron'];
+const colFor = (id) => lLv(COLOK[id] === 0 ? ALLCOL : COLOK[id] || []);
+const colNouns = () => lLv(Object.keys(COLOK)).filter((id) => colFor(id).length);
+const LSTORY = [
+  { id: 'repas', steps: ['mains', 'manger', 'brosser'] }, { id: 'soir', steps: ['bain', 'pyjama', 'dormir'] },
+  { id: 'parc', steps: ['sortir', 'jouer', 'rentrer'] }, { id: 'matin', steps: ['lever', 'habiller', 'manger'] },
+  { id: 'dessin', steps: ['crayons', 'dessiner', 'ranger'] }, { id: 'gouter', steps: ['mains', 'gouter', 'jouer'] }
+];
+const lStories = () => LSTORY.filter((s) => s.steps.every(lOk));
+const PRON4 = ['il', 'elle', 'je', 'tu', 'nous'];
+
+/* Modèles de phrases : chaque étape a les siens (on ne travaille que l'étape et celle d'avant) */
+const LTPL = [
+  { id: 'st_noun', n: 2, lvl: 2, make: () => { const st = lRnd(lSt(['want', 'like', 'see'])), n = lRnd(lLv(PAIRS.manger.concat(PAIRS.jouer, ['chat', 'chien', 'oiseau', 'poisson', 'doudou']))); return st && n && [TK.st(st), TK.w(n)]; } },
+  { id: 'am_feel', n: 2, lvl: 2, make: () => { const f = lRnd(lLv(['content', 'triste', 'fatigue', 'faim', 'soif', 'colere', 'peur'])); return f && [TK.st('am'), TK.w(f)]; } },
+  { id: 'itis_col', n: 2, lvl: 2, make: () => { const c = lRnd(lLv(ALLCOL)); return c && lSt(['itis']).length && [TK.st('itis'), TK.w(c)]; } },
+  { id: 'noun_adj', n: 3, lvl: 3, make: () => { const n = lRnd(colNouns()), st = lRnd(lSt(['want', 'see'])); return n && st && [TK.st(st), TK.w(n), TK.w(lRnd(colFor(n)))]; } },
+  { id: 'verb_obj', n: 3, lvl: 3, make: () => { const v = lRnd(lLv(Object.keys(PAIRS))), o = v && lRnd(lLv(PAIRS[v])); return o && [TK.st('want'), TK.w(v), TK.w(o)]; } },
+  { id: 'notwant', n: 2, lvl: 3, make: () => { const n = lRnd(lLv(PAIRS.manger)); return n && [TK.st('notwant'), TK.w(n)]; } },
+  { id: 'pron_verb', n: 3, lvl: 4, make: () => { const pr = lRnd(lLv(PRON4)), v = lRnd(lLv(Object.keys(PAIRS))), o = v && lRnd(lLv(PAIRS[v])); return pr && o && [TK.w(pr), TK.w(v), TK.w(o)]; } },
+  { id: 'pron_feel', n: 2, lvl: 4, make: () => { const pr = lRnd(lLv(PRON4)), f = lRnd(lLv(['content', 'triste', 'fatigue', 'malade', 'calme'])); return pr && f && [TK.w(pr), TK.w(f)]; } },
+  { id: 'time', n: 3, lvl: 4, make: () => { const tw = lRnd(lLv(['hier', 'demain'])), pr = lRnd(lLv(PRON4)), v = lRnd(lLv(SOLO)); return tw && pr && v && [TK.w(tw), TK.w(pr), TK.w(v)]; } },
+  { id: 'because', n: 5, lvl: 4, make: () => { const f = lRnd(lLv(['content', 'calme'])), v = lRnd(lLv(FUN)); return f && v && lOk('parceque') && [TK.w('je'), TK.w(f), TK.w('parceque'), TK.w('je'), TK.w(v)]; } },
+  { id: 'then', n: 5, lvl: 4, make: () => { const s = lRnd(lStories()), pr = lRnd(lLv(['je', 'il', 'elle'])); return s && pr && lOk('apres') && [TK.w(pr), TK.w(s.steps[0]), TK.w('apres'), TK.w(pr), TK.w(s.steps[1])]; } },
+  { id: 'but', n: 5, lvl: 5, make: () => { const pr = lRnd(lLv(['je', 'il', 'elle'])), f = lRnd(lLv(['fatigue', 'triste'])), v = lRnd(lLv(FUN)); return pr && f && v && lOk('mais') && [TK.w(pr), TK.w(f), TK.w('mais'), TK.w(pr), TK.w(v)]; } },
+  { id: 'when', n: 5, lvl: 5, make: () => { const f = lRnd(lLv(['triste', 'peur', 'colere'])); return f && lOk('quandc') && lOk('calin') && [TK.w('quandc'), TK.w('je'), TK.w(f), TK.w('je'), TK.w('calin')]; } }
+];
+const lTpls = () => LTPL.filter((x) => x.lvl <= P().lvl && x.lvl >= P().lvl - 1);
+
+/* ---------- Les exercices ---------- */
+const LEX = {
+  vocab: {
+    can: () => lWords(LKINDS).length >= 3,
+    make(n) {
+      const pool = lWords(LKINDS), d = lSkill('vocab').d, k = Math.min(NCH[d], pool.length);
+      return lPick(n, pool, 'w:').map((id) => ({ sk: 'vocab', key: 'w:' + id, id, ch: lShuf([id].concat(lDistract(id, k - 1, d, pool))) }));
+    },
+    say: (it) => lWhere(word(it.id)),
+    text: (it) => label(word(it.id))
+  },
+  find: {
+    can: () => P().tabs.includes('talk') && lFindPool().length >= 2,
+    make(n) { return lPick(n, lFindPool(), 'f:').map((id) => ({ sk: 'find', key: 'f:' + id, id, cat: effCat(word(id)), nav: 'home', pg: 0 })); },
+    say: (it) => t('l_find', { w: label(word(it.id)) }),
+    text: (it) => label(word(it.id))
+  },
+  sort: {
+    can: () => lSortCats().length > 0,
+    make(n) {
+      const d = lSkill('sort').d, out = [];
+      for (let i = 0; i < n; i++) {
+        const cats = lSortCats(), c = lRnd(cats); if (!c) break;
+        const pool = lWords(LKINDS).filter((id) => word(id).cat !== 'emo'), yes = lShuf(pool.filter((id) => c.test(word(id)))), no = lShuf(pool.filter((id) => !c.test(word(id))));
+        const k = Math.min(NCH[Math.max(2, d)], 4), odd = d >= 3 && yes.length >= k - 1 && Math.random() < 0.5;
+        const ch = odd ? yes.slice(0, k - 1).concat(no.slice(0, 1)) : yes.slice(0, 1).concat(no.slice(0, k - 1));
+        out.push({ sk: 'sort', key: 'c:' + c.id, cat: c.id, odd, ans: odd ? no[0] : yes[0], ch: lShuf(ch) });
+      }
+      return out;
+    },
+    say: (it) => t((it.odd ? 'l_odd_' : 'l_sort_') + it.cat),
+    text: (it) => t((it.odd ? 'l_odd_' : 'l_sort_') + it.cat)
+  },
+  listen: {
+    can: () => lListenModes().length > 0,
+    make(n) {
+      const d = lSkill('listen').d, out = [];
+      for (let i = 0; i < n; i++) { const m = lRnd(lListenModes()); const it = m && LISTEN[m](d); if (it) out.push(it); }
+      return out;
+    },
+    say: (it) => it.say,
+    text: (it) => it.say
+  },
+  build: {
+    can: () => lTpls().some((x) => x.make()),
+    make(n) {
+      const d = lSkill('build').d, out = [], tp = lTpls();
+      for (let i = 0; i < n * 3 && out.length < n; i++) {
+        const tpl = lRnd(tp), toks = tpl.make(); if (!toks) continue;
+        const extra = d >= 4 ? 2 : d >= 2 ? 1 : 0, dis = [];
+        for (let j = 0; j < extra; j++) { const x = lAlt(lRnd(toks), toks.concat(dis)); if (x) dis.push(x); }
+        out.push({ sk: 'build', key: 'b:' + tpl.id, toks, tiles: lShuf(toks.map((x, k) => ({ x, k })).concat(dis.map((x) => ({ x, k: -1 })))), pos: 0, model: d <= 2 });
+      }
+      return out;
+    },
+    say: (it) => lSay(it.toks),
+    text: (it) => lSay(it.toks)
+  },
+  story: {
+    can: () => lStories().length > 0,
+    make(n) { return lShuf(lStories()).slice(0, Math.max(1, Math.min(n, 2))).map((s) => ({ sk: 'story', key: 's:' + s.id, steps: s.steps, ch: lShuf(s.steps.map((x, k) => k)), pos: 0 })); },
+    say: () => t('l_story'),
+    text: () => t('l_story')
+  }
+};
+function lFindPool() {
+  const cats = homeCats().map((f) => f.id).filter((c) => c !== 'start' && c !== 'saved');
+  return lWords(LKINDS).filter((id) => { const w = word(id), c = w.custom ? w.cat : effCat(w); return cats.includes(c) && catIds(c).includes(id); });
+}
+function lSortCats() {
+  const pool = lWords(LKINDS);
+  return LSORT.filter((c) => { const y = pool.filter((id) => c.test(word(id))).length; return y >= 1 && pool.length - y >= 3; });
+}
+/* Un jeton de remplacement de même nature (distracteur pour « Fais la phrase ») */
+function lAlt(x, used) {
+  const ids = used.map(tokId);
+  if (x.t === 'st') { const s = lRnd(lSt(['want', 'notwant', 'like', 'see', 'am']).filter((id) => !ids.includes('st:' + id))); return s && TK.st(s); }
+  const k = x.w.k, c = lRnd(lWords([k]).concat(k === 'pron' ? lLv(PRON4) : []).filter((id) => !ids.includes(id) && word(id).k === k));
+  return c && TK.w(c);
+}
+
+/* Écoute : 2 critères (nom + couleur), pronoms, temps */
+function lListenModes() {
+  const m = [];
+  if (colNouns().length >= 2) m.push('adj');
+  if (lLv(['grand', 'petit']).length === 2 && lWords(['animal', 'thing']).length >= 2) m.push('size');
+  if (lLv(['il', 'elle']).length === 2) m.push('pron');
+  if (lLv(['hier', 'demain', 'maintenant']).length === 3) m.push('tense');
+  return m;
+}
+const LISTEN = {
+  adj(d) {
+    const ns = lShuf(colNouns()), n = ns[0], n2 = ns.find((x) => x !== n && colFor(x).length > 1) || ns[1];
+    const cs = lShuf(colFor(n)), c = cs[0], c2 = cs[1] || lRnd(ALLCOL.filter((x) => x !== c && lOk(x)));
+    if (!n || !n2 || !c || !c2) return null;
+    const opts = [[n, c], [n, c2], [n2, colFor(n2).includes(c) ? c : lRnd(colFor(n2))]];
+    if (d >= 3) opts.push([n2, lRnd(colFor(n2).filter((x) => x !== opts[2][1])) || c2]);
+    const uniq = opts.filter((o, i) => opts.findIndex((q) => q[0] === o[0] && q[1] === o[1]) === i);
+    return { sk: 'listen', key: 'g:adj', mode: 'adj', say: lSay([TK.st('where'), TK.w(n), TK.w(c)]), ch: lShuf(uniq.map((o) => ({ v: o.join('+'), html: lCombo('adj', o) }))), ans: n + '+' + c };
+  },
+  size(d) {
+    const ns = lShuf(lWords(['animal', 'thing'])), n = ns[0], n2 = ns[1], s = lRnd(['grand', 'petit']), s2 = s === 'grand' ? 'petit' : 'grand';
+    const opts = [[n, s], [n, s2]].concat(d >= 3 ? [[n2, s]] : []);
+    return { sk: 'listen', key: 'g:size', mode: 'size', say: lSay([TK.st('where'), TK.w(n), TK.w(s)]), ch: lShuf(opts.map((o) => ({ v: o.join('+'), html: lCombo('size', o) }))), ans: n + '+' + s };
+  },
+  pron(d) {
+    const v = lRnd(lLv(SOLO)), v2 = lRnd(lLv(SOLO).filter((x) => x !== v)), p = lRnd(['il', 'elle']), p2 = p === 'il' ? 'elle' : 'il';
+    if (!v) return null;
+    const opts = [[p, v], [p2, v]].concat(d >= 3 && v2 ? [[p, v2]] : []);
+    return { sk: 'listen', key: 'g:pron', mode: 'pron', say: lSay([TK.w(p), TK.w(v)]), ch: lShuf(opts.map((o) => ({ v: o.join('+'), html: lCombo('pron', o) }))), ans: p + '+' + v };
+  },
+  tense(d) {
+    const v = lRnd(lLv(SOLO)), p = lRnd(['il', 'elle']), tw = lRnd(d >= 3 ? ['hier', 'demain', 'maintenant'] : ['hier', 'demain']);
+    if (!v) return null;
+    const raw = lSay([TK.w(tw), TK.w(p), TK.w(v)]), sayTxt = cap1(raw.replace(/^[^,]+, /, '').replace(/ (maintenant|now)\.$/, '.'));
+    const opts = (d >= 3 ? ['hier', 'maintenant', 'demain'] : ['hier', 'demain']).map((x) => ({ v: x, html: lCombo('tense', [x, v]) }));
+    return { sk: 'listen', key: 'g:tense', mode: 'tense', say: sayTxt, ch: opts, ans: tw };
+  }
+};
+/* Carte qui combine deux idées : objet + couleur, objet + taille, personne + action, moment + action */
+function lCombo(mode, o) {
+  const w0 = word(o[0]), w1 = word(o[1]);
+  if (mode === 'adj') return `<span class="cb cb-adj"><span class="cb-a">${pic(w0)}</span><span class="cb-col">${pic(w1)}</span></span>`;
+  if (mode === 'size') return `<span class="cb cb-size ${o[1]}"><span class="cb-a">${pic(w0)}</span></span>`;
+  return `<span class="cb cb-two"><span class="cb-a">${pic(w0)}</span><span class="cb-b">${pic(w1)}</span></span>`;
+}
+/* Libellé d'une carte : groupe nominal accordé (« un petit canard », « elle mange ») */
+const lComboLabel = (it, v) => {
+  if (it.mode === 'tense') return label(word(v));
+  const [a, b] = v.split('+');
+  if (it.mode === 'pron') return lSay([TK.w(a), TK.w(b)]).replace(/\.$/, '').replace(/^./, (c) => c.toLowerCase());
+  return lSay([TK.st('where'), TK.w(a), TK.w(b)]).replace(/^(Où (est|sont)|Where (is|are)) /, '').replace(/\s*\?$/, '');
+};
+
+/* ---------- Déroulement d'une séance ---------- */
+function lPlan(force) {
+  const p = P(), L = LP(), n = L.set.len;
+  const avail = LSKILLS.filter((s) => s.lvl <= p.lvl && !L.set.off[s.id] && LEX[s.id].can());
+  if (!avail.length) return [];
+  const sks = force && avail.some((s) => s.id === force) ? [force] : avail.slice().sort((a, b) => lSkill(a.id).last - lSkill(b.id).last).slice(0, n >= 8 ? 3 : 2).map((s) => s.id);
+  const per = Math.ceil(n / sks.length), q = [];
+  sks.forEach((sk) => { if (q.length < n) q.push(...LEX[sk].make(Math.min(per, n - q.length))); });
+  return q.filter(Boolean).map((it) => Object.assign(it, { err: 0 }));
+}
+function lStart(force) {
+  const q = lPlan(force);
+  if (!q.length) { toast(t('l_none')); return; }
+  U.L = { q, i: 0, t0: Date.now(), res: [], lock: false, len: q.length, pid: P().id };
+  render(); lPrompt(300);
+}
+function lCur() { return U.L && !U.L.done && U.L.q[U.L.i]; }
+function lPrompt(delay) {
+  clearTimeout(U.lT);
+  U.lT = setTimeout(() => { const it = lCur(); if (it && U.tab === 'learn' && !U.layer) say(LEX[it.sk].say(it)); }, delay || 0);
+}
+function lFinish() {
+  const L = LP(), r = U.L.res, now = Date.now();
+  if (r.length) {
+    const sk = {};
+    r.forEach((x) => { const s = (sk[x.sk] = sk[x.sk] || [0, 0]); s[1]++; if (x.res === 2) s[0]++; });
+    L.sessions.push({ t: U.L.t0, dur: Math.round((now - U.L.t0) / 1000), n: r.length, ok: r.filter((x) => x.res === 2).length, hint: r.filter((x) => x.res === 1).length, model: r.filter((x) => x.res === 0).length, sk, lvl: P().lvl, words: r.map((x) => x.id).filter(Boolean), learned: U.L.learned || [] });
+    if (L.sessions.length > 150) L.sessions.splice(0, L.sessions.length - 150);
+    save();
+  }
+  U.L.done = true;
+  render();
+  if (r.length) say(t('l_end_say'));
+}
+function lResult(it, res) {
+  const m = lMark(it.key, res), id = it.id || null;
+  lAdapt(it.sk, res === 2);
+  U.L.res.push({ sk: it.sk, key: it.key, res, id });
+  if (m.b >= 3 && m.n >= 3 && id && res === 2 && !(U.L.learned || []).includes(id) && m.b === 3) (U.L.learned = U.L.learned || []).push(id);
+  /* Réessayer plus tard dans la séance ce qui a demandé le modèle (récupération espacée) */
+  if (res === 0 && !it.retry && U.L.q.length < U.L.len + 2) U.L.q.push(Object.assign({}, it, { tiles: it.tiles ? lShuf(it.tiles) : undefined, ch: it.ch ? lShuf(it.ch) : undefined, err: 0, retry: true, pos: 0, used: [], nav: 'home', pg: 0 }));
+  save();
+}
+function lNext() {
+  clearTimeout(U.lNextT);
+  if (!U.L) return;
+  U.L.i++; U.L.lock = false;
+  if (U.L.i >= U.L.q.length) return lFinish();
+  render(); lPrompt(250);
+}
+/* Bonne réponse : son doux, on redit le mot (forme correcte), puis la suite */
+function lGood(el, it, text) {
+  U.L.lock = true;
+  const res = it.err === 0 ? 2 : it.err === 1 ? 1 : 0;
+  lResult(it, res);
+  if (el) el.classList.add('l-ok');
+  $$('.l-stage').forEach((s) => s.classList.add('l-solved'));
+  if (LP().set.sound) chime();
+  buzz(18);
+  const go = () => { if (U.L && !U.L.done && U.L.q[U.L.i] === it) lNext(); };
+  setTimeout(() => say(text, { onEnd: () => setTimeout(go, 500) }), LP().set.sound ? 380 : 0);
+  U.lNextT = setTimeout(go, 2400 + String(text).length * 60);
+}
+/* Erreur : rien de rouge, pas de buzzer. 1re fois un indice, 2e fois le modèle. */
+function lMiss(el, it, goodSel, goodLabel) {
+  it.err++;
+  if (el) { el.classList.remove('l-no'); void el.offsetWidth; el.classList.add('l-no'); }
+  buzz(8);
+  const g = goodSel && $(goodSel);
+  if (it.err === 1) { if (g) g.classList.add('l-hint'); say(t('l_try') + ' ' + LEX[it.sk].say(it)); }
+  else { if (g) { g.classList.remove('l-hint'); g.classList.add('l-model'); } say(t('l_model', { w: goodLabel || '' })); }
+}
+
+/* ---------- Affichage ---------- */
+function viewLearn() {
+  if (U.L && U.L.pid && U.L.pid !== P().id) U.L = null;
+  if (!U.L) return lHome();
+  if (U.L.book) return lBook();
+  if (U.L.done) return lSummary();
+  const it = lCur();
+  if (!it) return lHome();
+  const dots = U.L.q.map((x, i) => `<i class="${i < U.L.i ? 'done' : i === U.L.i ? 'cur' : ''}"></i>`).join('');
+  const showT = lText() || it.sk === 'sort' || it.sk === 'story';
+  const head = `<div class="l-top"><button class="l-x" data-act="lstop" aria-label="${t('l_stop')}">${UI('clear')}</button><div class="l-dots" aria-label="${t('l_progress', { a: U.L.i + 1, b: U.L.q.length })}">${dots}</div><span class="l-sk">${PICTO(LSKILLS.find((s) => s.id === it.sk).ic)}</span></div>`;
+  const prompt = `<div class="l-prompt"><button class="l-ear" data-act="lsay" aria-label="${t('l_replay')}">${UI('speak')}</button><div class="l-q">${showT ? `<b>${esc(LEX[it.sk].text(it))}</b>` : `<b class="l-listen">${t('l_listen')}</b>`}${it.sk === 'build' && it.model ? lModelStrip(it) : ''}</div></div>`;
+  return `<div class="learn l-play l-${it.sk}">${head}${prompt}<div class="l-stage">${LSTAGE[it.sk](it)}</div></div>`;
+}
+function lTile(x) {
+  if (x.t === 'st') { const s = STARTERS.find((y) => y.id === x.id); return { col: s.col, html: picFor('st:' + s.id, 'st_' + s.id), lbl: s[UIL()] }; }
+  return { col: colOf(x.w), html: pic(x.w), lbl: label(x.w) };
+}
+function lModelStrip(it) { return `<div class="l-model-strip">${it.toks.map((x) => { const v = lTile(x); return `<span class="tok c-${v.col}">${v.html}</span>`; }).join('')}</div>`; }
+function lCard(id, act, extra) {
+  const w = word(id), L = label(w);
+  return `<button class="cell l-card c-${colOf(w)}${longW(L) ? ' long' : ''}" data-act="${act}" data-v="${esc(id)}"${extra || ''}><span class="pic">${pic(w)}</span><span class="lbl">${esc(L)}</span></button>`;
+}
+const lCols = (n) => (n <= 2 ? 2 : n <= 4 ? 2 : 3);
+const LSTAGE = {
+  vocab: (it) => `<div class="l-grid n${it.ch.length}" style="--c:${lCols(it.ch.length)}">${it.ch.map((id) => lCard(id, 'lpick')).join('')}</div>`,
+  sort: (it) => `<div class="l-grid n${it.ch.length}" style="--c:${lCols(it.ch.length)}">${it.ch.map((id) => lCard(id, 'lpick')).join('')}</div>`,
+  listen: (it) => `<div class="l-grid n${it.ch.length}" style="--c:${lCols(it.ch.length)}">${it.ch.map((c) => `<button class="cell l-card l-combo" data-act="lpick" data-v="${esc(c.v)}"><span class="pic">${c.html}</span><span class="lbl">${esc(lComboLabel(it, c.v))}</span></button>`).join('')}</div>`,
+  build: (it) => {
+    const slots = it.toks.map((x, i) => { if (i < it.pos) { const v = lTile(x); return `<span class="l-slot full c-${v.col}"><span class="pic">${v.html}</span><span class="lbl">${esc(v.lbl)}</span></span>`; } return `<span class="l-slot${i === it.pos ? ' next' : ''}"></span>`; }).join('');
+    const used = it.used || [];
+    return `<div class="l-slots" style="--n:${it.toks.length}">${slots}</div><div class="l-tiles">${it.tiles.map((tl, i) => { if (used.includes(i)) return '<span class="l-tile gone"></span>'; const v = lTile(tl.x); return `<button class="cell l-tile c-${v.col}${longW(v.lbl) ? ' long' : ''}" data-act="ltile" data-i="${i}"><span class="pic">${v.html}</span><span class="lbl">${esc(v.lbl)}</span></button>`; }).join('')}</div>`;
+  },
+  story: (it) => {
+    const slots = it.steps.map((id, i) => (i < it.pos ? `<span class="l-slot full"><b class="l-n">${i + 1}</b><span class="pic">${pic(word(id))}</span></span>` : `<span class="l-slot${i === it.pos ? ' next' : ''}"><b class="l-n">${i + 1}</b></span>`)).join('');
+    return `<div class="l-slots story" style="--n:${it.steps.length}">${slots}</div><div class="l-grid n${it.steps.length}" style="--c:${it.steps.length}">${it.ch.map((k) => (k < it.pos ? '<span class="l-tile gone"></span>' : lCard(it.steps[k], 'lstep', ` data-k="${k}"`))).join('')}</div>`;
+  },
+  find: (it) => lBoard(it)
+};
+/* Le vrai tableau, aux mêmes places que dans Parler */
+function lBoard(it) {
+  if (it.nav === 'home') {
+    const cats = homeCats(), side = cats.length <= 4 ? 2 : 3, rows = Math.ceil(cats.length / side);
+    return `<div class="l-board"><div class="grid home g${side}" style="--n:${side};--rows:${rows}">${cats.map((f) => `<button class="cell folder c-${f.col}${longW(f.name, 9) ? ' long' : ''}" data-act="lfolder" data-id="${f.id}"><span class="pic">${picFor('cat:' + f.id, f.ic)}</span><span class="lbl">${esc(f.name)}</span></button>`).join('')}</div></div>`;
+  }
+  const p = P(), n = p.grid, side = Math.round(Math.sqrt(n)), ids = catIds(it.nav), pages = Math.max(1, Math.ceil(ids.length / n)), pg = Math.min(it.pg || 0, pages - 1);
+  const slice = ids.slice(pg * n, pg * n + n); while (slice.length < n) slice.push('__');
+  const f = folder(it.nav);
+  const cell = (id) => { if (id === '__' || id.startsWith('st:')) return id === '__' ? '<div class="cell empty"></div>' : `<button class="cell c-green" data-act="lword" data-v="${id}"><span class="pic">${picFor(id, 'st_' + id.slice(3))}</span><span class="lbl">${esc((STARTERS.find((s) => 'st:' + s.id === id) || {})[UIL()] || '')}</span></button>`; const w = word(id); if (!w || p.hidden[id]) return '<div class="cell empty"></div>'; const L = label(w); return `<button class="cell c-${colOf(w)}${longW(L) ? ' long' : ''}" data-act="lword" data-v="${esc(id)}"><span class="pic">${pic(w)}</span><span class="lbl">${esc(L)}</span></button>`; };
+  return `<div class="l-board"><div class="board-head in-folder c-${f.col}"><button class="home-btn" data-act="lhome">${UI('home')}<span>${t('home')}</span></button><h2 class="board-title"><span class="crumb-ic">${picFor('cat:' + f.id, f.ic)}</span><span>${esc(f.name)}</span></h2>${pages > 1 ? `<span class="pg-n">${pg + 1}/${pages}</span>` : ''}</div><div class="grid g${side}" style="--n:${side}">${slice.map(cell).join('')}</div>${pages > 1 ? `<div class="pager"><button class="pg" data-act="lpage" data-d="-1" ${pg === 0 ? 'disabled' : ''} aria-label="${t('prev')}">${UI('prev')}</button><span class="dots">${Array.from({ length: pages }, (_, i) => `<i class="${i === pg ? 'on' : ''}"></i>`).join('')}</span><button class="pg" data-act="lpage" data-d="1" ${pg === pages - 1 ? 'disabled' : ''} aria-label="${t('next')}">${UI('next')}</button></div>` : ''}</div>`;
+}
+function lHome() {
+  const p = P(), L = LP(), known = Object.keys(L.items).filter((k) => /^w:/.test(k) && L.items[k].b >= 3).length;
+  const acts = LSKILLS.filter((s) => s.lvl <= p.lvl && !L.set.off[s.id] && LEX[s.id].can());
+  const last = L.sessions[L.sessions.length - 1], todayN = L.sessions.filter((s) => new Date(s.t).toDateString() === new Date().toDateString()).length;
+  return `<div class="learn l-home">
+    <div class="lh-hero"><span class="lh-pic">${PICTO('apprendre')}</span><div><h2>${t('l_title', { n: esc(p.name) })}</h2><p>${t('l_step', { n: p.lvl, s: t('lvl' + p.lvl) })}${todayN ? ' · ' + t('l_today', { n: todayN }) : ''}</p></div></div>
+    <button class="l-go" data-act="lgo" ${acts.length ? '' : 'disabled'}><span class="l-go-ic">${UI('play')}</span><span>${t(last ? 'l_go_again' : 'l_go')}</span></button>
+    <h3 class="l-h">${t('l_choose')}</h3>
+    <div class="l-acts">${acts.map((s) => `<button class="l-act" data-act="lgo" data-sk="${s.id}"><span class="l-act-ic">${PICTO(s.ic)}</span><span class="l-act-t">${t('l_sk_' + s.id)}</span></button>`).join('')}</div>
+    <button class="l-book-btn" data-act="lbook"><span class="l-book-ic">${PICTO('livre')}</span><span class="grow">${t('l_book')}</span><b>${known}</b></button>
+  </div>`;
+}
+function lSummary() {
+  const r = U.L.res, ids = Array.from(new Set(r.map((x) => x.id).filter((id) => id && word(id)))).slice(0, 12), learned = (U.L.learned || []).filter((id) => word(id));
+  const sks = Array.from(new Set(r.map((x) => x.sk)));
+  return `<div class="learn l-end">
+    <div class="l-end-hero"><span class="l-end-pic">${PICTO('beau')}</span><h2>${t(r.length ? 'l_end' : 'l_end_none')}</h2>${r.length ? `<p>${t('l_end_n', { n: r.length })}</p>` : ''}</div>
+    ${learned.length ? `<div class="l-new"><b>${t('l_new_words')}</b><div class="l-chips">${learned.map((id) => `<button class="l-chip" data-act="lsayw" data-v="${esc(id)}"><span class="pic">${pic(word(id))}</span><span>${esc(label(word(id)))}</span></button>`).join('')}</div></div>` : ''}
+    ${ids.length ? `<div class="l-seen"><b>${t('l_seen')}</b><div class="l-chips">${ids.map((id) => `<button class="l-chip" data-act="lsayw" data-v="${esc(id)}"><span class="pic">${pic(word(id))}</span><span>${esc(label(word(id)))}</span></button>`).join('')}</div></div>` : ''}
+    <div class="l-end-btns"><button class="btn primary big" data-act="lgo">${UI('play')}<span>${t('l_more')}</span></button><button class="btn big" data-act="ltalk">${UI('talk')}<span>${t('l_go_talk')}</span></button><button class="btn ghost big" data-act="lhomeL">${UI('check')}<span>${t('l_done')}</span></button></div>
+    ${sks.length ? `<details class="l-tip"><summary>${UI('bulb')}<span>${t('l_tip_title')}</span></summary><p>${t('l_tip_' + lRnd(sks))}</p></details>` : ''}
+  </div>`;
+}
+function lBook() {
+  const L = LP(), all = lWords(LKINDS), st = (id) => lState(L.items['w:' + id]);
+  const known = all.filter((id) => st(id) === 'known'), doing = all.filter((id) => ['doing', 'review'].includes(st(id)));
+  const chip = (id, cls) => `<button class="l-chip ${cls}" data-act="lsayw" data-v="${esc(id)}"><span class="pic">${pic(word(id))}</span><span>${esc(label(word(id)))}</span></button>`;
+  return `<div class="learn l-bookv"><div class="l-top"><button class="btn ghost sm" data-act="lhomeL">${UI('prev')}<span>${t('back')}</span></button><h2>${t('l_book')}</h2></div>
+    <p class="muted">${t('l_book_help', { a: known.length, b: all.length })}</p>
+    <div class="l-chips big">${known.map((id) => chip(id, 'known')).join('') || `<p class="muted">${t('l_book_empty')}</p>`}</div>
+    ${doing.length ? `<h3 class="l-h">${t('l_book_doing')}</h3><div class="l-chips">${doing.map((id) => chip(id, 'doing')).join('')}</div>` : ''}</div>`;
+}
+
+/* ---------- Appuis ---------- */
+Object.assign(ACT, {
+  lgo: (el) => { const sk = el.dataset.sk; U.L = null; lStart(sk); },
+  lsay: () => { const it = lCur(); if (it) say(LEX[it.sk].say(it)); },
+  lsayw: (el) => { const w = word(el.dataset.v); if (w) say(label(w)); },
+  lstop: () => { if (!U.L) return; clearTimeout(U.lNextT); if (window.speechSynthesis) try { speechSynthesis.cancel(); } catch (e) { /* rien */ } if (U.L.res.length) lFinish(); else { U.L = null; render(); } },
+  lhomeL: () => { U.L = null; render(); },
+  lbook: () => { U.L = { book: true }; render(); },
+  ltalk: () => { U.L = null; U.tab = 'talk'; U.cat = 'home'; render(); },
+  lpick: (el) => {
+    const it = lCur(); if (!it || U.L.lock) return;
+    const v = el.dataset.v;
+    if (it.sk === 'vocab') return v === it.id ? lGood(el, it, lOkText(word(it.id))) : lMiss(el, it, `[data-act=lpick][data-v="${CSS.escape(it.id)}"]`, label(word(it.id)));
+    if (it.sk === 'sort') return v === it.ans ? lGood(el, it, lOkText(word(it.ans))) : lMiss(el, it, `[data-act=lpick][data-v="${CSS.escape(it.ans)}"]`, label(word(it.ans)));
+    if (it.sk === 'listen') return v === it.ans ? lGood(el, it, lPraise() + ' ' + it.say) : lMiss(el, it, `[data-act=lpick][data-v="${CSS.escape(it.ans)}"]`, lComboLabel(it, it.ans));
+  },
+  ltile: (el) => {
+    const it = lCur(); if (!it || U.L.lock) return;
+    const i = +el.dataset.i, tl = it.tiles[i], want = it.toks[it.pos];
+    if (tokId(tl.x) === tokId(want)) {
+      it.used = (it.used || []).concat(i); it.pos++;
+      say(lTile(tl.x).lbl);
+      if (it.pos >= it.toks.length) { render(); return lGood(null, it, lSay(it.toks)); }
+      return render();
+    }
+    const gi = it.tiles.findIndex((x, k) => !(it.used || []).includes(k) && tokId(x.x) === tokId(want));
+    lMiss(el, it, `[data-act=ltile][data-i="${gi}"]`, lTile(want).lbl);
+  },
+  lstep: (el) => {
+    const it = lCur(); if (!it || U.L.lock) return;
+    const k = +el.dataset.k;
+    if (k === it.pos) {
+      it.pos++; say(lSay([TK.w('je'), TK.w(it.steps[k])]));
+      if (it.pos >= it.steps.length) { render(); return lGood(null, it, lStoryText(it.steps)); }
+      return render();
+    }
+    lMiss(el, it, `[data-act=lstep][data-k="${it.pos}"]`, label(word(it.steps[it.pos])));
+  },
+  lfolder: (el) => {
+    const it = lCur(); if (!it || U.L.lock) return;
+    if (el.dataset.id === it.cat) { it.nav = it.cat; it.pg = 0; buzz(); render(); return; }
+    lMiss(el, it, `[data-act=lfolder][data-id="${it.cat}"]`, folder(it.cat).name);
+  },
+  lhome: () => { const it = lCur(); if (it) { it.nav = 'home'; it.pg = 0; render(); } },
+  lpage: (el) => { const it = lCur(); if (it) { it.pg = (it.pg || 0) + +el.dataset.d; render(); } },
+  lword: (el) => {
+    const it = lCur(); if (!it || U.L.lock) return;
+    if (el.dataset.v === it.id) return lGood(el, it, lOkText(word(it.id)));
+    const pg = Math.floor(catIds(it.cat).indexOf(it.id) / P().grid);
+    lMiss(el, it, pg === (it.pg || 0) ? `[data-act=lword][data-v="${CSS.escape(it.id)}"]` : `[data-act=lpage][data-d="${pg > (it.pg || 0) ? 1 : -1}"]`, label(word(it.id)));
+  }
+});
+['lpick', 'ltile', 'lstep', 'lfolder', 'lword', 'lgo'].forEach((a) => CHILD_ACTS.add(a));
+function lStoryText(steps) {
+  const s = steps.map((id) => lSay([TK.w('je'), TK.w(id)]).replace(/\.$/, ''));
+  return t('l_first') + ' ' + s[0].charAt(0).toLowerCase() + s[0].slice(1) + '. ' + t('l_then') + ' ' + s[1].charAt(0).toLowerCase() + s[1].slice(1) + '. ' + t('l_last') + ' ' + s[2].charAt(0).toLowerCase() + s[2].slice(1) + '.';
+}
+
+/* ---------- Espace parents : progrès et réglages ---------- */
+function lStats(p) {
+  const L = learnFill(p), I = L.items, now = Date.now();
+  const w = Object.keys(I).filter((k) => /^w:/.test(k));
+  const known = w.filter((k) => I[k].b >= 3), doing = w.filter((k) => I[k].b < 3 && !(I[k].due <= now && I[k].e)), review = w.filter((k) => I[k].b < 3 && I[k].due <= now && I[k].e);
+  const wk = L.sessions.filter((s) => now - s.t < 7 * DAYMS);
+  return { known, doing, review, week: wk.length, min: Math.round(wk.reduce((a, s) => a + s.dur, 0) / 60) };
+}
+function lCanDo(p) {
+  const I = learnFill(p).items, out = [], b = (k) => (I[k] ? I[k].b : 0), nk = Object.keys(I).filter((k) => /^w:/.test(k) && I[k].b >= 3).length;
+  if (nk) out.push(t('cd_words', { n: nk }));
+  const bt = LTPL.filter((x) => b('b:' + x.id) >= 2);
+  if (bt.length) out.push(t('cd_build', { n: Math.max(...bt.map((x) => x.n)) }));
+  if (b('g:adj') >= 2 || b('g:size') >= 2) out.push(t('cd_adj'));
+  if (b('g:pron') >= 2) out.push(t('cd_pron'));
+  if (b('g:tense') >= 2) out.push(t('cd_tense'));
+  if (Object.keys(I).some((k) => /^c:/.test(k) && I[k].b >= 2)) out.push(t('cd_sort'));
+  if (Object.keys(I).some((k) => /^s:/.test(k) && I[k].b >= 2)) out.push(t('cd_story'));
+  if (Object.keys(I).filter((k) => /^f:/.test(k) && I[k].b >= 2).length >= 3) out.push(t('cd_find'));
+  return out;
+}
+function lReady(p) {
+  const L = learnFill(p), all = WORDS.filter((w) => w.lvl === p.lvl && LKINDS.includes(w.k) && !p.hidden[w.id]);
+  if (!all.length || p.lvl >= 5) return null;
+  const k = all.filter((w) => L.items['w:' + w.id] && L.items['w:' + w.id].b >= 2).length;
+  return Math.round((k / all.length) * 100);
+}
+function lProgressHTML() {
+  const p = P(), L = LP(), st = lStats(p), cd = lCanDo(p), rd = lReady(p);
+  const chipW = (k) => { const w = word(k.slice(2)); return w ? `<span class="l-chip sm"><span class="pic">${pic(w)}</span><span>${esc(label(w))}</span></span>` : ''; };
+  const skills = LSKILLS.filter((s) => s.lvl <= p.lvl).map((s) => {
+    const x = L.skills[s.id], h = x ? x.h : [], pct = h.length ? Math.round((h.filter(Boolean).length / h.length) * 100) : null;
+    return `<div class="pg-row"><span class="pg-ic">${PICTO(s.ic)}</span><span class="grow"><b>${t('l_sk_' + s.id)}</b><small>${pct === null ? t('pg_never') : t('pg_rate', { n: pct })}</small></span><span class="pg-lvl" aria-label="${t('pg_diff', { n: x ? x.d : 1 })}">${[1, 2, 3, 4, 5].map((i) => `<i class="${x && i <= x.d ? 'on' : ''}"></i>`).join('')}</span></div>`;
+  }).join('');
+  const ses = L.sessions.slice(-6).reverse().map((s) => `<div class="pg-ses"><span>${new Date(s.t).toLocaleDateString(LANG(), { weekday: 'short', day: 'numeric', month: 'short' })}</span><span>${t('pg_ses', { n: s.n, m: Math.max(1, Math.round(s.dur / 60)) })}</span><b>${Math.round((s.ok / Math.max(1, s.n)) * 100)} %</b></div>`).join('');
+  return `<div class="lprog">
+    <p class="muted">${t('pg_intro', { n: esc(p.name) })}</p>
+    <div class="pg-cards"><div class="pg-card"><b>${st.known.length}</b><span>${t('pg_known')}</span></div><div class="pg-card"><b>${st.doing.length}</b><span>${t('pg_doing')}</span></div><div class="pg-card warn"><b>${st.review.length}</b><span>${t('pg_review')}</span></div><div class="pg-card"><b>${st.week}</b><span>${t('pg_week', { m: st.min })}</span></div></div>
+    <div class="pg-step"><div class="grow"><b>${t('l_step', { n: p.lvl, s: t('lvl' + p.lvl) })}</b><small>${t('lvl_goal_' + p.lvl)}</small></div>${rd !== null ? `<div class="pg-bar" role="img" aria-label="${t('pg_ready', { n: rd })}"><i style="width:${rd}%"></i></div><small>${t('pg_ready', { n: rd })}</small>` : ''}</div>
+    ${rd !== null && rd >= 70 ? `<div class="pg-up"><span>${UI('trophy')}</span><div class="grow"><b>${t('pg_up_t', { n: esc(p.name) })}</b><small>${t('pg_up_s', { s: t('lvl' + (p.lvl + 1)) })}</small></div><button class="btn primary sm" data-act="lLevelUp">${t('pg_up_btn', { n: p.lvl + 1 })}</button></div>` : ''}
+    ${cd.length ? `<h3>${t('pg_cando', { n: esc(p.name) })}</h3><ul class="pg-cando">${cd.map((x) => `<li>${UI('check')}<span>${x}</span></li>`).join('')}</ul>` : ''}
+    <h3>${t('pg_skills')}</h3><div class="pg-list">${skills}</div>
+    ${st.review.length ? `<h3>${t('pg_review_t')}</h3><div class="l-chips">${st.review.slice(0, 14).map(chipW).join('')}</div><button class="btn sm" data-act="lFocusReview">${UI('star')}<span>${t('pg_focus_add')}</span></button>` : ''}
+    <h3>${t('pg_sessions')}</h3>${ses || `<p class="muted">${t('pg_no_ses')}</p>`}
+    <p class="muted small">${t('pg_method')}</p>
+  </div>`;
+}
+function lSettingsHTML() {
+  const p = P(), L = LP(), s = L.set;
+  const segB = (k, v, opts) => `<div class="seg wide">${opts.map(([x, l]) => `<button class="${String(v) === String(x) ? 'on' : ''}" data-act="lset" data-k="${k}" data-v="${x}">${l}</button>`).join('')}</div>`;
+  const ok = (c) => catIds(c).some((id) => !id.startsWith('st:') && word(id) && LKINDS.includes(word(id).k));
+  const fls = wordFolders().filter((f) => ok(f.id)), fcat = U.lfcat && fls.some((f) => f.id === U.lfcat) ? U.lfcat : (fls[0] || {}).id;
+  const fids = fcat ? catIds(fcat).filter((id) => !id.startsWith('st:') && word(id) && LKINDS.includes(word(id).k)) : [];
+  return `<div class="pg-set">
+    <h3>${t('ls_title')}</h3>
+    <div class="field"><span>${t('ls_len')}</span>${segB('len', s.len, [[4, '4'], [6, '6'], [8, '8'], [12, '12']])}<small>${t('ls_len_help')}</small></div>
+    <div class="field"><span>${t('ls_acts')}</span><div class="pg-togs">${LSKILLS.map((k) => `<button class="tog-row" data-act="lsk" data-k="${k.id}" aria-pressed="${!s.off[k.id]}" ${k.lvl > p.lvl ? 'disabled' : ''}><span class="pg-ic">${PICTO(k.ic)}</span><span class="grow">${t('l_sk_' + k.id)}${k.lvl > p.lvl ? ` <small>(${t('ls_from', { n: k.lvl })})</small>` : ''}</span><span class="sw${!s.off[k.id] && k.lvl <= p.lvl ? ' on' : ''}"></span></button>`).join('')}</div></div>
+    <div class="field"><span>${t('ls_text')}</span>${segB('text', s.text, [['auto', t('ls_auto')], ['always', t('ls_always')], ['never', t('ls_never')]])}<small>${t('ls_text_help')}</small></div>
+    <button class="tog-row" data-act="lset" data-k="sound" data-v="${!s.sound}" aria-pressed="${s.sound}"><span class="grow">${t('ls_sound')}</span><span class="sw${s.sound ? ' on' : ''}"></span></button>
+    <div class="field"><span>${t('ls_focus')}</span><small>${t('ls_focus_help')}</small>
+      <div class="l-chips">${s.focus.filter((id) => word(id)).map((id) => `<button class="l-chip sm on" data-act="lfocus" data-v="${esc(id)}"><span class="pic">${pic(word(id))}</span><span>${esc(label(word(id)))}</span>${UI('clear')}</button>`).join('') || `<span class="muted">${t('ls_focus_none')}</span>`}</div>
+      <div class="chips">${fls.map((f) => `<button class="chip${f.id === fcat ? ' on' : ''}" data-act="lfcat" data-k="${f.id}">${esc(f.name)}</button>`).join('')}</div>
+      <div class="l-chips pick">${fids.map((id) => `<button class="l-chip sm${s.focus.includes(id) ? ' on' : ''}" data-act="lfocus" data-v="${esc(id)}" aria-pressed="${s.focus.includes(id)}"><span class="pic">${pic(word(id))}</span><span>${esc(label(word(id)))}</span></button>`).join('')}</div></div>
+    <button class="btn danger" data-act="lReset">${UI('trash')}<span>${t('ls_reset')}</span></button>
+  </div>`;
+}
+Object.assign(ACT, {
+  lset: (el) => { const s = LP().set, k = el.dataset.k, v = el.dataset.v; s[k] = k === 'len' ? +v : v === 'true' ? true : v === 'false' ? false : v; save(); renderParent(); },
+  lsk: (el) => { const o = LP().set.off; if (o[el.dataset.k]) delete o[el.dataset.k]; else o[el.dataset.k] = 1; save(); renderParent(); },
+  lfcat: (el) => { U.lfcat = el.dataset.k; renderParent(); },
+  lfocus: (el) => { const f = LP().set.focus, i = f.indexOf(el.dataset.v); if (i >= 0) f.splice(i, 1); else if (f.length < 30) f.push(el.dataset.v); save(); renderParent(); },
+  lFocusReview: () => { const f = LP().set.focus; lStats(P()).review.forEach((k) => { const id = k.slice(2); if (!f.includes(id) && f.length < 30) f.push(id); }); save(); renderParent(); toast(t('pg_focus_done')); },
+  lLevelUp: async () => { const p = P(); if (p.lvl >= 5 || !(await ask(t('pg_up_confirm', { n: p.lvl + 1, s: t('lvl' + (p.lvl + 1)) }), t('ok')))) return; p.lvl++; save(); renderParent(); toast(t('pg_up_done', { n: p.lvl })); },
+  lReset: async () => { if (!(await ask(t('ls_reset_confirm', { n: P().name }), t('ls_reset')))) return; const s = LP().set; P().learn = { set: s }; learnFill(P()); save(); renderParent(); }
+});
 
 /* ---------- Espace parents, code, premier lancement ---------- */
 
@@ -4390,12 +5981,12 @@ function askPin() {
 function pinRefresh() { $('.l-pin').innerHTML = pinPad(t('parents'), Date.now() < pinLockUntil ? t('pin_wait') : t('pin_enter')); }
 
 /* ---------- Espace parents ---------- */
-const PSEC = [['kids', 'user'], ['words', 'grid'], ['day', 'day'], ['voice', 'speak'], ['report', 'chart'], ['security', 'shield'], ['lang', 'globe'], ['backup', 'save'], ['about', 'info']];
+const PSEC = [['kids', 'user'], ['learn', 'learn'], ['words', 'grid'], ['day', 'day'], ['voice', 'speak'], ['report', 'chart'], ['security', 'shield'], ['lang', 'globe'], ['account', 'cloud'], ['backup', 'save'], ['about', 'info']];
 function openParent() {
   U.psec = null;
   openLayer('parent', parentHTML());
 }
-const PSEC_GROUPS = [['kids', 'words', 'day'], ['voice', 'lang'], ['report', 'security', 'backup', 'about']];
+const PSEC_GROUPS = [['kids', 'learn', 'words', 'day'], ['voice', 'lang'], ['account', 'backup', 'security'], ['report', 'about']];
 const wide = () => matchMedia('(min-width: 900px) and (orientation: landscape)').matches;
 function parentHTML() {
   const sec = U.psec || (wide() ? 'kids' : null), ic = Object.fromEntries(PSEC);
@@ -4415,6 +6006,8 @@ const seg = (name, val, opts) => `<div class="seg">${opts.map(([v, l]) => `<labe
 const sw = (name, on, l) => `<label class="switch"><input type="checkbox" name="${name}" ${on ? 'checked' : ''}><span class="sw"></span><span>${l}</span></label>`;
 
 const PVIEW = {
+  learn() { return lProgressHTML() + lSettingsHTML(); },
+  account() { return typeof cloudHTML === 'function' ? cloudHTML() : ''; },
   kids() {
     const e = U.editProfile;
     if (e) {
@@ -4424,7 +6017,7 @@ const PVIEW = {
         <label class="field"><span>${t('first_name')}</span><input name="name" value="${esc(p.name)}" required maxlength="24" autocomplete="off"></label>
         <div class="field"><span>${t('grammar_g')}</span>${seg('g', p.g, [['f', t('girl')], ['m', t('boy')]])}</div>
         <div class="field"><span>${t('who')}</span>${seg('who', p.who, [['child', t('child')], ['adult', t('adult')]])}</div>
-        <div class="field"><span>${t('level')}</span>${seg('lvl', p.lvl, [[1, t('lvl1')], [2, t('lvl2')], [3, t('lvl3')]])}<small id="lvlHelp">${lvlHelp(p.lvl)}</small></div>
+        <div class="field"><span>${t('level')}</span>${lvlPick(p.lvl)}<small id="lvlHelp">${lvlHelp(p.lvl)}</small><small class="muted">${t('level_help')}</small></div>
         <div class="field"><span>${t('grid')}</span>${seg('grid', p.grid, [[4, '4'], [9, '9'], [16, '16'], [25, '25']])}</div>
         <div class="field"><span>${t('tabs_shown')}</span><div class="checks">${TABS.map((x) => `<label class="chk"><input type="checkbox" name="tabs" value="${x}" ${p.tabs.includes(x) ? 'checked' : ''}>${UI(TAB_IC[x])}<span>${t('tab_' + x)}</span></label>`).join('')}</div><small>${t('tabs_help')}</small></div>
         ${sw('auto', p.auto, t('auto'))}${sw('speakWords', p.speakWords, t('speak_words'))}${sw('autoHome', p.autoHome, t('auto_home'))}${sw('search', p.search, t('search_on'))}
@@ -4535,9 +6128,9 @@ const DET_EN = {
   person: [['name', { t: 'name' }], ['my', { t: 'my' }], ['the', { t: 'the' }]],
   place: [['the', { t: 'the' }], ['my', { t: 'my' }], ['—', { t: 'none' }]]
 };
-const CAT_KIND = { food: 'food', do: 'verb', play: 'verb', things: 'thing', people: 'person', places: 'place', feel: 'feel', talk: 'social', mine: 'thing' };
-const KINDS = ['thing', 'food', 'verb', 'person', 'place', 'feel', 'social'];
-const detGroup = (k) => (k === 'person' ? 'person' : k === 'place' ? 'place' : ['food', 'thing'].includes(k) ? 'noun' : null);
+const CAT_KIND = { food: 'food', do: 'verb', play: 'verb', things: 'thing', animals: 'animal', people: 'person', places: 'place', feel: 'feel', colors: 'feel', who: 'person', link: 'social', talk: 'social', mine: 'thing' };
+const KINDS = ['thing', 'food', 'animal', 'verb', 'person', 'place', 'feel', 'social'];
+const detGroup = (k) => (k === 'person' ? 'person' : k === 'place' ? 'place' : ['food', 'thing', 'animal'].includes(k) ? 'noun' : null);
 function wordForm() {
   const fl = wordFolders(), cat = fl.find((f) => f.id === U.pcat) ? U.pcat : fl[0].id, k = U.wkind || CAT_KIND[cat] || 'thing', fr = LANG() === 'fr';
   const detBlock = (grp) => { const dets = (fr ? DET_FR : DET_EN)[grp]; return `<div class="field det-${grp}" ${detGroup(k) === grp ? '' : 'hidden'}><span>${t('how_say')}</span>${seg('det_' + grp, 0, dets.map((d, i) => [i, d[0]]))}</div>`; };
@@ -4553,6 +6146,8 @@ function wordForm() {
     <small class="muted">${t('add_word_help')}</small></form>`;
 }
 function lvlHelp(l) { return t('lvl_desc_' + l, { n: wordsAtLevel(l) }); }
+/* Choix de l'étape : 5 cartes numérotées (même fonctionnement qu'un groupe de boutons radio) */
+const lvlPick = (v) => `<div class="seg lvl-pick">${LEVELS.map((l) => `<label class="${+v === l ? 'on' : ''}"><input type="radio" name="lvl" value="${l}" ${+v === l ? 'checked' : ''}><b>${l}</b><span>${t('lvl' + l)}</span></label>`).join('')}</div>`;
 function wordPreview(form) {
   const box = $('#wIcSug', form);
   if (box) {
@@ -4625,7 +6220,7 @@ const toDataURL = (b) => new Promise((res) => { const r = new FileReader(); r.on
 async function exportAll() {
   const media = {};
   for (const p of S.profiles) for (const m of Object.values(p.media || {})) for (const k of [m.photo, m.voice]) if (k) { const b = await IDB.get(k).catch(() => null); if (b) media[k] = await toDataURL(b); }
-  const blob = new Blob([JSON.stringify({ app: 'ensemble', v: APP_VERSION, date: new Date().toISOString(), state: Object.assign({}, S, { pin: S.pin }), media })], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({ app: 'ensemble', v: APP_VERSION, date: new Date().toISOString(), state: Object.assign({}, S, { pin: S.pin, cloud: undefined, sync: undefined, cloudDel: undefined }), media })], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = 'ensemble-sauvegarde-' + today() + '.json';
   document.body.appendChild(a); a.click(); a.remove();
@@ -4665,11 +6260,12 @@ window.PACT = {
   psec: (el) => { U.psec = el.dataset.k || null; U.editProfile = null; U.editWord = null; renderParent(); const b = $('.p-body'); if (b) b.scrollTop = 0; },
   pedit: (el) => { U.editProfile = el.dataset.id; renderParent(); },
   pcancel: () => { U.editProfile = null; renderParent(); },
-  puse: (el) => { S.cur = el.dataset.id; U.toks = []; U.cat = 'start'; save(); renderParent(); toast(t('now_using', { n: P().name })); },
+  puse: (el) => { S.cur = el.dataset.id; U.toks = []; U.cat = 'start'; U.L = null; save(); renderParent(); toast(t('now_using', { n: P().name })); },
   pdel: async (el) => {
     const p = S.profiles.find((x) => x.id === el.dataset.id);
     if (!p || !(await ask(t('delete_confirm', { n: p.name }), t('delete')))) return;
     S.profiles = S.profiles.filter((x) => x !== p);
+    if (S.cloud) (S.cloudDel = S.cloudDel || []).push(p.id);
     if (S.cur === p.id) S.cur = S.profiles[0].id;
     U.editProfile = null; save(); renderParent();
   },
@@ -4714,14 +6310,14 @@ window.PACT = {
 window.PFORM = {
   async profile(f) {
     const fd = new FormData(f), e = U.editProfile, file = f.avatar && f.avatar.files[0];
-    const tabs = fd.getAll('tabs').slice(0, 5);
+    const tabs = fd.getAll('tabs').slice(0, 6);
     const o = { name: String(fd.get('name')).trim(), g: fd.get('g'), who: fd.get('who'), lvl: +fd.get('lvl'), grid: +fd.get('grid'), tabs: tabs.length ? tabs : ['talk'], auto: !!fd.get('auto'), speakWords: !!fd.get('speakWords'), autoHome: !!fd.get('autoHome'), search: !!fd.get('search'), painScale: +fd.get('painScale') || 3, holdMs: +fd.get('holdMs') || 0, repeatMs: +fd.get('repeatMs') || 0 };
     if (!o.name) return;
     let target;
     if (e === 'new') { target = newProfile(Object.assign({ lang: P().lang, color: COLORS[S.profiles.length % COLORS.length] }, o)); target.grid = o.grid; S.profiles.push(target); }
     else { target = S.profiles.find((x) => x.id === e); Object.assign(target, o); }
     if (file) { try { await setMedia('avatar', 'photo', await shrink(file, 320), target); } catch (x) { toast(t('photo_bad')); } }
-    if (fd.getAll('tabs').length > 5) toast(t('tabs_max'));
+    if (fd.getAll('tabs').length > 6) toast(t('tabs_max'));
     U.editProfile = null; save(); renderParent(); toast(t('saved'));
   },
   async word(f) {
@@ -4835,7 +6431,7 @@ function renderOnb() {
       <label class="field"><span>${t('first_name')}</span><input name="name" required maxlength="24" autocomplete="off" value="${esc(o.name || '')}"></label>
       <div class="field"><span>${t('grammar_g')}</span>${seg('g', o.g || 'f', [['f', t('girl')], ['m', t('boy')]])}<small>${t('grammar_help')}</small></div>
       <div class="field"><span>${t('who')}</span>${seg('who', o.who || 'child', [['child', t('child')], ['adult', t('adult')]])}</div>
-      <div class="field"><span>${t('level')}</span>${seg('lvl', o.lvl || 2, [[1, t('lvl1')], [2, t('lvl2')], [3, t('lvl3')]])}<small id="lvlHelp">${lvlHelp(o.lvl || 2)}</small></div>
+      <div class="field"><span>${t('level')}</span>${lvlPick(o.lvl || 2)}<small id="lvlHelp">${lvlHelp(o.lvl || 2)}</small></div>
       <button class="btn primary big" type="submit">${t('continue')}</button></form>`;
   } else {
     inner = `<form class="onb-form" data-form="onb"><h2>${t('onb_pin')}</h2><p class="muted">${t('onb_pin_help')}</p>
@@ -4867,6 +6463,232 @@ function onbSubmit(f) {
   render();
   toast(t('ready', { n: p.name }));
 }
+
+/* ---------- Comptes et synchronisation ----------
+   L'appli reste « hors ligne d'abord » : tout est enregistré sur l'appareil (localStorage).
+   Avec un compte (Google ou e-mail), les profils sont aussi copiés dans Firebase (Firestore) et
+   suivis en direct : un changement fait sur une tablette arrive sur le téléphone en quelques secondes.
+   - Le compte appartient à l'adulte. L'enfant ne se connecte jamais (l'écran est derrière le code parent).
+   - Ce qui est synchronisé : les profils (réglages, mots, journée, progrès d'Apprendre).
+     Ce qui reste sur l'appareil : photos, enregistrements de voix, historique du Bilan (données de santé), code parent.
+   - Conflit : réglages du dernier appareil modifié ; progrès d'Apprendre fusionnés (rien n'est perdu).
+   La configuration Firebase vient de ensemble/cloud-config.js (voir COMPTES.md). Sans elle, rien ne part sur Internet. */
+
+const CLOUD = { user: null, st: 'idle', err: '', last: 0, sdk: null, unsub: null, pushT: 0, pushing: false, again: false, first: true, form: 'in' };
+const cloudCfg = () => (typeof window !== 'undefined' && window.ENSEMBLE_CLOUD) || null;
+function devId() {
+  try { let d = localStorage.getItem('ensemble-device'); if (!d) { d = uid('dev'); localStorage.setItem('ensemble-device', d); } return d; } catch (e) { return 'dev'; }
+}
+/* Empreinte rapide d'un texte (FNV-1a) pour savoir si un profil a changé depuis le dernier envoi */
+function hash(str) { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36) + ':' + str.length; }
+const profJSON = (p) => JSON.stringify(p);
+function cloudSaveLocal() { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { /* plein */ } }
+
+async function cloudLoad() {
+  if (CLOUD.sdk) return CLOUD.sdk;
+  const cfg = cloudCfg();
+  if (!cfg) throw new Error('not-configured');
+  CLOUD.st = 'loading';
+  const m = await import('./cloud-sdk.js');
+  CLOUD.sdk = m.start(Object.assign({ lang: UIL() }, cfg), { onUser: cloudUser, onError: (e) => { CLOUD.err = cloudErr(e); cloudUI(); } });
+  if (CLOUD.st === 'loading') CLOUD.st = 'out';
+  /* Retour du réseau : on envoie ce qui a été fait hors ligne */
+  window.addEventListener('online', () => { cloudUI(); setTimeout(cloudPush, 1500); });
+  window.addEventListener('offline', () => { CLOUD.fresh = false; cloudUI(); });
+  return CLOUD.sdk;
+}
+/* Au démarrage : si un compte a déjà été utilisé sur cet appareil, on reprend la synchro en silence */
+function cloudBoot() {
+  if (!S || !S.cloud || !cloudCfg()) return;
+  cloudLoad().catch((e) => { CLOUD.st = 'idle'; CLOUD.err = cloudErr(e); });
+}
+function cloudUser(u) {
+  CLOUD.user = u;
+  CLOUD.st = u ? 'in' : 'out';
+  if (u) {
+    if (!S.cloud || S.cloud.uid !== u.uid) { S.sync = {}; S.cloudDel = []; }
+    S.cloud = { uid: u.uid, email: u.email };
+    cloudSaveLocal();
+    cloudWatch();
+  } else {
+    if (CLOUD.unsub) { CLOUD.unsub(); CLOUD.unsub = null; }
+  }
+  cloudUI();
+}
+function cloudWatch() {
+  if (CLOUD.unsub) CLOUD.unsub();
+  CLOUD.first = true;
+  CLOUD.fresh = false;
+  CLOUD.unsub = CLOUD.sdk.watch(CLOUD.user.uid, (docs, cache) => { CLOUD.fresh = !cache; cloudApply(docs, cache).catch((e) => { CLOUD.err = cloudErr(e); cloudUI(); }); }, (e) => { CLOUD.err = cloudErr(e); cloudUI(); });
+}
+
+/* ---------- Envoi ---------- */
+function cloudDirty() { if (!CLOUD.user) return; clearTimeout(CLOUD.pushT); CLOUD.pushT = setTimeout(cloudPush, 4000); }
+async function cloudPush() {
+  /* On n'envoie qu'après avoir reçu l'état en ligne (sinon on risquerait d'écraser un autre appareil) */
+  if (!CLOUD.user || !CLOUD.sdk || CLOUD.first || !CLOUD.fresh) return;
+  if (!navigator.onLine) { cloudUI(); return; }
+  if (CLOUD.pushing) { CLOUD.again = true; return; }
+  CLOUD.pushing = true;
+  const sync = S.sync || (S.sync = {}), ops = [], marks = [];
+  S.profiles.forEach((p) => { const j = profJSON(p), h = hash(j); if (!sync[p.id] || sync[p.id].h !== h) { const rev = Date.now(); ops.push({ id: p.id, rev, base: sync[p.id] ? sync[p.id].rev : 0, data: j }); marks.push([p.id, h, rev]); } });
+  (S.cloudDel || []).forEach((id) => ops.push({ id, del: true, rev: Date.now(), base: sync[id] ? sync[id].rev : 0 }));
+  try {
+    if (ops.length) {
+      CLOUD.st = 'sending'; cloudUI();
+      await CLOUD.sdk.write(CLOUD.user.uid, ops, devId(), APP_VERSION);
+      marks.forEach(([id, h, rev]) => { sync[id] = { h, rev }; });
+      S.cloudDel = [];
+      cloudSaveLocal();
+    }
+    CLOUD.last = Date.now(); CLOUD.err = ''; CLOUD.st = 'in';
+  } catch (e) {
+    CLOUD.st = 'in';
+    /* Un autre appareil a écrit avant nous : on attend sa version, on fusionne, puis on renvoie */
+    if (String(e && (e.code || e.message)).includes('permission-denied')) setTimeout(cloudPush, 2500); else CLOUD.err = cloudErr(e);
+  } finally {
+    CLOUD.pushing = false;
+    if (CLOUD.again) { CLOUD.again = false; setTimeout(cloudPush, 600); }
+    cloudUI();
+  }
+}
+
+/* ---------- Réception ---------- */
+function mergeLearn(a, b) {
+  const A = learnFill(a), B = learnFill(b), items = Object.assign({}, A.items);
+  Object.keys(B.items).forEach((k) => { const x = items[k], y = B.items[k]; if (!x || y.n > x.n || (y.n === x.n && y.t > x.t)) items[k] = y; });
+  const skills = Object.assign({}, A.skills);
+  Object.keys(B.skills).forEach((k) => { if (!skills[k] || B.skills[k].last > skills[k].last) skills[k] = B.skills[k]; });
+  const seen = new Set(), sessions = A.sessions.concat(B.sessions).filter((s) => !seen.has(s.t) && seen.add(s.t)).sort((x, y) => x.t - y.t).slice(-150);
+  return { items, skills, sessions, set: B.set };
+}
+/* Les deux appareils ont changé le même profil : réglages de l'autre appareil, progrès et mots fusionnés */
+function mergeProfile(local, remote) {
+  const m = Object.assign({}, remote);
+  m.learn = mergeLearn(local, remote);
+  const ids = new Set(remote.custom.map((c) => c.id));
+  m.custom = remote.custom.concat(local.custom.filter((c) => !ids.has(c.id)));
+  m.favs = Array.from(new Set(remote.favs.concat(local.favs)));
+  return fillProfile(m);
+}
+async function cloudApply(docs, fromCache) {
+  const sync = S.sync || (S.sync = {});
+  if (CLOUD.first) {
+    if (fromCache && !docs.length) return;
+    CLOUD.first = false;
+    const live = docs.filter((d) => !d.deleted && d.data);
+    const fresh = !Object.keys(sync).length;
+    if (fresh && live.length && S.profiles.length) {
+      const names = live.map((d) => { try { return JSON.parse(d.data).name; } catch (e) { return '?'; } }).join(', ');
+      const replace = await ask(t('cl_first_q', { a: names, b: S.profiles.map((p) => p.name).join(', ') }), t('cl_first_replace'));
+      if (replace) { S.profiles = []; }
+    }
+  }
+  let changed = false;
+  docs.forEach((d) => {
+    const s = sync[d.id], i = S.profiles.findIndex((p) => p.id === d.id), local = S.profiles[i];
+    if (s && s.rev >= d.rev) return;
+    if (d.deleted) {
+      if (local && S.profiles.length > 1) { S.profiles.splice(i, 1); if (S.cur === d.id) S.cur = S.profiles[0].id; changed = true; }
+      delete sync[d.id];
+      return;
+    }
+    let remote;
+    try { remote = fillProfile(JSON.parse(d.data)); } catch (e) { return; }
+    const dirty = local && (!s || s.h !== hash(profJSON(local)));
+    const next = dirty ? mergeProfile(local, remote) : remote;
+    if (i >= 0) S.profiles[i] = next; else S.profiles.push(next);
+    sync[d.id] = { h: dirty ? 'merge' : hash(profJSON(next)), rev: d.rev };
+    changed = true;
+  });
+  if (!S.profiles.find((p) => p.id === S.cur) && S.profiles.length) S.cur = S.profiles[0].id;
+  if (!S.profiles.length) { S.profiles.push(newProfile({ name: t('cl_child'), lang: LANG() })); S.cur = S.profiles[0].id; }
+  if (!fromCache) CLOUD.last = Date.now();
+  cloudSaveLocal();
+  if (changed) { if (U.L && U.L.pid && !S.profiles.find((p) => p.id === U.L.pid)) U.L = null; if (U.layer === 'parent') renderParent(); else if (!U.layer) render(); }
+  cloudUI();
+  if (!fromCache) cloudPush();
+}
+
+/* ---------- Erreurs lisibles ---------- */
+function cloudErr(e) {
+  const c = (e && (e.code || e.message)) || '';
+  const map = {
+    'auth/invalid-email': 'cl_e_email', 'auth/missing-email': 'cl_e_email', 'auth/user-not-found': 'cl_e_cred', 'auth/wrong-password': 'cl_e_cred', 'auth/invalid-credential': 'cl_e_cred',
+    'auth/invalid-login-credentials': 'cl_e_cred', 'auth/email-already-in-use': 'cl_e_used', 'auth/weak-password': 'cl_e_weak', 'auth/missing-password': 'cl_e_weak',
+    'auth/popup-closed-by-user': 'cl_e_closed', 'auth/cancelled-popup-request': 'cl_e_closed', 'auth/network-request-failed': 'cl_e_net', 'auth/too-many-requests': 'cl_e_many',
+    'auth/requires-recent-login': 'cl_e_recent', 'auth/unauthorized-domain': 'cl_e_domain', 'auth/operation-not-allowed': 'cl_e_method', 'permission-denied': 'cl_e_perm',
+    unavailable: 'cl_e_net', 'not-configured': 'cl_off_t'
+  };
+  const k = Object.keys(map).find((x) => c.includes(x));
+  return k ? t(map[k]) : t('cl_e_other');
+}
+
+/* ---------- Écran de l'espace parents ---------- */
+function cloudUI() { if (U.layer === 'parent' && U.psec === 'account') renderParent(); }
+const ago = (ms) => { const s = Math.round((Date.now() - ms) / 1000); return s < 60 ? t('cl_now') : s < 3600 ? t('cl_min', { n: Math.round(s / 60) }) : t('cl_hour', { n: Math.round(s / 3600) }); };
+function cloudHTML() {
+  const cfg = cloudCfg(), u = CLOUD.user;
+  const privacy = `<details class="card cl-priv"><summary>${UI('shield')}<span>${t('cl_priv_t')}</span></summary><ul>${['cl_priv_1', 'cl_priv_2', 'cl_priv_3', 'cl_priv_4', 'cl_priv_5'].map((k) => `<li>${t(k)}</li>`).join('')}</ul></details>`;
+  if (!cfg) return `<div class="card cl-off"><span class="cl-big">${UI('cloud')}</span><div><b>${t('cl_off_t')}</b><p class="muted">${t('cl_off_s')}</p></div></div>${privacy}`;
+  if (!CLOUD.sdk && !CLOUD.err && CLOUD.st !== 'loading') setTimeout(() => cloudLoad().then(cloudUI, (e) => { CLOUD.err = cloudErr(e); CLOUD.st = 'idle'; cloudUI(); }), 0);
+  if (CLOUD.st === 'loading' || (S.cloud && !CLOUD.sdk && !CLOUD.err)) return `<div class="card cl-off"><span class="cl-big spin">${UI('cloud')}</span><b>${t('cl_loading')}</b></div>`;
+  const err = CLOUD.err ? `<p class="cl-err" role="alert">${esc(CLOUD.err)}</p>` : '';
+  if (!u) {
+    const f = CLOUD.form;
+    return `<div class="cl"><p class="muted">${t('cl_intro')}</p>
+      <ul class="cl-why">${['cl_why_1', 'cl_why_2', 'cl_why_3'].map((k) => `<li>${UI('check')}<span>${t(k)}</span></li>`).join('')}</ul>
+      ${err}
+      <button class="btn big cl-google" data-act="clGoogle"><span class="g-logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z"/></svg></span><span>${t('cl_google')}</span></button>
+      <div class="cl-or"><span>${t('cl_or')}</span></div>
+      <div class="seg wide"><button class="${f === 'in' ? 'on' : ''}" data-act="clForm" data-v="in">${t('cl_have')}</button><button class="${f === 'up' ? 'on' : ''}" data-act="clForm" data-v="up">${t('cl_new')}</button></div>
+      <form class="card form" data-form="cloud" autocomplete="on">
+        <label class="field"><span>${t('cl_email')}</span><input name="email" type="email" required autocomplete="email" inputmode="email" maxlength="120" value="${esc(CLOUD.em || '')}"></label>
+        <label class="field"><span>${t('cl_pass')}</span><input name="pass" type="password" required minlength="8" autocomplete="${f === 'up' ? 'new-password' : 'current-password'}" maxlength="120"><small>${f === 'up' ? t('cl_pass_help') : ''}</small></label>
+        ${f === 'up' ? `<label class="chk"><input type="checkbox" name="adult" required><span>${t('cl_adult')}</span></label>` : ''}
+        <button class="btn primary big" type="submit">${t(f === 'up' ? 'cl_create' : 'cl_signin')}</button>
+        ${f === 'in' ? `<button type="button" class="btn ghost" data-act="clReset">${t('cl_forgot')}</button>` : ''}
+      </form>${privacy}</div>`;
+  }
+  const off = !navigator.onLine, n = S.profiles.length;
+  const state = off ? t('cl_offline') : CLOUD.st === 'sending' ? t('cl_sending') : CLOUD.last ? t('cl_synced', { t: ago(CLOUD.last) }) : t('cl_waiting');
+  return `<div class="cl">
+    <div class="card cl-me"><span class="ava big" style="background:${P().color}">${esc((u.name || u.email || '?').charAt(0).toUpperCase())}</span><div class="grow"><b>${esc(u.name || u.email)}</b><small>${esc(u.email)} · ${u.prov === 'google.com' ? 'Google' : t('cl_email')}</small></div></div>
+    <div class="card cl-state ${off ? 'off' : CLOUD.err ? 'bad' : 'ok'}"><span class="cl-dot"></span><div class="grow"><b>${state}</b><small>${t('cl_what', { n })}</small></div><button class="btn sm" data-act="clSync" ${off ? 'disabled' : ''}>${UI('flip')}<span>${t('cl_sync_now')}</span></button></div>
+    ${err}
+    <div class="card"><b>${t('cl_profiles')}</b><div class="l-chips">${S.profiles.map((p) => `<span class="l-chip sm">${avatarHTML(p)}<span>${esc(p.name)}</span></span>`).join('')}</div><small class="muted">${t('cl_local_only')}</small></div>
+    <div class="row wrap"><button class="btn" data-act="clOut">${t('cl_out')}</button><button class="btn danger" data-act="clDelete">${UI('trash')}<span>${t('cl_delete')}</span></button></div>
+    ${privacy}</div>`;
+}
+const clRun = async (fn) => {
+  CLOUD.err = '';
+  try { await cloudLoad(); await fn(CLOUD.sdk); } catch (e) { CLOUD.err = cloudErr(e); }
+  cloudUI();
+};
+Object.assign(ACT, {
+  /* Appel direct dans le geste de l'utilisateur, sinon le navigateur bloque la fenêtre Google */
+  clGoogle: () => { if (!CLOUD.sdk) return clRun((sdk) => sdk.google()); CLOUD.err = ''; CLOUD.sdk.google().catch((e) => { CLOUD.err = cloudErr(e); cloudUI(); }); },
+  clForm: (el) => { const f = $('form[data-form=cloud]'); if (f) CLOUD.em = f.email.value.trim(); CLOUD.form = el.dataset.v; CLOUD.err = ''; cloudUI(); },
+  clReset: () => { const f = $('form[data-form=cloud]'), em = f && f.email.value.trim(); if (!em) { CLOUD.err = t('cl_e_email'); return cloudUI(); } clRun(async (sdk) => { await sdk.reset(em); toast(t('cl_reset_sent')); }); },
+  clSync: () => { if (CLOUD.user) { S.sync = S.sync || {}; Object.keys(S.sync).forEach((k) => { S.sync[k].h = 'force'; }); cloudPush(); } },
+  clOut: async () => {
+    if (!(await ask(t('cl_out_q'), t('cl_out')))) return;
+    await clRun((sdk) => sdk.out());
+    S.cloud = null; S.sync = {}; S.cloudDel = []; cloudSaveLocal(); cloudUI();
+  },
+  clDelete: async () => {
+    if (!(await ask(t('cl_delete_q'), t('cl_delete')))) return;
+    const id = CLOUD.user && CLOUD.user.uid;
+    await clRun(async (sdk) => { if (CLOUD.unsub) { CLOUD.unsub(); CLOUD.unsub = null; } await sdk.wipe(id); S.cloud = null; S.sync = {}; S.cloudDel = []; cloudSaveLocal(); toast(t('cl_deleted')); });
+  }
+});
+Object.assign(PFORM, {
+  cloud: (form) => {
+    const em = form.email.value.trim(), pw = form.pass.value;
+    CLOUD.em = em;
+    clRun((sdk) => (CLOUD.form === 'up' ? sdk.signUp(em, pw) : sdk.signIn(em, pw)));
+  }
+});
 </script>
 </body>
 </html>
