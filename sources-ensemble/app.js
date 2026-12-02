@@ -1,5 +1,5 @@
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.2.0';
+const APP_VERSION = '4.2.1';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -514,6 +514,8 @@ function suggestions(n) {
 function suggestHTML() {
   const p = P();
   if (!p.suggest || U.edit || U.done) return '';
+  /* Par défaut, pas sur téléphone : la place va aux mots. « Toujours » pour l'avoir aussi sur téléphone. */
+  if (p.suggest === true && (innerWidth < 600 || innerHeight < 560)) return '';
   const st = curStarter(), last = U.toks[U.toks.length - 1];
   if (U.cat !== 'home' && !(last && last.t === 'st')) return '';
   const ids = suggestions(6);
@@ -539,7 +541,7 @@ function appearanceSheet() {
     ${apGroup('sentMode', t('sent_mode'), [['both', t('sent_both')], ['pics', t('sent_pics')], ['text', t('sent_text')]], t('sent_help'))}
     ${apGroup('barSize', t('bar_size'), [['auto', t('opt_auto')], ['compact', t('bar_compact')], ['large', t('bar_large')]])}
     ${apGroup('corePos', t('core_pos'), [['auto', t('opt_auto')], ['side', t('core_side')], ['bottom', t('core_bottom')]])}
-    ${apGroup('suggest', t('suggest_on'), [[true, t('yes')], [false, t('off')]], t('suggest_help'))}
+    ${apGroup('suggest', t('suggest_on'), [[true, t('sug_auto')], ['always', t('sug_always')], [false, t('off')]], t('suggest_help'))}
   </div>`;
 }
 
