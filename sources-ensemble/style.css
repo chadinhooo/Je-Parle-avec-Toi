@@ -1346,3 +1346,19 @@ body[data-amb="vive"] .c-yellow { --edge: #E0A400; }
 .grid.g-wide.g3 .cell .pic, .grid.g-wide.g4 .cell .pic { height: 70%; }
 .grid.g-wide.g3 .cell, .grid.g-wide.g4 .cell { gap: 5px; padding: 4px 6px 4px 4px; }
 .grid.g-wide.g3 .cell .lbl, .grid.g-wide.g4 .cell .lbl { font-size: 13px; }
+/* ---------- v4.2 : mots essentiels en une seule rangée fine (téléphone, ou « en bas ») ---------- */
+body[data-core="bottom"] .core-rail { grid-template-columns: repeat(var(--cn, 8), minmax(0, 1fr)) !important; grid-auto-rows: 54px; gap: 4px; padding: 4px; border-radius: 18px; }
+body[data-core="bottom"] .core { flex-direction: column; justify-content: center; gap: 1px; padding: 3px 1px 2px; border-radius: 12px; }
+body[data-core="bottom"] .core .pic { flex: 1; width: 100%; height: auto; min-height: 0; }
+body[data-core="bottom"] .core .lbl, body[data-core="bottom"] .core.long .lbl { text-align: center; font-size: clamp(9px, 19cqi, 13px); letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: clip; display: block; max-width: 100%; }
+@media (max-width: 600px) and (orientation: portrait) {
+  body[data-core="auto"] .core-rail { grid-template-columns: repeat(var(--cn, 8), minmax(0, 1fr)) !important; grid-auto-rows: 54px; gap: 4px; padding: 4px; border-radius: 18px; }
+  body[data-core="auto"] .core { flex-direction: column; justify-content: center; gap: 1px; padding: 3px 1px 2px; border-radius: 12px; }
+  body[data-core="auto"] .core .pic { flex: 1; width: 100%; height: auto; min-height: 0; }
+  body[data-core="auto"] .core .lbl, body[data-core="auto"] .core.long .lbl { text-align: center; font-size: clamp(9px, 19cqi, 13px); letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: clip; display: block; max-width: 100%; }
+  body[data-core="auto"] .board { gap: 8px; }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  body[data-core="auto"] .core-rail, body[data-core="bottom"] .core-rail { margin: 0 -9px; gap: 3px; padding: 3px; }
+  body[data-core="auto"] .core .lbl, body[data-core="auto"] .core.long .lbl, body[data-core="bottom"] .core .lbl, body[data-core="bottom"] .core.long .lbl { font-size: clamp(8.5px, 19cqi, 13px); letter-spacing: -.3px; }
+}

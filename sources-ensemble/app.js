@@ -1,5 +1,5 @@
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.1.0';
+const APP_VERSION = '4.2.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -465,7 +465,7 @@ function fitBoard() {
     const g = $(sel), c = g && g.querySelector('.cell');
     if (!c) return;
     const r = c.getBoundingClientRect(), side = gridSide();
-    if ((r.height >= 52 && r.width >= 56) || side <= 2) {
+    if ((r.height >= 62 && r.width >= 60) || side <= 2) {
       /* Case plus large que haute : l'image à côté du mot, pour qu'elle reste grande */
       g.classList.toggle('g-wide', r.width / Math.max(1, r.height) > 1.55);
       return;
