@@ -1303,3 +1303,46 @@ body[data-amb="vive"] .c-yellow { --edge: #E0A400; }
 .chk input { width: 22px; height: 22px; flex: none; margin-top: 1px; }
 .grid.home .cell.add { gap: 6px; min-height: 44px; flex-direction: row; padding-top: 4px; padding-bottom: 4px; } .grid.home .cell.add .ui { width: 24px; height: 24px; }
 .l-grid { justify-content: center; } @media (min-width: 900px) { .l-grid { grid-template-columns: repeat(var(--c), minmax(0, 260px)); } .l-play .l-stage { align-items: stretch; } }
+
+/* ---------- v4.1 : petits écrans (iPhone dans un navigateur, aperçu) ---------- */
+.p-group { flex-shrink: 0; }
+/* Accueil : des dossiers toujours lisibles ; s'il y en a trop, la grille défile */
+.grid.home { grid-template-rows: none !important; grid-auto-rows: minmax(84px, 1fr); overflow-y: auto; overscroll-behavior: contain; padding: 8px 2px 2px; margin-top: -8px; }
+.grid.home .cell.folder { min-height: 76px; }
+.grid.home .cell .pic { min-height: 34px; }
+@media (max-height: 760px) and (orientation: portrait) {
+  .grid.home { grid-auto-rows: minmax(78px, 1fr); }
+  .grid.home .cell { font-size: 16px; }
+  /* « Pour toi » plus discret pour laisser la place aux mots */
+  .sug-it { min-height: 44px; } .sug-it .pic { width: 34px; height: 34px; }
+  body[data-core="auto"] .core-rail, body[data-core="bottom"] .core-rail { grid-auto-rows: 52px; gap: 5px; padding: 5px; }
+}
+@media (max-height: 660px) and (orientation: portrait) { .board .sug { display: none; } }
+.pg-mini { display: flex; align-items: center; gap: 2px; flex: none; }
+.pg-mini .pg { width: 44px; height: 44px; min-height: 44px; border-radius: 14px; border: 0; background: rgba(255, 255, 255, .55); display: grid; place-items: center; }
+:root[data-theme="dark"] .pg-mini .pg { background: rgba(0, 0, 0, .25); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pg-mini .pg { background: rgba(0, 0, 0, .25); } }
+.pg-mini .pg-n { min-width: 34px; text-align: center; }
+.grid.g-wide .cell:not(.empty) { flex-direction: row; justify-content: flex-start; gap: 8px; padding: 5px 10px 5px 5px; }
+.grid.g-wide .cell .pic { flex: none; height: 100%; width: auto; aspect-ratio: 1; }
+.grid.g-wide .cell .lbl { flex: 1; text-align: left; }
+.grid.g-wide .cell .lbl { font-size: 14.5px; line-height: 1.1; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.grid.g-wide.g3 .cell .pic, .grid.g-wide.g4 .cell .pic { height: 88%; }
+.grid.home .cell.long .lbl { font-size: 14px; line-height: 1.08; }
+@media (max-width: 420px) { .grid.home .cell .lbl { font-size: 14.5px; line-height: 1.08; } .grid.home .cell.long .lbl { font-size: 13px; } .grid.home .cell { padding: 6px 4px 5px; gap: 2px; } }
+@media (orientation: landscape) and (max-height: 560px) {
+  .grid.home { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; grid-auto-rows: minmax(66px, 1fr); }
+  .grid.home .cell { flex-direction: row; justify-content: flex-start; gap: 6px; padding: 4px 6px 4px 4px; }
+  .grid.home .cell .pic { flex: none; width: 46px; height: 46px; min-height: 0; }
+  .grid.home .cell .lbl, .grid.home .cell.long .lbl { flex: 1; min-width: 0; text-align: left; font-size: 13.5px !important; line-height: 1.1; -webkit-line-clamp: 2; overflow-wrap: normal; word-break: normal; hyphens: none; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .grid.home .cell .pic { width: 40px; height: 40px; }
+  .grid.home .cell .lbl, .grid.home .cell.long .lbl { font-size: 13px !important; }
+  .l-board .grid.home { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+}
+/* 3 colonnes en mode « image à côté » : image un peu plus petite, mots jamais coupés au milieu */
+.grid.g-wide .cell .lbl { overflow-wrap: normal; word-break: normal; hyphens: none; }
+.grid.g-wide.g3 .cell .pic, .grid.g-wide.g4 .cell .pic { height: 70%; }
+.grid.g-wide.g3 .cell, .grid.g-wide.g4 .cell { gap: 5px; padding: 4px 6px 4px 4px; }
+.grid.g-wide.g3 .cell .lbl, .grid.g-wide.g4 .cell .lbl { font-size: 13px; }

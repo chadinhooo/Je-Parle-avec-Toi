@@ -1319,6 +1319,49 @@ body[data-amb="vive"] .c-yellow { --edge: #E0A400; }
 .chk input { width: 22px; height: 22px; flex: none; margin-top: 1px; }
 .grid.home .cell.add { gap: 6px; min-height: 44px; flex-direction: row; padding-top: 4px; padding-bottom: 4px; } .grid.home .cell.add .ui { width: 24px; height: 24px; }
 .l-grid { justify-content: center; } @media (min-width: 900px) { .l-grid { grid-template-columns: repeat(var(--c), minmax(0, 260px)); } .l-play .l-stage { align-items: stretch; } }
+
+/* ---------- v4.1 : petits écrans (iPhone dans un navigateur, aperçu) ---------- */
+.p-group { flex-shrink: 0; }
+/* Accueil : des dossiers toujours lisibles ; s'il y en a trop, la grille défile */
+.grid.home { grid-template-rows: none !important; grid-auto-rows: minmax(84px, 1fr); overflow-y: auto; overscroll-behavior: contain; padding: 8px 2px 2px; margin-top: -8px; }
+.grid.home .cell.folder { min-height: 76px; }
+.grid.home .cell .pic { min-height: 34px; }
+@media (max-height: 760px) and (orientation: portrait) {
+  .grid.home { grid-auto-rows: minmax(78px, 1fr); }
+  .grid.home .cell { font-size: 16px; }
+  /* « Pour toi » plus discret pour laisser la place aux mots */
+  .sug-it { min-height: 44px; } .sug-it .pic { width: 34px; height: 34px; }
+  body[data-core="auto"] .core-rail, body[data-core="bottom"] .core-rail { grid-auto-rows: 52px; gap: 5px; padding: 5px; }
+}
+@media (max-height: 660px) and (orientation: portrait) { .board .sug { display: none; } }
+.pg-mini { display: flex; align-items: center; gap: 2px; flex: none; }
+.pg-mini .pg { width: 44px; height: 44px; min-height: 44px; border-radius: 14px; border: 0; background: rgba(255, 255, 255, .55); display: grid; place-items: center; }
+:root[data-theme="dark"] .pg-mini .pg { background: rgba(0, 0, 0, .25); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pg-mini .pg { background: rgba(0, 0, 0, .25); } }
+.pg-mini .pg-n { min-width: 34px; text-align: center; }
+.grid.g-wide .cell:not(.empty) { flex-direction: row; justify-content: flex-start; gap: 8px; padding: 5px 10px 5px 5px; }
+.grid.g-wide .cell .pic { flex: none; height: 100%; width: auto; aspect-ratio: 1; }
+.grid.g-wide .cell .lbl { flex: 1; text-align: left; }
+.grid.g-wide .cell .lbl { font-size: 14.5px; line-height: 1.1; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.grid.g-wide.g3 .cell .pic, .grid.g-wide.g4 .cell .pic { height: 88%; }
+.grid.home .cell.long .lbl { font-size: 14px; line-height: 1.08; }
+@media (max-width: 420px) { .grid.home .cell .lbl { font-size: 14.5px; line-height: 1.08; } .grid.home .cell.long .lbl { font-size: 13px; } .grid.home .cell { padding: 6px 4px 5px; gap: 2px; } }
+@media (orientation: landscape) and (max-height: 560px) {
+  .grid.home { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; grid-auto-rows: minmax(66px, 1fr); }
+  .grid.home .cell { flex-direction: row; justify-content: flex-start; gap: 6px; padding: 4px 6px 4px 4px; }
+  .grid.home .cell .pic { flex: none; width: 46px; height: 46px; min-height: 0; }
+  .grid.home .cell .lbl, .grid.home .cell.long .lbl { flex: 1; min-width: 0; text-align: left; font-size: 13.5px !important; line-height: 1.1; -webkit-line-clamp: 2; overflow-wrap: normal; word-break: normal; hyphens: none; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .grid.home .cell .pic { width: 40px; height: 40px; }
+  .grid.home .cell .lbl, .grid.home .cell.long .lbl { font-size: 13px !important; }
+  .l-board .grid.home { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+}
+/* 3 colonnes en mode « image à côté » : image un peu plus petite, mots jamais coupés au milieu */
+.grid.g-wide .cell .lbl { overflow-wrap: normal; word-break: normal; hyphens: none; }
+.grid.g-wide.g3 .cell .pic, .grid.g-wide.g4 .cell .pic { height: 70%; }
+.grid.g-wide.g3 .cell, .grid.g-wide.g4 .cell { gap: 5px; padding: 4px 6px 4px 4px; }
+.grid.g-wide.g3 .cell .lbl, .grid.g-wide.g4 .cell .lbl { font-size: 13px; }
 </style>
 </head>
 <body>
@@ -1748,7 +1791,7 @@ const I18N = {
     cl_deleted: "Compte et données en ligne supprimés.",
     cl_first_q: "Ce compte contient déjà : {a}. Sur cet appareil : {b}. Utiliser les profils du compte (ceux de cet appareil seront remplacés) ?",
     cl_first_replace: "Utiliser ceux du compte",
-    cl_child: "Enfant", folder_add_short: "Dossier",
+    cl_child: "Enfant", folder_add_short: "Dossier", lvl_changed: "Étape {n} · {s} : {w} mots dans Parler, exercices adaptés dans Apprendre.",
     cl_priv_t: "Données personnelles et sécurité",
     cl_priv_1: "Le compte est celui de l’adulte. L’enfant ne se connecte jamais : cet écran est protégé par le code parent.",
     cl_priv_2: "Seul ce compte peut lire ses données (règles de sécurité de la base). Aucune publicité, aucune revente, aucun suivi.",
@@ -2184,7 +2227,7 @@ const I18N = {
     cl_deleted: "Account and online data deleted.",
     cl_first_q: "This account already has: {a}. On this device: {b}. Use the account's profiles (this device's ones will be replaced)?",
     cl_first_replace: "Use the account's",
-    cl_child: "Child", folder_add_short: "Folder",
+    cl_child: "Child", folder_add_short: "Folder", lvl_changed: "Stage {n} · {s}: {w} words in Talk, matching activities in Learn.",
     cl_priv_t: "Personal data and security",
     cl_priv_1: "The account belongs to the adult. The child never signs in: this screen is behind the parent code.",
     cl_priv_2: "Only this account can read its data (database security rules). No ads, no resale, no tracking.",
@@ -3916,7 +3959,7 @@ const UI = (n, cls = '') => `<svg class="ui ${cls}" viewBox="0 0 24 24" aria-hid
 
 
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.0.0';
+const APP_VERSION = '4.1.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -3957,6 +4000,7 @@ function fillProfile(p) {
   /* v4 : 5 étapes de langage et onglet Apprendre */
   if (p.lvV !== 2) { p.lvl = LVL_FROM_V1[p.lvl] || 3; p.lvV = 2; if (!p.tabs.includes('learn')) p.tabs.splice(Math.min(1, p.tabs.length), 0, 'learn'); }
   if (!LEVELS.includes(p.lvl)) p.lvl = 3;
+  if (!p.ltab) { p.ltab = 1; if (!p.tabs.includes('learn')) p.tabs.splice(Math.min(1, p.tabs.length), 0, 'learn'); p.tabs = p.tabs.slice(0, 6); }
   if (typeof learnFill === 'function') learnFill(p);
   if (p.cmV !== 2) { p.colorMode = 'full'; p.cmV = 2; }
   if (!p.fv) {
@@ -4178,6 +4222,7 @@ function render() {
   $$('.fly').forEach((x) => x.remove());
   m.innerHTML = ({ talk: viewTalk, learn: viewLearn, body: viewBody, feel: viewFeel, day: viewDay, ask: viewAsk, write: viewWrite }[U.tab] || viewTalk)();
   if (U.tab === 'write') initWrite();
+  if (U.tab === 'talk' || U.tab === 'learn') fitBoard();
 }
 function startEdit() {
   if (Date.now() < U.unlockUntil) { U.edit = true; render(); toast(t('edit_tip')); return; }
@@ -4263,20 +4308,21 @@ function viewTalk() {
     if (!c) { U.cat = 'home'; return viewTalk(); }
     if (U.cat === 'saved') body = viewSaved();
     else {
-      const n = p.grid, side = Math.round(Math.sqrt(n)), ids = catIds(U.cat).concat(U.edit && U.cat !== 'start' ? ['__add'] : []);
+      const side = gridSide(), n = side * side, ids = catIds(U.cat).concat(U.edit && U.cat !== 'start' ? ['__add'] : []);
       const pages = Math.max(1, Math.ceil(ids.length / n));
       const pg = Math.min(U.page[U.cat] || 0, pages - 1);
       U.page[U.cat] = pg;
       const slice = ids.slice(pg * n, pg * n + n);
       while (slice.length < n) slice.push('__');
-      if (pages > 1) pgInfo = `<span class="pg-n" aria-label="${t('page_of', { a: pg + 1, b: pages })}">${pg + 1}/${pages}</span>`;
+      const compact = innerHeight < 760 && innerHeight > innerWidth;
+      if (pages > 1) pgInfo = compact ? `<span class="pg-mini"><button class="pg" data-act="page" data-d="-1" ${pg === 0 ? 'disabled' : ''} aria-label="${t('prev')}">${UI('prev')}</button><span class="pg-n" aria-label="${t('page_of', { a: pg + 1, b: pages })}">${pg + 1}/${pages}</span><button class="pg" data-act="page" data-d="1" ${pg === pages - 1 ? 'disabled' : ''} aria-label="${t('next')}">${UI('next')}</button></span>` : `<span class="pg-n" aria-label="${t('page_of', { a: pg + 1, b: pages })}">${pg + 1}/${pages}</span>`;
       body = `<div class="grid g${side}" style="--n:${side}">${slice.map(cellHTML).join('')}</div>` +
-        (pages > 1 ? `<div class="pager"><button class="pg" data-act="page" data-d="-1" ${pg === 0 ? 'disabled' : ''} aria-label="${t('prev')}">${UI('prev')}</button><span class="dots" aria-label="${t('page_of', { a: pg + 1, b: pages })}">${Array.from({ length: pages }, (_, i) => `<i class="${i === pg ? 'on' : ''}"></i>`).join('')}</span><button class="pg" data-act="page" data-d="1" ${pg === pages - 1 ? 'disabled' : ''} aria-label="${t('next')}">${UI('next')}</button></div>` : '');
+        (pages > 1 && !compact ? `<div class="pager"><button class="pg" data-act="page" data-d="-1" ${pg === 0 ? 'disabled' : ''} aria-label="${t('prev')}">${UI('prev')}</button><span class="dots" aria-label="${t('page_of', { a: pg + 1, b: pages })}">${Array.from({ length: pages }, (_, i) => `<i class="${i === pg ? 'on' : ''}"></i>`).join('')}</span><button class="pg" data-act="page" data-d="1" ${pg === pages - 1 ? 'disabled' : ''} aria-label="${t('next')}">${UI('next')}</button></div>` : '');
     }
   }
   if (U.cat !== 'home') {
     const c = folder(U.cat);
-    head = `<div class="board-head in-folder c-${c.col}"><button class="home-btn" data-act="folder" data-id="home">${UI('home')}<span>${t('home')}</span></button><h2 class="board-title"><span class="crumb-ic">${picFor('cat:' + c.id, c.ic)}</span><span>${esc(c.name)}</span></h2>${pgInfo}${p.search ? `<button class="round-btn" data-act="search" aria-label="${t('search')}">${UI('search')}</button>` : ''}</div>`;
+    head = `<div class="board-head in-folder c-${c.col}"><button class="home-btn" data-act="folder" data-id="home">${UI('home')}<span>${t('home')}</span></button><h2 class="board-title"><span class="crumb-ic">${picFor('cat:' + c.id, c.ic)}</span><span>${esc(c.name)}</span></h2>${pgInfo}${p.search && !/pg-mini/.test(pgInfo) ? `<button class="round-btn" data-act="search" aria-label="${t('search')}">${UI('search')}</button>` : ''}</div>`;
   }
   const items = p.core.map(coreItem).filter(Boolean);
   const core = items.map((c) => `<button class="cell core c-${c.col}${longW(c.label, 7) ? ' long' : ''}" data-act="core" data-id="${esc(c.id)}"><span class="pic">${c.html}</span><span class="lbl">${esc(c.label)}</span></button>`).join('') +
@@ -4369,7 +4415,27 @@ function speakNow() {
   refreshTalk();
   const bar = $('.bar'); if (bar) bar.classList.add('pulse');
 }
-function refreshTalk() { if (U.tab === 'talk') $('#main').innerHTML = viewTalk(); }
+function refreshTalk() { if (U.tab === 'talk') { $('#main').innerHTML = viewTalk(); fitBoard(); } }
+/* Cases par page réellement affichées : celles choisies par l'adulte, réduites si l'écran est trop petit
+   pour que chaque image reste lisible (au moins 52 px de haut). Les places restent fixes sur un même écran. */
+function gridSide() { const s = Math.round(Math.sqrt(P().grid)); return Math.max(2, Math.min(s, U.fit || s)); }
+function fitBoard() {
+  const view = U.tab === 'learn' ? viewLearn : viewTalk, sel = U.tab === 'learn' ? '#main .l-board > .grid:not(.home)' : '#main .board-main > .grid:not(.home)';
+  for (let k = 0; k < 4; k++) {
+    const g = $(sel), c = g && g.querySelector('.cell');
+    if (!c) return;
+    const r = c.getBoundingClientRect(), side = gridSide();
+    if ((r.height >= 52 && r.width >= 56) || side <= 2) {
+      /* Case plus large que haute : l'image à côté du mot, pour qu'elle reste grande */
+      g.classList.toggle('g-wide', r.width / Math.max(1, r.height) > 1.55);
+      return;
+    }
+    U.fit = side - 1;
+    $('#main').innerHTML = view();
+  }
+}
+let fitT;
+window.addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(() => { if (!S || U.layer) return; const had = U.fit; U.fit = null; if (U.tab === 'talk') { refreshTalk(); } else if (had) render(); }, 200); });
 function talking(on) { U.talking = on; const b = $('.bar'); if (b) b.classList.toggle('talking', on); }
 
 /* « Pour toi » : suggestions qui apprennent de l'enfant (heure de la journée, début de phrase) — la grille, elle, ne bouge jamais */
@@ -4491,7 +4557,7 @@ function findResults(q) {
 }
 function showWhere(id) {
   const isSt = id.startsWith('st:'), w = !isSt && word(id), cat = isSt ? 'start' : effCat(w);
-  const ids = catIds(cat), n = P().grid;
+  const ids = catIds(cat), n = gridSide() * gridSide();
   closeLayer();
   U.cat = 'home'; U.spot = 'cat:' + cat; refreshTalk();
   setTimeout(() => {
@@ -5768,7 +5834,7 @@ function lBoard(it) {
     const cats = homeCats(), side = cats.length <= 4 ? 2 : 3, rows = Math.ceil(cats.length / side);
     return `<div class="l-board"><div class="grid home g${side}" style="--n:${side};--rows:${rows}">${cats.map((f) => `<button class="cell folder c-${f.col}${longW(f.name, 9) ? ' long' : ''}" data-act="lfolder" data-id="${f.id}"><span class="pic">${picFor('cat:' + f.id, f.ic)}</span><span class="lbl">${esc(f.name)}</span></button>`).join('')}</div></div>`;
   }
-  const p = P(), n = p.grid, side = Math.round(Math.sqrt(n)), ids = catIds(it.nav), pages = Math.max(1, Math.ceil(ids.length / n)), pg = Math.min(it.pg || 0, pages - 1);
+  const p = P(), side = gridSide(), n = side * side, ids = catIds(it.nav), pages = Math.max(1, Math.ceil(ids.length / n)), pg = Math.min(it.pg || 0, pages - 1);
   const slice = ids.slice(pg * n, pg * n + n); while (slice.length < n) slice.push('__');
   const f = folder(it.nav);
   const cell = (id) => { if (id === '__' || id.startsWith('st:')) return id === '__' ? '<div class="cell empty"></div>' : `<button class="cell c-green" data-act="lword" data-v="${id}"><span class="pic">${picFor(id, 'st_' + id.slice(3))}</span><span class="lbl">${esc((STARTERS.find((s) => 'st:' + s.id === id) || {})[UIL()] || '')}</span></button>`; const w = word(id); if (!w || p.hidden[id]) return '<div class="cell empty"></div>'; const L = label(w); return `<button class="cell c-${colOf(w)}${longW(L) ? ' long' : ''}" data-act="lword" data-v="${esc(id)}"><span class="pic">${pic(w)}</span><span class="lbl">${esc(L)}</span></button>`; };
@@ -5855,7 +5921,7 @@ Object.assign(ACT, {
   lword: (el) => {
     const it = lCur(); if (!it || U.L.lock) return;
     if (el.dataset.v === it.id) return lGood(el, it, lOkText(word(it.id)));
-    const pg = Math.floor(catIds(it.cat).indexOf(it.id) / P().grid);
+    const pg = Math.floor(catIds(it.cat).indexOf(it.id) / (gridSide() * gridSide()));
     lMiss(el, it, pg === (it.pg || 0) ? `[data-act=lword][data-v="${CSS.escape(it.id)}"]` : `[data-act=lpage][data-d="${pg > (it.pg || 0) ? 1 : -1}"]`, label(word(it.id)));
   }
 });
@@ -6031,7 +6097,7 @@ const PVIEW = {
         ${e !== 'new' && S.profiles.length > 1 ? `<button type="button" class="btn danger" data-act="pdel" data-id="${p.id}">${UI('trash')}<span>${t('delete_person')}</span></button>` : ''}
       </form>`;
     }
-    return `<div class="list">${S.profiles.map((p) => `<div class="card prof">${avatarHTML(p, 'big')}<div class="grow"><b>${esc(p.name)}</b><small>${t(p.who)} · ${t('lvl' + p.lvl)} · ${p.grid} ${t('cells')}${p.id === S.cur ? ' · <em>' + t('in_use') + '</em>' : ''}</small></div>${p.id !== S.cur ? `<button class="btn" data-act="puse" data-id="${p.id}">${t('use')}</button>` : ''}<button class="btn ghost" data-act="pedit" data-id="${p.id}">${t('edit')}</button></div>`).join('')}</div>
+    return `<div class="list">${S.profiles.map((p) => `<div class="card prof">${avatarHTML(p, 'big')}<div class="grow"><b>${esc(p.name)}</b><small>${t(p.who)} · ${t('l_step', { n: p.lvl, s: t('lvl' + p.lvl) })} · ${p.grid} ${t('cells')}${p.id === S.cur ? ' · <em>' + t('in_use') + '</em>' : ''}</small></div>${p.id !== S.cur ? `<button class="btn" data-act="puse" data-id="${p.id}">${t('use')}</button>` : ''}<button class="btn ghost" data-act="pedit" data-id="${p.id}">${t('edit')}</button></div>`).join('')}</div>
       <button class="btn" data-act="pedit" data-id="new">${UI('plus')}<span>${t('add_person')}</span></button>`;
   },
   words() {
@@ -6315,10 +6381,11 @@ window.PFORM = {
     if (!o.name) return;
     let target;
     if (e === 'new') { target = newProfile(Object.assign({ lang: P().lang, color: COLORS[S.profiles.length % COLORS.length] }, o)); target.grid = o.grid; S.profiles.push(target); }
-    else { target = S.profiles.find((x) => x.id === e); Object.assign(target, o); }
+    else { target = S.profiles.find((x) => x.id === e); var oldLvl = target.lvl; Object.assign(target, o); }
     if (file) { try { await setMedia('avatar', 'photo', await shrink(file, 320), target); } catch (x) { toast(t('photo_bad')); } }
     if (fd.getAll('tabs').length > 6) toast(t('tabs_max'));
-    U.editProfile = null; save(); renderParent(); toast(t('saved'));
+    U.editProfile = null; U.fit = null; save(); renderParent();
+    if (e !== 'new' && oldLvl !== o.lvl) { U.cat = 'home'; U.L = null; toast(t('lvl_changed', { n: o.lvl, s: t('lvl' + o.lvl), w: wordsAtLevel(o.lvl) })); } else toast(t('saved'));
   },
   async word(f) {
     const w = buildCustom(f);
@@ -6456,7 +6523,7 @@ function onbSubmit(f) {
   }
   if (!/^\d{4}$/.test(fd.get('a')) || fd.get('a') !== fd.get('b')) return toast(t('pin_mismatch'));
   const p = newProfile({ name: o.name, g: o.g, who: o.who, lvl: o.lvl, lang: o.lang });
-  if (o.who === 'adult') { p.tabs = ['talk', 'write', 'body', 'feel', 'ask']; p.speakWords = false; p.painScale = 10; }
+  if (o.who === 'adult') { p.tabs = ['talk', 'learn', 'write', 'body', 'feel', 'ask']; p.speakWords = false; p.painScale = 10; }
   S = { v: 1, pin: hashPin(fd.get('a')), theme: 'auto', profiles: [p], cur: p.id, log: [] };
   save();
   $('#layer').innerHTML = ''; $('#layer').hidden = true; $('#app').hidden = false;

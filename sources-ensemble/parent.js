@@ -88,7 +88,7 @@ const PVIEW = {
         ${e !== 'new' && S.profiles.length > 1 ? `<button type="button" class="btn danger" data-act="pdel" data-id="${p.id}">${UI('trash')}<span>${t('delete_person')}</span></button>` : ''}
       </form>`;
     }
-    return `<div class="list">${S.profiles.map((p) => `<div class="card prof">${avatarHTML(p, 'big')}<div class="grow"><b>${esc(p.name)}</b><small>${t(p.who)} · ${t('lvl' + p.lvl)} · ${p.grid} ${t('cells')}${p.id === S.cur ? ' · <em>' + t('in_use') + '</em>' : ''}</small></div>${p.id !== S.cur ? `<button class="btn" data-act="puse" data-id="${p.id}">${t('use')}</button>` : ''}<button class="btn ghost" data-act="pedit" data-id="${p.id}">${t('edit')}</button></div>`).join('')}</div>
+    return `<div class="list">${S.profiles.map((p) => `<div class="card prof">${avatarHTML(p, 'big')}<div class="grow"><b>${esc(p.name)}</b><small>${t(p.who)} · ${t('l_step', { n: p.lvl, s: t('lvl' + p.lvl) })} · ${p.grid} ${t('cells')}${p.id === S.cur ? ' · <em>' + t('in_use') + '</em>' : ''}</small></div>${p.id !== S.cur ? `<button class="btn" data-act="puse" data-id="${p.id}">${t('use')}</button>` : ''}<button class="btn ghost" data-act="pedit" data-id="${p.id}">${t('edit')}</button></div>`).join('')}</div>
       <button class="btn" data-act="pedit" data-id="new">${UI('plus')}<span>${t('add_person')}</span></button>`;
   },
   words() {
@@ -372,10 +372,11 @@ window.PFORM = {
     if (!o.name) return;
     let target;
     if (e === 'new') { target = newProfile(Object.assign({ lang: P().lang, color: COLORS[S.profiles.length % COLORS.length] }, o)); target.grid = o.grid; S.profiles.push(target); }
-    else { target = S.profiles.find((x) => x.id === e); Object.assign(target, o); }
+    else { target = S.profiles.find((x) => x.id === e); var oldLvl = target.lvl; Object.assign(target, o); }
     if (file) { try { await setMedia('avatar', 'photo', await shrink(file, 320), target); } catch (x) { toast(t('photo_bad')); } }
     if (fd.getAll('tabs').length > 6) toast(t('tabs_max'));
-    U.editProfile = null; save(); renderParent(); toast(t('saved'));
+    U.editProfile = null; U.fit = null; save(); renderParent();
+    if (e !== 'new' && oldLvl !== o.lvl) { U.cat = 'home'; U.L = null; toast(t('lvl_changed', { n: o.lvl, s: t('lvl' + o.lvl), w: wordsAtLevel(o.lvl) })); } else toast(t('saved'));
   },
   async word(f) {
     const w = buildCustom(f);
@@ -513,7 +514,7 @@ function onbSubmit(f) {
   }
   if (!/^\d{4}$/.test(fd.get('a')) || fd.get('a') !== fd.get('b')) return toast(t('pin_mismatch'));
   const p = newProfile({ name: o.name, g: o.g, who: o.who, lvl: o.lvl, lang: o.lang });
-  if (o.who === 'adult') { p.tabs = ['talk', 'write', 'body', 'feel', 'ask']; p.speakWords = false; p.painScale = 10; }
+  if (o.who === 'adult') { p.tabs = ['talk', 'learn', 'write', 'body', 'feel', 'ask']; p.speakWords = false; p.painScale = 10; }
   S = { v: 1, pin: hashPin(fd.get('a')), theme: 'auto', profiles: [p], cur: p.id, log: [] };
   save();
   $('#layer').innerHTML = ''; $('#layer').hidden = true; $('#app').hidden = false;

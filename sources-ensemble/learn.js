@@ -403,7 +403,7 @@ function lBoard(it) {
     const cats = homeCats(), side = cats.length <= 4 ? 2 : 3, rows = Math.ceil(cats.length / side);
     return `<div class="l-board"><div class="grid home g${side}" style="--n:${side};--rows:${rows}">${cats.map((f) => `<button class="cell folder c-${f.col}${longW(f.name, 9) ? ' long' : ''}" data-act="lfolder" data-id="${f.id}"><span class="pic">${picFor('cat:' + f.id, f.ic)}</span><span class="lbl">${esc(f.name)}</span></button>`).join('')}</div></div>`;
   }
-  const p = P(), n = p.grid, side = Math.round(Math.sqrt(n)), ids = catIds(it.nav), pages = Math.max(1, Math.ceil(ids.length / n)), pg = Math.min(it.pg || 0, pages - 1);
+  const p = P(), side = gridSide(), n = side * side, ids = catIds(it.nav), pages = Math.max(1, Math.ceil(ids.length / n)), pg = Math.min(it.pg || 0, pages - 1);
   const slice = ids.slice(pg * n, pg * n + n); while (slice.length < n) slice.push('__');
   const f = folder(it.nav);
   const cell = (id) => { if (id === '__' || id.startsWith('st:')) return id === '__' ? '<div class="cell empty"></div>' : `<button class="cell c-green" data-act="lword" data-v="${id}"><span class="pic">${picFor(id, 'st_' + id.slice(3))}</span><span class="lbl">${esc((STARTERS.find((s) => 'st:' + s.id === id) || {})[UIL()] || '')}</span></button>`; const w = word(id); if (!w || p.hidden[id]) return '<div class="cell empty"></div>'; const L = label(w); return `<button class="cell c-${colOf(w)}${longW(L) ? ' long' : ''}" data-act="lword" data-v="${esc(id)}"><span class="pic">${pic(w)}</span><span class="lbl">${esc(L)}</span></button>`; };
@@ -490,7 +490,7 @@ Object.assign(ACT, {
   lword: (el) => {
     const it = lCur(); if (!it || U.L.lock) return;
     if (el.dataset.v === it.id) return lGood(el, it, lOkText(word(it.id)));
-    const pg = Math.floor(catIds(it.cat).indexOf(it.id) / P().grid);
+    const pg = Math.floor(catIds(it.cat).indexOf(it.id) / (gridSide() * gridSide()));
     lMiss(el, it, pg === (it.pg || 0) ? `[data-act=lword][data-v="${CSS.escape(it.id)}"]` : `[data-act=lpage][data-d="${pg > (it.pg || 0) ? 1 : -1}"]`, label(word(it.id)));
   }
 });

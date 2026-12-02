@@ -1,5 +1,5 @@
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.0.0';
+const APP_VERSION = '4.1.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -40,6 +40,7 @@ function fillProfile(p) {
   /* v4 : 5 étapes de langage et onglet Apprendre */
   if (p.lvV !== 2) { p.lvl = LVL_FROM_V1[p.lvl] || 3; p.lvV = 2; if (!p.tabs.includes('learn')) p.tabs.splice(Math.min(1, p.tabs.length), 0, 'learn'); }
   if (!LEVELS.includes(p.lvl)) p.lvl = 3;
+  if (!p.ltab) { p.ltab = 1; if (!p.tabs.includes('learn')) p.tabs.splice(Math.min(1, p.tabs.length), 0, 'learn'); p.tabs = p.tabs.slice(0, 6); }
   if (typeof learnFill === 'function') learnFill(p);
   if (p.cmV !== 2) { p.colorMode = 'full'; p.cmV = 2; }
   if (!p.fv) {
@@ -261,6 +262,7 @@ function render() {
   $$('.fly').forEach((x) => x.remove());
   m.innerHTML = ({ talk: viewTalk, learn: viewLearn, body: viewBody, feel: viewFeel, day: viewDay, ask: viewAsk, write: viewWrite }[U.tab] || viewTalk)();
   if (U.tab === 'write') initWrite();
+  if (U.tab === 'talk' || U.tab === 'learn') fitBoard();
 }
 function startEdit() {
   if (Date.now() < U.unlockUntil) { U.edit = true; render(); toast(t('edit_tip')); return; }
@@ -346,20 +348,21 @@ function viewTalk() {
     if (!c) { U.cat = 'home'; return viewTalk(); }
     if (U.cat === 'saved') body = viewSaved();
     else {
-      const n = p.grid, side = Math.round(Math.sqrt(n)), ids = catIds(U.cat).concat(U.edit && U.cat !== 'start' ? ['__add'] : []);
+      const side = gridSide(), n = side * side, ids = catIds(U.cat).concat(U.edit && U.cat !== 'start' ? ['__add'] : []);
       const pages = Math.max(1, Math.ceil(ids.length / n));
       const pg = Math.min(U.page[U.cat] || 0, pages - 1);
       U.page[U.cat] = pg;
       const slice = ids.slice(pg * n, pg * n + n);
       while (slice.length < n) slice.push('__');
-      if (pages > 1) pgInfo = `<span class="pg-n" aria-label="${t('page_of', { a: pg + 1, b: pages })}">${pg + 1}/${pages}</span>`;
+      const compact = innerHeight < 760 && innerHeight > innerWidth;
+      if (pages > 1) pgInfo = compact ? `<span class="pg-mini"><button class="pg" data-act="page" data-d="-1" ${pg === 0 ? 'disabled' : ''} aria-label="${t('prev')}">${UI('prev')}</button><span class="pg-n" aria-label="${t('page_of', { a: pg + 1, b: pages })}">${pg + 1}/${pages}</span><button class="pg" data-act="page" data-d="1" ${pg === pages - 1 ? 'disabled' : ''} aria-label="${t('next')}">${UI('next')}</button></span>` : `<span class="pg-n" aria-label="${t('page_of', { a: pg + 1, b: pages })}">${pg + 1}/${pages}</span>`;
       body = `<div class="grid g${side}" style="--n:${side}">${slice.map(cellHTML).join('')}</div>` +
-        (pages > 1 ? `<div class="pager"><button class="pg" data-act="page" data-d="-1" ${pg === 0 ? 'disabled' : ''} aria-label="${t('prev')}">${UI('prev')}</button><span class="dots" aria-label="${t('page_of', { a: pg + 1, b: pages })}">${Array.from({ length: pages }, (_, i) => `<i class="${i === pg ? 'on' : ''}"></i>`).join('')}</span><button class="pg" data-act="page" data-d="1" ${pg === pages - 1 ? 'disabled' : ''} aria-label="${t('next')}">${UI('next')}</button></div>` : '');
+        (pages > 1 && !compact ? `<div class="pager"><button class="pg" data-act="page" data-d="-1" ${pg === 0 ? 'disabled' : ''} aria-label="${t('prev')}">${UI('prev')}</button><span class="dots" aria-label="${t('page_of', { a: pg + 1, b: pages })}">${Array.from({ length: pages }, (_, i) => `<i class="${i === pg ? 'on' : ''}"></i>`).join('')}</span><button class="pg" data-act="page" data-d="1" ${pg === pages - 1 ? 'disabled' : ''} aria-label="${t('next')}">${UI('next')}</button></div>` : '');
     }
   }
   if (U.cat !== 'home') {
     const c = folder(U.cat);
-    head = `<div class="board-head in-folder c-${c.col}"><button class="home-btn" data-act="folder" data-id="home">${UI('home')}<span>${t('home')}</span></button><h2 class="board-title"><span class="crumb-ic">${picFor('cat:' + c.id, c.ic)}</span><span>${esc(c.name)}</span></h2>${pgInfo}${p.search ? `<button class="round-btn" data-act="search" aria-label="${t('search')}">${UI('search')}</button>` : ''}</div>`;
+    head = `<div class="board-head in-folder c-${c.col}"><button class="home-btn" data-act="folder" data-id="home">${UI('home')}<span>${t('home')}</span></button><h2 class="board-title"><span class="crumb-ic">${picFor('cat:' + c.id, c.ic)}</span><span>${esc(c.name)}</span></h2>${pgInfo}${p.search && !/pg-mini/.test(pgInfo) ? `<button class="round-btn" data-act="search" aria-label="${t('search')}">${UI('search')}</button>` : ''}</div>`;
   }
   const items = p.core.map(coreItem).filter(Boolean);
   const core = items.map((c) => `<button class="cell core c-${c.col}${longW(c.label, 7) ? ' long' : ''}" data-act="core" data-id="${esc(c.id)}"><span class="pic">${c.html}</span><span class="lbl">${esc(c.label)}</span></button>`).join('') +
@@ -452,7 +455,27 @@ function speakNow() {
   refreshTalk();
   const bar = $('.bar'); if (bar) bar.classList.add('pulse');
 }
-function refreshTalk() { if (U.tab === 'talk') $('#main').innerHTML = viewTalk(); }
+function refreshTalk() { if (U.tab === 'talk') { $('#main').innerHTML = viewTalk(); fitBoard(); } }
+/* Cases par page réellement affichées : celles choisies par l'adulte, réduites si l'écran est trop petit
+   pour que chaque image reste lisible (au moins 52 px de haut). Les places restent fixes sur un même écran. */
+function gridSide() { const s = Math.round(Math.sqrt(P().grid)); return Math.max(2, Math.min(s, U.fit || s)); }
+function fitBoard() {
+  const view = U.tab === 'learn' ? viewLearn : viewTalk, sel = U.tab === 'learn' ? '#main .l-board > .grid:not(.home)' : '#main .board-main > .grid:not(.home)';
+  for (let k = 0; k < 4; k++) {
+    const g = $(sel), c = g && g.querySelector('.cell');
+    if (!c) return;
+    const r = c.getBoundingClientRect(), side = gridSide();
+    if ((r.height >= 52 && r.width >= 56) || side <= 2) {
+      /* Case plus large que haute : l'image à côté du mot, pour qu'elle reste grande */
+      g.classList.toggle('g-wide', r.width / Math.max(1, r.height) > 1.55);
+      return;
+    }
+    U.fit = side - 1;
+    $('#main').innerHTML = view();
+  }
+}
+let fitT;
+window.addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(() => { if (!S || U.layer) return; const had = U.fit; U.fit = null; if (U.tab === 'talk') { refreshTalk(); } else if (had) render(); }, 200); });
 function talking(on) { U.talking = on; const b = $('.bar'); if (b) b.classList.toggle('talking', on); }
 
 /* « Pour toi » : suggestions qui apprennent de l'enfant (heure de la journée, début de phrase) — la grille, elle, ne bouge jamais */
@@ -574,7 +597,7 @@ function findResults(q) {
 }
 function showWhere(id) {
   const isSt = id.startsWith('st:'), w = !isSt && word(id), cat = isSt ? 'start' : effCat(w);
-  const ids = catIds(cat), n = P().grid;
+  const ids = catIds(cat), n = gridSide() * gridSide();
   closeLayer();
   U.cat = 'home'; U.spot = 'cat:' + cat; refreshTalk();
   setTimeout(() => {
