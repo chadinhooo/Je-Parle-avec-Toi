@@ -419,6 +419,7 @@ const PICTO = (() => {
     c_mais: () => p('M8 48 H32 Q46 48 46 34 V18', 'none', ` stroke="${P}" stroke-width="5.5"`) + p('M37 25 L46 14 L55 25', 'none', ` stroke="${P}" stroke-width="5.5"`) + p('M32 48 H56', 'none', ` stroke="${GY}" stroke-width="5.5" stroke-dasharray="4 5"`),
     c_alors: () => p('M8 25 H38 M8 39 H38', 'none', ' stroke-width="5"') + p('M34 14 L52 32 L34 50', 'none', ' stroke-width="5"'),
     c_quand: () => clock(25, 34, 19) + arrowR(44, 34, 14, B),
+    chevre: () => p('M20 18 Q14 4 22 6 M44 18 Q50 4 42 6', 'none', ` stroke="${BR}" stroke-width="4"`) + e(14, 26, 7, 4, W) + e(50, 26, 7, 4, W) + p('M20 16 H44 Q48 30 42 44 Q38 52 32 52 Q26 52 22 44 Q16 30 20 16Z', W) + e(32, 44, 8, 6, PK) + dot(25, 28, 2.4) + dot(39, 28, 2.4) + p('M28 52 Q32 62 36 52Z', GY),
     garcon: () => boy({ hair: 'short', hc: HB, shirt: G }),
     fille: () => girl({ hair: 'pig', hc: HD, shirt: P }),
     adv_joie: () => face(28, 36, 21, 'happy') + note(50, 22, 0.8, P) + star(54, 46, 6, Y) + star(10, 12, 5, Y),

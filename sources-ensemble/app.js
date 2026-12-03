@@ -1,5 +1,5 @@
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.3.0';
+const APP_VERSION = '4.3.1';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -1232,6 +1232,8 @@ function pictoIndex() {
   SYMPTOMS.forEach((s) => add(s.id, s.w.fr, s.w.en, s.fr, s.en));
   Object.keys(ACTIVITIES).forEach((a) => add(actIc(a), ACTIVITIES[a].fr, ACTIVITIES[a].en));
   Object.keys(BODY).forEach((b) => add('mal', BODY[b].fr.w, BODY[b].en.w));
+  /* Pictogrammes sans mot dans le vocabulaire, proposés quand l'adulte crée un mot */
+  add('chevre', 'chèvre', 'goat');
   PIDX = m;
   return m;
 }
