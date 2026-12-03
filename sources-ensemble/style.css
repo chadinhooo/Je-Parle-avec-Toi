@@ -1364,25 +1364,19 @@ body[data-core="bottom"] .core .lbl, body[data-core="bottom"] .core.long .lbl { 
 }
 
 /* ---------- v4.3 : Apprendre, 5 étapes aux interactions différentes ---------- */
-.learn.lv1 { --lv: #F7CE46; --lv-t: rgba(247, 206, 70, .18); }
-.learn.lv2 { --lv: #F28C28; --lv-t: rgba(242, 140, 40, .16); }
-.learn.lv3 { --lv: #2E9447; --lv-t: rgba(46, 148, 71, .16); }
-.learn.lv4 { --lv: #3D7FE0; --lv-t: rgba(61, 127, 224, .16); }
-.learn.lv5 { --lv: #9A6AD6; --lv-t: rgba(154, 106, 214, .18); }
-.l-home .lh-hero { box-shadow: inset 6px 0 0 var(--lv); }
-.lh-kick { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--lv); color: #16181D; font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+.learn { --lv: var(--accent); --lv-t: var(--surface-2); }
+.lh-kick { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--lv); color: var(--on-accent); font-weight: 700; font-size: 13px; margin-bottom: 4px; }
 .lh-hero h2 { font-size: 22px; }
 .lh-hero p { font-size: 14.5px; line-height: 1.35; }
 .lh-steps { display: flex; align-items: center; gap: 0; padding: 0 6px; }
 .lh-steps span { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 14px; background: var(--surface-2); color: var(--ink-2); flex: none; }
 .lh-steps span.past { background: var(--g-t); color: var(--g-e); }
-.lh-steps span.now { background: var(--lv); color: #16181D; box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--lv); }
+.lh-steps span.now { background: var(--lv); color: var(--on-accent); box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--lv); }
 .lh-steps i { flex: 1; height: 3px; background: var(--surface-2); }
 .l-go small { display: block; font-size: 13px; opacity: .7; }
 .l-act-t small { display: block; font-weight: 400; font-size: 13px; color: var(--ink-2); margin-top: 2px; }
 .l-act { box-shadow: var(--shadow), inset 0 0 0 2px var(--lv-t); }
-.l-badge { flex: none; padding: 4px 10px; border-radius: 999px; background: var(--lv); color: #16181D; font-weight: 700; font-size: 13px; }
-.l-play .l-prompt { box-shadow: inset 0 -4px 0 var(--lv); }
+.l-badge { flex: none; padding: 4px 10px; border-radius: 999px; background: var(--lv); color: var(--on-accent); font-weight: 700; font-size: 13px; }
 .l-stage { overflow-y: auto; }
 
 /* Scène composée (qui, fait quoi, quoi, où, quand…) */
@@ -1449,7 +1443,7 @@ body[data-core="bottom"] .core .lbl, body[data-core="bottom"] .core.long .lbl { 
 .l-idea { padding: 10px; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .l-idea .pk, .l-idea img { width: 40px; height: 40px; }
 .l-idea p { flex-basis: 100%; margin: 4px 0 0; font-weight: 700; font-size: 16px; line-height: 1.25; }
-.l-join { width: 44px; height: 44px; border-radius: 50%; background: var(--lv); color: #16181D; display: grid; place-items: center; font-weight: 700; font-size: 22px; }
+.l-join { width: 44px; height: 44px; border-radius: 50%; background: var(--lv); color: var(--on-accent); display: grid; place-items: center; font-weight: 700; font-size: 22px; }
 .l-steps { display: flex; gap: 6px; } .l-steps i { width: 26px; height: 8px; border-radius: 999px; background: var(--surface-2); } .l-steps i.on { background: var(--lv); }
 
 /* Décris l'image (étape 5) */
@@ -1461,7 +1455,7 @@ body[data-core="bottom"] .core .lbl, body[data-core="bottom"] .core.long .lbl { 
 .l-meter small { color: var(--ink-2); }
 .l-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
 .l-tab { flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--surface); box-shadow: inset 0 0 0 2px var(--line); font-weight: 700; font-size: 15px; color: var(--ink); }
-.l-tab.on { background: var(--lv); color: #16181D; box-shadow: none; }
+.l-tab.on { background: var(--lv); color: var(--on-accent); box-shadow: none; }
 .l-bank { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); grid-auto-rows: 100px; gap: 8px; }
 .l-bank .l-tile.used { opacity: .45; box-shadow: inset 0 0 0 3px var(--g-e); }
 .l-done-row { display: flex; gap: 10px; justify-content: flex-end; }
@@ -1476,7 +1470,7 @@ body[data-core="bottom"] .core .lbl, body[data-core="bottom"] .core.long .lbl { 
 .l-story-line { display: flex; gap: 8px; }
 .l-story-line span { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--surface-2); color: var(--ink-2); }
 .l-story-line span.done { background: var(--g-t); color: var(--g-e); }
-.l-story-line span.cur { background: var(--lv); color: #16181D; }
+.l-story-line span.cur { background: var(--lv); color: var(--on-accent); }
 .l-told { margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--lv-t); font-weight: 700; }
 .l-trow { display: flex; flex-direction: column; gap: 6px; }
 .l-trow-t { font-weight: 700; color: var(--ink-2); font-size: 14px; }

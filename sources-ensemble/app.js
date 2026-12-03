@@ -1,5 +1,5 @@
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.3.1';
+const APP_VERSION = '4.4.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -24,7 +24,7 @@ const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slic
 
 function newProfile(o) {
   const lvl = (o && o.lvl) || 2;
-  return fillProfile(Object.assign({ id: uid('p'), name: '', g: 'f', who: 'child', lang: 'fr', lvl, lvV: 2, grid: LEVEL[lvl].grid, auto: LEVEL[lvl].auto, tabs: ['talk', 'learn', 'body', 'feel', 'day', 'ask'] }, o || {}));
+  return fillProfile(Object.assign({ id: uid('p'), name: '', g: 'f', who: 'child', lang: 'fr', lvl, lvV: 2, grid: LEVEL[lvl].grid, auto: LEVEL[lvl].auto, tabs: ['talk', 'learn', 'body', 'feel', 'day'] }, o || {}));
 }
 /* Complète un profil (nouveau ou venant d'une ancienne version) */
 function fillProfile(p) {
@@ -41,6 +41,7 @@ function fillProfile(p) {
   if (p.lvV !== 2) { p.lvl = LVL_FROM_V1[p.lvl] || 3; p.lvV = 2; if (!p.tabs.includes('learn')) p.tabs.splice(Math.min(1, p.tabs.length), 0, 'learn'); }
   if (!LEVELS.includes(p.lvl)) p.lvl = 3;
   if (!p.ltab) { p.ltab = 1; if (!p.tabs.includes('learn')) p.tabs.splice(Math.min(1, p.tabs.length), 0, 'learn'); p.tabs = p.tabs.slice(0, 6); }
+  if (p.ltab < 2) { p.ltab = 2; if (p.tabs.length > 5) p.tabs = p.tabs.includes('ask') && p.tabs.indexOf('ask') > 0 ? p.tabs.filter((x) => x !== 'ask').slice(0, 5) : p.tabs.slice(0, 5); }
   if (typeof learnFill === 'function') learnFill(p);
   if (p.cmV !== 2) { p.colorMode = 'full'; p.cmV = 2; }
   if (!p.fv) {
@@ -1222,6 +1223,8 @@ function dayAddSheet() {
 
 /* ---------- Pictogrammes : suggestions par mot et liste complète ---------- */
 let PIDX = null;
+/* Pictogrammes sans mot dans le vocabulaire : mots-clés pour les proposer quand l'adulte crée un mot */
+const PICTO_KW = {"chevre": ["chèvre", "goat"], "poule": ["poule", "poulette", "hen", "chicken"], "ane": ["âne", "donkey"], "souris": ["souris", "mouse"], "tortue": ["tortue", "turtle", "tortoise"], "ours": ["ours", "nounours", "bear", "teddy"], "singe": ["singe", "monkey"], "elephant": ["éléphant", "elephant"], "girafe": ["girafe", "giraffe"], "serpent": ["serpent", "snake"], "grenouille": ["grenouille", "frog"], "abeille": ["abeille", "bee"], "papillon": ["papillon", "butterfly"], "escargot": ["escargot", "snail"], "tomate": ["tomate", "tomato"], "poire": ["poire", "pear"], "raisin": ["raisin", "raisins", "grapes"], "cerise": ["cerise", "cerises", "cherry", "cherries"], "orangef": ["orange fruit", "clémentine", "mandarine", "clementine"], "salade": ["salade", "légumes", "salad", "lettuce"], "glace": ["glace", "ice cream"], "jambon": ["jambon", "ham"], "viande": ["viande", "steak", "meat"], "saucisse": ["saucisse", "saucisson", "sausage", "hot dog"], "sandwich": ["sandwich", "tartine"], "crepe": ["crêpe", "crêpes", "pancake", "pancakes"], "compote": ["compote", "purée", "applesauce", "puree"], "lit": ["lit", "bed"], "table": ["table"], "chaise": ["chaise", "chair"], "porte": ["porte", "door"], "fenetre": ["fenêtre", "window"], "cle": ["clé", "clef", "key"], "sac": ["sac", "cartable", "sac à dos", "bag", "backpack", "schoolbag"], "ciseaux": ["ciseaux", "scissors"], "colle": ["colle", "glue"], "ordinateur": ["ordinateur", "ordi", "computer", "laptop"], "savon": ["savon", "soap"], "serviette": ["serviette", "towel"], "couche": ["couche", "nappy", "diaper"], "biberon": ["biberon", "bottle", "baby bottle"], "tetine": ["tétine", "sucette", "pacifier", "dummy"], "robe": ["robe", "dress"], "jupe": ["jupe", "skirt"], "bottes": ["bottes", "botte", "boots"], "gants": ["gants", "moufles", "gloves", "mittens"], "echarpe": ["écharpe", "scarf"], "chapeau": ["chapeau", "casquette", "hat", "cap"], "parapluie": ["parapluie", "umbrella"], "fleur": ["fleur", "fleurs", "flower"], "arbre": ["arbre", "tree"], "lune": ["lune", "nuit", "moon", "night"], "nuage": ["nuage", "cloud"], "neige": ["neige", "flocon", "snow"], "train": ["train"], "avion": ["avion", "plane", "airplane"], "bus": ["bus", "car scolaire", "autobus", "school bus"], "bateau": ["bateau", "boat"], "trottinette": ["trottinette", "scooter"], "toboggan": ["toboggan", "slide"], "balancoire": ["balançoire", "swing"], "cadeau": ["cadeau", "gift", "present"], "anniversaire": ["anniversaire", "fête", "birthday", "party"]};
 function pictoIndex() {
   if (PIDX) return PIDX;
   const m = {};
@@ -1233,7 +1236,7 @@ function pictoIndex() {
   Object.keys(ACTIVITIES).forEach((a) => add(actIc(a), ACTIVITIES[a].fr, ACTIVITIES[a].en));
   Object.keys(BODY).forEach((b) => add('mal', BODY[b].fr.w, BODY[b].en.w));
   /* Pictogrammes sans mot dans le vocabulaire, proposés quand l'adulte crée un mot */
-  add('chevre', 'chèvre', 'goat');
+  Object.entries(PICTO_KW).forEach(([ic, ls]) => add(ic, ls));
   PIDX = m;
   return m;
 }
