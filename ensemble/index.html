@@ -1396,19 +1396,11 @@ body[data-core="bottom"] .core .lbl, body[data-core="bottom"] .core.long .lbl { 
 .l-stage { overflow-y: auto; }
 
 /* Scène composée (qui, fait quoi, quoi, où, quand…) */
-.scene { position: relative; flex: none; width: 168px; aspect-ratio: 1.15; border-radius: 22px; background: var(--surface); box-shadow: var(--shadow), inset 0 0 0 2px var(--lv-t, var(--line)); overflow: hidden; }
-.scene .pk, .scene img { width: 100%; height: 100%; }
-.sc-bg { position: absolute; inset: 8% 8% 6% 30%; opacity: .32; }
-.sc-s { position: absolute; left: 4%; bottom: 4%; width: 46%; height: 62%; }
-.sc-s.small { width: 34%; height: 44%; }
-.sc-s.big { width: 52%; height: 72%; }
-.sc-v { position: absolute; left: 38%; top: 6%; width: 30%; aspect-ratio: 1; border-radius: 50%; background: var(--surface); box-shadow: 0 2px 8px rgba(0, 0, 0, .18); padding: 3%; }
-.sc-m { position: absolute; right: -24%; bottom: -18%; width: 52%; aspect-ratio: 1; border-radius: 50%; background: var(--surface); padding: 6%; box-shadow: 0 1px 4px rgba(0, 0, 0, .2); }
-.sc-o { position: absolute; right: 5%; bottom: 6%; width: 34%; height: 40%; }
-.sc-col { position: absolute; right: -6%; top: -14%; width: 50%; aspect-ratio: 1; }
-.sc-t { position: absolute; right: 4%; top: 5%; width: 24%; aspect-ratio: 1; }
-.sc-y { position: absolute; left: 4%; top: 5%; width: 24%; aspect-ratio: 1; }
-.scene.mini { width: 100%; aspect-ratio: 1.2; border-radius: 16px; }
+.scene { flex: none; width: 168px; display: grid; grid-template-columns: repeat(var(--sc, 2), 1fr); gap: 6px; padding: 8px; border-radius: 22px; background: var(--surface); box-shadow: var(--shadow), inset 0 0 0 2px var(--lv-t, var(--line)); align-content: center; }
+.sc-tile { aspect-ratio: 1; display: grid; place-items: center; border-radius: 14px; background: var(--surface-2); padding: 6%; }
+.sc-tile .pk, .sc-tile img, .sc-tile svg { width: 100%; height: 100%; }
+.sc-s.small .pk, .sc-s.small img, .sc-s.small svg { width: 62%; height: 62%; }
+.scene.mini { width: 100%; border-radius: 16px; padding: 6px; gap: 4px; }
 .scene.rich { width: 190px; }
 .l-row { display: flex; gap: 12px; align-items: flex-start; }
 .l-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
@@ -4491,7 +4483,7 @@ const UI = (n, cls = '') => `<svg class="ui ${cls}" viewBox="0 0 24 24" aria-hid
 
 
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.5.0';
+const APP_VERSION = '4.5.1';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -6126,15 +6118,19 @@ function lSceneToks(sc, parts) {
   return t;
 }
 function lSceneHTML(sc, cls) {
+  /* Chaque élément dans sa propre case, dans l'ordre de la phrase : rien ne se superpose */
   const P_ = (id) => pic(word(id));
-  return `<div class="scene${cls ? ' ' + cls : ''}" role="img" aria-label="${esc(lSay(lSceneToks(sc)))}">
-    ${sc.l ? `<span class="sc-bg">${P_(sc.l)}</span>` : ''}
-    <span class="sc-s${sc.sa === 'petit' ? ' small' : sc.sa === 'grand' ? ' big' : ''}">${P_(sc.s)}</span>
-    ${sc.v || sc.mood ? `<span class="sc-v">${P_(sc.v || sc.mood)}${sc.m ? `<i class="sc-m">${P_(sc.m)}</i>` : ''}</span>` : ''}
-    ${sc.o ? `<span class="sc-o">${P_(sc.o)}${sc.oa ? `<i class="sc-col">${P_(sc.oa)}</i>` : ''}</span>` : ''}
-    ${sc.t ? `<span class="sc-t">${P_(sc.t === 'hier' ? 'hier' : 'demain')}</span>` : ''}
-    ${sc.y ? `<span class="sc-y">${P_(sc.y)}</span>` : ''}
-  </div>`;
+  const tiles = [];
+  if (sc.t) tiles.push(['sc-t', sc.t === 'hier' ? 'hier' : 'demain']);
+  tiles.push(['sc-s' + (sc.sa === 'petit' ? ' small' : sc.sa === 'grand' ? ' big' : ''), sc.s]);
+  if (sc.v || sc.mood) tiles.push(['sc-v', sc.v || sc.mood]);
+  if (sc.m) tiles.push(['sc-m', sc.m]);
+  if (sc.oa) tiles.push(['sc-col', sc.oa]);
+  if (sc.o) tiles.push(['sc-o', sc.o]);
+  if (sc.l) tiles.push(['sc-l', sc.l]);
+  if (sc.y) tiles.push(['sc-y', sc.y]);
+  const n = tiles.length, cols = n <= 2 ? n : n <= 4 ? 2 : 3;
+  return `<div class="scene${cls ? ' ' + cls : ''}" style="--sc:${cols}" role="img" aria-label="${esc(lSay(lSceneToks(sc)))}">${tiles.map(([c, id]) => `<span class="sc-tile ${c}">${P_(id)}</span>`).join('')}</div>`;
 }
 
 /* ---------- Matière de l'étape 1 et 2 ---------- */

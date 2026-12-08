@@ -156,15 +156,19 @@ function lSceneToks(sc, parts) {
   return t;
 }
 function lSceneHTML(sc, cls) {
+  /* Chaque élément dans sa propre case, dans l'ordre de la phrase : rien ne se superpose */
   const P_ = (id) => pic(word(id));
-  return `<div class="scene${cls ? ' ' + cls : ''}" role="img" aria-label="${esc(lSay(lSceneToks(sc)))}">
-    ${sc.l ? `<span class="sc-bg">${P_(sc.l)}</span>` : ''}
-    <span class="sc-s${sc.sa === 'petit' ? ' small' : sc.sa === 'grand' ? ' big' : ''}">${P_(sc.s)}</span>
-    ${sc.v || sc.mood ? `<span class="sc-v">${P_(sc.v || sc.mood)}${sc.m ? `<i class="sc-m">${P_(sc.m)}</i>` : ''}</span>` : ''}
-    ${sc.o ? `<span class="sc-o">${P_(sc.o)}${sc.oa ? `<i class="sc-col">${P_(sc.oa)}</i>` : ''}</span>` : ''}
-    ${sc.t ? `<span class="sc-t">${P_(sc.t === 'hier' ? 'hier' : 'demain')}</span>` : ''}
-    ${sc.y ? `<span class="sc-y">${P_(sc.y)}</span>` : ''}
-  </div>`;
+  const tiles = [];
+  if (sc.t) tiles.push(['sc-t', sc.t === 'hier' ? 'hier' : 'demain']);
+  tiles.push(['sc-s' + (sc.sa === 'petit' ? ' small' : sc.sa === 'grand' ? ' big' : ''), sc.s]);
+  if (sc.v || sc.mood) tiles.push(['sc-v', sc.v || sc.mood]);
+  if (sc.m) tiles.push(['sc-m', sc.m]);
+  if (sc.oa) tiles.push(['sc-col', sc.oa]);
+  if (sc.o) tiles.push(['sc-o', sc.o]);
+  if (sc.l) tiles.push(['sc-l', sc.l]);
+  if (sc.y) tiles.push(['sc-y', sc.y]);
+  const n = tiles.length, cols = n <= 2 ? n : n <= 4 ? 2 : 3;
+  return `<div class="scene${cls ? ' ' + cls : ''}" style="--sc:${cols}" role="img" aria-label="${esc(lSay(lSceneToks(sc)))}">${tiles.map(([c, id]) => `<span class="sc-tile ${c}">${P_(id)}</span>`).join('')}</div>`;
 }
 
 /* ---------- Matière de l'étape 1 et 2 ---------- */
