@@ -169,7 +169,9 @@ h2 { font-size: 22px; } h3 { font-size: 18px; }
 .zone.on > *:not([fill]), .zone.on > path:first-child { fill: #F79A9A; }
 .zone.on > * { stroke: #B4232E; stroke-width: 4.5; }
 .pain-ctl { display: flex; flex-direction: column; gap: 8px; transition: opacity .2s; }
-.pain-ctl.off { opacity: .35; pointer-events: none; }
+.pain-ctl.off { opacity: .5; pointer-events: none; }
+/* Téléphone : on ne montre « à quel point » qu’après avoir touché le corps (moins de choses à l’écran) */
+@media (max-width: 600px) { .pain-ctl.off { display: none; } }
 .lvl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .lv { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 8px; min-height: 64px; padding: 6px 10px; border: 2px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); font-weight: 700; font-size: 15px; text-align: left; }
 .lv-face { grid-row: span 2; width: 42px; height: 42px; }

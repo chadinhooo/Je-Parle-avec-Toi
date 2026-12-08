@@ -1,5 +1,5 @@
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.6.0';
+const APP_VERSION = '4.7.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -54,11 +54,19 @@ function fillProfile(p) {
   return p;
 }
 function load() {
-  try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && s.profiles && s.profiles.length) { s.profiles.forEach(fillProfile); return s; } } catch (e) { /* mémoire illisible : on repart de zéro */ }
+  let raw = null;
+  try { raw = localStorage.getItem(STORE); const s = JSON.parse(raw); if (s && s.profiles && s.profiles.length) { s.profiles.forEach(fillProfile); return s; } } catch (e) {
+    /* mémoire illisible : on garde une copie de secours avant de repartir de zéro, pour ne jamais perdre les données d'un enfant */
+    try { if (raw) localStorage.setItem(STORE + '-secours-' + Date.now(), raw); } catch (x) { /* plein */ }
+  }
   return null;
 }
 let saveT;
-function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { toast(t('err_save')); } if (typeof cloudDirty === 'function') cloudDirty(); }, 120); }
+function save() { clearTimeout(saveT); saveT = setTimeout(() => { saveT = 0; try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { toast(t('err_save')); } if (typeof cloudDirty === 'function') cloudDirty(); }, 120); }
+/* Fermeture de l'appli ou passage en arrière-plan : on enregistre tout de suite (sans attendre) */
+function saveNow() { if (!saveT || !S) return; clearTimeout(saveT); saveT = 0; try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { /* plein */ } if (typeof cloudDirty === 'function') cloudDirty(); }
+addEventListener('pagehide', saveNow);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveNow(); });
 const P = () => S.profiles.find((p) => p.id === S.cur) || S.profiles[0];
 const LANG = () => (S ? P().lang : U.onb.lang || 'fr');
 const UIL = () => (LANG() === 'fr' ? 'fr' : 'en');
@@ -1473,5 +1481,5 @@ function boot() {
   loadMedia().then(() => { if (!U.layer) render(); });
   if (typeof cloudBoot === 'function') cloudBoot();
 }
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('service-worker.js').catch(() => {});
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('service-worker.js').catch(() => {});
 window.addEventListener('DOMContentLoaded', boot);

@@ -751,7 +751,7 @@ const LSTAGE = {
   describe: (it) => {
     const ids = it.toks, txt = ids.length ? lSay(lDescribeToks(ids, it.sc)) : '', chk = it.check;
     return `<div class="l-row">${lSceneHTML(it.sc, 'rich')}<div class="l-col">
-      <div class="l-made">${ids.map((id, i) => `<button class="tok-chip c-${colOf(word(id))}${chk && chk.wrong.includes(id) ? ' bad' : ''}" data-act="ldel" data-i="${i}" aria-label="${t('l_remove', { w: label(word(id)) })}">${pic(word(id))}<span>${esc(label(word(id)))}</span></button>`).join('') || `<span class="muted">${t('l_describe_empty')}</span>`}</div>
+      <div class="l-made">${ids.map((id, i) => `<button class="tok-chip c-${colOf(word(id))}${chk && chk.wrong.includes(id) ? ' bad' : ''}" data-act="ldel" data-i="${i}" aria-label="${esc(t('l_remove', { w: label(word(id)) }))}">${pic(word(id))}<span>${esc(label(word(id)))}</span></button>`).join('') || `<span class="muted">${t('l_describe_empty')}</span>`}</div>
       ${txt ? lSent(txt, 'live') : ''}
       ${chk ? `<div class="l-meter"><b>${t('l_details', { n: chk.n })}</b>${chk.missing.length ? `<small>${t('l_add_more', { w: chk.missing.map((k) => t('l_tab_' + { o: 'what', l: 'where', t: 'when', m: 'how', y: 'why' }[k])).join(', ') })}</small>` : ''}</div>` : ''}</div></div>
       <div class="l-tabs">${BANK_TABS.map((k) => `<button class="l-tab${it.tab === k ? ' on' : ''}" data-act="ltab" data-v="${k}">${t('l_tab_' + k)}</button>`).join('')}</div>
@@ -774,7 +774,7 @@ function lPairsHTML(it) {
   const card = (id, side) => {
     const done = it.done.includes(side === 'a' ? id : lPairKey(it, id)), k = it.done.indexOf(side === 'a' ? id : lPairKey(it, id));
     const wordSide = side === 'b' && it.mode === 'word';
-    return `<button class="l-pc${done ? ' done p' + k : ''}${sel[side] === id ? ' sel' : ''}${wordSide ? ' word' : ''}" data-act="lpair" data-side="${side}" data-v="${esc(id)}" ${done ? 'disabled' : ''}>${wordSide ? `<span class="l-pw">${esc(label(word(id)))}</span>${UI('speak')}` : `<span class="pic">${pic(word(id))}</span>`}</button>`;
+    return `<button class="l-pc${done ? ' done p' + k : ''}${sel[side] === id ? ' sel' : ''}${wordSide ? ' word' : ''}" data-act="lpair" data-side="${side}" data-v="${esc(id)}"${wordSide ? '' : ` aria-label="${esc(label(word(id)))}"`} ${done ? 'disabled' : ''}>${wordSide ? `<span class="l-pw">${esc(label(word(id)))}</span>${UI('speak')}` : `<span class="pic">${pic(word(id))}</span>`}</button>`;
   };
   return `<div class="l-pairs"><div class="l-pcol">${it.a.map((id) => card(id, 'a')).join('')}</div><div class="l-pcol">${it.b.map((id) => card(id, 'b')).join('')}</div></div>`;
 }
@@ -936,7 +936,8 @@ Object.assign(ACT, {
   ltell: (el) => {
     const it = lCur(); if (!it || U.L.lock) return;
     const k = el.dataset.k, v = k === 'c' ? +el.dataset.v : el.dataset.v, st = it.steps[it.pos];
-    const right = { c: it.pos, who: [it.s, pronOf(it.s)], v: st.v, x: st.c }[k];
+    /* « elle » n'a de sens qu'une fois la personne présentée : à la 1re image, il faut dire qui c'est */
+    const right = { c: it.pos, who: it.pos === 0 ? [it.s] : [it.s, pronOf(it.s)], v: st.v, x: st.c }[k];
     const ok = Array.isArray(right) ? right.includes(v) : v === right;
     if (!ok) return lMiss(el, it, null, k === 'c' ? t(TELL_C[it.pos]) : label(word(Array.isArray(right) ? right[0] : right)));
     it.pick[k] = v; ref();
