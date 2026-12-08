@@ -1511,3 +1511,7 @@ body[data-core="bottom"] .core .lbl, body[data-core="bottom"] .core.long .lbl { 
 .l-opts.col .l-opt { text-align: left; }
 .l-combo .lbl { font-size: 15px; line-height: 1.1; -webkit-line-clamp: 2; }
 @media (max-width: 480px) { .l-combo .lbl { font-size: 13.5px; } }
+
+/* v4.5 : thème de la séance */
+.l-theme { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border-radius: 999px; background: var(--surface); box-shadow: var(--shadow); font-weight: 700; font-size: 14px; }
+.l-theme svg { width: 28px; height: 28px; }

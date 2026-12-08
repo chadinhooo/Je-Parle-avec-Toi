@@ -1527,6 +1527,10 @@ body[data-core="bottom"] .core .lbl, body[data-core="bottom"] .core.long .lbl { 
 .l-opts.col .l-opt { text-align: left; }
 .l-combo .lbl { font-size: 15px; line-height: 1.1; -webkit-line-clamp: 2; }
 @media (max-width: 480px) { .l-combo .lbl { font-size: 13.5px; } }
+
+/* v4.5 : thème de la séance */
+.l-theme { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border-radius: 999px; background: var(--surface); box-shadow: var(--shadow); font-weight: 700; font-size: 14px; }
+.l-theme svg { width: 28px; height: 28px; }
 </style>
 </head>
 <body>
@@ -1564,7 +1568,7 @@ const I18N = {
     grammar_help: '« Je suis contente » ou « Je suis content ».', who: "Qui utilise l'appli ?", child: 'Enfant', adult: 'Adulte',
     level: 'Étape de langage',
     level_help: 'Le niveau règle le nombre de débuts de phrase. On peut le changer à tout moment.',
-    grid: 'Cases par page', tabs_shown: 'Onglets visibles', tabs_help: '5 au maximum. « Questions » sert à l’adulte pour interroger l’enfant.', tabs_max: 'Seuls les 5 premiers onglets sont gardés.',
+    grid: 'Cases par page', tabs_shown: 'Onglets visibles', tabs_help: '5 au maximum. « Questions » sert à l’adulte pour interroger l’enfant.', tabs_max: 'Seuls les 5 premiers onglets sont gardés.', th_food: 'À manger', th_animal: 'Les animaux', th_person: 'Les gens', th_clothes: 'Les habits', th_thing: 'Les objets',
     auto: 'Phrase complète en un appui (« eau » dit « Je veux de l’eau »)', speak_words: 'Dire chaque mot touché', color: 'Couleur',
     save: 'Enregistrer', saved: 'Enregistré', delete_person: 'Supprimer cette personne', delete_confirm: 'Supprimer {n} et ses réglages ?',
     cells: 'cases', in_use: 'en cours', use: 'Utiliser', edit: 'Modifier', now_using: "L'appli est maintenant à {n}.",
@@ -2130,7 +2134,7 @@ const I18N = {
     grammar_help: 'Used for agreement in French sentences.', who: 'Who uses the app?', child: 'Child', adult: 'Adult',
     level: 'Language stage',
     level_help: 'The level sets how many sentence starters are shown. You can change it any time.',
-    grid: 'Cells per page', tabs_shown: 'Visible tabs', tabs_help: '5 at most. "Questions" lets the adult ask the child.', tabs_max: 'Only the first 5 tabs are kept.',
+    grid: 'Cells per page', tabs_shown: 'Visible tabs', tabs_help: '5 at most. "Questions" lets the adult ask the child.', tabs_max: 'Only the first 5 tabs are kept.', th_food: 'Food', th_animal: 'Animals', th_person: 'People', th_clothes: 'Clothes', th_thing: 'Things',
     auto: 'Full sentence in one tap ("water" says "I want some water")', speak_words: 'Speak each word tapped', color: 'Colour',
     save: 'Save', saved: 'Saved', delete_person: 'Delete this person', delete_confirm: 'Delete {n} and their settings?',
     cells: 'cells', in_use: 'in use', use: 'Use', edit: 'Edit', now_using: 'The app is now set for {n}.',
@@ -4487,7 +4491,7 @@ const UI = (n, cls = '') => `<svg class="ui ${cls}" viewBox="0 0 24 24" aria-hid
 
 
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.4.0';
+const APP_VERSION = '4.5.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -6141,6 +6145,13 @@ const KIND = {
 };
 const BASKETS = [['food', 'thing'], ['animal', 'person'], ['clothes', 'food'], ['action', 'thing'], ['drink', 'food'], ['animal', 'thing']];
 const LINKS = [['manger', ['pomme', 'pain', 'banane', 'gateau']], ['boire', ['eau', 'lait', 'jus']], ['lire', ['livre']], ['jouer', ['ballon', 'cubes', 'puzzle']], ['dessiner', ['crayons']], ['nager', ['piscine']], ['dormir', ['pyjama', 'doudou']], ['regarder', ['tele']], ['brosser', ['dents']], ['habiller', ['tshirt', 'pantalon']]];
+/* Un thème par séance : les images restent d'une même famille (à manger, animaux…), pour ne pas tout mélanger */
+const LTHEMES = { food: ['food', 'drink'], animal: ['animal'], person: ['person'], clothes: ['clothes'], thing: ['thing'] };
+const LTH_IC = { food: 'pomme', animal: 'chat', person: 'maman', clothes: 'tshirt', thing: 'ballon' };
+let L_TH = null;
+const lInTh = (th, id) => !!word(id) && LTHEMES[th].some((k) => KIND[k](word(id)));
+function lThemed(pool, min) { if (!L_TH) return pool; const f = pool.filter((id) => lInTh(L_TH, id)); return f.length >= min ? f : pool; }
+function lChooseTheme() { const pool = lWords(LKINDS); const ok = Object.keys(LTHEMES).filter((th) => pool.filter((id) => lInTh(th, id)).length >= 4); return ok.length ? lRnd(ok) : null; }
 const SOLO = ['manger', 'boire', 'dormir', 'jouer', 'courir', 'danser', 'chanter', 'lire', 'nager', 'dessiner'];
 
 /* ---------- Les activités ---------- */
@@ -6149,7 +6160,7 @@ const LEX = {
   see: {
     can: () => lWords(LKINDS).length >= 3,
     make(n) {
-      const pool = lWords(LKINDS), d = lSkill('see').d, k = Math.min([2, 2, 3, 4, 4, 4][d], pool.length);
+      const pool = lThemed(lWords(LKINDS), 3), d = lSkill('see').d, k = Math.min([2, 2, 3, 4, 4, 4][d], pool.length);
       return lPick(n, pool, 'w:').map((id) => ({ sk: 'see', key: 'w:' + id, id, ch: lShuf([id].concat(lDistract(id, k - 1, d, pool))) }));
     },
     say: (it) => lWhere(word(it.id)), text: (it) => label(word(it.id))
@@ -6158,7 +6169,7 @@ const LEX = {
   pairs: {
     can: () => lWords(['food', 'drink', 'thing', 'animal', 'person']).length >= 4,
     make(n) {
-      const pool = lWords(['food', 'drink', 'thing', 'animal', 'person']), d = lSkill('pairs').d, k = d <= 1 ? 2 : d <= 3 ? 3 : 4, out = [];
+      const pool = lThemed(lWords(['food', 'drink', 'thing', 'animal', 'person']), 4), d = lSkill('pairs').d, k = d <= 1 ? 2 : d <= 3 ? 3 : 4, out = [];
       for (let i = 0; i < Math.max(1, Math.round(n / 2)); i++) {
         const ids = []; lShuf(pool).forEach((id) => { if (ids.length < k && !ids.some((x) => word(x).ic === word(id).ic)) ids.push(id); });
         out.push({ sk: 'pairs', key: 'p:words', a: lShuf(ids), b: lShuf(ids), mode: 'word', done: [] });
@@ -6169,7 +6180,7 @@ const LEX = {
   },
   find: {
     can: () => P().tabs.includes('talk') && lFindPool().length >= 2,
-    make(n) { return lPick(n, lFindPool(), 'f:').map((id) => ({ sk: 'find', key: 'f:' + id, id, cat: word(id).custom ? word(id).cat : effCat(word(id)), nav: 'home', pg: 0 })); },
+    make(n) { return lPick(n, lThemed(lFindPool(), 2), 'f:').map((id) => ({ sk: 'find', key: 'f:' + id, id, cat: word(id).custom ? word(id).cat : effCat(word(id)), nav: 'home', pg: 0 })); },
     say: (it) => t('l_find', { w: label(word(it.id)) }), text: (it) => label(word(it.id))
   },
   /* Étape 2 : qui fait quoi ? (3 petites scènes) */
@@ -6573,9 +6584,10 @@ function lPlan(force) {
   return q.filter(Boolean).map((it) => Object.assign(it, { err: 0 }));
 }
 function lStart(force) {
+  L_TH = lChooseTheme();
   const q = lPlan(force);
   if (!q.length) { toast(t('l_none')); return; }
-  U.L = { q, i: 0, t0: Date.now(), res: [], lock: false, len: q.length, pid: P().id };
+  U.L = { q, i: 0, t0: Date.now(), res: [], lock: false, len: q.length, pid: P().id, th: L_TH };
   render(); lPrompt(300);
 }
 function lCur() { return U.L && !U.L.done && U.L.q && U.L.q[U.L.i]; }
@@ -6646,7 +6658,7 @@ function viewLearn() {
   const lv = actLvl(it.sk);
   const dots = U.L.q.map((x, i) => `<i class="${i < U.L.i ? 'done' : i === U.L.i ? 'cur' : ''}"></i>`).join('');
   const showT = lText() || !['see', 'find'].includes(it.sk);
-  const head = `<div class="l-top"><button class="l-x" data-act="lstop" aria-label="${t('l_stop')}">${UI('clear')}</button><div class="l-dots" aria-label="${t('l_progress', { a: U.L.i + 1, b: U.L.q.length })}">${dots}</div><span class="l-badge lv${lv}">${it.review ? t('l_review') : t('l_step_short', { n: lv })}</span><span class="l-sk">${PICTO(ACT_IC[it.sk])}</span></div>`;
+  const head = `<div class="l-top"><button class="l-x" data-act="lstop" aria-label="${t('l_stop')}">${UI('clear')}</button><div class="l-dots" aria-label="${t('l_progress', { a: U.L.i + 1, b: U.L.q.length })}">${dots}</div><span class="l-badge lv${lv}">${it.review ? t('l_review') : t('l_step_short', { n: lv })}</span>${U.L.th && ['see', 'pairs', 'find'].includes(it.sk) ? `<span class="l-theme">${PICTO(word(LTH_IC[U.L.th]) ? word(LTH_IC[U.L.th]).ic : ACT_IC[it.sk])}<span>${t('th_' + U.L.th)}</span></span>` : `<span class="l-sk">${PICTO(ACT_IC[it.sk])}</span>`}</div>`;
   const prompt = `<div class="l-prompt"><button class="l-ear" data-act="lsay" aria-label="${t('l_replay')}">${UI('speak')}</button><div class="l-q">${showT ? `<b>${esc(LEX[it.sk].text(it))}</b>` : `<b class="l-listen">${t('l_listen')}</b>`}${it.sk === 'guided' && it.model ? lModelStrip(it) : ''}</div></div>`;
   return `<div class="learn l-play la-${it.sk} lv${lv}">${head}${prompt}<div class="l-stage">${LSTAGE[it.sk](it)}</div></div>`;
 }

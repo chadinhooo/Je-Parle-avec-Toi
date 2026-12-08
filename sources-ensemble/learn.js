@@ -175,6 +175,13 @@ const KIND = {
 };
 const BASKETS = [['food', 'thing'], ['animal', 'person'], ['clothes', 'food'], ['action', 'thing'], ['drink', 'food'], ['animal', 'thing']];
 const LINKS = [['manger', ['pomme', 'pain', 'banane', 'gateau']], ['boire', ['eau', 'lait', 'jus']], ['lire', ['livre']], ['jouer', ['ballon', 'cubes', 'puzzle']], ['dessiner', ['crayons']], ['nager', ['piscine']], ['dormir', ['pyjama', 'doudou']], ['regarder', ['tele']], ['brosser', ['dents']], ['habiller', ['tshirt', 'pantalon']]];
+/* Un thème par séance : les images restent d'une même famille (à manger, animaux…), pour ne pas tout mélanger */
+const LTHEMES = { food: ['food', 'drink'], animal: ['animal'], person: ['person'], clothes: ['clothes'], thing: ['thing'] };
+const LTH_IC = { food: 'pomme', animal: 'chat', person: 'maman', clothes: 'tshirt', thing: 'ballon' };
+let L_TH = null;
+const lInTh = (th, id) => !!word(id) && LTHEMES[th].some((k) => KIND[k](word(id)));
+function lThemed(pool, min) { if (!L_TH) return pool; const f = pool.filter((id) => lInTh(L_TH, id)); return f.length >= min ? f : pool; }
+function lChooseTheme() { const pool = lWords(LKINDS); const ok = Object.keys(LTHEMES).filter((th) => pool.filter((id) => lInTh(th, id)).length >= 4); return ok.length ? lRnd(ok) : null; }
 const SOLO = ['manger', 'boire', 'dormir', 'jouer', 'courir', 'danser', 'chanter', 'lire', 'nager', 'dessiner'];
 
 /* ---------- Les activités ---------- */
@@ -183,7 +190,7 @@ const LEX = {
   see: {
     can: () => lWords(LKINDS).length >= 3,
     make(n) {
-      const pool = lWords(LKINDS), d = lSkill('see').d, k = Math.min([2, 2, 3, 4, 4, 4][d], pool.length);
+      const pool = lThemed(lWords(LKINDS), 3), d = lSkill('see').d, k = Math.min([2, 2, 3, 4, 4, 4][d], pool.length);
       return lPick(n, pool, 'w:').map((id) => ({ sk: 'see', key: 'w:' + id, id, ch: lShuf([id].concat(lDistract(id, k - 1, d, pool))) }));
     },
     say: (it) => lWhere(word(it.id)), text: (it) => label(word(it.id))
@@ -192,7 +199,7 @@ const LEX = {
   pairs: {
     can: () => lWords(['food', 'drink', 'thing', 'animal', 'person']).length >= 4,
     make(n) {
-      const pool = lWords(['food', 'drink', 'thing', 'animal', 'person']), d = lSkill('pairs').d, k = d <= 1 ? 2 : d <= 3 ? 3 : 4, out = [];
+      const pool = lThemed(lWords(['food', 'drink', 'thing', 'animal', 'person']), 4), d = lSkill('pairs').d, k = d <= 1 ? 2 : d <= 3 ? 3 : 4, out = [];
       for (let i = 0; i < Math.max(1, Math.round(n / 2)); i++) {
         const ids = []; lShuf(pool).forEach((id) => { if (ids.length < k && !ids.some((x) => word(x).ic === word(id).ic)) ids.push(id); });
         out.push({ sk: 'pairs', key: 'p:words', a: lShuf(ids), b: lShuf(ids), mode: 'word', done: [] });
@@ -203,7 +210,7 @@ const LEX = {
   },
   find: {
     can: () => P().tabs.includes('talk') && lFindPool().length >= 2,
-    make(n) { return lPick(n, lFindPool(), 'f:').map((id) => ({ sk: 'find', key: 'f:' + id, id, cat: word(id).custom ? word(id).cat : effCat(word(id)), nav: 'home', pg: 0 })); },
+    make(n) { return lPick(n, lThemed(lFindPool(), 2), 'f:').map((id) => ({ sk: 'find', key: 'f:' + id, id, cat: word(id).custom ? word(id).cat : effCat(word(id)), nav: 'home', pg: 0 })); },
     say: (it) => t('l_find', { w: label(word(it.id)) }), text: (it) => label(word(it.id))
   },
   /* Étape 2 : qui fait quoi ? (3 petites scènes) */
@@ -607,9 +614,10 @@ function lPlan(force) {
   return q.filter(Boolean).map((it) => Object.assign(it, { err: 0 }));
 }
 function lStart(force) {
+  L_TH = lChooseTheme();
   const q = lPlan(force);
   if (!q.length) { toast(t('l_none')); return; }
-  U.L = { q, i: 0, t0: Date.now(), res: [], lock: false, len: q.length, pid: P().id };
+  U.L = { q, i: 0, t0: Date.now(), res: [], lock: false, len: q.length, pid: P().id, th: L_TH };
   render(); lPrompt(300);
 }
 function lCur() { return U.L && !U.L.done && U.L.q && U.L.q[U.L.i]; }
@@ -680,7 +688,7 @@ function viewLearn() {
   const lv = actLvl(it.sk);
   const dots = U.L.q.map((x, i) => `<i class="${i < U.L.i ? 'done' : i === U.L.i ? 'cur' : ''}"></i>`).join('');
   const showT = lText() || !['see', 'find'].includes(it.sk);
-  const head = `<div class="l-top"><button class="l-x" data-act="lstop" aria-label="${t('l_stop')}">${UI('clear')}</button><div class="l-dots" aria-label="${t('l_progress', { a: U.L.i + 1, b: U.L.q.length })}">${dots}</div><span class="l-badge lv${lv}">${it.review ? t('l_review') : t('l_step_short', { n: lv })}</span><span class="l-sk">${PICTO(ACT_IC[it.sk])}</span></div>`;
+  const head = `<div class="l-top"><button class="l-x" data-act="lstop" aria-label="${t('l_stop')}">${UI('clear')}</button><div class="l-dots" aria-label="${t('l_progress', { a: U.L.i + 1, b: U.L.q.length })}">${dots}</div><span class="l-badge lv${lv}">${it.review ? t('l_review') : t('l_step_short', { n: lv })}</span>${U.L.th && ['see', 'pairs', 'find'].includes(it.sk) ? `<span class="l-theme">${PICTO(word(LTH_IC[U.L.th]) ? word(LTH_IC[U.L.th]).ic : ACT_IC[it.sk])}<span>${t('th_' + U.L.th)}</span></span>` : `<span class="l-sk">${PICTO(ACT_IC[it.sk])}</span>`}</div>`;
   const prompt = `<div class="l-prompt"><button class="l-ear" data-act="lsay" aria-label="${t('l_replay')}">${UI('speak')}</button><div class="l-q">${showT ? `<b>${esc(LEX[it.sk].text(it))}</b>` : `<b class="l-listen">${t('l_listen')}</b>`}${it.sk === 'guided' && it.model ? lModelStrip(it) : ''}</div></div>`;
   return `<div class="learn l-play la-${it.sk} lv${lv}">${head}${prompt}<div class="l-stage">${LSTAGE[it.sk](it)}</div></div>`;
 }
