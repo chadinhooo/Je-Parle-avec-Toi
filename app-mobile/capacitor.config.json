@@ -1,0 +1,8 @@
+{
+  "appId": "app.ensemble.aac",
+  "appName": "Ensemble",
+  "webDir": "www",
+  "backgroundColor": "#F4F5F7",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never" }
+}
