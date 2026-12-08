@@ -366,7 +366,7 @@ const PICTO = (() => {
     st_youcan: () => bust({ x: 24, s: 0.8, y: 12, hair: 'short', hc: HD, shirt: B }) + qmark(50, 22, 0.9),
     st_go: () => bust_me({ x: 20, s: 0.7, y: 18 }) + arrowR(34, 28, 22, G) + p('M44 52 V40 L52 34 L60 40 V52Z', R),
     st_did: () => bust_me({ x: 22, s: 0.7, y: 18 }) + clock(48, 22, 12) + p('M30 10 a18 18 0 0 1 8 -4', 'none', ` stroke="${B}" stroke-width="3"`) + p('M33 4 l5 2 l-3 5', 'none', ` stroke="${B}" stroke-width="3"`),
-    lire_v: () => I.livre() + p('M22 4 Q32 -4 42 4 Q32 12 22 4Z', W) + c(32, 4, 3, B, n),
+    lire_v: () => c(32, 17, 12, SK) + p('M20 15 Q21 4 32 4 Q43 4 44 15 Q38 9 32 10 Q26 9 20 15Z', HB) + p('M26 19 q2 2 4 0 M34 19 q2 2 4 0', 'none') + g('translate(14 30) scale(.56)', I.livre()),
     mesmots: () => r(8, 10, 34, 44, 4, W) + p('M14 22 h20 M14 30 h20 M14 38 h12', 'none', ` stroke="${GY}" stroke-width="3"`) + g('rotate(40 46 34)', p('M42 10 h8 v34 l-4 8 l-4 -8Z', Y) + p('M42 44 h8')) + star(20, 48, 0, Y),
     st_see: () => bust_me({ x: 22, s: 0.7, y: 18 }) + p('M30 22 Q46 4 62 22 Q46 40 30 22Z', W) + c(46, 22, 6, B) + dot(46, 22, 2.6),
     q_yesno: () => c(20, 32, 15, G) + p('M13 32 l5 5 l10 -10', 'none', ` stroke="${W}" stroke-width="3.6"`) + c(44, 32, 15, R) + p('M38 26 l12 12 M50 26 l-12 12', 'none', ` stroke="${W}" stroke-width="3.6"`),

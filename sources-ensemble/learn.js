@@ -163,8 +163,8 @@ function lSceneHTML(sc, cls) {
   tiles.push(['sc-s' + (sc.sa === 'petit' ? ' small' : sc.sa === 'grand' ? ' big' : ''), sc.s]);
   if (sc.v || sc.mood) tiles.push(['sc-v', sc.v || sc.mood]);
   if (sc.m) tiles.push(['sc-m', sc.m]);
-  if (sc.oa) tiles.push(['sc-col', sc.oa]);
   if (sc.o) tiles.push(['sc-o', sc.o]);
+  if (sc.oa) tiles.push(['sc-col', sc.oa]);
   if (sc.l) tiles.push(['sc-l', sc.l]);
   if (sc.y) tiles.push(['sc-y', sc.y]);
   const n = tiles.length, cols = n <= 2 ? n : n <= 4 ? 2 : 3;
@@ -668,9 +668,16 @@ function lGood(el, it, text) {
   if (LP().set.sound) chime();
   buzz(18);
   const go = () => { if (U.L && !U.L.done && U.L.q[U.L.i] === it) lNext(); };
-  setTimeout(() => say(text, { onEnd: () => setTimeout(go, 600) }), LP().set.sound ? 380 : 0);
-  U.lNextT = setTimeout(go, 2600 + String(text).length * 65);
+  /* Réponse juste : on parle tout de suite et on enchaîne dès la fin de la phrase (un appui passe à la suite) */
+  setTimeout(() => say(text, { onEnd: () => setTimeout(go, 250) }), LP().set.sound ? 120 : 0);
+  U.lNextT = setTimeout(go, 1400 + String(text).length * 45);
+  U.L.skipAt = Date.now() + 350;
 }
+/* Pendant le bravo, toucher l'écran passe à la question suivante */
+document.addEventListener('click', (e) => {
+  if (!U.L || !U.L.lock || U.L.done || !U.L.skipAt || Date.now() < U.L.skipAt || U.tab !== 'learn' || !e.target.closest('.learn') || e.target.closest('[data-act=lstop]')) return;
+  e.stopPropagation(); e.preventDefault(); U.L.skipAt = 0; if (window.speechSynthesis) try { speechSynthesis.cancel(); } catch (x) { /* rien */ } lNext();
+}, true);
 function lMiss(el, it, goodSel, goodLabel) {
   it.err++;
   if (el) { el.classList.remove('l-no'); void el.offsetWidth; el.classList.add('l-no'); }

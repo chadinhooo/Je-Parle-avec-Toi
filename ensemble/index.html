@@ -1117,9 +1117,9 @@ body[data-amb="vive"] .c-yellow { --edge: #E0A400; }
 .lh-hero p { margin: 4px 0 0; color: var(--on-panel-2); font-weight: 700; }
 .lh-pic { width: 72px; height: 72px; flex: none; }
 .lh-pic .pk { width: 100%; height: 100%; background: #fff; padding: 6px; border-radius: 20px; }
-.l-go { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 84px; border: 0; border-radius: 26px; background: var(--voice); color: #16181D; font-weight: 700; font-size: 26px; box-shadow: 0 6px 0 rgba(0, 0, 0, .12); transition: transform .1s ease; }
+.l-go { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 84px; border: 0; border-radius: 26px; background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: 26px; box-shadow: 0 6px 0 rgba(0, 0, 0, .12); transition: transform .1s ease; }
 .l-go:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(0, 0, 0, .12); }
-.l-go-ic { width: 52px; height: 52px; border-radius: 50%; background: #16181D; color: var(--voice); display: grid; place-items: center; }
+.l-go-ic { width: 52px; height: 52px; border-radius: 50%; background: var(--on-accent); color: var(--accent); display: grid; place-items: center; }
 .l-go-ic .ui { width: 26px; height: 26px; fill: currentColor; }
 .l-h { font-size: 17px; color: var(--ink-2); margin-top: 4px; }
 .l-acts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
@@ -2949,7 +2949,7 @@ W('ohnon', 'talk', 'social', { p: 'Oh non !' }, { p: 'Oh no!' });
 W('beurk', 'talk', 'social', { p: 'Beurk !' }, { p: 'Yuck!' });
 W('jetaime', 'talk', 'social', { p: "Je t'aime" }, { p: 'I love you' });
 W('attends', 'talk', 'social', { p: 'Attends' }, { p: 'Wait' });
-W('beautemps', 'talk', 'social', { p: 'Il fait beau', w: 'Il fait beau', n: { w: 'soleil', g: 'm', a: 'part' } }, { p: "It's sunny", w: "It's sunny", n: { w: 'sun', t: 'mass' } }, 'meteo_soleil');
+W('beautemps', 'talk', 'social', { p: 'Il fait beau', w: 'Il fait beau', n: { w: 'soleil', g: 'm', a: 'part' } }, { p: "It's sunny", w: "It's sunny", n: { w: 'sun', t: 'the' } }, 'meteo_soleil');
 W('pluie', 'talk', 'social', { p: 'Il pleut', w: 'Il pleut', n: { w: 'pluie', g: 'f', a: 'part' } }, { p: "It's raining", w: "It's raining", n: { w: 'rain', t: 'mass' } }, 'meteo_pluie');
 W('quoi', 'talk', 'q', { p: "C'est quoi ?", w: 'Quoi ?' }, { p: 'What is it?', w: 'What?' });
 W('qui', 'talk', 'q', { p: "C'est qui ?", w: 'Qui ?' }, { p: 'Who is it?', w: 'Who?' });
@@ -4234,7 +4234,7 @@ const PICTO = (() => {
     st_youcan: () => bust({ x: 24, s: 0.8, y: 12, hair: 'short', hc: HD, shirt: B }) + qmark(50, 22, 0.9),
     st_go: () => bust_me({ x: 20, s: 0.7, y: 18 }) + arrowR(34, 28, 22, G) + p('M44 52 V40 L52 34 L60 40 V52Z', R),
     st_did: () => bust_me({ x: 22, s: 0.7, y: 18 }) + clock(48, 22, 12) + p('M30 10 a18 18 0 0 1 8 -4', 'none', ` stroke="${B}" stroke-width="3"`) + p('M33 4 l5 2 l-3 5', 'none', ` stroke="${B}" stroke-width="3"`),
-    lire_v: () => I.livre() + p('M22 4 Q32 -4 42 4 Q32 12 22 4Z', W) + c(32, 4, 3, B, n),
+    lire_v: () => c(32, 17, 12, SK) + p('M20 15 Q21 4 32 4 Q43 4 44 15 Q38 9 32 10 Q26 9 20 15Z', HB) + p('M26 19 q2 2 4 0 M34 19 q2 2 4 0', 'none') + g('translate(14 30) scale(.56)', I.livre()),
     mesmots: () => r(8, 10, 34, 44, 4, W) + p('M14 22 h20 M14 30 h20 M14 38 h12', 'none', ` stroke="${GY}" stroke-width="3"`) + g('rotate(40 46 34)', p('M42 10 h8 v34 l-4 8 l-4 -8Z', Y) + p('M42 44 h8')) + star(20, 48, 0, Y),
     st_see: () => bust_me({ x: 22, s: 0.7, y: 18 }) + p('M30 22 Q46 4 62 22 Q46 40 30 22Z', W) + c(46, 22, 6, B) + dot(46, 22, 2.6),
     q_yesno: () => c(20, 32, 15, G) + p('M13 32 l5 5 l10 -10', 'none', ` stroke="${W}" stroke-width="3.6"`) + c(44, 32, 15, R) + p('M38 26 l12 12 M50 26 l-12 12', 'none', ` stroke="${W}" stroke-width="3.6"`),
@@ -4483,7 +4483,7 @@ const UI = (n, cls = '') => `<svg class="ui ${cls}" viewBox="0 0 24 24" aria-hid
 
 
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.5.1';
+const APP_VERSION = '4.6.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -6125,8 +6125,8 @@ function lSceneHTML(sc, cls) {
   tiles.push(['sc-s' + (sc.sa === 'petit' ? ' small' : sc.sa === 'grand' ? ' big' : ''), sc.s]);
   if (sc.v || sc.mood) tiles.push(['sc-v', sc.v || sc.mood]);
   if (sc.m) tiles.push(['sc-m', sc.m]);
-  if (sc.oa) tiles.push(['sc-col', sc.oa]);
   if (sc.o) tiles.push(['sc-o', sc.o]);
+  if (sc.oa) tiles.push(['sc-col', sc.oa]);
   if (sc.l) tiles.push(['sc-l', sc.l]);
   if (sc.y) tiles.push(['sc-y', sc.y]);
   const n = tiles.length, cols = n <= 2 ? n : n <= 4 ? 2 : 3;
@@ -6630,9 +6630,16 @@ function lGood(el, it, text) {
   if (LP().set.sound) chime();
   buzz(18);
   const go = () => { if (U.L && !U.L.done && U.L.q[U.L.i] === it) lNext(); };
-  setTimeout(() => say(text, { onEnd: () => setTimeout(go, 600) }), LP().set.sound ? 380 : 0);
-  U.lNextT = setTimeout(go, 2600 + String(text).length * 65);
+  /* Réponse juste : on parle tout de suite et on enchaîne dès la fin de la phrase (un appui passe à la suite) */
+  setTimeout(() => say(text, { onEnd: () => setTimeout(go, 250) }), LP().set.sound ? 120 : 0);
+  U.lNextT = setTimeout(go, 1400 + String(text).length * 45);
+  U.L.skipAt = Date.now() + 350;
 }
+/* Pendant le bravo, toucher l'écran passe à la question suivante */
+document.addEventListener('click', (e) => {
+  if (!U.L || !U.L.lock || U.L.done || !U.L.skipAt || Date.now() < U.L.skipAt || U.tab !== 'learn' || !e.target.closest('.learn') || e.target.closest('[data-act=lstop]')) return;
+  e.stopPropagation(); e.preventDefault(); U.L.skipAt = 0; if (window.speechSynthesis) try { speechSynthesis.cancel(); } catch (x) { /* rien */ } lNext();
+}, true);
 function lMiss(el, it, goodSel, goodLabel) {
   it.err++;
   if (el) { el.classList.remove('l-no'); void el.offsetWidth; el.classList.add('l-no'); }
