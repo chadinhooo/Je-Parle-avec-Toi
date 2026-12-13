@@ -179,7 +179,13 @@ const cases = [
   ['en-US', 'f', '@where jouer', 'Where can I play?'],
   ['en-US', 'f', '@can content', 'Can I be happy?'],
   ['en-US', 'f', '@am toilettes', "I'm in the bathroom."],
-  ['en-US', 'f', '@youcan reposer', 'Can you help me rest?']
+  ['en-US', 'f', '@youcan reposer', 'Can you help me rest?'],
+  /* « J'ai besoin » + « aider » = demander de l'aide */
+  ['fr', 'f', '@need aider', "J'ai besoin d'aide."],
+  ['fr', 'f', 'maman @need aider', "Maman, j'ai besoin d'aide."],
+  ['fr', 'f', 'il @need aider', "Il a besoin d'aide."],
+  ['en-US', 'f', 'maman @need aider', 'Mom, I need help.'],
+  ['fr', 'f', '@want aider', 'Je veux aider.']
 ];
 let ok = 0;
 for (const [lang, g, src, want] of cases) {

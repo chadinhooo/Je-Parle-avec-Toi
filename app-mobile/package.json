@@ -3,15 +3,21 @@
   "private": true,
   "description": "Appli Ensemble pour Android et iPhone (Capacitor). Le contenu vient de ../ensemble.",
   "scripts": {
-    "copier": "rm -rf www && mkdir -p www && cp -r ../ensemble/. www/ && rm -f www/service-worker.js",
+    "copier": "node copier.mjs",
     "android": "npm run copier && npx cap sync android && npx cap open android",
     "ios": "npm run copier && npx cap sync ios && npx cap open ios",
     "apk": "npm run copier && npx cap sync android && cd android && ./gradlew assembleDebug"
   },
   "dependencies": {
-    "@capacitor/android": "6.2.1",
-    "@capacitor/core": "6.2.1",
-    "@capacitor/ios": "6.2.1"
+    "@capacitor-community/text-to-speech": "8.0.2",
+    "@capacitor/android": "8.7.1",
+    "@capacitor/core": "8.7.1",
+    "@capacitor/ios": "8.7.1"
   },
-  "devDependencies": { "@capacitor/cli": "6.2.1" }
+  "devDependencies": {
+    "@capacitor/cli": "8.7.1"
+  },
+  "engines": {
+    "node": ">=22"
+  }
 }

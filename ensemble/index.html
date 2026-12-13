@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-QfXo3BSt44RzjemxkhZq00Mau0FjciftSK35Gzz5tbs=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F2F3F5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F1114" media="(prefers-color-scheme: dark)">
@@ -76,7 +77,7 @@ h2 { font-size: 22px; } h3 { font-size: 18px; }
   padding: calc(env(safe-area-inset-top) + 4px) calc(env(safe-area-inset-right) + 12px) 4px calc(env(safe-area-inset-left) + 12px);
 }
 .who { position: relative; display: flex; align-items: center; gap: 8px; border: 0; background: none; padding: 4px 12px 4px 4px; border-radius: 999px; min-height: 44px; touch-action: none; -webkit-touch-callout: none; }
-.ava { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 17px; flex: none; }
+.ava { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 19px; flex: none; }
 .who-name { font-weight: 700; font-size: 17px; }
 .hold-ring { position: absolute; left: 0; top: 50%; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%; pointer-events: none;
   background: conic-gradient(var(--ink) calc(var(--hold) * 1turn), transparent 0); -webkit-mask: radial-gradient(circle, transparent 19px, #000 20px); mask: radial-gradient(circle, transparent 19px, #000 20px); }
@@ -455,6 +456,12 @@ input[type="range"] { width: 100%; accent-color: var(--ink); }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .b-circle { transform: scale(.8) !important; }
 }
+/* Animations réduites, choisies dans Apparence : même effet que le réglage de l'appareil */
+body[data-motion="calm"] *, body[data-motion="calm"] *::before, body[data-motion="calm"] *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+body[data-motion="calm"] .b-circle { transform: scale(.8) !important; }
+body[data-motion="calm"] .fly { display: none; }
+body[data-motion="calm"] .bar.talking .speak { animation: none; box-shadow: 0 0 0 4px var(--on-panel); }
+body[data-motion="calm"] .l-card.l-ok, body[data-motion="calm"] .l-no, body[data-motion="calm"] .l-hint, body[data-motion="calm"] .l-model { animation: none; }
 @media print {
   body.printing #app, body.printing .p-head, body.printing .p-nav, body.printing .noprint { display: none !important; }
   body.printing #layer, body.printing .layer-in, body.printing .parent, body.printing .p-body { position: static; overflow: visible; display: block; height: auto; background: #fff; color: #000; }
@@ -660,7 +667,7 @@ details summary { cursor: pointer; font-weight: 700; min-height: 40px; display: 
 :root[data-theme="dark"] { --bg: #0D0F12; --surface: #1C1F24; --surface-2: #262A31; --line: #313640; --panel: #2A2E36; --shadow: 0 1px 0 rgba(255, 255, 255, .04); }
 
 .top { min-height: 58px; }
-.ava { width: 40px; height: 40px; font-size: 18px; }
+.ava { width: 40px; height: 40px; font-size: 19px; }
 .who-name { font-size: 18px; }
 
 /* Phrase : panneau sombre, gros texte, bouton « Dire » rond et jaune */
@@ -1388,7 +1395,7 @@ body[data-core="bottom"] .core .lbl, body[data-core="bottom"] .core.long .lbl { 
 .lh-hero p { font-size: 14.5px; line-height: 1.35; }
 .lh-steps { display: flex; align-items: center; gap: 0; padding: 0 6px; }
 .lh-steps span { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 14px; background: var(--surface-2); color: var(--ink-2); flex: none; }
-.lh-steps span.past { background: var(--g-t); color: var(--g-e); }
+.lh-steps span.past { background: var(--g-t); color: var(--ink); box-shadow: inset 0 0 0 2px var(--g-e); }
 .lh-steps span.now { background: var(--lv); color: var(--on-accent); box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--lv); }
 .lh-steps i { flex: 1; height: 3px; background: var(--surface-2); }
 .l-go small { display: block; font-size: 13px; opacity: .7; }
@@ -1555,7 +1562,7 @@ const I18N = {
     ask_ph: 'Posez votre question…', listen: 'Écouter ma question', ok: 'OK', flip: 'Changer de position', face_to_face: 'Face à face', side_by_side: 'Côte à côte',
     cancel: 'Annuler', show_child: 'Montrer à {n} ({c})', mic_denied: 'Le micro est bloqué. Autorisez-le dans les réglages du téléphone.',
     write_ph: 'Écrivez ici…', show: 'Montrer', tap_close: 'Touchez pour fermer',
-    parents: 'Espace parents', pin_enter: 'Entrez le code parent', pin_wait: 'Trop d’essais. Attendez 30 secondes.', pin_digits: '{n} chiffres sur 4',
+    parents: 'Espace parents', pin_enter: 'Entrez le code parent', pin_wait: 'Trop d’essais. Attendez 30 secondes.', pin_digits: '{n} chiffres sur 4', pin_digits_1: '{n} chiffre sur 4',
     back_child: 'Retour enfant',
     ps_kids: 'Personnes', ps_words: 'Mots', ps_day: 'Journée', ps_voice: 'Voix', ps_report: 'Bilan', ps_security: 'Sécurité', ps_lang: 'Langue', ps_backup: 'Sauvegarde', ps_about: 'À propos',
     add_person: 'Ajouter une personne', edit_person: 'Modifier {n}', first_name: 'Prénom', grammar_g: 'Pour accorder les phrases', girl: 'Fille', boy: 'Garçon',
@@ -1590,6 +1597,8 @@ const I18N = {
     import_confirm: 'Remplacer toutes les données de ce téléphone ?', imported: 'Sauvegarde restaurée', import_bad: 'Ce fichier n’est pas une sauvegarde Ensemble.', exported: 'Sauvegarde créée',
     version: 'Version', about_text: 'Une appli de communication par images pour les enfants et les adultes qui parlent peu ou pas.',
     privacy: 'Confidentialité', privacy_text: 'Aucune publicité, aucun compte, aucun traceur. Tout reste sur l’appareil.',
+    address: 'Dans l’appli, on dit', address_help: '« vous » convient souvent mieux à un adulte ou un adolescent.',
+    privacy_text_cloud: 'Aucune publicité, aucun traceur. Sans compte, tout reste sur l’appareil. Avec un compte (facultatif, pour l’adulte), les profils sont aussi copiés en ligne dans un espace privé ; le Bilan de santé, les photos et les voix enregistrées restent sur l’appareil.',
     credits: 'Crédits', credits_text: 'Pictogrammes dessinés pour l’appli. Police Atkinson Hyperlegible (Braille Institute, licence SIL OFL).',
     welcome: 'Bienvenue', welcome_sub: 'Une voix pour dire ce qu’on veut, ce qu’on ressent et où on a mal.', start: 'Commencer', continue: 'Continuer',
     onb_who: 'Pour qui ?', onb_pin: 'Le code parent', onb_pin_help: 'Il protège les réglages. Il ne s’affiche jamais à l’écran.', lets_go: 'C’est parti', ready: 'Tout est prêt pour {n}.',
@@ -1787,6 +1796,10 @@ const I18N = {
     suggest_on: "Rangée « Pour toi »",
     suggest_help: "Propose les mots que l’enfant utilise le plus à cette heure-ci, ou après « Je veux », « Je suis »… Grand écran : seulement sur tablette et ordinateur, pour laisser la place aux mots sur téléphone. La grille, elle, ne bouge jamais.",
     yes: "Oui",
+    motion: "Animations",
+    motion_calm: "Réduites",
+    motion_help: "Automatique : suit le réglage de l’appareil. Réduites : aucun mouvement à l’écran.",
+    haptics: "Petite vibration au toucher",
     tab_learn: "Apprendre",
     ps_learn: "Apprendre et progrès",
     ps_account: "Compte et synchronisation",
@@ -1808,7 +1821,8 @@ const I18N = {
     level_help: "L’étape règle les mots montrés dans Parler et les exercices d’Apprendre. Les mots déjà connus ne disparaissent jamais en montant d’étape.",
     l_title: "On apprend, {n} ?",
     l_step: "Étape {n} · {s}",
-    l_today: "{n} séance(s) aujourd’hui",
+    l_today: "{n} séances aujourd’hui",
+    l_today_1: "{n} séance aujourd’hui",
     l_go: "Commencer",
     l_go_again: "C’est parti !",
     l_choose: "Ou choisis une activité",
@@ -1819,7 +1833,8 @@ const I18N = {
     l_sk_listen: "Écoute bien",
     l_sk_story: "Dans l’ordre",
     l_book: "Mon livre de mots",
-    l_book_help: "{a} mots appris sur {b}. Touche un mot pour l’entendre.",
+    l_book_help: "{n} mots appris sur {b}. Touche un mot pour l’entendre.",
+    l_book_help_1: "{n} mot appris sur {b}. Touche un mot pour l’entendre.",
     l_book_empty: "Les mots appris viendront ici.",
     l_book_doing: "En train d’apprendre",
     l_show: "Montre : {w}",
@@ -1838,8 +1853,10 @@ const I18N = {
     l_end: "Tu as bien travaillé !",
     l_end_none: "À bientôt !",
     l_end_n: "{n} exercices faits.",
+    l_end_n_1: "{n} exercice fait.",
     l_end_say: "Tu as bien travaillé !",
     l_new_words: "Nouveau dans ton livre de mots :",
+    l_did: "Activités :",
     l_seen: "Les mots d’aujourd’hui :",
     l_more: "Encore",
     l_go_talk: "Aller parler",
@@ -1900,6 +1917,7 @@ const I18N = {
     pg_sessions: "Dernières séances",
     pg_no_ses: "Aucune séance pour l’instant.",
     pg_ses: "{n} exercices · {m} min",
+    pg_ses_1: "{n} exercice · {m} min",
     pg_method: "Méthode : consignes courtes et dites à voix haute, aide graduée (indice puis modèle), révisions espacées, difficulté qui s’adapte. Aucune note, aucun chrono.",
     ls_title: "Réglages d’Apprendre",
     ls_len: "Exercices par séance",
@@ -1949,6 +1967,9 @@ const I18N = {
     cl_local_only: "Restent seulement sur cet appareil : photos, voix enregistrées, historique du Bilan et code parent.",
     cl_out: "Se déconnecter",
     cl_out_q: "Se déconnecter du compte ? Les profils restent sur cet appareil.",
+    cl_other_q: "Ce compte n’est pas celui utilisé avant sur cet appareil. Si vous continuez, les profils de cet appareil ({b}) pourront y être copiés.",
+    cl_other_ok: "Continuer",
+    cl_other_no: "Connexion annulée : rien n’a été copié.",
     cl_delete: "Supprimer le compte",
     cl_delete_q: "Supprimer le compte et toutes les données en ligne ? Les profils restent sur cet appareil. C’est définitif.",
     cl_deleted: "Compte et données en ligne supprimés.",
@@ -2011,7 +2032,7 @@ const I18N = {
     l_skd_fix: "Trouver l’erreur et la réparer",
     l_sk_tell: "Raconte l’histoire",
     l_skd_tell: "D’abord, ensuite, enfin",
-    l_sk_say2: "Dis-le autrement",
+    l_sk_say2: "La même idée",
     l_skd_say2: "La phrase qui veut dire la même chose",
     l_pairs: "Relie chaque image à son mot.",
     l_pairs_ok: "Bravo, tout est relié !",
@@ -2037,9 +2058,9 @@ const I18N = {
     l_q_how: "Comment ?",
     l_gap: "Choisis le mot qui a du sens :",
     l_connect: "Choisis le mot qui relie les deux idées.",
-    l_change_sub: "Dis la phrase avec « {p} » :",
-    l_change_past: "Dis la phrase au passé, avec « hier » :",
-    l_change_pl: "Dis la phrase avec « ils » :",
+    l_change_sub: "Choisis la phrase avec « {p} » :",
+    l_change_past: "Choisis la phrase au passé, avec « hier » :",
+    l_change_pl: "Choisis la phrase avec « ils » :",
     l_describe: "Décris l’image : qui, fait quoi, quoi, comment, où, quand, pourquoi ?",
     l_describe_empty: "Choisis des mots ci-dessous.",
     l_tab_who: "Qui ?",
@@ -2049,7 +2070,8 @@ const I18N = {
     l_tab_where: "Où ?",
     l_tab_when: "Quand ?",
     l_tab_why: "Pourquoi ?",
-    l_details: "{n} détail(s) dans ta phrase",
+    l_details: "{n} détails dans ta phrase",
+    l_details_1: "{n} détail dans ta phrase",
     l_add_more: "Tu peux ajouter : {w}",
     l_undo: "Enlever",
     l_finish: "J’ai fini",
@@ -2156,6 +2178,8 @@ const I18N = {
     import_confirm: 'Replace all data on this phone?', imported: 'Backup restored', import_bad: 'This file is not an Ensemble backup.', exported: 'Backup created',
     version: 'Version', about_text: 'A picture-based communication app for children and adults who speak little or not at all.',
     privacy: 'Privacy', privacy_text: 'No ads, no account, no tracking. Everything stays on the device.',
+    address: 'The app says', address_help: 'French only: choose between « tu » and « vous ».',
+    privacy_text_cloud: 'No ads, no tracking. Without an account, everything stays on the device. With an account (optional, for the adult), profiles are also copied online to a private space; health reports, photos and recorded voices stay on the device.',
     credits: 'Credits', credits_text: 'Pictograms drawn for this app. Atkinson Hyperlegible font (Braille Institute, SIL OFL licence).',
     welcome: 'Welcome', welcome_sub: 'A voice to say what you want, how you feel and where it hurts.', start: 'Start', continue: 'Continue',
     onb_who: 'Who is it for?', onb_pin: 'Parent code', onb_pin_help: 'It protects the settings. It is never shown on screen.', lets_go: "Let's go", ready: 'All set for {n}.',
@@ -2353,6 +2377,10 @@ const I18N = {
     suggest_on: "\"For you\" row",
     suggest_help: "Offers the words the child uses most at this time of day, or after \"I want\", \"I am\"… Large screens: only on tablets and computers, to keep room for words on phones. The grid never moves.",
     yes: "Yes",
+    motion: "Animations",
+    motion_calm: "Reduced",
+    motion_help: "Automatic: follows the device setting. Reduced: nothing moves on screen.",
+    haptics: "Small vibration on tap",
     tab_learn: "Learn",
     ps_learn: "Learning and progress",
     ps_account: "Account and sync",
@@ -2374,7 +2402,8 @@ const I18N = {
     level_help: "The stage sets the words shown in Talk and the Learn activities. Words already known never disappear when moving up.",
     l_title: "Ready to learn, {n}?",
     l_step: "Stage {n} · {s}",
-    l_today: "{n} session(s) today",
+    l_today: "{n} sessions today",
+    l_today_1: "{n} session today",
     l_go: "Start",
     l_go_again: "Let's go!",
     l_choose: "Or pick an activity",
@@ -2385,14 +2414,15 @@ const I18N = {
     l_sk_listen: "Listen carefully",
     l_sk_story: "In order",
     l_book: "My word book",
-    l_book_help: "{a} words learned out of {b}. Tap a word to hear it.",
+    l_book_help: "{n} words learned out of {b}. Tap a word to hear it.",
+    l_book_help_1: "{n} word learned out of {b}. Tap a word to hear it.",
     l_book_empty: "Learned words will show up here.",
     l_book_doing: "Learning now",
     l_show: "Show me: {w}",
     l_find: "Find \"{w}\" on your board.",
     l_story: "Put the pictures in order.",
     l_ok1: "Yes!",
-    l_ok2: "Good looking!",
+    l_ok2: "Well spotted!",
     l_ok3: "That's it!",
     l_try: "Look carefully.",
     l_model: "It's this one: {w}. Tap it.",
@@ -2404,8 +2434,10 @@ const I18N = {
     l_end: "You worked well!",
     l_end_none: "See you soon!",
     l_end_n: "{n} activities done.",
+    l_end_n_1: "{n} activity done.",
     l_end_say: "You worked well!",
     l_new_words: "New in your word book:",
+    l_did: "Activities:",
     l_seen: "Today's words:",
     l_more: "More",
     l_go_talk: "Go and talk",
@@ -2466,6 +2498,7 @@ const I18N = {
     pg_sessions: "Recent sessions",
     pg_no_ses: "No session yet.",
     pg_ses: "{n} activities · {m} min",
+    pg_ses_1: "{n} activity · {m} min",
     pg_method: "Method: short spoken instructions, graded help (hint then model), spaced review, difficulty that adapts. No grades, no timer.",
     ls_title: "Learn settings",
     ls_len: "Activities per session",
@@ -2515,6 +2548,9 @@ const I18N = {
     cl_local_only: "Stay only on this device: photos, recorded voices, Report history and parent code.",
     cl_out: "Sign out",
     cl_out_q: "Sign out of the account? Profiles stay on this device.",
+    cl_other_q: "This is not the account used before on this device. If you continue, this device’s profiles ({b}) may be copied into it.",
+    cl_other_ok: "Continue",
+    cl_other_no: "Sign-in cancelled: nothing was copied.",
     cl_delete: "Delete the account",
     cl_delete_q: "Delete the account and all online data? Profiles stay on this device. This cannot be undone.",
     cl_deleted: "Account and online data deleted.",
@@ -2577,7 +2613,7 @@ const I18N = {
     l_skd_fix: "Find the mistake and repair it",
     l_sk_tell: "Tell the story",
     l_skd_tell: "First, then, finally",
-    l_sk_say2: "Say it another way",
+    l_sk_say2: "Same idea",
     l_skd_say2: "The sentence that means the same",
     l_pairs: "Match each picture with its word.",
     l_pairs_ok: "Well done, all matched!",
@@ -2603,9 +2639,9 @@ const I18N = {
     l_q_how: "How?",
     l_gap: "Choose the word that makes sense:",
     l_connect: "Choose the word that links the two ideas.",
-    l_change_sub: "Say it with \"{p}\":",
-    l_change_past: "Say it in the past, with \"yesterday\":",
-    l_change_pl: "Say it with \"they\":",
+    l_change_sub: "Pick the sentence with \"{p}\":",
+    l_change_past: "Pick the sentence in the past, with \"yesterday\":",
+    l_change_pl: "Pick the sentence with \"they\":",
     l_describe: "Describe the picture: who, does what, what, how, where, when, why?",
     l_describe_empty: "Pick words below.",
     l_tab_who: "Who?",
@@ -2615,7 +2651,8 @@ const I18N = {
     l_tab_where: "Where?",
     l_tab_when: "When?",
     l_tab_why: "Why?",
-    l_details: "{n} detail(s) in your sentence",
+    l_details: "{n} details in your sentence",
+    l_details_1: "{n} detail in your sentence",
     l_add_more: "You can add: {w}",
     l_undo: "Remove",
     l_finish: "I'm done",
@@ -2671,6 +2708,30 @@ const I18N = {
     ls_lvl_help: "A child may have many words but find sentences hard (or the opposite): the activity stage is set apart from the Talk vocabulary."
   }
 };
+
+/* Profil en « vous » (français) : remplace seulement les phrases adressées à la personne */
+I18N.frv = {
+  bar_empty: 'Touchez des images pour faire une phrase', where_hurt: 'Où avez-vous mal ? Touchez le corps.', how_feel: 'Comment vous sentez-vous ?',
+  in: 'Inspirez…', out: 'Soufflez doucement…', day_all_done: 'La journée est terminée.',
+  q_want: 'Qu’est-ce que vous voulez ?', q_pain: 'Où avez-vous mal ?', q_feel: 'Comment vous sentez-vous ?', q_words: 'Choisissez', q_pick: 'Qu’est-ce que vous choisissez ?',
+  ask_q_ph: 'Votre question (facultatif), ex. : Vous voulez aller où ?', for_you: 'Pour vous', suggest_on: 'Rangée « Pour vous »',
+  l_choose: 'Ou choisissez une activité', l_sk_vocab: 'Montrez-moi', l_sk_see: 'Montrez-moi', l_sk_find: 'Trouvez dans votre tableau', l_sk_sort: 'Rangez',
+  l_sk_build: 'Faites la phrase', l_sk_listen: 'Écoutez bien', l_sk_two: 'Écoutez bien', l_sk_pairs: 'Reliez le mot et l’image', l_sk_basket: 'Rangez dans les paniers',
+  l_sk_order: 'Remettez dans l’ordre', l_sk_connect: 'Reliez les idées', l_sk_describe: 'Décrivez l’image', l_sk_fix: 'Corrigez la phrase', l_sk_tell: 'Racontez l’histoire',
+  l_book_help: '{n} mots appris sur {b}. Touchez un mot pour l’entendre.', l_book_help_1: '{n} mot appris sur {b}. Touchez un mot pour l’entendre.', l_show: 'Montrez : {w}', l_find: 'Trouvez « {w} » dans votre tableau.',
+  l_story: 'Mettez les images dans l’ordre.', l_try: 'Regardez bien.', l_model: 'C’est celui-là : {w}. Touchez-le.', l_listen: 'Écoutez…',
+  l_end: 'Vous avez bien travaillé !', l_end_say: 'Vous avez bien travaillé !', l_new_words: 'Nouveau dans votre livre de mots :',
+  l_pairs: 'Reliez chaque image à son mot.', l_link: 'Reliez chaque action à ce qui va avec.', l_basket: 'Rangez chaque image dans le bon panier.',
+  l_order: 'Regardez l’image et remettez les mots dans l’ordre.', l_pron: 'Qui fait l’action ? Choisissez le bon mot.', l_verb: 'Que fait la personne ? Choisissez le bon verbe.',
+  l_gap: 'Choisissez le mot qui a du sens :', l_connect: 'Choisissez le mot qui relie les deux idées.',
+  l_change_sub: 'Choisissez la phrase avec « {p} » :', l_change_past: 'Choisissez la phrase au passé, avec « hier » :', l_change_pl: 'Choisissez la phrase avec « ils » :',
+  l_describe: 'Décrivez l’image : qui, fait quoi, quoi, comment, où, quand, pourquoi ?', l_describe_empty: 'Choisissez des mots ci-dessous.',
+  l_details: '{n} détails dans votre phrase', l_details_1: '{n} détail dans votre phrase', l_add_more: 'Vous pouvez ajouter : {w}', l_need_who: 'Qui ? Choisissez d’abord la personne.',
+  l_need_act: 'Que fait-il ? Choisissez une action.', l_look_again: 'Regardez bien l’image : {w}, ça ne va pas.',
+  l_fix1: 'Une erreur s’est cachée. Touchez le mot qui ne va pas.', l_fix2: 'Choisissez la bonne correction.', l_tell: 'Image {n} : choisissez les mots pour raconter.'
+};
+/* Profil adulte : quelques libellés de l'espace protégé */
+I18N.adult = { fr: { back_child: 'Retour' }, en: { back_child: 'Back' } };
 
 /* ---------- Vocabulaire ----------
    Chaque mot : id, cat (onglet), k (nature), fr, en, ic (pictogramme, par défaut = id).
@@ -3783,6 +3844,8 @@ const GRAMMAR = (() => {
       } else {
         const narr = !!(c.sub || c.tense === 'past' || c.tense === 'fut');
         if (c.st === null && c.items.length && opts.auto && !narr) c.st = defaultStarter(c.items[0]);
+        /* « J'ai besoin » + « aider » : la personne demande de l'aide (« J'ai besoin d'aide »), pas « d'aider » */
+        if (c.st === 'need' && c.items.length === 1 && c.items[0].w.id === 'aider') c.items = [];
         const gen = GEN_ST.includes(c.st) && (narr || verbObj(c) || c.items.some((i) => i.w.k === 'adv'));
         if (c.st && c.items.length && c.items.every((i) => i.w.k === 'adv')) { const a = c.items.map((i) => data(i.w, lang).w); c.items = []; s = (fr ? clauseFR(c, opts.g) : clauseEN(c, lang)).replace(/[.!]$/, '') + ', ' + a.join(' ') + ' !'; if (!fr) s = s.replace(/ !$/, '!'); }
         else if (c.st === null && !c.items.length && !c.more && !c.sub) s = '';
@@ -4485,7 +4548,7 @@ const UI = (n, cls = '') => `<svg class="ui ${cls}" viewBox="0 0 24 24" aria-hid
 
 
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.7.0';
+const APP_VERSION = '4.8.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -4508,9 +4571,12 @@ const TAB_IC = { talk: 'talk', learn: 'learn', body: 'body', feel: 'feel', day: 
 const COLORS = ['#3D7FE0', '#E5484D', '#2F8A4E', '#9A6AD6', '#E07B1A', '#D9437A'];
 const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 
+/* Mots de la petite enfance, cachés au départ pour un adulte (on peut les réafficher dans Mots) */
+const CHILD_ONLY = ['doudou', 'bulles', 'cachecache', 'petitevoiture', 'cubes', 'maitresse'];
 function newProfile(o) {
-  const lvl = (o && o.lvl) || 2;
-  return fillProfile(Object.assign({ id: uid('p'), name: '', g: 'f', who: 'child', lang: 'fr', lvl, lvV: 2, grid: LEVEL[lvl].grid, auto: LEVEL[lvl].auto, tabs: ['talk', 'learn', 'body', 'feel', 'day'] }, o || {}));
+  const lvl = (o && o.lvl) || 2, adult = !!o && o.who === 'adult';
+  const forAdult = adult ? { tabs: ['talk', 'learn', 'write', 'body', 'feel'], speakWords: false, painScale: 10, hidden: Object.fromEntries(CHILD_ONLY.map((id) => [id, 1])) } : {};
+  return fillProfile(Object.assign({ id: uid('p'), name: '', g: 'f', who: 'child', lang: 'fr', lvl, lvV: 2, grid: LEVEL[lvl].grid, auto: LEVEL[lvl].auto, tabs: ['talk', 'learn', 'body', 'feel', 'day'] }, forAdult, o || {}));
 }
 /* Complète un profil (nouveau ou venant d'une ancienne version) */
 function fillProfile(p) {
@@ -4519,9 +4585,10 @@ function fillProfile(p) {
     day: DEFAULT_DAY.map(([a, t]) => ({ id: uid('d'), a, t })), dayDone: { d: '', ids: [] },
     emos: EMOTIONS.slice(), emoCustom: [], needs: NEEDS_DEFAULT.slice(), needCustom: [],
     holdMs: 0, repeatMs: 0, autoHome: true, painScale: 3, search: true, colorMode: 'full', icons: {}, askSaved: [], askHidden: {},
-    corePos: 'auto', barSize: 'auto', lblSize: 'normal', amb: 'douce', picSize: 'normal', sentMode: 'both', suggest: true, usage: {}, folders: [], catHidden: {}, catName: {}, homeOrder: null, catOverride: {}, order: {}, core: CORE.map((c) => c.id), coreCustom: [], coreSay: {}, timer: {}
+    corePos: 'auto', haptics: true, motion: 'auto', barSize: 'auto', lblSize: 'normal', amb: 'douce', picSize: 'normal', sentMode: 'both', suggest: true, usage: {}, folders: [], catHidden: {}, catName: {}, homeOrder: null, catOverride: {}, order: {}, core: CORE.map((c) => c.id), coreCustom: [], coreSay: {}, timer: {}
   };
   Object.keys(d).forEach((k) => { if (p[k] === undefined) p[k] = d[k]; });
+  if (p.vous === undefined) p.vous = p.who === 'adult';
   p.tabs = p.tabs.map((x) => (x === 'together' ? 'ask' : x));
   /* v4 : 5 étapes de langage et onglet Apprendre */
   if (p.lvV !== 2) { p.lvl = LVL_FROM_V1[p.lvl] || 3; p.lvV = 2; if (!p.tabs.includes('learn')) p.tabs.splice(Math.min(1, p.tabs.length), 0, 'learn'); }
@@ -4556,17 +4623,29 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 const P = () => S.profiles.find((p) => p.id === S.cur) || S.profiles[0];
 const LANG = () => (S ? P().lang : U.onb.lang || 'fr');
 const UIL = () => (LANG() === 'fr' ? 'fr' : 'en');
+/* Profil adulte : on vouvoie en français (réglable dans la fiche) et on parle de « la personne », jamais de « l'enfant » */
+const ADULT_RE = {
+  fr: [[/\b([Ll])[’']enfant\b/g, (m, l) => (l === 'L' ? 'La' : 'la') + ' personne'], [/\b([Uu])n enfant\b/g, (m, u) => (u === 'U' ? 'Une' : 'une') + ' personne'],
+    [/code parent\b/g, 'code d’accès'], [/([Ee])space parents\b/g, '$1space aidant'], [/\bLes parents\b/g, 'Les aidants']],
+  en: [[/\b([Tt])he child\b/g, '$1he person'], [/\b([Aa]) child\b/g, '$1 person'],
+    [/parent code\b/g, 'access code'], [/\b([Pp])arent area\b/g, (m, c) => (c === 'P' ? 'C' : 'c') + 'aregiver area'], [/\bParents can\b/g, 'Caregivers can']]
+};
+/* Typographie française : espace insécable avant ? ! : ; » et après «, pour qu'un signe ne passe jamais seul à la ligne */
+const nb = (s) => (UIL() === 'fr' && typeof s === 'string' ? s.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0') : s);
 function t(k, v) {
-  let s = (I18N[UIL()] && I18N[UIL()][k]) || I18N.fr[k] || k;
+  const L = UIL(), p = S && S.profiles && P(), adult = !!p && p.who === 'adult';
+  if (v && v.n === 1 && I18N[L] && I18N[L][k + '_1']) k += '_1'; /* singulier : « 1 exercice fait » */
+  let s = (L === 'fr' && p && p.vous && I18N.frv[k]) || (adult && I18N.adult[L][k]) || (I18N[L] && I18N[L][k]) || I18N.fr[k] || k;
+  if (adult) ADULT_RE[L].forEach(([re, r]) => { s = s.replace(re, r); });
   if (v) Object.keys(v).forEach((x) => { s = s.split('{' + x + '}').join(v[x]); });
-  return s;
+  return nb(s);
 }
 /* Texte d'une liste {fr, en, gb, ff} selon la langue et le genre */
 function tx(o) {
   if (!o) return '';
   if (LANG() === 'en-GB' && o.gb) return o.gb;
-  if (LANG() === 'fr' && P().g === 'f' && o.ff) return o.ff;
-  return o[UIL()] || o.fr;
+  if (LANG() === 'fr' && P().g === 'f' && o.ff) return nb(o.ff);
+  return nb(o[UIL()] || o.fr);
 }
 function lastLog(k) {
   const pid = P().id;
@@ -4585,7 +4664,8 @@ WORDS.forEach((w) => { WMAP[w.id] = w; });
 const AIDE = { id: 'aide', k: 'thing', ic: 'aide', fr: CORE[3].fr.noun, en: CORE[3].en.noun };
 function word(id) { return WMAP[id] || (id === 'aide' ? AIDE : P().custom.find((c) => c.id === id)); }
 function data(w) { return GRAMMAR.data(w, LANG()) || {}; }
-function label(w) {
+function label(w) { return nb(labelRaw(w)); }
+function labelRaw(w) {
   if (w.custom) return (w[LANG() === 'fr' ? 'fr' : 'en'] || {}).w || (w.fr && w.fr.w) || '';
   if (w.k === 'feel' && LANG() === 'fr' && w.cat !== 'colors' && !w.fr.before && !w.fr.after) return GRAMMAR.agree(w, P().g);
   return GRAMMAR.labelOf(w, LANG());
@@ -4598,10 +4678,10 @@ const effCat = (w) => (w.custom ? w.cat : (P().catOverride || {})[w.id] || w.cat
 /* Un dossier : intégré (CATS) ou créé par l'adulte */
 function folder(id) {
   const p = P(), f = p.folders.find((x) => x.id === id);
-  if (f) return { id, name: f.name, ic: f.ic || 'etoile', col: f.col || 'neutral', custom: 1, lvl: 1 };
+  if (f) return { id, name: nb(f.name), ic: f.ic || 'etoile', col: FCOLS.includes(f.col) ? f.col : 'neutral', custom: 1, lvl: 1 };
   const c = CATS.find((x) => x.id === id);
   if (!c || id === 'mine') return null;
-  return { id, name: (p.catName || {})[id] || c[UIL()], ic: c.ic, col: FOLDER_COL[id] || 'neutral', lvl: c.lvl };
+  return { id, name: nb((p.catName || {})[id] || c[UIL()]), ic: c.ic, col: FOLDER_COL[id] || 'neutral', lvl: c.lvl };
 }
 function homeOrderIds() {
   const p = P(), all = CATS.filter((c) => c.id !== 'mine').map((c) => c.id).concat(p.folders.map((f) => f.id));
@@ -4662,32 +4742,64 @@ async function loadMedia() {
 }
 
 /* ---------- Voix ---------- */
+/* « fr » seul peut donner une voix canadienne ou belge : on demande la voix de France, des États-Unis ou du Royaume-Uni */
+const TTS_LANG = { fr: 'fr-FR', 'en-US': 'en-US', 'en-GB': 'en-GB' };
+const ttsLang = (l) => TTS_LANG[l] || l || 'fr-FR';
+const isNative = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+const ttsPlugin = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech;
 let voicesReady = [];
 function loadVoices() { if ('speechSynthesis' in window) voicesReady = speechSynthesis.getVoices(); }
 if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+/* Voix de la bonne langue, la plus sûre d'abord : bon pays, puis voix installée sur l'appareil (elle marche hors ligne) */
 function voicesFor(lang) {
-  const want = lang.toLowerCase(), base = want.slice(0, 2);
-  const all = voicesReady.filter((v) => v.lang.replace('_', '-').toLowerCase().startsWith(base));
-  return all.sort((a, b) => (b.lang.replace('_', '-').toLowerCase() === want) - (a.lang.replace('_', '-').toLowerCase() === want));
+  const want = ttsLang(lang).toLowerCase(), base = want.slice(0, 2), norm = (v) => v.lang.replace('_', '-').toLowerCase();
+  const score = (v) => (norm(v) === want ? 4 : 0) + (v.localService ? 2 : 0) + (v.default ? 1 : 0);
+  return voicesReady.filter((v) => norm(v).startsWith(base)).sort((a, b) => score(b) - score(a));
 }
+/* iPhone et iPad : la voix ne parle qu'après un premier appui. On la « réveille » en silence au premier contact. */
+document.addEventListener('pointerdown', () => {
+  if (!('speechSynthesis' in window) || ttsPlugin()) return;
+  try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) { /* pas de voix */ }
+}, { once: true, capture: true });
 let curAudio = null;
+const SPK = { n: 0, u: null };
+function stopSpeech() {
+  SPK.n++;
+  if (curAudio) { curAudio.pause(); curAudio = null; }
+  const cap = ttsPlugin();
+  if (cap) { cap.stop().catch(() => {}); return; }
+  if ('speechSynthesis' in window) try { speechSynthesis.cancel(); } catch (e) { /* rien */ }
+}
 function say(text, o = {}) {
   if (!text) return;
-  if (curAudio) { curAudio.pause(); curAudio = null; }
   const p = S ? P() : { lang: LANG(), rate: 1, pitch: 1, voice: '' };
-  if (o.audio && URLS[o.audio]) { curAudio = new Audio(URLS[o.audio]); curAudio.play().catch(() => {}); if (o.onEnd) curAudio.onended = o.onEnd; return; }
+  const busy = 'speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending);
+  stopSpeech();
+  const tok = SPK.n, done = () => { if (tok === SPK.n && o.onEnd) o.onEnd(); };
+  if (o.audio && URLS[o.audio]) { curAudio = new Audio(URLS[o.audio]); curAudio.onended = done; curAudio.play().catch(done); return; }
   const clean = text.replace(/…/g, '').replace(/\s+\?/g, '?');
-  const cap = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech;
-  if (cap) { cap.speak({ text: clean, lang: p.lang, rate: p.rate, pitch: p.pitch }).then(() => o.onEnd && o.onEnd()).catch(() => {}); return; }
-  if (!('speechSynthesis' in window)) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(clean);
-  u.lang = p.lang; u.rate = p.rate || 1; u.pitch = p.pitch || 1;
-  const v = voicesFor(p.lang).find((x) => x.name === p.voice) || voicesFor(p.lang)[0];
-  if (v) u.voice = v;
-  if (o.onWord) u.onboundary = (e) => o.onWord(e.charIndex);
-  u.onend = () => o.onEnd && o.onEnd();
-  speechSynthesis.speak(u);
+  const cap = ttsPlugin();
+  /* Appli Android / iPhone : voix du téléphone, même quand le bouton silencieux de l'iPhone est activé */
+  if (cap) { cap.speak({ text: clean, lang: ttsLang(p.lang), rate: p.rate || 1, pitch: p.pitch || 1, volume: 1, category: 'playback', queueStrategy: 0 }).then(done, done); return; }
+  if (!('speechSynthesis' in window)) { done(); return; }
+  const speak = (voice, retried) => {
+    const u = new SpeechSynthesisUtterance(clean);
+    u.lang = ttsLang(p.lang); u.rate = p.rate || 1; u.pitch = p.pitch || 1;
+    if (voice) u.voice = voice;
+    if (o.onWord) u.onboundary = (e) => { if (tok === SPK.n) o.onWord(e.charIndex); };
+    u.onend = done;
+    u.onerror = (e) => {
+      if (tok !== SPK.n || e.error === 'interrupted' || e.error === 'canceled') return;
+      /* Voix en ligne sans réseau : on redit la phrase avec une voix installée sur l'appareil */
+      const local = !retried && voice && !voice.localService && voicesFor(p.lang).find((x) => x.localService);
+      if (local) speak(local, true); else done();
+    };
+    SPK.u = u; /* garder la phrase en mémoire : sinon Chrome peut la perdre et ne jamais dire qu'elle est finie */
+    speechSynthesis.speak(u);
+  };
+  const vs = voicesFor(p.lang), v = vs.find((x) => x.name === p.voice) || vs[0];
+  /* Juste après une coupure, certains navigateurs avalent la phrase suivante : petite pause d'abord */
+  if (busy) setTimeout(() => { if (tok === SPK.n) speak(v); }, 60); else speak(v);
 }
 function sayOut(text, kind, extra) {
   U.last = text;
@@ -4701,7 +4813,7 @@ function toast(msg) {
   const el = $('#toast'); el.textContent = msg; el.classList.add('show');
   clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2000);
 }
-function buzz(ms) { if (navigator.vibrate) try { navigator.vibrate(ms || 12); } catch (e) { /* pas de vibreur */ } }
+function buzz(ms) { if (S && P().haptics === false) return; if (navigator.vibrate) try { navigator.vibrate(ms || 12); } catch (e) { /* pas de vibreur */ } }
 const today = () => new Date().toISOString().slice(0, 10);
 function applyTheme() {
   const th = S ? S.theme || 'auto' : 'auto';
@@ -4719,9 +4831,18 @@ function chime() {
 
 /* ---------- Coque : en-tête, mode modification, onglets ---------- */
 const EDITABLE = ['talk', 'feel', 'day', 'ask'];
+/* Couleur d'un profil : seulement un code couleur valide (donnée venant d'une sauvegarde ou du compte),
+   et lettre blanche ou foncée selon ce qui se lit le mieux sur cette couleur */
+const safeCol = (c) => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : COLORS[0]);
+function inkOn(hex) {
+  const L = (i) => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  const l = 0.2126 * L(1) + 0.7152 * L(3) + 0.0722 * L(5);
+  return 1.05 / (l + 0.05) >= (l + 0.05) / 0.0592 ? '#fff' : '#16181D';
+}
+const avaStyle = (c) => { const k = safeCol(c); return `background:${k};color:${inkOn(k)}`; };
 function avatarHTML(p, cls) {
   const m = (p.media || {}).avatar || {};
-  return `<span class="ava${cls ? ' ' + cls : ''}" style="background:${p.color}">${m.photo && URLS[m.photo] ? `<img src="${URLS[m.photo]}" alt="">` : esc((p.name || '?').charAt(0).toUpperCase())}</span>`;
+  return `<span class="ava${cls ? ' ' + cls : ''}" style="${avaStyle(p.color)}">${m.photo && URLS[m.photo] ? `<img src="${URLS[m.photo]}" alt="">` : esc((p.name || '?').charAt(0).toUpperCase())}</span>`;
 }
 function renderShell() {
   const p = P();
@@ -4732,6 +4853,7 @@ function renderShell() {
   document.body.dataset.amb = p.amb || 'douce';
   document.body.dataset.pic = p.picSize || 'normal';
   document.body.dataset.sent = p.sentMode || 'both';
+  document.body.dataset.motion = p.motion || 'auto';
   $('#who').innerHTML = `${avatarHTML(p)}<span class="who-name">${esc(p.name)}</span><span class="hold-ring" aria-hidden="true"></span>`;
   $('#who').setAttribute('aria-label', t('hold_hint'));
   const tabs = p.tabs.filter((x) => TABS.includes(x));
@@ -4793,7 +4915,7 @@ function folderLit(cat) {
 }
 function sentHTML(text) {
   let i = 0;
-  return text.split(/(\s+)/).map((part) => { const s = i; i += part.length; return /\s/.test(part) || !part ? part : `<span data-i="${s}" data-e="${i}">${esc(part)}</span>`; }).join('');
+  return nb(text).split(/(\s+)/).map((part) => { const s = i; i += part.length; return /\s/.test(part) || !part ? part : `<span data-i="${s}" data-e="${i}">${esc(part)}</span>`; }).join('');
 }
 function karaoke(ci) { $$('#sent span').forEach((el) => el.classList.toggle('on', +el.dataset.i <= ci && ci < +el.dataset.e)); }
 function viewBar() {
@@ -5037,11 +5159,13 @@ function appearanceSheet() {
     ${apGroup('barSize', t('bar_size'), [['auto', t('opt_auto')], ['compact', t('bar_compact')], ['large', t('bar_large')]])}
     ${apGroup('corePos', t('core_pos'), [['auto', t('opt_auto')], ['side', t('core_side')], ['bottom', t('core_bottom')]])}
     ${apGroup('suggest', t('suggest_on'), [[true, t('sug_auto')], ['always', t('sug_always')], [false, t('off')]], t('suggest_help'))}
+    ${apGroup('motion', t('motion'), [['auto', t('opt_auto')], ['calm', t('motion_calm')]], t('motion_help'))}
+    ${apGroup('haptics', t('haptics'), [[true, t('yes')], [false, t('off')]])}
   </div>`;
 }
 
 /* Animation : l'image touchée rejoint la phrase (désactivée si l'appareil demande moins de mouvement) */
-const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const calm = () => (!!S && P().motion === 'calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 function flyFrom(el) {
   const pc = el.querySelector('.pic');
   if (!pc || calm()) return null;
@@ -5253,7 +5377,7 @@ function sayDay() {
 
 /* ---------- Minuteur réglable ---------- */
 const TCOLORS = ['#E5484D', '#F08A24', '#2E9447', '#3D7FE0', '#9A6AD6'];
-function timerCfg() { const p = P(); p.timer = Object.assign({ min: 5, sec: 0, view: 'disk', color: TCOLORS[0], sound: 'chime', vib: true, warn: true, msg: '', next: '' }, p.timer || {}); return p.timer; }
+function timerCfg() { const p = P(); p.timer = Object.assign({ min: 5, sec: 0, view: 'disk', color: TCOLORS[0], sound: 'chime', vib: true, warn: true, msg: '', next: '' }, p.timer || {}); if (!TCOLORS.includes(p.timer.color)) p.timer.color = TCOLORS[0]; return p.timer; }
 const fmtDur = (s) => (s >= 60 ? Math.floor(s / 60) + ' ' + t('min') + (s % 60 ? ' ' + (s % 60) + ' s' : '') : s + ' s');
 const segBtns = (act, val, opts) => `<div class="seg wide">${opts.map(([v, l]) => `<button class="${v === val ? 'on' : ''}" data-act="${act}" data-v="${v}">${l}</button>`).join('')}</div>`;
 const togRow = (k, on, l) => `<button class="tog-row" data-act="tTog" data-k="${k}" aria-pressed="${!!on}"><span class="grow">${l}</span><span class="sw${on ? ' on' : ''}"></span></button>`;
@@ -5381,20 +5505,20 @@ function askCell(id) {
   return `<button class="cell c-${colOf(w)}" data-act="answer" data-id="${id}"><span class="pic">${pic(w)}</span><span class="lbl">${esc(label(w))}</span></button>`;
 }
 const QUICK_Q = [
-  { id: 'qq_want', fr: 'Tu veux quoi ?', en: 'What do you want?', set: 'want' },
-  { id: 'qq_hurt', fr: 'Tu as mal ?', en: 'Does it hurt?', set: 'yesno' },
-  { id: 'qq_where', fr: 'Tu as mal où ?', en: 'Where does it hurt?', set: 'pain' },
-  { id: 'qq_feel', fr: 'Comment tu te sens ?', en: 'How do you feel?', set: 'feel' },
-  { id: 'qq_hungry', fr: 'Tu as faim ?', en: 'Are you hungry?', set: 'yesno' },
-  { id: 'qq_toilet', fr: 'Tu veux aller aux toilettes ?', en: 'Do you need the toilet?', set: 'yesno' },
-  { id: 'qq_play', fr: 'Tu veux jouer à quoi ?', en: 'What do you want to play?', set: 'words', ids: ['jouer', 'ballon', 'tablette', 'regarder', 'dessiner', 'bulles'] },
-  { id: 'qq_go', fr: 'Tu veux aller où ?', en: 'Where do you want to go?', set: 'words', ids: ['dehors', 'parc', 'maison', 'chambre', 'piscine', 'magasin'] },
-  { id: 'qq_who', fr: 'Qui veux-tu voir ?', en: 'Who do you want to see?', set: 'words', ids: ['maman', 'papa', 'mamie', 'papi', 'frere', 'soeur'] },
-  { id: 'qq_done', fr: 'Tu as fini ?', en: 'Are you finished?', set: 'yesno' },
-  { id: 'qq_more', fr: 'Tu en veux encore ?', en: 'Do you want more?', set: 'yesno' },
-  { id: 'qq_sleep', fr: 'Tu as bien dormi ?', en: 'Did you sleep well?', set: 'yesno' }
+  { id: 'qq_want', fr: 'Tu veux quoi ?', frv: 'Vous voulez quoi ?', en: 'What do you want?', set: 'want' },
+  { id: 'qq_hurt', fr: 'Tu as mal ?', frv: 'Vous avez mal ?', en: 'Does it hurt?', set: 'yesno' },
+  { id: 'qq_where', fr: 'Tu as mal où ?', frv: 'Vous avez mal où ?', en: 'Where does it hurt?', set: 'pain' },
+  { id: 'qq_feel', fr: 'Comment tu te sens ?', frv: 'Comment vous sentez-vous ?', en: 'How do you feel?', set: 'feel' },
+  { id: 'qq_hungry', fr: 'Tu as faim ?', frv: 'Vous avez faim ?', en: 'Are you hungry?', set: 'yesno' },
+  { id: 'qq_toilet', fr: 'Tu veux aller aux toilettes ?', frv: 'Vous voulez aller aux toilettes ?', en: 'Do you need the toilet?', set: 'yesno' },
+  { id: 'qq_play', fr: 'Tu veux jouer à quoi ?', frv: 'Vous voulez jouer à quoi ?', en: 'What do you want to play?', set: 'words', ids: ['jouer', 'ballon', 'tablette', 'regarder', 'dessiner', 'bulles'] },
+  { id: 'qq_go', fr: 'Tu veux aller où ?', frv: 'Vous voulez aller où ?', en: 'Where do you want to go?', set: 'words', ids: ['dehors', 'parc', 'maison', 'chambre', 'piscine', 'magasin'] },
+  { id: 'qq_who', fr: 'Qui veux-tu voir ?', frv: 'Qui voulez-vous voir ?', en: 'Who do you want to see?', set: 'words', ids: ['maman', 'papa', 'mamie', 'papi', 'frere', 'soeur'] },
+  { id: 'qq_done', fr: 'Tu as fini ?', frv: 'Vous avez fini ?', en: 'Are you finished?', set: 'yesno' },
+  { id: 'qq_more', fr: 'Tu en veux encore ?', frv: 'Vous en voulez encore ?', en: 'Do you want more?', set: 'yesno' },
+  { id: 'qq_sleep', fr: 'Tu as bien dormi ?', frv: 'Vous avez bien dormi ?', en: 'Did you sleep well?', set: 'yesno' }
 ];
-const quickList = () => QUICK_Q.filter((q) => U.edit || !P().askHidden[q.id]).map((q) => Object.assign({ q: q[UIL()], builtin: 1 }, q)).concat(P().askSaved.map((s) => Object.assign({ set: s.ids && s.ids.length ? 'words' : 'yesno' }, s)));
+const quickList = () => QUICK_Q.filter((q) => U.edit || !P().askHidden[q.id]).map((q) => Object.assign({ q: (UIL() === 'fr' && P().vous && q.frv) || q[UIL()], builtin: 1 }, q)).concat(P().askSaved.map((s) => Object.assign({ set: s.ids && s.ids.length ? 'words' : 'yesno' }, s)));
 function answersPreview(set, ids) {
   const mini = (h) => `<span class="mp">${h}</span>`;
   if (set === 'yesno') return mini(PICTO('oui')) + mini(PICTO('non'));
@@ -5402,12 +5526,6 @@ function answersPreview(set, ids) {
   if (set === 'pain') return mini(PICTO('mal'));
   if (set === 'want') ids = frequentWants();
   return (ids || []).slice(0, 4).map((i) => (word(i) ? mini(pic(word(i))) : '')).join('');
-}
-function askCell(id) {
-  if (id.startsWith('core:')) { const c = CORE.find((x) => 'core:' + x.id === id); return `<button class="cell c-${c.col}" data-act="answer" data-id="${id}"><span class="pic">${picFor(id, c.id)}</span><span class="lbl">${esc(c[UIL()].w)}</span></button>`; }
-  if (U.ask.set === 'feel') { const it = emoItem(id); return it ? `<button class="cell c-blue" data-act="answer" data-id="${id}"><span class="pic">${it.html}</span><span class="lbl">${esc(it.label)}</span></button>` : ''; }
-  const w = word(id); if (!w) return '';
-  return `<button class="cell c-${colOf(w)}" data-act="answer" data-id="${id}"><span class="pic">${pic(w)}</span><span class="lbl">${esc(label(w))}</span></button>`;
 }
 function askPreviewHTML() {
   const A = U.ask, types = [['yesno', t('a_yesno')], ['words', t('a_images')], ['feel', t('a_feel')], ['pain', t('a_pain')]];
@@ -5967,7 +6085,8 @@ function boot() {
   loadMedia().then(() => { if (!U.layer) render(); });
   if (typeof cloudBoot === 'function') cloudBoot();
 }
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('service-worker.js').catch(() => {});
+// Appli native (Capacitor) : les fichiers sont déjà dans l'appli, pas de service worker.
+if ('serviceWorker' in navigator && !isNative() && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('service-worker.js').catch(() => {});
 window.addEventListener('DOMContentLoaded', boot);
 
 /* ---------- Apprendre : 5 étapes, 5 façons de travailler ----------
@@ -6601,15 +6720,24 @@ function lPrompt(delay) {
   clearTimeout(U.lT);
   U.lT = setTimeout(() => { const it = lCur(); if (it && U.tab === 'learn' && !U.layer) say(LEX[it.sk].say(it)); }, delay || 0);
 }
-function lFinish() {
+/* Enregistre la séance (ou la met à jour) : rien n'est perdu si l'appli se ferme au milieu */
+function lRecord() {
   const L = LP(), r = U.L.res, now = Date.now();
-  if (r.length) {
-    const sk = {};
-    r.forEach((x) => { const s = (sk[x.sk] = sk[x.sk] || [0, 0]); s[1]++; if (x.res === 2) s[0]++; });
-    L.sessions.push({ t: U.L.t0, dur: Math.round((now - U.L.t0) / 1000), n: r.length, ok: r.filter((x) => x.res === 2).length, hint: r.filter((x) => x.res === 1).length, model: r.filter((x) => x.res === 0).length, sk, lvl: LLV(), words: r.map((x) => x.id).filter(Boolean), learned: U.L.learned || [], said: U.L.said || [] });
-    if (L.sessions.length > 150) L.sessions.splice(0, L.sessions.length - 150);
-    save();
-  }
+  if (!r.length) return;
+  const sk = {};
+  r.forEach((x) => { const s = (sk[x.sk] = sk[x.sk] || [0, 0]); s[1]++; if (x.res === 2) s[0]++; });
+  const e = { t: U.L.t0, dur: Math.round((now - U.L.t0) / 1000), n: r.length, ok: r.filter((x) => x.res === 2).length, hint: r.filter((x) => x.res === 1).length, model: r.filter((x) => x.res === 0).length, sk, lvl: LLV(), words: r.map((x) => x.id).filter(Boolean), learned: U.L.learned || [], said: U.L.said || [] };
+  const i = L.sessions.findIndex((x) => x.t === e.t);
+  if (i >= 0) L.sessions[i] = e; else L.sessions.push(e);
+  if (L.sessions.length > 150) L.sessions.splice(0, L.sessions.length - 150);
+  save();
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && S && U.L && !U.L.done && !U.L.book && U.L.res && U.L.res.length && U.L.pid === P().id) { lRecord(); saveNow(); }
+});
+function lFinish() {
+  const r = U.L.res;
+  lRecord();
   U.L.done = true;
   render();
   if (r.length) say(t('l_end_say'));
@@ -6640,15 +6768,17 @@ function lGood(el, it, text) {
   if (LP().set.sound) chime();
   buzz(18);
   const go = () => { if (U.L && !U.L.done && U.L.q[U.L.i] === it) lNext(); };
-  /* Réponse juste : on parle tout de suite et on enchaîne dès la fin de la phrase (un appui passe à la suite) */
-  setTimeout(() => say(text, { onEnd: () => setTimeout(go, 250) }), LP().set.sound ? 120 : 0);
+  /* Réponse juste : on parle tout de suite et on enchaîne dès la fin de la phrase (un appui passe à la suite).
+     Au moins 0,9 s pour voir la bonne réponse, même si la voix ne marche pas. */
+  const t0 = Date.now();
+  setTimeout(() => say(text, { onEnd: () => setTimeout(go, Math.max(250, t0 + 900 - Date.now())) }), LP().set.sound ? 120 : 0);
   U.lNextT = setTimeout(go, 1400 + String(text).length * 45);
   U.L.skipAt = Date.now() + 350;
 }
 /* Pendant le bravo, toucher l'écran passe à la question suivante */
 document.addEventListener('click', (e) => {
   if (!U.L || !U.L.lock || U.L.done || !U.L.skipAt || Date.now() < U.L.skipAt || U.tab !== 'learn' || !e.target.closest('.learn') || e.target.closest('[data-act=lstop]')) return;
-  e.stopPropagation(); e.preventDefault(); U.L.skipAt = 0; if (window.speechSynthesis) try { speechSynthesis.cancel(); } catch (x) { /* rien */ } lNext();
+  e.stopPropagation(); e.preventDefault(); U.L.skipAt = 0; stopSpeech(); lNext();
 }, true);
 function lMiss(el, it, goodSel, goodLabel) {
   it.err++;
@@ -6780,6 +6910,7 @@ function lSummary() {
   const sks = Array.from(new Set(r.map((x) => x.sk)));
   return `<div class="learn l-end">
     <div class="l-end-hero"><span class="l-end-pic">${PICTO('beau')}</span><h2>${t(r.length ? 'l_end' : 'l_end_none')}</h2>${r.length ? `<p>${t('l_end_n', { n: r.length })}</p>` : ''}</div>
+    ${sks.length ? `<div class="l-seen"><b>${t('l_did')}</b><div class="l-chips">${sks.map((k) => `<span class="l-chip"><span class="pic">${PICTO(ACT_IC[k])}</span><span>${t('l_sk_' + k)}</span></span>`).join('')}</div></div>` : ''}
     ${learned.length ? `<div class="l-new"><b>${t('l_new_words')}</b><div class="l-chips">${learned.map((id) => `<button class="l-chip" data-act="lsayw" data-v="${esc(id)}"><span class="pic">${pic(word(id))}</span><span>${esc(label(word(id)))}</span></button>`).join('')}</div></div>` : ''}
     ${said.length ? `<div class="l-seen"><b>${t('l_said')}</b>${said.map((s) => `<button class="l-said" data-act="lsays" data-v="${esc(s)}">${UI('speak')}<span>${esc(s)}.</span></button>`).join('')}</div>` : ''}
     ${ids.length ? `<div class="l-seen"><b>${t('l_seen')}</b><div class="l-chips">${ids.map((id) => `<button class="l-chip" data-act="lsayw" data-v="${esc(id)}"><span class="pic">${pic(word(id))}</span><span>${esc(label(word(id)))}</span></button>`).join('')}</div></div>` : ''}
@@ -6792,7 +6923,7 @@ function lBook() {
   const known = all.filter((id) => st(id) === 'known'), doing = all.filter((id) => ['doing', 'review'].includes(st(id)));
   const chip = (id, cls) => `<button class="l-chip ${cls}" data-act="lsayw" data-v="${esc(id)}"><span class="pic">${pic(word(id))}</span><span>${esc(label(word(id)))}</span></button>`;
   return `<div class="learn l-bookv"><div class="l-top"><button class="btn ghost sm" data-act="lhomeL">${UI('prev')}<span>${t('back')}</span></button><h2>${t('l_book')}</h2></div>
-    <p class="muted">${t('l_book_help', { a: known.length, b: all.length })}</p>
+    <p class="muted">${t('l_book_help', { n: known.length, b: all.length })}</p>
     <div class="l-chips big">${known.map((id) => chip(id, 'known')).join('') || `<p class="muted">${t('l_book_empty')}</p>`}</div>
     ${doing.length ? `<h3 class="l-h">${t('l_book_doing')}</h3><div class="l-chips">${doing.map((id) => chip(id, 'doing')).join('')}</div>` : ''}</div>`;
 }
@@ -6804,7 +6935,7 @@ Object.assign(ACT, {
   lsay: () => { const it = lCur(); if (it) say(LEX[it.sk].say(it)); },
   lsayw: (el) => { const w = word(el.dataset.v); if (w) say(label(w)); },
   lsays: (el) => say(el.dataset.v),
-  lstop: () => { if (!U.L) return; clearTimeout(U.lNextT); if (window.speechSynthesis) try { speechSynthesis.cancel(); } catch (e) { /* rien */ } if (U.L.res && U.L.res.length) lFinish(); else { U.L = null; render(); } },
+  lstop: () => { if (!U.L) return; clearTimeout(U.lNextT); stopSpeech(); if (U.L.res && U.L.res.length) lFinish(); else { U.L = null; render(); } },
   lhomeL: () => { U.L = null; render(); },
   lbook: () => { U.L = { book: true }; render(); },
   ltalk: () => { U.L = null; U.tab = 'talk'; U.cat = 'home'; render(); },
@@ -6944,7 +7075,7 @@ function lStats(p) {
   const wk = L.sessions.filter((s) => now - s.t < 7 * DAYMS);
   return { known, doing, review, week: wk.length, min: Math.round(wk.reduce((a, s) => a + s.dur, 0) / 60) };
 }
-/* Ce que l'enfant sait faire, activité par activité (au moins 2 réussites du premier coup, sur 2 jours) */
+/* Ce que la personne sait faire, activité par activité : au moins 4 réussites du premier coup sur les 5 derniers essais */
 function lCanDo(p) {
   const L = learnFill(p), out = [];
   Object.keys(LACTS).forEach((lv) => LACTS[lv].forEach((a) => { const s = L.skills[a]; if (s && s.h.filter(Boolean).length >= 3 && s.h.slice(-5).filter(Boolean).length >= 4) out.push(t('cd_' + a)); }));
@@ -6956,7 +7087,10 @@ function lCanDo(p) {
 function lReady(p) {
   const L = learnFill(p), lv = L.set.lvl || p.lvl;
   if (lv >= 5) return null;
-  const acts = LACTS[lv], rates = acts.map((a) => { const h = (L.skills[a] || { h: [] }).h.slice(-8); return h.length >= 4 ? h.filter(Boolean).length / h.length : 0; });
+  /* Seulement les activités proposées : une activité coupée par le parent ou impossible avec ce vocabulaire ne compte pas */
+  const acts = LACTS[lv].filter((a) => !L.set.off[a] && LEX[a].can());
+  if (!acts.length) return null;
+  const rates = acts.map((a) => { const h = (L.skills[a] || { h: [] }).h.slice(-8); return h.length >= 4 ? h.filter(Boolean).length / h.length : 0; });
   return Math.round((rates.reduce((x, y) => x + y, 0) / acts.length) * 100);
 }
 function lProgressHTML() {
@@ -7085,6 +7219,7 @@ const PVIEW = {
         <label class="field"><span>${t('first_name')}</span><input name="name" value="${esc(p.name)}" required maxlength="24" autocomplete="off"></label>
         <div class="field"><span>${t('grammar_g')}</span>${seg('g', p.g, [['f', t('girl')], ['m', t('boy')]])}</div>
         <div class="field"><span>${t('who')}</span>${seg('who', p.who, [['child', t('child')], ['adult', t('adult')]])}</div>
+        ${p.lang === 'fr' ? `<div class="field"><span>${t('address')}</span>${seg('vous', p.vous ? 1 : 0, [[0, '« tu »'], [1, '« vous »']])}<small class="muted">${t('address_help')}</small></div>` : ''}
         <div class="field"><span>${t('level')}</span>${lvlPick(p.lvl)}<small id="lvlHelp">${lvlHelp(p.lvl)}</small><small class="muted">${t('level_help')}</small></div>
         <div class="field"><span>${t('grid')}</span>${seg('grid', p.grid, [[4, '4'], [9, '9'], [16, '16'], [25, '25']])}</div>
         <div class="field"><span>${t('tabs_shown')}</span><div class="checks">${TABS.map((x) => `<label class="chk"><input type="checkbox" name="tabs" value="${x}" ${p.tabs.includes(x) ? 'checked' : ''}>${UI(TAB_IC[x])}<span>${t('tab_' + x)}</span></label>`).join('')}</div><small>${t('tabs_help')}</small></div>
@@ -7181,7 +7316,7 @@ const PVIEW = {
   },
   about() {
     return `<div class="card about"><h3>Je Parle avec Toi · Ensemble</h3><p>${t('version')} ${APP_VERSION}</p><p>${t('about_text')}</p>
-      <h3>${t('privacy')}</h3><p>${t('privacy_text')}</p><h3>${t('credits')}</h3><p>${t('credits_text')}</p></div>`;
+      <h3>${t('privacy')}</h3><p>${t(typeof cloudCfg === 'function' && cloudCfg() ? 'privacy_text_cloud' : 'privacy_text')}</p><h3>${t('credits')}</h3><p>${t('credits_text')}</p></div>`;
   }
 };
 
@@ -7288,23 +7423,36 @@ const toDataURL = (b) => new Promise((res) => { const r = new FileReader(); r.on
 async function exportAll() {
   const media = {};
   for (const p of S.profiles) for (const m of Object.values(p.media || {})) for (const k of [m.photo, m.voice]) if (k) { const b = await IDB.get(k).catch(() => null); if (b) media[k] = await toDataURL(b); }
-  const blob = new Blob([JSON.stringify({ app: 'ensemble', v: APP_VERSION, date: new Date().toISOString(), state: Object.assign({}, S, { pin: S.pin, cloud: undefined, sync: undefined, cloudDel: undefined }), media })], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({ app: 'ensemble', v: APP_VERSION, date: new Date().toISOString(), state: Object.assign({}, S, { pin: S.pin, cloud: undefined, sync: undefined, cloudDel: undefined, cloudLast: undefined }), media })], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = 'ensemble-sauvegarde-' + today() + '.json';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   toast(t('exported'));
 }
+/* Restaurer une sauvegarde : fichier contrôlé avant tout, copie de secours des données actuelles,
+   compte en ligne et code parent conservés. Seules les images et les sons intégrés au fichier sont acceptés. */
+const MEDIA_OK = (k, d) => /^[\w-]{1,64}$/.test(k) && typeof d === 'string' && /^data:(image|audio)\/[\w.+-]+(;[\w.+-]+=[\w.+-]+)*;base64,/.test(d);
 async function importAll(file) {
+  let j, st;
   try {
-    const j = JSON.parse(await file.text());
-    if (j.app !== 'ensemble' || !j.state || !j.state.profiles) throw new Error('format');
-    if (!(await ask(t('import_confirm'), t('import')))) return;
-    for (const [k, d] of Object.entries(j.media || {})) { const b = await (await fetch(d)).blob(); await IDB.put(k, b); }
-    S = j.state; save();
-    await loadMedia();
-    S.profiles.forEach(fillProfile); toast(t('imported')); renderParent();
-  } catch (e) { toast(t('import_bad')); }
+    j = JSON.parse(await file.text());
+    st = j && j.app === 'ensemble' && j.state;
+    if (!st || typeof st !== 'object' || !Array.isArray(st.profiles) || !st.profiles.length || !st.profiles.every((p) => p && typeof p === 'object' && typeof p.id === 'string')) throw new Error('format');
+    st.profiles.forEach(fillProfile);
+    if (!Array.isArray(st.log)) st.log = [];
+    if (!st.profiles.some((p) => p.id === st.cur)) st.cur = st.profiles[0].id;
+  } catch (e) { toast(t('import_bad')); return; }
+  if (!(await ask(t('import_confirm'), t('import')))) return;
+  try { localStorage.setItem(STORE + '-avant-import', JSON.stringify(S)); } catch (e) { /* mémoire pleine : on continue */ }
+  for (const [k, d] of Object.entries(j.media || {})) {
+    if (MEDIA_OK(k, d)) try { await IDB.put(k, await (await fetch(d)).blob()); } catch (e) { /* média illisible : ignoré */ }
+  }
+  if (!st.pin) st.pin = S.pin;
+  S = Object.assign(st, { cloud: S.cloud, sync: S.sync, cloudDel: S.cloudDel, cloudLast: S.cloudLast });
+  save();
+  await loadMedia();
+  toast(t('imported')); renderParent();
 }
 
 /* ---------- Actions de l'espace parents ---------- */
@@ -7380,6 +7528,7 @@ window.PFORM = {
     const fd = new FormData(f), e = U.editProfile, file = f.avatar && f.avatar.files[0];
     const tabs = fd.getAll('tabs').slice(0, 5);
     const o = { name: String(fd.get('name')).trim(), g: fd.get('g'), who: fd.get('who'), lvl: +fd.get('lvl'), grid: +fd.get('grid'), tabs: tabs.length ? tabs : ['talk'], auto: !!fd.get('auto'), speakWords: !!fd.get('speakWords'), autoHome: !!fd.get('autoHome'), search: !!fd.get('search'), painScale: +fd.get('painScale') || 3, holdMs: +fd.get('holdMs') || 0, repeatMs: +fd.get('repeatMs') || 0 };
+    if (fd.has('vous')) o.vous = fd.get('vous') === '1';
     if (!o.name) return;
     let target;
     if (e === 'new') { target = newProfile(Object.assign({ lang: P().lang, color: COLORS[S.profiles.length % COLORS.length] }, o)); target.grid = o.grid; S.profiles.push(target); }
@@ -7453,6 +7602,11 @@ document.addEventListener('change', async (e) => {
       if (f.auto) f.auto.checked = L.auto;
     }
   }
+  /* Adulte : « vous » proposé d'office (on peut repasser à « tu ») */
+  if (el.name === 'who' && el.form && el.form.dataset.form === 'profile') {
+    const v = el.form.querySelector(`input[name=vous][value="${el.value === 'adult' ? 1 : 0}"]`);
+    if (v) { v.checked = true; $$('label', v.closest('.seg')).forEach((l) => l.classList.toggle('on', l.contains(v))); }
+  }
   if (el.name === 'avatar' && el.files && el.files[0]) { const prev = el.closest('.row').querySelector('.ava'); if (prev) prev.innerHTML = `<img src="${URL.createObjectURL(el.files[0])}" alt="">`; }
   const sg = el.closest('.seg'); if (sg && el.type === 'radio') $$('label', sg).forEach((l) => l.classList.toggle('on', l.contains(el)));
   if (el.form && el.form.dataset.form === 'word') {
@@ -7525,7 +7679,6 @@ function onbSubmit(f) {
   }
   if (!/^\d{4}$/.test(fd.get('a')) || fd.get('a') !== fd.get('b')) return toast(t('pin_mismatch'));
   const p = newProfile({ name: o.name, g: o.g, who: o.who, lvl: o.lvl, lang: o.lang });
-  if (o.who === 'adult') { p.tabs = ['talk', 'learn', 'write', 'body', 'feel', 'ask']; p.speakWords = false; p.painScale = 10; }
   S = { v: 1, pin: hashPin(fd.get('a')), theme: 'auto', profiles: [p], cur: p.id, log: [] };
   save();
   $('#layer').innerHTML = ''; $('#layer').hidden = true; $('#app').hidden = false;
@@ -7572,6 +7725,11 @@ function cloudBoot() {
   cloudLoad().catch((e) => { CLOUD.st = 'idle'; CLOUD.err = cloudErr(e); });
 }
 function cloudUser(u) {
+  /* Un autre compte que celui utilisé avant sur cet appareil : on demande avant d'y copier les profils */
+  const prev = (S.cloud && S.cloud.uid) || S.cloudLast;
+  if (u && prev && prev !== u.uid) { cloudOther(u); return; }
+  /* Changement de compte ou déconnexion : un envoi resté en route pour l'ancien compte ne doit plus tout bloquer */
+  if (!u || !CLOUD.user || CLOUD.user.uid !== u.uid) { CLOUD.run = (CLOUD.run || 0) + 1; CLOUD.pushing = false; CLOUD.again = false; clearTimeout(CLOUD.pushT); }
   CLOUD.user = u;
   CLOUD.st = u ? 'in' : 'out';
   if (u) {
@@ -7583,6 +7741,12 @@ function cloudUser(u) {
     if (CLOUD.unsub) { CLOUD.unsub(); CLOUD.unsub = null; }
   }
   cloudUI();
+}
+async function cloudOther(u) {
+  CLOUD.user = null; CLOUD.st = 'out'; cloudUI();
+  if (await ask(t('cl_other_q', { b: S.profiles.map((p) => p.name).join(', ') }), t('cl_other_ok'))) { S.cloud = null; S.cloudLast = null; cloudUser(u); return; }
+  try { await (CLOUD.sdk || (await cloudLoad())).out(); } catch (e) { /* déjà déconnecté */ }
+  toast(t('cl_other_no')); cloudUI();
 }
 function cloudWatch() {
   if (CLOUD.unsub) CLOUD.unsub();
@@ -7598,6 +7762,8 @@ async function cloudPush() {
   if (!CLOUD.user || !CLOUD.sdk || CLOUD.first || !CLOUD.fresh) return;
   if (!navigator.onLine) { cloudUI(); return; }
   if (CLOUD.pushing) { CLOUD.again = true; return; }
+  /* Numéro d'envoi : si le compte change pendant l'envoi, la réponse de l'ancien compte est ignorée */
+  const run = (CLOUD.run = (CLOUD.run || 0) + 1), uid = CLOUD.user.uid;
   CLOUD.pushing = true;
   const sync = S.sync || (S.sync = {}), ops = [], marks = [];
   S.profiles.forEach((p) => { const j = profJSON(p), h = hash(j); if (!sync[p.id] || sync[p.id].h !== h) { const rev = Date.now(); ops.push({ id: p.id, rev, base: sync[p.id] ? sync[p.id].rev : 0, data: j }); marks.push([p.id, h, rev]); } });
@@ -7605,20 +7771,24 @@ async function cloudPush() {
   try {
     if (ops.length) {
       CLOUD.st = 'sending'; cloudUI();
-      await CLOUD.sdk.write(CLOUD.user.uid, ops, devId(), APP_VERSION);
+      await CLOUD.sdk.write(uid, ops, devId(), APP_VERSION);
+      if (run !== CLOUD.run) return;
       marks.forEach(([id, h, rev]) => { sync[id] = { h, rev }; });
       S.cloudDel = [];
       cloudSaveLocal();
     }
     CLOUD.last = Date.now(); CLOUD.err = ''; CLOUD.st = 'in';
   } catch (e) {
+    if (run !== CLOUD.run) return;
     CLOUD.st = 'in';
     /* Un autre appareil a écrit avant nous : on attend sa version, on fusionne, puis on renvoie */
     if (String(e && (e.code || e.message)).includes('permission-denied')) setTimeout(cloudPush, 2500); else CLOUD.err = cloudErr(e);
   } finally {
-    CLOUD.pushing = false;
-    if (CLOUD.again) { CLOUD.again = false; setTimeout(cloudPush, 600); }
-    cloudUI();
+    if (run === CLOUD.run) {
+      CLOUD.pushing = false;
+      if (CLOUD.again) { CLOUD.again = false; setTimeout(cloudPush, 600); }
+      cloudUI();
+    }
   }
 }
 
@@ -7708,8 +7878,8 @@ function cloudHTML() {
     return `<div class="cl"><p class="muted">${t('cl_intro')}</p>
       <ul class="cl-why">${['cl_why_1', 'cl_why_2', 'cl_why_3'].map((k) => `<li>${UI('check')}<span>${t(k)}</span></li>`).join('')}</ul>
       ${err}
-      <button class="btn big cl-google" data-act="clGoogle"><span class="g-logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z"/></svg></span><span>${t('cl_google')}</span></button>
-      <div class="cl-or"><span>${t('cl_or')}</span></div>
+      ${isNative() ? '' : `<button class="btn big cl-google" data-act="clGoogle"><span class="g-logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z"/></svg></span><span>${t('cl_google')}</span></button>
+      <div class="cl-or"><span>${t('cl_or')}</span></div>`}
       <div class="seg wide"><button class="${f === 'in' ? 'on' : ''}" data-act="clForm" data-v="in">${t('cl_have')}</button><button class="${f === 'up' ? 'on' : ''}" data-act="clForm" data-v="up">${t('cl_new')}</button></div>
       <form class="card form" data-form="cloud" autocomplete="on">
         <label class="field"><span>${t('cl_email')}</span><input name="email" type="email" required autocomplete="email" inputmode="email" maxlength="120" value="${esc(CLOUD.em || '')}"></label>
@@ -7722,7 +7892,7 @@ function cloudHTML() {
   const off = !navigator.onLine, n = S.profiles.length;
   const state = off ? t('cl_offline') : CLOUD.st === 'sending' ? t('cl_sending') : CLOUD.last ? t('cl_synced', { t: ago(CLOUD.last) }) : t('cl_waiting');
   return `<div class="cl">
-    <div class="card cl-me"><span class="ava big" style="background:${P().color}">${esc((u.name || u.email || '?').charAt(0).toUpperCase())}</span><div class="grow"><b>${esc(u.name || u.email)}</b><small>${esc(u.email)} · ${u.prov === 'google.com' ? 'Google' : t('cl_email')}</small></div></div>
+    <div class="card cl-me"><span class="ava big" style="${avaStyle(P().color)}">${esc((u.name || u.email || '?').charAt(0).toUpperCase())}</span><div class="grow"><b>${esc(u.name || u.email)}</b><small>${esc(u.email)} · ${u.prov === 'google.com' ? 'Google' : t('cl_email')}</small></div></div>
     <div class="card cl-state ${off ? 'off' : CLOUD.err ? 'bad' : 'ok'}"><span class="cl-dot"></span><div class="grow"><b>${state}</b><small>${t('cl_what', { n })}</small></div><button class="btn sm" data-act="clSync" ${off ? 'disabled' : ''}>${UI('flip')}<span>${t('cl_sync_now')}</span></button></div>
     ${err}
     <div class="card"><b>${t('cl_profiles')}</b><div class="l-chips">${S.profiles.map((p) => `<span class="l-chip sm">${avatarHTML(p)}<span>${esc(p.name)}</span></span>`).join('')}</div><small class="muted">${t('cl_local_only')}</small></div>
@@ -7743,12 +7913,12 @@ Object.assign(ACT, {
   clOut: async () => {
     if (!(await ask(t('cl_out_q'), t('cl_out')))) return;
     await clRun((sdk) => sdk.out());
-    S.cloud = null; S.sync = {}; S.cloudDel = []; cloudSaveLocal(); cloudUI();
+    S.cloudLast = S.cloud ? S.cloud.uid : S.cloudLast; S.cloud = null; S.sync = {}; S.cloudDel = []; cloudSaveLocal(); cloudUI();
   },
   clDelete: async () => {
     if (!(await ask(t('cl_delete_q'), t('cl_delete')))) return;
     const id = CLOUD.user && CLOUD.user.uid;
-    await clRun(async (sdk) => { if (CLOUD.unsub) { CLOUD.unsub(); CLOUD.unsub = null; } await sdk.wipe(id); S.cloud = null; S.sync = {}; S.cloudDel = []; cloudSaveLocal(); toast(t('cl_deleted')); });
+    await clRun(async (sdk) => { if (CLOUD.unsub) { CLOUD.unsub(); CLOUD.unsub = null; } await sdk.wipe(id); S.cloudLast = id; S.cloud = null; S.sync = {}; S.cloudDel = []; cloudSaveLocal(); toast(t('cl_deleted')); });
   }
 });
 Object.assign(PFORM, {

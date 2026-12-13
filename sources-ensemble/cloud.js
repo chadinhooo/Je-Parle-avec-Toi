@@ -37,6 +37,11 @@ function cloudBoot() {
   cloudLoad().catch((e) => { CLOUD.st = 'idle'; CLOUD.err = cloudErr(e); });
 }
 function cloudUser(u) {
+  /* Un autre compte que celui utilisé avant sur cet appareil : on demande avant d'y copier les profils */
+  const prev = (S.cloud && S.cloud.uid) || S.cloudLast;
+  if (u && prev && prev !== u.uid) { cloudOther(u); return; }
+  /* Changement de compte ou déconnexion : un envoi resté en route pour l'ancien compte ne doit plus tout bloquer */
+  if (!u || !CLOUD.user || CLOUD.user.uid !== u.uid) { CLOUD.run = (CLOUD.run || 0) + 1; CLOUD.pushing = false; CLOUD.again = false; clearTimeout(CLOUD.pushT); }
   CLOUD.user = u;
   CLOUD.st = u ? 'in' : 'out';
   if (u) {
@@ -48,6 +53,12 @@ function cloudUser(u) {
     if (CLOUD.unsub) { CLOUD.unsub(); CLOUD.unsub = null; }
   }
   cloudUI();
+}
+async function cloudOther(u) {
+  CLOUD.user = null; CLOUD.st = 'out'; cloudUI();
+  if (await ask(t('cl_other_q', { b: S.profiles.map((p) => p.name).join(', ') }), t('cl_other_ok'))) { S.cloud = null; S.cloudLast = null; cloudUser(u); return; }
+  try { await (CLOUD.sdk || (await cloudLoad())).out(); } catch (e) { /* déjà déconnecté */ }
+  toast(t('cl_other_no')); cloudUI();
 }
 function cloudWatch() {
   if (CLOUD.unsub) CLOUD.unsub();
@@ -63,6 +74,8 @@ async function cloudPush() {
   if (!CLOUD.user || !CLOUD.sdk || CLOUD.first || !CLOUD.fresh) return;
   if (!navigator.onLine) { cloudUI(); return; }
   if (CLOUD.pushing) { CLOUD.again = true; return; }
+  /* Numéro d'envoi : si le compte change pendant l'envoi, la réponse de l'ancien compte est ignorée */
+  const run = (CLOUD.run = (CLOUD.run || 0) + 1), uid = CLOUD.user.uid;
   CLOUD.pushing = true;
   const sync = S.sync || (S.sync = {}), ops = [], marks = [];
   S.profiles.forEach((p) => { const j = profJSON(p), h = hash(j); if (!sync[p.id] || sync[p.id].h !== h) { const rev = Date.now(); ops.push({ id: p.id, rev, base: sync[p.id] ? sync[p.id].rev : 0, data: j }); marks.push([p.id, h, rev]); } });
@@ -70,20 +83,24 @@ async function cloudPush() {
   try {
     if (ops.length) {
       CLOUD.st = 'sending'; cloudUI();
-      await CLOUD.sdk.write(CLOUD.user.uid, ops, devId(), APP_VERSION);
+      await CLOUD.sdk.write(uid, ops, devId(), APP_VERSION);
+      if (run !== CLOUD.run) return;
       marks.forEach(([id, h, rev]) => { sync[id] = { h, rev }; });
       S.cloudDel = [];
       cloudSaveLocal();
     }
     CLOUD.last = Date.now(); CLOUD.err = ''; CLOUD.st = 'in';
   } catch (e) {
+    if (run !== CLOUD.run) return;
     CLOUD.st = 'in';
     /* Un autre appareil a écrit avant nous : on attend sa version, on fusionne, puis on renvoie */
     if (String(e && (e.code || e.message)).includes('permission-denied')) setTimeout(cloudPush, 2500); else CLOUD.err = cloudErr(e);
   } finally {
-    CLOUD.pushing = false;
-    if (CLOUD.again) { CLOUD.again = false; setTimeout(cloudPush, 600); }
-    cloudUI();
+    if (run === CLOUD.run) {
+      CLOUD.pushing = false;
+      if (CLOUD.again) { CLOUD.again = false; setTimeout(cloudPush, 600); }
+      cloudUI();
+    }
   }
 }
 
@@ -173,8 +190,8 @@ function cloudHTML() {
     return `<div class="cl"><p class="muted">${t('cl_intro')}</p>
       <ul class="cl-why">${['cl_why_1', 'cl_why_2', 'cl_why_3'].map((k) => `<li>${UI('check')}<span>${t(k)}</span></li>`).join('')}</ul>
       ${err}
-      <button class="btn big cl-google" data-act="clGoogle"><span class="g-logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z"/></svg></span><span>${t('cl_google')}</span></button>
-      <div class="cl-or"><span>${t('cl_or')}</span></div>
+      ${isNative() ? '' : `<button class="btn big cl-google" data-act="clGoogle"><span class="g-logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z"/></svg></span><span>${t('cl_google')}</span></button>
+      <div class="cl-or"><span>${t('cl_or')}</span></div>`}
       <div class="seg wide"><button class="${f === 'in' ? 'on' : ''}" data-act="clForm" data-v="in">${t('cl_have')}</button><button class="${f === 'up' ? 'on' : ''}" data-act="clForm" data-v="up">${t('cl_new')}</button></div>
       <form class="card form" data-form="cloud" autocomplete="on">
         <label class="field"><span>${t('cl_email')}</span><input name="email" type="email" required autocomplete="email" inputmode="email" maxlength="120" value="${esc(CLOUD.em || '')}"></label>
@@ -187,7 +204,7 @@ function cloudHTML() {
   const off = !navigator.onLine, n = S.profiles.length;
   const state = off ? t('cl_offline') : CLOUD.st === 'sending' ? t('cl_sending') : CLOUD.last ? t('cl_synced', { t: ago(CLOUD.last) }) : t('cl_waiting');
   return `<div class="cl">
-    <div class="card cl-me"><span class="ava big" style="background:${P().color}">${esc((u.name || u.email || '?').charAt(0).toUpperCase())}</span><div class="grow"><b>${esc(u.name || u.email)}</b><small>${esc(u.email)} · ${u.prov === 'google.com' ? 'Google' : t('cl_email')}</small></div></div>
+    <div class="card cl-me"><span class="ava big" style="${avaStyle(P().color)}">${esc((u.name || u.email || '?').charAt(0).toUpperCase())}</span><div class="grow"><b>${esc(u.name || u.email)}</b><small>${esc(u.email)} · ${u.prov === 'google.com' ? 'Google' : t('cl_email')}</small></div></div>
     <div class="card cl-state ${off ? 'off' : CLOUD.err ? 'bad' : 'ok'}"><span class="cl-dot"></span><div class="grow"><b>${state}</b><small>${t('cl_what', { n })}</small></div><button class="btn sm" data-act="clSync" ${off ? 'disabled' : ''}>${UI('flip')}<span>${t('cl_sync_now')}</span></button></div>
     ${err}
     <div class="card"><b>${t('cl_profiles')}</b><div class="l-chips">${S.profiles.map((p) => `<span class="l-chip sm">${avatarHTML(p)}<span>${esc(p.name)}</span></span>`).join('')}</div><small class="muted">${t('cl_local_only')}</small></div>
@@ -208,12 +225,12 @@ Object.assign(ACT, {
   clOut: async () => {
     if (!(await ask(t('cl_out_q'), t('cl_out')))) return;
     await clRun((sdk) => sdk.out());
-    S.cloud = null; S.sync = {}; S.cloudDel = []; cloudSaveLocal(); cloudUI();
+    S.cloudLast = S.cloud ? S.cloud.uid : S.cloudLast; S.cloud = null; S.sync = {}; S.cloudDel = []; cloudSaveLocal(); cloudUI();
   },
   clDelete: async () => {
     if (!(await ask(t('cl_delete_q'), t('cl_delete')))) return;
     const id = CLOUD.user && CLOUD.user.uid;
-    await clRun(async (sdk) => { if (CLOUD.unsub) { CLOUD.unsub(); CLOUD.unsub = null; } await sdk.wipe(id); S.cloud = null; S.sync = {}; S.cloudDel = []; cloudSaveLocal(); toast(t('cl_deleted')); });
+    await clRun(async (sdk) => { if (CLOUD.unsub) { CLOUD.unsub(); CLOUD.unsub = null; } await sdk.wipe(id); S.cloudLast = id; S.cloud = null; S.sync = {}; S.cloudDel = []; cloudSaveLocal(); toast(t('cl_deleted')); });
   }
 });
 Object.assign(PFORM, {

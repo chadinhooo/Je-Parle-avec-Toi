@@ -74,6 +74,7 @@ const PVIEW = {
         <label class="field"><span>${t('first_name')}</span><input name="name" value="${esc(p.name)}" required maxlength="24" autocomplete="off"></label>
         <div class="field"><span>${t('grammar_g')}</span>${seg('g', p.g, [['f', t('girl')], ['m', t('boy')]])}</div>
         <div class="field"><span>${t('who')}</span>${seg('who', p.who, [['child', t('child')], ['adult', t('adult')]])}</div>
+        ${p.lang === 'fr' ? `<div class="field"><span>${t('address')}</span>${seg('vous', p.vous ? 1 : 0, [[0, '« tu »'], [1, '« vous »']])}<small class="muted">${t('address_help')}</small></div>` : ''}
         <div class="field"><span>${t('level')}</span>${lvlPick(p.lvl)}<small id="lvlHelp">${lvlHelp(p.lvl)}</small><small class="muted">${t('level_help')}</small></div>
         <div class="field"><span>${t('grid')}</span>${seg('grid', p.grid, [[4, '4'], [9, '9'], [16, '16'], [25, '25']])}</div>
         <div class="field"><span>${t('tabs_shown')}</span><div class="checks">${TABS.map((x) => `<label class="chk"><input type="checkbox" name="tabs" value="${x}" ${p.tabs.includes(x) ? 'checked' : ''}>${UI(TAB_IC[x])}<span>${t('tab_' + x)}</span></label>`).join('')}</div><small>${t('tabs_help')}</small></div>
@@ -170,7 +171,7 @@ const PVIEW = {
   },
   about() {
     return `<div class="card about"><h3>Je Parle avec Toi · Ensemble</h3><p>${t('version')} ${APP_VERSION}</p><p>${t('about_text')}</p>
-      <h3>${t('privacy')}</h3><p>${t('privacy_text')}</p><h3>${t('credits')}</h3><p>${t('credits_text')}</p></div>`;
+      <h3>${t('privacy')}</h3><p>${t(typeof cloudCfg === 'function' && cloudCfg() ? 'privacy_text_cloud' : 'privacy_text')}</p><h3>${t('credits')}</h3><p>${t('credits_text')}</p></div>`;
   }
 };
 
@@ -277,23 +278,36 @@ const toDataURL = (b) => new Promise((res) => { const r = new FileReader(); r.on
 async function exportAll() {
   const media = {};
   for (const p of S.profiles) for (const m of Object.values(p.media || {})) for (const k of [m.photo, m.voice]) if (k) { const b = await IDB.get(k).catch(() => null); if (b) media[k] = await toDataURL(b); }
-  const blob = new Blob([JSON.stringify({ app: 'ensemble', v: APP_VERSION, date: new Date().toISOString(), state: Object.assign({}, S, { pin: S.pin, cloud: undefined, sync: undefined, cloudDel: undefined }), media })], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({ app: 'ensemble', v: APP_VERSION, date: new Date().toISOString(), state: Object.assign({}, S, { pin: S.pin, cloud: undefined, sync: undefined, cloudDel: undefined, cloudLast: undefined }), media })], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = 'ensemble-sauvegarde-' + today() + '.json';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   toast(t('exported'));
 }
+/* Restaurer une sauvegarde : fichier contrôlé avant tout, copie de secours des données actuelles,
+   compte en ligne et code parent conservés. Seules les images et les sons intégrés au fichier sont acceptés. */
+const MEDIA_OK = (k, d) => /^[\w-]{1,64}$/.test(k) && typeof d === 'string' && /^data:(image|audio)\/[\w.+-]+(;[\w.+-]+=[\w.+-]+)*;base64,/.test(d);
 async function importAll(file) {
+  let j, st;
   try {
-    const j = JSON.parse(await file.text());
-    if (j.app !== 'ensemble' || !j.state || !j.state.profiles) throw new Error('format');
-    if (!(await ask(t('import_confirm'), t('import')))) return;
-    for (const [k, d] of Object.entries(j.media || {})) { const b = await (await fetch(d)).blob(); await IDB.put(k, b); }
-    S = j.state; save();
-    await loadMedia();
-    S.profiles.forEach(fillProfile); toast(t('imported')); renderParent();
-  } catch (e) { toast(t('import_bad')); }
+    j = JSON.parse(await file.text());
+    st = j && j.app === 'ensemble' && j.state;
+    if (!st || typeof st !== 'object' || !Array.isArray(st.profiles) || !st.profiles.length || !st.profiles.every((p) => p && typeof p === 'object' && typeof p.id === 'string')) throw new Error('format');
+    st.profiles.forEach(fillProfile);
+    if (!Array.isArray(st.log)) st.log = [];
+    if (!st.profiles.some((p) => p.id === st.cur)) st.cur = st.profiles[0].id;
+  } catch (e) { toast(t('import_bad')); return; }
+  if (!(await ask(t('import_confirm'), t('import')))) return;
+  try { localStorage.setItem(STORE + '-avant-import', JSON.stringify(S)); } catch (e) { /* mémoire pleine : on continue */ }
+  for (const [k, d] of Object.entries(j.media || {})) {
+    if (MEDIA_OK(k, d)) try { await IDB.put(k, await (await fetch(d)).blob()); } catch (e) { /* média illisible : ignoré */ }
+  }
+  if (!st.pin) st.pin = S.pin;
+  S = Object.assign(st, { cloud: S.cloud, sync: S.sync, cloudDel: S.cloudDel, cloudLast: S.cloudLast });
+  save();
+  await loadMedia();
+  toast(t('imported')); renderParent();
 }
 
 /* ---------- Actions de l'espace parents ---------- */
@@ -369,6 +383,7 @@ window.PFORM = {
     const fd = new FormData(f), e = U.editProfile, file = f.avatar && f.avatar.files[0];
     const tabs = fd.getAll('tabs').slice(0, 5);
     const o = { name: String(fd.get('name')).trim(), g: fd.get('g'), who: fd.get('who'), lvl: +fd.get('lvl'), grid: +fd.get('grid'), tabs: tabs.length ? tabs : ['talk'], auto: !!fd.get('auto'), speakWords: !!fd.get('speakWords'), autoHome: !!fd.get('autoHome'), search: !!fd.get('search'), painScale: +fd.get('painScale') || 3, holdMs: +fd.get('holdMs') || 0, repeatMs: +fd.get('repeatMs') || 0 };
+    if (fd.has('vous')) o.vous = fd.get('vous') === '1';
     if (!o.name) return;
     let target;
     if (e === 'new') { target = newProfile(Object.assign({ lang: P().lang, color: COLORS[S.profiles.length % COLORS.length] }, o)); target.grid = o.grid; S.profiles.push(target); }
@@ -442,6 +457,11 @@ document.addEventListener('change', async (e) => {
       if (f.auto) f.auto.checked = L.auto;
     }
   }
+  /* Adulte : « vous » proposé d'office (on peut repasser à « tu ») */
+  if (el.name === 'who' && el.form && el.form.dataset.form === 'profile') {
+    const v = el.form.querySelector(`input[name=vous][value="${el.value === 'adult' ? 1 : 0}"]`);
+    if (v) { v.checked = true; $$('label', v.closest('.seg')).forEach((l) => l.classList.toggle('on', l.contains(v))); }
+  }
   if (el.name === 'avatar' && el.files && el.files[0]) { const prev = el.closest('.row').querySelector('.ava'); if (prev) prev.innerHTML = `<img src="${URL.createObjectURL(el.files[0])}" alt="">`; }
   const sg = el.closest('.seg'); if (sg && el.type === 'radio') $$('label', sg).forEach((l) => l.classList.toggle('on', l.contains(el)));
   if (el.form && el.form.dataset.form === 'word') {
@@ -514,7 +534,6 @@ function onbSubmit(f) {
   }
   if (!/^\d{4}$/.test(fd.get('a')) || fd.get('a') !== fd.get('b')) return toast(t('pin_mismatch'));
   const p = newProfile({ name: o.name, g: o.g, who: o.who, lvl: o.lvl, lang: o.lang });
-  if (o.who === 'adult') { p.tabs = ['talk', 'learn', 'write', 'body', 'feel', 'ask']; p.speakWords = false; p.painScale = 10; }
   S = { v: 1, pin: hashPin(fd.get('a')), theme: 'auto', profiles: [p], cur: p.id, log: [] };
   save();
   $('#layer').innerHTML = ''; $('#layer').hidden = true; $('#app').hidden = false;

@@ -60,7 +60,7 @@ h2 { font-size: 22px; } h3 { font-size: 18px; }
   padding: calc(env(safe-area-inset-top) + 4px) calc(env(safe-area-inset-right) + 12px) 4px calc(env(safe-area-inset-left) + 12px);
 }
 .who { position: relative; display: flex; align-items: center; gap: 8px; border: 0; background: none; padding: 4px 12px 4px 4px; border-radius: 999px; min-height: 44px; touch-action: none; -webkit-touch-callout: none; }
-.ava { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 17px; flex: none; }
+.ava { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 19px; flex: none; }
 .who-name { font-weight: 700; font-size: 17px; }
 .hold-ring { position: absolute; left: 0; top: 50%; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%; pointer-events: none;
   background: conic-gradient(var(--ink) calc(var(--hold) * 1turn), transparent 0); -webkit-mask: radial-gradient(circle, transparent 19px, #000 20px); mask: radial-gradient(circle, transparent 19px, #000 20px); }
@@ -439,6 +439,12 @@ input[type="range"] { width: 100%; accent-color: var(--ink); }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .b-circle { transform: scale(.8) !important; }
 }
+/* Animations réduites, choisies dans Apparence : même effet que le réglage de l'appareil */
+body[data-motion="calm"] *, body[data-motion="calm"] *::before, body[data-motion="calm"] *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+body[data-motion="calm"] .b-circle { transform: scale(.8) !important; }
+body[data-motion="calm"] .fly { display: none; }
+body[data-motion="calm"] .bar.talking .speak { animation: none; box-shadow: 0 0 0 4px var(--on-panel); }
+body[data-motion="calm"] .l-card.l-ok, body[data-motion="calm"] .l-no, body[data-motion="calm"] .l-hint, body[data-motion="calm"] .l-model { animation: none; }
 @media print {
   body.printing #app, body.printing .p-head, body.printing .p-nav, body.printing .noprint { display: none !important; }
   body.printing #layer, body.printing .layer-in, body.printing .parent, body.printing .p-body { position: static; overflow: visible; display: block; height: auto; background: #fff; color: #000; }
@@ -644,7 +650,7 @@ details summary { cursor: pointer; font-weight: 700; min-height: 40px; display: 
 :root[data-theme="dark"] { --bg: #0D0F12; --surface: #1C1F24; --surface-2: #262A31; --line: #313640; --panel: #2A2E36; --shadow: 0 1px 0 rgba(255, 255, 255, .04); }
 
 .top { min-height: 58px; }
-.ava { width: 40px; height: 40px; font-size: 18px; }
+.ava { width: 40px; height: 40px; font-size: 19px; }
 .who-name { font-size: 18px; }
 
 /* Phrase : panneau sombre, gros texte, bouton « Dire » rond et jaune */
@@ -1372,7 +1378,7 @@ body[data-core="bottom"] .core .lbl, body[data-core="bottom"] .core.long .lbl { 
 .lh-hero p { font-size: 14.5px; line-height: 1.35; }
 .lh-steps { display: flex; align-items: center; gap: 0; padding: 0 6px; }
 .lh-steps span { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 14px; background: var(--surface-2); color: var(--ink-2); flex: none; }
-.lh-steps span.past { background: var(--g-t); color: var(--g-e); }
+.lh-steps span.past { background: var(--g-t); color: var(--ink); box-shadow: inset 0 0 0 2px var(--g-e); }
 .lh-steps span.now { background: var(--lv); color: var(--on-accent); box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--lv); }
 .lh-steps i { flex: 1; height: 3px; background: var(--surface-2); }
 .l-go small { display: block; font-size: 13px; opacity: .7; }

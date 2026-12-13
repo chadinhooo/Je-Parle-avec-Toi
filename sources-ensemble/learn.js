@@ -629,15 +629,24 @@ function lPrompt(delay) {
   clearTimeout(U.lT);
   U.lT = setTimeout(() => { const it = lCur(); if (it && U.tab === 'learn' && !U.layer) say(LEX[it.sk].say(it)); }, delay || 0);
 }
-function lFinish() {
+/* Enregistre la séance (ou la met à jour) : rien n'est perdu si l'appli se ferme au milieu */
+function lRecord() {
   const L = LP(), r = U.L.res, now = Date.now();
-  if (r.length) {
-    const sk = {};
-    r.forEach((x) => { const s = (sk[x.sk] = sk[x.sk] || [0, 0]); s[1]++; if (x.res === 2) s[0]++; });
-    L.sessions.push({ t: U.L.t0, dur: Math.round((now - U.L.t0) / 1000), n: r.length, ok: r.filter((x) => x.res === 2).length, hint: r.filter((x) => x.res === 1).length, model: r.filter((x) => x.res === 0).length, sk, lvl: LLV(), words: r.map((x) => x.id).filter(Boolean), learned: U.L.learned || [], said: U.L.said || [] });
-    if (L.sessions.length > 150) L.sessions.splice(0, L.sessions.length - 150);
-    save();
-  }
+  if (!r.length) return;
+  const sk = {};
+  r.forEach((x) => { const s = (sk[x.sk] = sk[x.sk] || [0, 0]); s[1]++; if (x.res === 2) s[0]++; });
+  const e = { t: U.L.t0, dur: Math.round((now - U.L.t0) / 1000), n: r.length, ok: r.filter((x) => x.res === 2).length, hint: r.filter((x) => x.res === 1).length, model: r.filter((x) => x.res === 0).length, sk, lvl: LLV(), words: r.map((x) => x.id).filter(Boolean), learned: U.L.learned || [], said: U.L.said || [] };
+  const i = L.sessions.findIndex((x) => x.t === e.t);
+  if (i >= 0) L.sessions[i] = e; else L.sessions.push(e);
+  if (L.sessions.length > 150) L.sessions.splice(0, L.sessions.length - 150);
+  save();
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && S && U.L && !U.L.done && !U.L.book && U.L.res && U.L.res.length && U.L.pid === P().id) { lRecord(); saveNow(); }
+});
+function lFinish() {
+  const r = U.L.res;
+  lRecord();
   U.L.done = true;
   render();
   if (r.length) say(t('l_end_say'));
@@ -668,15 +677,17 @@ function lGood(el, it, text) {
   if (LP().set.sound) chime();
   buzz(18);
   const go = () => { if (U.L && !U.L.done && U.L.q[U.L.i] === it) lNext(); };
-  /* Réponse juste : on parle tout de suite et on enchaîne dès la fin de la phrase (un appui passe à la suite) */
-  setTimeout(() => say(text, { onEnd: () => setTimeout(go, 250) }), LP().set.sound ? 120 : 0);
+  /* Réponse juste : on parle tout de suite et on enchaîne dès la fin de la phrase (un appui passe à la suite).
+     Au moins 0,9 s pour voir la bonne réponse, même si la voix ne marche pas. */
+  const t0 = Date.now();
+  setTimeout(() => say(text, { onEnd: () => setTimeout(go, Math.max(250, t0 + 900 - Date.now())) }), LP().set.sound ? 120 : 0);
   U.lNextT = setTimeout(go, 1400 + String(text).length * 45);
   U.L.skipAt = Date.now() + 350;
 }
 /* Pendant le bravo, toucher l'écran passe à la question suivante */
 document.addEventListener('click', (e) => {
   if (!U.L || !U.L.lock || U.L.done || !U.L.skipAt || Date.now() < U.L.skipAt || U.tab !== 'learn' || !e.target.closest('.learn') || e.target.closest('[data-act=lstop]')) return;
-  e.stopPropagation(); e.preventDefault(); U.L.skipAt = 0; if (window.speechSynthesis) try { speechSynthesis.cancel(); } catch (x) { /* rien */ } lNext();
+  e.stopPropagation(); e.preventDefault(); U.L.skipAt = 0; stopSpeech(); lNext();
 }, true);
 function lMiss(el, it, goodSel, goodLabel) {
   it.err++;
@@ -808,6 +819,7 @@ function lSummary() {
   const sks = Array.from(new Set(r.map((x) => x.sk)));
   return `<div class="learn l-end">
     <div class="l-end-hero"><span class="l-end-pic">${PICTO('beau')}</span><h2>${t(r.length ? 'l_end' : 'l_end_none')}</h2>${r.length ? `<p>${t('l_end_n', { n: r.length })}</p>` : ''}</div>
+    ${sks.length ? `<div class="l-seen"><b>${t('l_did')}</b><div class="l-chips">${sks.map((k) => `<span class="l-chip"><span class="pic">${PICTO(ACT_IC[k])}</span><span>${t('l_sk_' + k)}</span></span>`).join('')}</div></div>` : ''}
     ${learned.length ? `<div class="l-new"><b>${t('l_new_words')}</b><div class="l-chips">${learned.map((id) => `<button class="l-chip" data-act="lsayw" data-v="${esc(id)}"><span class="pic">${pic(word(id))}</span><span>${esc(label(word(id)))}</span></button>`).join('')}</div></div>` : ''}
     ${said.length ? `<div class="l-seen"><b>${t('l_said')}</b>${said.map((s) => `<button class="l-said" data-act="lsays" data-v="${esc(s)}">${UI('speak')}<span>${esc(s)}.</span></button>`).join('')}</div>` : ''}
     ${ids.length ? `<div class="l-seen"><b>${t('l_seen')}</b><div class="l-chips">${ids.map((id) => `<button class="l-chip" data-act="lsayw" data-v="${esc(id)}"><span class="pic">${pic(word(id))}</span><span>${esc(label(word(id)))}</span></button>`).join('')}</div></div>` : ''}
@@ -820,7 +832,7 @@ function lBook() {
   const known = all.filter((id) => st(id) === 'known'), doing = all.filter((id) => ['doing', 'review'].includes(st(id)));
   const chip = (id, cls) => `<button class="l-chip ${cls}" data-act="lsayw" data-v="${esc(id)}"><span class="pic">${pic(word(id))}</span><span>${esc(label(word(id)))}</span></button>`;
   return `<div class="learn l-bookv"><div class="l-top"><button class="btn ghost sm" data-act="lhomeL">${UI('prev')}<span>${t('back')}</span></button><h2>${t('l_book')}</h2></div>
-    <p class="muted">${t('l_book_help', { a: known.length, b: all.length })}</p>
+    <p class="muted">${t('l_book_help', { n: known.length, b: all.length })}</p>
     <div class="l-chips big">${known.map((id) => chip(id, 'known')).join('') || `<p class="muted">${t('l_book_empty')}</p>`}</div>
     ${doing.length ? `<h3 class="l-h">${t('l_book_doing')}</h3><div class="l-chips">${doing.map((id) => chip(id, 'doing')).join('')}</div>` : ''}</div>`;
 }
@@ -832,7 +844,7 @@ Object.assign(ACT, {
   lsay: () => { const it = lCur(); if (it) say(LEX[it.sk].say(it)); },
   lsayw: (el) => { const w = word(el.dataset.v); if (w) say(label(w)); },
   lsays: (el) => say(el.dataset.v),
-  lstop: () => { if (!U.L) return; clearTimeout(U.lNextT); if (window.speechSynthesis) try { speechSynthesis.cancel(); } catch (e) { /* rien */ } if (U.L.res && U.L.res.length) lFinish(); else { U.L = null; render(); } },
+  lstop: () => { if (!U.L) return; clearTimeout(U.lNextT); stopSpeech(); if (U.L.res && U.L.res.length) lFinish(); else { U.L = null; render(); } },
   lhomeL: () => { U.L = null; render(); },
   lbook: () => { U.L = { book: true }; render(); },
   ltalk: () => { U.L = null; U.tab = 'talk'; U.cat = 'home'; render(); },
@@ -972,7 +984,7 @@ function lStats(p) {
   const wk = L.sessions.filter((s) => now - s.t < 7 * DAYMS);
   return { known, doing, review, week: wk.length, min: Math.round(wk.reduce((a, s) => a + s.dur, 0) / 60) };
 }
-/* Ce que l'enfant sait faire, activité par activité (au moins 2 réussites du premier coup, sur 2 jours) */
+/* Ce que la personne sait faire, activité par activité : au moins 4 réussites du premier coup sur les 5 derniers essais */
 function lCanDo(p) {
   const L = learnFill(p), out = [];
   Object.keys(LACTS).forEach((lv) => LACTS[lv].forEach((a) => { const s = L.skills[a]; if (s && s.h.filter(Boolean).length >= 3 && s.h.slice(-5).filter(Boolean).length >= 4) out.push(t('cd_' + a)); }));
@@ -984,7 +996,10 @@ function lCanDo(p) {
 function lReady(p) {
   const L = learnFill(p), lv = L.set.lvl || p.lvl;
   if (lv >= 5) return null;
-  const acts = LACTS[lv], rates = acts.map((a) => { const h = (L.skills[a] || { h: [] }).h.slice(-8); return h.length >= 4 ? h.filter(Boolean).length / h.length : 0; });
+  /* Seulement les activités proposées : une activité coupée par le parent ou impossible avec ce vocabulaire ne compte pas */
+  const acts = LACTS[lv].filter((a) => !L.set.off[a] && LEX[a].can());
+  if (!acts.length) return null;
+  const rates = acts.map((a) => { const h = (L.skills[a] || { h: [] }).h.slice(-8); return h.length >= 4 ? h.filter(Boolean).length / h.length : 0; });
   return Math.round((rates.reduce((x, y) => x + y, 0) / acts.length) * 100);
 }
 function lProgressHTML() {

@@ -40,6 +40,11 @@ Ces valeurs ne sont pas secrètes. La sécurité vient des règles de l'étape 3
 
 Ensuite, publiez le dossier `ensemble/` sur GitHub Pages. Les comptes apparaissent dans **Espace parents → Compte et synchronisation**.
 
+**Règle de sécurité de la page (CSP).** `ensemble/index.html` n'autorise que ses propres fichiers et les adresses
+Google utiles aux comptes : `*.googleapis.com`, `apis.google.com`, `*.firebaseapp.com`, `*.web.app` et `accounts.google.com`.
+Si votre `authDomain` est un autre domaine (domaine personnalisé), ajoutez-le dans la ligne `frame-src` de
+`sources-ensemble/build.py`, puis relancez `python3 sources-ensemble/build.py`.
+
 ## Ce qui est synchronisé, et ce qui ne l'est pas
 - **Synchronisé** : les profils, c'est-à-dire prénom, réglages, mots ajoutés, dossiers, journée et progrès d'Apprendre.
 - **Gardé seulement sur l'appareil** :
@@ -74,6 +79,9 @@ Les tests utilisent les émulateurs Firebase, sans rien envoyer sur Internet :
 cd sources-ensemble/cloud-sdk && ./build_cloud.sh   # reconstruit ensemble/cloud-sdk.js si besoin
 cd ../../firebase && npx firebase-tools emulators:exec --project demo-ensemble "node ../sources-ensemble/cloud-sdk/test-rules.mjs"
 ```
+Les tests du navigateur passent outre la règle CSP (option `bypassCSP` de Playwright), car les émulateurs tournent sur
+`localhost`. Avec un vrai projet Firebase, vérifier une fois la connexion Google et la synchronisation sur le site publié.
+
 Ce qui a été vérifié :
 - les règles de sécurité : 13 cas, dont l'accès refusé aux autres comptes et le refus des écritures périmées ;
 - la synchronisation, sur 3 navigateurs : création du compte, mauvais mot de passe, récupération des profils, temps réel, hors ligne puis retour du réseau, conflit fusionné, ajout et suppression de profil, rechargement, compte Google, suppression du compte.

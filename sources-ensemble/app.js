@@ -1,5 +1,5 @@
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.7.0';
+const APP_VERSION = '4.8.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -22,9 +22,12 @@ const TAB_IC = { talk: 'talk', learn: 'learn', body: 'body', feel: 'feel', day: 
 const COLORS = ['#3D7FE0', '#E5484D', '#2F8A4E', '#9A6AD6', '#E07B1A', '#D9437A'];
 const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 
+/* Mots de la petite enfance, cachés au départ pour un adulte (on peut les réafficher dans Mots) */
+const CHILD_ONLY = ['doudou', 'bulles', 'cachecache', 'petitevoiture', 'cubes', 'maitresse'];
 function newProfile(o) {
-  const lvl = (o && o.lvl) || 2;
-  return fillProfile(Object.assign({ id: uid('p'), name: '', g: 'f', who: 'child', lang: 'fr', lvl, lvV: 2, grid: LEVEL[lvl].grid, auto: LEVEL[lvl].auto, tabs: ['talk', 'learn', 'body', 'feel', 'day'] }, o || {}));
+  const lvl = (o && o.lvl) || 2, adult = !!o && o.who === 'adult';
+  const forAdult = adult ? { tabs: ['talk', 'learn', 'write', 'body', 'feel'], speakWords: false, painScale: 10, hidden: Object.fromEntries(CHILD_ONLY.map((id) => [id, 1])) } : {};
+  return fillProfile(Object.assign({ id: uid('p'), name: '', g: 'f', who: 'child', lang: 'fr', lvl, lvV: 2, grid: LEVEL[lvl].grid, auto: LEVEL[lvl].auto, tabs: ['talk', 'learn', 'body', 'feel', 'day'] }, forAdult, o || {}));
 }
 /* Complète un profil (nouveau ou venant d'une ancienne version) */
 function fillProfile(p) {
@@ -33,9 +36,10 @@ function fillProfile(p) {
     day: DEFAULT_DAY.map(([a, t]) => ({ id: uid('d'), a, t })), dayDone: { d: '', ids: [] },
     emos: EMOTIONS.slice(), emoCustom: [], needs: NEEDS_DEFAULT.slice(), needCustom: [],
     holdMs: 0, repeatMs: 0, autoHome: true, painScale: 3, search: true, colorMode: 'full', icons: {}, askSaved: [], askHidden: {},
-    corePos: 'auto', barSize: 'auto', lblSize: 'normal', amb: 'douce', picSize: 'normal', sentMode: 'both', suggest: true, usage: {}, folders: [], catHidden: {}, catName: {}, homeOrder: null, catOverride: {}, order: {}, core: CORE.map((c) => c.id), coreCustom: [], coreSay: {}, timer: {}
+    corePos: 'auto', haptics: true, motion: 'auto', barSize: 'auto', lblSize: 'normal', amb: 'douce', picSize: 'normal', sentMode: 'both', suggest: true, usage: {}, folders: [], catHidden: {}, catName: {}, homeOrder: null, catOverride: {}, order: {}, core: CORE.map((c) => c.id), coreCustom: [], coreSay: {}, timer: {}
   };
   Object.keys(d).forEach((k) => { if (p[k] === undefined) p[k] = d[k]; });
+  if (p.vous === undefined) p.vous = p.who === 'adult';
   p.tabs = p.tabs.map((x) => (x === 'together' ? 'ask' : x));
   /* v4 : 5 étapes de langage et onglet Apprendre */
   if (p.lvV !== 2) { p.lvl = LVL_FROM_V1[p.lvl] || 3; p.lvV = 2; if (!p.tabs.includes('learn')) p.tabs.splice(Math.min(1, p.tabs.length), 0, 'learn'); }
@@ -70,17 +74,29 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 const P = () => S.profiles.find((p) => p.id === S.cur) || S.profiles[0];
 const LANG = () => (S ? P().lang : U.onb.lang || 'fr');
 const UIL = () => (LANG() === 'fr' ? 'fr' : 'en');
+/* Profil adulte : on vouvoie en français (réglable dans la fiche) et on parle de « la personne », jamais de « l'enfant » */
+const ADULT_RE = {
+  fr: [[/\b([Ll])[’']enfant\b/g, (m, l) => (l === 'L' ? 'La' : 'la') + ' personne'], [/\b([Uu])n enfant\b/g, (m, u) => (u === 'U' ? 'Une' : 'une') + ' personne'],
+    [/code parent\b/g, 'code d’accès'], [/([Ee])space parents\b/g, '$1space aidant'], [/\bLes parents\b/g, 'Les aidants']],
+  en: [[/\b([Tt])he child\b/g, '$1he person'], [/\b([Aa]) child\b/g, '$1 person'],
+    [/parent code\b/g, 'access code'], [/\b([Pp])arent area\b/g, (m, c) => (c === 'P' ? 'C' : 'c') + 'aregiver area'], [/\bParents can\b/g, 'Caregivers can']]
+};
+/* Typographie française : espace insécable avant ? ! : ; » et après «, pour qu'un signe ne passe jamais seul à la ligne */
+const nb = (s) => (UIL() === 'fr' && typeof s === 'string' ? s.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0') : s);
 function t(k, v) {
-  let s = (I18N[UIL()] && I18N[UIL()][k]) || I18N.fr[k] || k;
+  const L = UIL(), p = S && S.profiles && P(), adult = !!p && p.who === 'adult';
+  if (v && v.n === 1 && I18N[L] && I18N[L][k + '_1']) k += '_1'; /* singulier : « 1 exercice fait » */
+  let s = (L === 'fr' && p && p.vous && I18N.frv[k]) || (adult && I18N.adult[L][k]) || (I18N[L] && I18N[L][k]) || I18N.fr[k] || k;
+  if (adult) ADULT_RE[L].forEach(([re, r]) => { s = s.replace(re, r); });
   if (v) Object.keys(v).forEach((x) => { s = s.split('{' + x + '}').join(v[x]); });
-  return s;
+  return nb(s);
 }
 /* Texte d'une liste {fr, en, gb, ff} selon la langue et le genre */
 function tx(o) {
   if (!o) return '';
   if (LANG() === 'en-GB' && o.gb) return o.gb;
-  if (LANG() === 'fr' && P().g === 'f' && o.ff) return o.ff;
-  return o[UIL()] || o.fr;
+  if (LANG() === 'fr' && P().g === 'f' && o.ff) return nb(o.ff);
+  return nb(o[UIL()] || o.fr);
 }
 function lastLog(k) {
   const pid = P().id;
@@ -99,7 +115,8 @@ WORDS.forEach((w) => { WMAP[w.id] = w; });
 const AIDE = { id: 'aide', k: 'thing', ic: 'aide', fr: CORE[3].fr.noun, en: CORE[3].en.noun };
 function word(id) { return WMAP[id] || (id === 'aide' ? AIDE : P().custom.find((c) => c.id === id)); }
 function data(w) { return GRAMMAR.data(w, LANG()) || {}; }
-function label(w) {
+function label(w) { return nb(labelRaw(w)); }
+function labelRaw(w) {
   if (w.custom) return (w[LANG() === 'fr' ? 'fr' : 'en'] || {}).w || (w.fr && w.fr.w) || '';
   if (w.k === 'feel' && LANG() === 'fr' && w.cat !== 'colors' && !w.fr.before && !w.fr.after) return GRAMMAR.agree(w, P().g);
   return GRAMMAR.labelOf(w, LANG());
@@ -112,10 +129,10 @@ const effCat = (w) => (w.custom ? w.cat : (P().catOverride || {})[w.id] || w.cat
 /* Un dossier : intégré (CATS) ou créé par l'adulte */
 function folder(id) {
   const p = P(), f = p.folders.find((x) => x.id === id);
-  if (f) return { id, name: f.name, ic: f.ic || 'etoile', col: f.col || 'neutral', custom: 1, lvl: 1 };
+  if (f) return { id, name: nb(f.name), ic: f.ic || 'etoile', col: FCOLS.includes(f.col) ? f.col : 'neutral', custom: 1, lvl: 1 };
   const c = CATS.find((x) => x.id === id);
   if (!c || id === 'mine') return null;
-  return { id, name: (p.catName || {})[id] || c[UIL()], ic: c.ic, col: FOLDER_COL[id] || 'neutral', lvl: c.lvl };
+  return { id, name: nb((p.catName || {})[id] || c[UIL()]), ic: c.ic, col: FOLDER_COL[id] || 'neutral', lvl: c.lvl };
 }
 function homeOrderIds() {
   const p = P(), all = CATS.filter((c) => c.id !== 'mine').map((c) => c.id).concat(p.folders.map((f) => f.id));
@@ -176,32 +193,64 @@ async function loadMedia() {
 }
 
 /* ---------- Voix ---------- */
+/* « fr » seul peut donner une voix canadienne ou belge : on demande la voix de France, des États-Unis ou du Royaume-Uni */
+const TTS_LANG = { fr: 'fr-FR', 'en-US': 'en-US', 'en-GB': 'en-GB' };
+const ttsLang = (l) => TTS_LANG[l] || l || 'fr-FR';
+const isNative = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+const ttsPlugin = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech;
 let voicesReady = [];
 function loadVoices() { if ('speechSynthesis' in window) voicesReady = speechSynthesis.getVoices(); }
 if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+/* Voix de la bonne langue, la plus sûre d'abord : bon pays, puis voix installée sur l'appareil (elle marche hors ligne) */
 function voicesFor(lang) {
-  const want = lang.toLowerCase(), base = want.slice(0, 2);
-  const all = voicesReady.filter((v) => v.lang.replace('_', '-').toLowerCase().startsWith(base));
-  return all.sort((a, b) => (b.lang.replace('_', '-').toLowerCase() === want) - (a.lang.replace('_', '-').toLowerCase() === want));
+  const want = ttsLang(lang).toLowerCase(), base = want.slice(0, 2), norm = (v) => v.lang.replace('_', '-').toLowerCase();
+  const score = (v) => (norm(v) === want ? 4 : 0) + (v.localService ? 2 : 0) + (v.default ? 1 : 0);
+  return voicesReady.filter((v) => norm(v).startsWith(base)).sort((a, b) => score(b) - score(a));
 }
+/* iPhone et iPad : la voix ne parle qu'après un premier appui. On la « réveille » en silence au premier contact. */
+document.addEventListener('pointerdown', () => {
+  if (!('speechSynthesis' in window) || ttsPlugin()) return;
+  try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) { /* pas de voix */ }
+}, { once: true, capture: true });
 let curAudio = null;
+const SPK = { n: 0, u: null };
+function stopSpeech() {
+  SPK.n++;
+  if (curAudio) { curAudio.pause(); curAudio = null; }
+  const cap = ttsPlugin();
+  if (cap) { cap.stop().catch(() => {}); return; }
+  if ('speechSynthesis' in window) try { speechSynthesis.cancel(); } catch (e) { /* rien */ }
+}
 function say(text, o = {}) {
   if (!text) return;
-  if (curAudio) { curAudio.pause(); curAudio = null; }
   const p = S ? P() : { lang: LANG(), rate: 1, pitch: 1, voice: '' };
-  if (o.audio && URLS[o.audio]) { curAudio = new Audio(URLS[o.audio]); curAudio.play().catch(() => {}); if (o.onEnd) curAudio.onended = o.onEnd; return; }
+  const busy = 'speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending);
+  stopSpeech();
+  const tok = SPK.n, done = () => { if (tok === SPK.n && o.onEnd) o.onEnd(); };
+  if (o.audio && URLS[o.audio]) { curAudio = new Audio(URLS[o.audio]); curAudio.onended = done; curAudio.play().catch(done); return; }
   const clean = text.replace(/…/g, '').replace(/\s+\?/g, '?');
-  const cap = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech;
-  if (cap) { cap.speak({ text: clean, lang: p.lang, rate: p.rate, pitch: p.pitch }).then(() => o.onEnd && o.onEnd()).catch(() => {}); return; }
-  if (!('speechSynthesis' in window)) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(clean);
-  u.lang = p.lang; u.rate = p.rate || 1; u.pitch = p.pitch || 1;
-  const v = voicesFor(p.lang).find((x) => x.name === p.voice) || voicesFor(p.lang)[0];
-  if (v) u.voice = v;
-  if (o.onWord) u.onboundary = (e) => o.onWord(e.charIndex);
-  u.onend = () => o.onEnd && o.onEnd();
-  speechSynthesis.speak(u);
+  const cap = ttsPlugin();
+  /* Appli Android / iPhone : voix du téléphone, même quand le bouton silencieux de l'iPhone est activé */
+  if (cap) { cap.speak({ text: clean, lang: ttsLang(p.lang), rate: p.rate || 1, pitch: p.pitch || 1, volume: 1, category: 'playback', queueStrategy: 0 }).then(done, done); return; }
+  if (!('speechSynthesis' in window)) { done(); return; }
+  const speak = (voice, retried) => {
+    const u = new SpeechSynthesisUtterance(clean);
+    u.lang = ttsLang(p.lang); u.rate = p.rate || 1; u.pitch = p.pitch || 1;
+    if (voice) u.voice = voice;
+    if (o.onWord) u.onboundary = (e) => { if (tok === SPK.n) o.onWord(e.charIndex); };
+    u.onend = done;
+    u.onerror = (e) => {
+      if (tok !== SPK.n || e.error === 'interrupted' || e.error === 'canceled') return;
+      /* Voix en ligne sans réseau : on redit la phrase avec une voix installée sur l'appareil */
+      const local = !retried && voice && !voice.localService && voicesFor(p.lang).find((x) => x.localService);
+      if (local) speak(local, true); else done();
+    };
+    SPK.u = u; /* garder la phrase en mémoire : sinon Chrome peut la perdre et ne jamais dire qu'elle est finie */
+    speechSynthesis.speak(u);
+  };
+  const vs = voicesFor(p.lang), v = vs.find((x) => x.name === p.voice) || vs[0];
+  /* Juste après une coupure, certains navigateurs avalent la phrase suivante : petite pause d'abord */
+  if (busy) setTimeout(() => { if (tok === SPK.n) speak(v); }, 60); else speak(v);
 }
 function sayOut(text, kind, extra) {
   U.last = text;
@@ -215,7 +264,7 @@ function toast(msg) {
   const el = $('#toast'); el.textContent = msg; el.classList.add('show');
   clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2000);
 }
-function buzz(ms) { if (navigator.vibrate) try { navigator.vibrate(ms || 12); } catch (e) { /* pas de vibreur */ } }
+function buzz(ms) { if (S && P().haptics === false) return; if (navigator.vibrate) try { navigator.vibrate(ms || 12); } catch (e) { /* pas de vibreur */ } }
 const today = () => new Date().toISOString().slice(0, 10);
 function applyTheme() {
   const th = S ? S.theme || 'auto' : 'auto';
@@ -233,9 +282,18 @@ function chime() {
 
 /* ---------- Coque : en-tête, mode modification, onglets ---------- */
 const EDITABLE = ['talk', 'feel', 'day', 'ask'];
+/* Couleur d'un profil : seulement un code couleur valide (donnée venant d'une sauvegarde ou du compte),
+   et lettre blanche ou foncée selon ce qui se lit le mieux sur cette couleur */
+const safeCol = (c) => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : COLORS[0]);
+function inkOn(hex) {
+  const L = (i) => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  const l = 0.2126 * L(1) + 0.7152 * L(3) + 0.0722 * L(5);
+  return 1.05 / (l + 0.05) >= (l + 0.05) / 0.0592 ? '#fff' : '#16181D';
+}
+const avaStyle = (c) => { const k = safeCol(c); return `background:${k};color:${inkOn(k)}`; };
 function avatarHTML(p, cls) {
   const m = (p.media || {}).avatar || {};
-  return `<span class="ava${cls ? ' ' + cls : ''}" style="background:${p.color}">${m.photo && URLS[m.photo] ? `<img src="${URLS[m.photo]}" alt="">` : esc((p.name || '?').charAt(0).toUpperCase())}</span>`;
+  return `<span class="ava${cls ? ' ' + cls : ''}" style="${avaStyle(p.color)}">${m.photo && URLS[m.photo] ? `<img src="${URLS[m.photo]}" alt="">` : esc((p.name || '?').charAt(0).toUpperCase())}</span>`;
 }
 function renderShell() {
   const p = P();
@@ -246,6 +304,7 @@ function renderShell() {
   document.body.dataset.amb = p.amb || 'douce';
   document.body.dataset.pic = p.picSize || 'normal';
   document.body.dataset.sent = p.sentMode || 'both';
+  document.body.dataset.motion = p.motion || 'auto';
   $('#who').innerHTML = `${avatarHTML(p)}<span class="who-name">${esc(p.name)}</span><span class="hold-ring" aria-hidden="true"></span>`;
   $('#who').setAttribute('aria-label', t('hold_hint'));
   const tabs = p.tabs.filter((x) => TABS.includes(x));
@@ -307,7 +366,7 @@ function folderLit(cat) {
 }
 function sentHTML(text) {
   let i = 0;
-  return text.split(/(\s+)/).map((part) => { const s = i; i += part.length; return /\s/.test(part) || !part ? part : `<span data-i="${s}" data-e="${i}">${esc(part)}</span>`; }).join('');
+  return nb(text).split(/(\s+)/).map((part) => { const s = i; i += part.length; return /\s/.test(part) || !part ? part : `<span data-i="${s}" data-e="${i}">${esc(part)}</span>`; }).join('');
 }
 function karaoke(ci) { $$('#sent span').forEach((el) => el.classList.toggle('on', +el.dataset.i <= ci && ci < +el.dataset.e)); }
 function viewBar() {
@@ -551,11 +610,13 @@ function appearanceSheet() {
     ${apGroup('barSize', t('bar_size'), [['auto', t('opt_auto')], ['compact', t('bar_compact')], ['large', t('bar_large')]])}
     ${apGroup('corePos', t('core_pos'), [['auto', t('opt_auto')], ['side', t('core_side')], ['bottom', t('core_bottom')]])}
     ${apGroup('suggest', t('suggest_on'), [[true, t('sug_auto')], ['always', t('sug_always')], [false, t('off')]], t('suggest_help'))}
+    ${apGroup('motion', t('motion'), [['auto', t('opt_auto')], ['calm', t('motion_calm')]], t('motion_help'))}
+    ${apGroup('haptics', t('haptics'), [[true, t('yes')], [false, t('off')]])}
   </div>`;
 }
 
 /* Animation : l'image touchée rejoint la phrase (désactivée si l'appareil demande moins de mouvement) */
-const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const calm = () => (!!S && P().motion === 'calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 function flyFrom(el) {
   const pc = el.querySelector('.pic');
   if (!pc || calm()) return null;
@@ -767,7 +828,7 @@ function sayDay() {
 
 /* ---------- Minuteur réglable ---------- */
 const TCOLORS = ['#E5484D', '#F08A24', '#2E9447', '#3D7FE0', '#9A6AD6'];
-function timerCfg() { const p = P(); p.timer = Object.assign({ min: 5, sec: 0, view: 'disk', color: TCOLORS[0], sound: 'chime', vib: true, warn: true, msg: '', next: '' }, p.timer || {}); return p.timer; }
+function timerCfg() { const p = P(); p.timer = Object.assign({ min: 5, sec: 0, view: 'disk', color: TCOLORS[0], sound: 'chime', vib: true, warn: true, msg: '', next: '' }, p.timer || {}); if (!TCOLORS.includes(p.timer.color)) p.timer.color = TCOLORS[0]; return p.timer; }
 const fmtDur = (s) => (s >= 60 ? Math.floor(s / 60) + ' ' + t('min') + (s % 60 ? ' ' + (s % 60) + ' s' : '') : s + ' s');
 const segBtns = (act, val, opts) => `<div class="seg wide">${opts.map(([v, l]) => `<button class="${v === val ? 'on' : ''}" data-act="${act}" data-v="${v}">${l}</button>`).join('')}</div>`;
 const togRow = (k, on, l) => `<button class="tog-row" data-act="tTog" data-k="${k}" aria-pressed="${!!on}"><span class="grow">${l}</span><span class="sw${on ? ' on' : ''}"></span></button>`;
@@ -895,20 +956,20 @@ function askCell(id) {
   return `<button class="cell c-${colOf(w)}" data-act="answer" data-id="${id}"><span class="pic">${pic(w)}</span><span class="lbl">${esc(label(w))}</span></button>`;
 }
 const QUICK_Q = [
-  { id: 'qq_want', fr: 'Tu veux quoi ?', en: 'What do you want?', set: 'want' },
-  { id: 'qq_hurt', fr: 'Tu as mal ?', en: 'Does it hurt?', set: 'yesno' },
-  { id: 'qq_where', fr: 'Tu as mal où ?', en: 'Where does it hurt?', set: 'pain' },
-  { id: 'qq_feel', fr: 'Comment tu te sens ?', en: 'How do you feel?', set: 'feel' },
-  { id: 'qq_hungry', fr: 'Tu as faim ?', en: 'Are you hungry?', set: 'yesno' },
-  { id: 'qq_toilet', fr: 'Tu veux aller aux toilettes ?', en: 'Do you need the toilet?', set: 'yesno' },
-  { id: 'qq_play', fr: 'Tu veux jouer à quoi ?', en: 'What do you want to play?', set: 'words', ids: ['jouer', 'ballon', 'tablette', 'regarder', 'dessiner', 'bulles'] },
-  { id: 'qq_go', fr: 'Tu veux aller où ?', en: 'Where do you want to go?', set: 'words', ids: ['dehors', 'parc', 'maison', 'chambre', 'piscine', 'magasin'] },
-  { id: 'qq_who', fr: 'Qui veux-tu voir ?', en: 'Who do you want to see?', set: 'words', ids: ['maman', 'papa', 'mamie', 'papi', 'frere', 'soeur'] },
-  { id: 'qq_done', fr: 'Tu as fini ?', en: 'Are you finished?', set: 'yesno' },
-  { id: 'qq_more', fr: 'Tu en veux encore ?', en: 'Do you want more?', set: 'yesno' },
-  { id: 'qq_sleep', fr: 'Tu as bien dormi ?', en: 'Did you sleep well?', set: 'yesno' }
+  { id: 'qq_want', fr: 'Tu veux quoi ?', frv: 'Vous voulez quoi ?', en: 'What do you want?', set: 'want' },
+  { id: 'qq_hurt', fr: 'Tu as mal ?', frv: 'Vous avez mal ?', en: 'Does it hurt?', set: 'yesno' },
+  { id: 'qq_where', fr: 'Tu as mal où ?', frv: 'Vous avez mal où ?', en: 'Where does it hurt?', set: 'pain' },
+  { id: 'qq_feel', fr: 'Comment tu te sens ?', frv: 'Comment vous sentez-vous ?', en: 'How do you feel?', set: 'feel' },
+  { id: 'qq_hungry', fr: 'Tu as faim ?', frv: 'Vous avez faim ?', en: 'Are you hungry?', set: 'yesno' },
+  { id: 'qq_toilet', fr: 'Tu veux aller aux toilettes ?', frv: 'Vous voulez aller aux toilettes ?', en: 'Do you need the toilet?', set: 'yesno' },
+  { id: 'qq_play', fr: 'Tu veux jouer à quoi ?', frv: 'Vous voulez jouer à quoi ?', en: 'What do you want to play?', set: 'words', ids: ['jouer', 'ballon', 'tablette', 'regarder', 'dessiner', 'bulles'] },
+  { id: 'qq_go', fr: 'Tu veux aller où ?', frv: 'Vous voulez aller où ?', en: 'Where do you want to go?', set: 'words', ids: ['dehors', 'parc', 'maison', 'chambre', 'piscine', 'magasin'] },
+  { id: 'qq_who', fr: 'Qui veux-tu voir ?', frv: 'Qui voulez-vous voir ?', en: 'Who do you want to see?', set: 'words', ids: ['maman', 'papa', 'mamie', 'papi', 'frere', 'soeur'] },
+  { id: 'qq_done', fr: 'Tu as fini ?', frv: 'Vous avez fini ?', en: 'Are you finished?', set: 'yesno' },
+  { id: 'qq_more', fr: 'Tu en veux encore ?', frv: 'Vous en voulez encore ?', en: 'Do you want more?', set: 'yesno' },
+  { id: 'qq_sleep', fr: 'Tu as bien dormi ?', frv: 'Vous avez bien dormi ?', en: 'Did you sleep well?', set: 'yesno' }
 ];
-const quickList = () => QUICK_Q.filter((q) => U.edit || !P().askHidden[q.id]).map((q) => Object.assign({ q: q[UIL()], builtin: 1 }, q)).concat(P().askSaved.map((s) => Object.assign({ set: s.ids && s.ids.length ? 'words' : 'yesno' }, s)));
+const quickList = () => QUICK_Q.filter((q) => U.edit || !P().askHidden[q.id]).map((q) => Object.assign({ q: (UIL() === 'fr' && P().vous && q.frv) || q[UIL()], builtin: 1 }, q)).concat(P().askSaved.map((s) => Object.assign({ set: s.ids && s.ids.length ? 'words' : 'yesno' }, s)));
 function answersPreview(set, ids) {
   const mini = (h) => `<span class="mp">${h}</span>`;
   if (set === 'yesno') return mini(PICTO('oui')) + mini(PICTO('non'));
@@ -916,12 +977,6 @@ function answersPreview(set, ids) {
   if (set === 'pain') return mini(PICTO('mal'));
   if (set === 'want') ids = frequentWants();
   return (ids || []).slice(0, 4).map((i) => (word(i) ? mini(pic(word(i))) : '')).join('');
-}
-function askCell(id) {
-  if (id.startsWith('core:')) { const c = CORE.find((x) => 'core:' + x.id === id); return `<button class="cell c-${c.col}" data-act="answer" data-id="${id}"><span class="pic">${picFor(id, c.id)}</span><span class="lbl">${esc(c[UIL()].w)}</span></button>`; }
-  if (U.ask.set === 'feel') { const it = emoItem(id); return it ? `<button class="cell c-blue" data-act="answer" data-id="${id}"><span class="pic">${it.html}</span><span class="lbl">${esc(it.label)}</span></button>` : ''; }
-  const w = word(id); if (!w) return '';
-  return `<button class="cell c-${colOf(w)}" data-act="answer" data-id="${id}"><span class="pic">${pic(w)}</span><span class="lbl">${esc(label(w))}</span></button>`;
 }
 function askPreviewHTML() {
   const A = U.ask, types = [['yesno', t('a_yesno')], ['words', t('a_images')], ['feel', t('a_feel')], ['pain', t('a_pain')]];
@@ -1481,5 +1536,6 @@ function boot() {
   loadMedia().then(() => { if (!U.layer) render(); });
   if (typeof cloudBoot === 'function') cloudBoot();
 }
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('service-worker.js').catch(() => {});
+// Appli native (Capacitor) : les fichiers sont déjà dans l'appli, pas de service worker.
+if ('serviceWorker' in navigator && !isNative() && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('service-worker.js').catch(() => {});
 window.addEventListener('DOMContentLoaded', boot);

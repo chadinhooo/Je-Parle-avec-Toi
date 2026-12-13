@@ -662,6 +662,8 @@ const GRAMMAR = (() => {
       } else {
         const narr = !!(c.sub || c.tense === 'past' || c.tense === 'fut');
         if (c.st === null && c.items.length && opts.auto && !narr) c.st = defaultStarter(c.items[0]);
+        /* « J'ai besoin » + « aider » : la personne demande de l'aide (« J'ai besoin d'aide »), pas « d'aider » */
+        if (c.st === 'need' && c.items.length === 1 && c.items[0].w.id === 'aider') c.items = [];
         const gen = GEN_ST.includes(c.st) && (narr || verbObj(c) || c.items.some((i) => i.w.k === 'adv'));
         if (c.st && c.items.length && c.items.every((i) => i.w.k === 'adv')) { const a = c.items.map((i) => data(i.w, lang).w); c.items = []; s = (fr ? clauseFR(c, opts.g) : clauseEN(c, lang)).replace(/[.!]$/, '') + ', ' + a.join(' ') + ' !'; if (!fr) s = s.replace(/ !$/, '!'); }
         else if (c.st === null && !c.items.length && !c.more && !c.sub) s = '';

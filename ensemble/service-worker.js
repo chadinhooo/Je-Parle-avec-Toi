@@ -1,7 +1,8 @@
-/* Hors ligne : tout est gardé en mémoire dès la première ouverture. Changer VERSION à chaque mise à jour. */
-const VERSION = 'ensemble-4.7.0';
+/* Hors ligne : tout est gardé en mémoire dès la première ouverture. Changer VERSION à chaque mise à jour.
+   cache: 'reload' : on prend les fichiers sur le serveur, jamais une ancienne copie du navigateur. */
+const VERSION = 'ensemble-4.8.0';
 const FILES = ['./', 'index.html', 'cloud-config.js', 'manifest.webmanifest', 'fonts/Atkinson-400.woff2', 'fonts/Atkinson-700.woff2', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
-self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
+self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('ensemble-') && k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
@@ -10,5 +11,5 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request).then((res) => {
     if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(e.request, copy)); }
     return res;
-  }).catch(() => caches.match('index.html'))));
+  }).catch(() => (e.request.mode === 'navigate' ? caches.match('index.html') : Response.error()))));
 });
