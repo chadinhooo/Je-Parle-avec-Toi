@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-QfXo3BSt44RzjemxkhZq00Mau0FjciftSK35Gzz5tbs=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gulSQjL5kggbq3pOW885SYbOjYfno+BU9IDCl9SxZTw=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F2F3F5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F1114" media="(prefers-color-scheme: dark)">
@@ -768,6 +768,8 @@ body[data-cm="edge"] .core { box-shadow: inset 0 0 0 2.5px var(--edge); }
 .p-row:last-child { border-bottom: 0; }
 .p-row > .ui:last-child { color: var(--ink-2); width: 20px; height: 20px; }
 .p-row.on { background: var(--surface-2); }
+.grow small.p-due { font-size: 13px; font-weight: 700; color: var(--ink); }
+.bk-last { font-weight: 700; margin: 4px 0 12px; }
 .p-ic { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 10px; background: var(--ink); color: var(--surface); }
 .p-ic .ui { width: 20px; height: 20px; }
 .parent.in-sec { grid-template-rows: auto auto minmax(0, 1fr); }
@@ -1591,8 +1593,12 @@ const I18N = {
     change_pin: 'Changer le code parent', pin_old: 'Code actuel', pin_new: 'Nouveau code (4 chiffres)', pin_again: 'Le même code, encore une fois',
     pin_wrong: 'Code actuel incorrect', pin_mismatch: 'Les deux codes ne sont pas identiques (4 chiffres).', pin_changed: 'Code changé',
     how_open: 'Ouvrir l’espace parents', hold_help: 'Maintenez le doigt 2 secondes sur le prénom, en haut à gauche, puis tapez le code. L’enfant ne voit aucun réglage.',
+    hold_help_nopin: 'Maintenez le doigt 2 secondes sur le prénom, en haut à gauche. Aucun code n’est demandé : toute personne qui fait ce geste peut changer les réglages.',
+    pin_ask: 'Demander le code pour ouvrir l’espace parents', pin_ask_help: 'Avec le code, personne ne change les réglages par erreur ou par curiosité. Sans code, il suffit de maintenir le doigt 2 secondes sur le prénom.',
     lang_of: 'Langue de {n}', lang_help: 'Change la voix, les mots et la grammaire.', theme: 'Affichage', th_auto: 'Automatique', th_light: 'Clair', th_dark: 'Sombre',
     export: 'Exporter une sauvegarde', export_help: 'Un fichier avec les personnes, les mots, les photos et les voix. Gardez-le en lieu sûr.',
+    export_help_app: 'Un fichier avec les personnes, les mots, les photos et les voix. Le téléphone vous propose où le garder : Drive, Fichiers, e-mail…',
+    export_fail: 'La sauvegarde n’a pas pu être créée. Réessayez.', bk_last: 'Dernière sauvegarde : {d}', bk_never: 'Aucune sauvegarde pour l’instant.', bk_due: 'À faire',
     import: 'Restaurer une sauvegarde', import_help: 'Remplace tout ce qui est sur ce téléphone par le contenu du fichier.',
     import_confirm: 'Remplacer toutes les données de ce téléphone ?', imported: 'Sauvegarde restaurée', import_bad: 'Ce fichier n’est pas une sauvegarde Ensemble.', exported: 'Sauvegarde créée',
     version: 'Version', about_text: 'Une appli de communication par images pour les enfants et les adultes qui parlent peu ou pas.',
@@ -1795,7 +1801,7 @@ const I18N = {
     sent_help: "Images seules : pour un enfant qui ne lit pas encore, les images de la phrase sont plus grandes.",
     suggest_on: "Rangée « Pour toi »",
     suggest_help: "Propose les mots que l’enfant utilise le plus à cette heure-ci, ou après « Je veux », « Je suis »… Grand écran : seulement sur tablette et ordinateur, pour laisser la place aux mots sur téléphone. La grille, elle, ne bouge jamais.",
-    yes: "Oui",
+    yes: "Oui", no: "Non",
     motion: "Animations",
     motion_calm: "Réduites",
     motion_help: "Automatique : suit le réglage de l’appareil. Réduites : aucun mouvement à l’écran.",
@@ -2172,8 +2178,12 @@ const I18N = {
     change_pin: 'Change the parent code', pin_old: 'Current code', pin_new: 'New code (4 digits)', pin_again: 'Same code again',
     pin_wrong: 'Current code is wrong', pin_mismatch: 'The two codes do not match (4 digits).', pin_changed: 'Code changed',
     how_open: 'Opening the parent area', hold_help: 'Press and hold the name at the top left for 2 seconds, then type the code. The child never sees any settings.',
+    hold_help_nopin: 'Press and hold the name at the top left for 2 seconds. No code is asked: anyone who does this can change the settings.',
+    pin_ask: 'Ask for the code to open the parent area', pin_ask_help: 'With the code, nobody changes the settings by accident or out of curiosity. Without it, holding the name for 2 seconds is enough.',
     lang_of: '{n}’s language', lang_help: 'Changes the voice, the words and the grammar.', theme: 'Display', th_auto: 'Automatic', th_light: 'Light', th_dark: 'Dark',
     export: 'Export a backup', export_help: 'A file with people, words, photos and voices. Keep it somewhere safe.',
+    export_help_app: 'A file with people, words, photos and voices. Your phone lets you choose where to keep it: Drive, Files, email…',
+    export_fail: 'The backup could not be created. Try again.', bk_last: 'Last backup: {d}', bk_never: 'No backup yet.', bk_due: 'To do',
     import: 'Restore a backup', import_help: 'Replaces everything on this phone with the file’s content.',
     import_confirm: 'Replace all data on this phone?', imported: 'Backup restored', import_bad: 'This file is not an Ensemble backup.', exported: 'Backup created',
     version: 'Version', about_text: 'A picture-based communication app for children and adults who speak little or not at all.',
@@ -2376,7 +2386,7 @@ const I18N = {
     sent_help: "Pictures only: for a child who cannot read yet, the sentence pictures are bigger.",
     suggest_on: "\"For you\" row",
     suggest_help: "Offers the words the child uses most at this time of day, or after \"I want\", \"I am\"… Large screens: only on tablets and computers, to keep room for words on phones. The grid never moves.",
-    yes: "Yes",
+    yes: "Yes", no: "No",
     motion: "Animations",
     motion_calm: "Reduced",
     motion_help: "Automatic: follows the device setting. Reduced: nothing moves on screen.",
@@ -4548,7 +4558,7 @@ const UI = (n, cls = '') => `<svg class="ui ${cls}" viewBox="0 0 24 24" aria-hid
 
 
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.8.0';
+const APP_VERSION = '4.9.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -7177,6 +7187,8 @@ function pinPad(title, sub) {
 }
 function askPin() {
   if (U.layer) return;
+  /* Code désactivé par l'adulte (Sécurité) : l'appui long suffit */
+  if (S.pinOff) { const then = U.pinThen; U.pinThen = null; return then ? then() : openParent(); }
   pinBuf = '';
   openLayer('pin', pinPad(t('parents'), t('pin_enter')));
 }
@@ -7192,7 +7204,7 @@ const PSEC_GROUPS = [['kids', 'learn', 'words', 'day'], ['voice', 'lang'], ['acc
 const wide = () => matchMedia('(min-width: 900px) and (orientation: landscape)').matches;
 function parentHTML() {
   const sec = U.psec || (wide() ? 'kids' : null), ic = Object.fromEntries(PSEC);
-  const nav = `<nav class="p-list">${PSEC_GROUPS.map((gr) => `<div class="p-group">${gr.map((k) => `<button class="p-row${sec === k ? ' on' : ''}" data-act="psec" data-k="${k}"><span class="p-ic">${UI(ic[k])}</span><span class="grow">${t('ps_' + k)}</span>${UI('next')}</button>`).join('')}</div>`).join('')}</nav>`;
+  const nav = `<nav class="p-list">${PSEC_GROUPS.map((gr) => `<div class="p-group">${gr.map((k) => `<button class="p-row${sec === k ? ' on' : ''}" data-act="psec" data-k="${k}"><span class="p-ic">${UI(ic[k])}</span><span class="grow">${t('ps_' + k)}${k === 'backup' && bkDue() ? `<small class="p-due">${t('bk_due')}</small>` : ''}</span>${UI('next')}</button>`).join('')}</div>`).join('')}</nav>`;
   const head = sec && !wide()
     ? `<header class="p-head"><button class="btn ghost sm" data-act="psec" data-k="">${UI('left')}<span>${t('parents')}</span></button><button class="btn primary sm" data-act="closeLayer">${UI('home')}<span>${t('back_child')}</span></button></header><h2 class="p-title">${t('ps_' + sec)}</h2>`
     : `<header class="p-head"><h2 class="p-big">${t('parents')}</h2><button class="btn primary sm" data-act="closeLayer">${UI('home')}<span>${t('back_child')}</span></button></header>`;
@@ -7295,13 +7307,14 @@ const PVIEW = {
       <div class="row noprint"><button class="btn primary" data-act="rprint">${UI('print')}<span>${t('print')}</span></button><button class="btn danger" data-act="rclear">${UI('trash')}<span>${t('clear_history')}</span></button></div></div>`;
   },
   security() {
-    return `<form class="card form" data-form="pin">
+    return `<div class="card form"><div class="field"><span>${t('pin_ask')}</span>${seg('pinOff', S.pinOff ? 1 : 0, [[0, t('yes')], [1, t('no')]])}<small>${t('pin_ask_help')}</small></div></div>
+      <form class="card form" data-form="pin">
       <h3>${t('change_pin')}</h3>
       <label class="field"><span>${t('pin_old')}</span><input name="old" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off"></label>
       <label class="field"><span>${t('pin_new')}</span><input name="a" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off"></label>
       <label class="field"><span>${t('pin_again')}</span><input name="b" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off"></label>
       <button class="btn primary" type="submit">${t('save')}</button></form>
-      <div class="card"><h3>${t('how_open')}</h3><p class="muted">${t('hold_help')}</p></div>`;
+      <div class="card"><h3>${t('how_open')}</h3><p class="muted">${t(S.pinOff ? 'hold_help_nopin' : 'hold_help')}</p></div>`;
   },
   lang() {
     const p = P();
@@ -7311,7 +7324,8 @@ const PVIEW = {
         <div class="cm-demo">${['full', 'edge', 'neutral'].map((m) => `<div class="cm-sample" data-cm="${m}"><span class="cell c-orange"><span class="pic">${PICTO('pomme')}</span><span class="lbl">${esc(label(word('pomme')))}</span></span><span class="cell c-green"><span class="pic">${PICTO('jouer')}</span><span class="lbl">${esc(label(word('jouer')))}</span></span><small>${t('cm_' + m)}</small></div>`).join('')}</div></div></div>`;
   },
   backup() {
-    return `<div class="card"><h3>${t('export')}</h3><p class="muted">${t('export_help')}</p><button class="btn primary" data-act="bexport">${UI('save')}<span>${t('export')}</span></button></div>
+    const lb = S.lastBackup, last = lb ? t('bk_last', { d: new Date(lb).toLocaleDateString(LANG(), { day: 'numeric', month: 'long', year: 'numeric' }) }) : t('bk_never');
+    return `<div class="card"><h3>${t('export')}</h3><p class="muted">${t(isNative() ? 'export_help_app' : 'export_help')}</p><p class="bk-last">${last}</p><button class="btn primary" data-act="bexport">${UI('save')}<span>${t('export')}</span></button></div>
       <div class="card"><h3>${t('import')}</h3><p class="muted">${t('import_help')}</p><label class="btn">${UI('load')}<span>${t('import')}</span><input type="file" accept="application/json,.json" data-import hidden></label></div>`;
   },
   about() {
@@ -7423,13 +7437,29 @@ const toDataURL = (b) => new Promise((res) => { const r = new FileReader(); r.on
 async function exportAll() {
   const media = {};
   for (const p of S.profiles) for (const m of Object.values(p.media || {})) for (const k of [m.photo, m.voice]) if (k) { const b = await IDB.get(k).catch(() => null); if (b) media[k] = await toDataURL(b); }
-  const blob = new Blob([JSON.stringify({ app: 'ensemble', v: APP_VERSION, date: new Date().toISOString(), state: Object.assign({}, S, { pin: S.pin, cloud: undefined, sync: undefined, cloudDel: undefined, cloudLast: undefined }), media })], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = 'ensemble-sauvegarde-' + today() + '.json';
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  const now = Date.now(), name = 'ensemble-sauvegarde-' + today() + '.json';
+  const json = JSON.stringify({ app: 'ensemble', v: APP_VERSION, date: new Date(now).toISOString(), state: Object.assign({}, S, { pin: S.pin, lastBackup: now, cloud: undefined, sync: undefined, cloudDel: undefined, cloudLast: undefined }), media });
+  if (isNative()) {
+    /* Appli : un lien de téléchargement n'y fait rien. Le fichier passe par le menu de partage du téléphone (Drive, Fichiers, e-mail…) */
+    const C = window.Capacitor.Plugins;
+    try {
+      const r = await C.Filesystem.writeFile({ path: name, data: json, directory: 'CACHE', encoding: 'utf8' });
+      await C.Share.share({ title: name, files: [r.uri], dialogTitle: t('export') });
+    } catch (e) {
+      if (!/cancel/i.test(String((e && e.message) || e))) toast(t('export_fail'));
+      return;
+    }
+  } else {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' })); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+  S.lastBackup = now; save(); renderParent();
   toast(t('exported'));
 }
+/* Rappel discret côté adulte : aucune sauvegarde, ou la dernière date de plus de 30 jours */
+function bkDue() { return !S.lastBackup || Date.now() - S.lastBackup > 30 * 864e5; }
 /* Restaurer une sauvegarde : fichier contrôlé avant tout, copie de secours des données actuelles,
    compte en ligne et code parent conservés. Seules les images et les sons intégrés au fichier sont acceptés. */
 const MEDIA_OK = (k, d) => /^[\w-]{1,64}$/.test(k) && typeof d === 'string' && /^data:(image|audio)\/[\w.+-]+(;[\w.+-]+=[\w.+-]+)*;base64,/.test(d);
@@ -7449,7 +7479,7 @@ async function importAll(file) {
     if (MEDIA_OK(k, d)) try { await IDB.put(k, await (await fetch(d)).blob()); } catch (e) { /* média illisible : ignoré */ }
   }
   if (!st.pin) st.pin = S.pin;
-  S = Object.assign(st, { cloud: S.cloud, sync: S.sync, cloudDel: S.cloudDel, cloudLast: S.cloudLast });
+  S = Object.assign(st, { cloud: S.cloud, sync: S.sync, cloudDel: S.cloudDel, cloudLast: S.cloudLast, pinOff: S.pinOff });
   save();
   await loadMedia();
   toast(t('imported')); renderParent();
@@ -7592,6 +7622,7 @@ document.addEventListener('change', async (e) => {
   if (el.dataset.dtime !== undefined) { const it = P().day.find((x) => x.id === el.dataset.dtime); if (it) it.t = el.value; save(); return render(); }
   if (el.dataset.pset) { const k = el.dataset.pset; P()[k] = k === 'voice' ? el.value : +el.value; save(); const o = el.parentElement.querySelector('output'); if (o) o.textContent = (+el.value).toFixed(1); return; }
   if (el.name === 'plang' && U.layer === 'parent') { P().lang = el.value; U.toks = []; save(); return renderParent(); }
+  if (el.name === 'pinOff' && U.layer === 'parent') { S.pinOff = el.value === '1'; save(); return renderParent(); }
   if (el.name === 'theme' && U.layer === 'parent') { S.theme = el.value; save(); applyTheme(); return renderParent(); }
   if (el.name === 'colorMode' && U.layer === 'parent') { P().colorMode = el.value; save(); document.body.dataset.cm = el.value; return renderParent(); }
   if (el.name === 'lvl' && el.form && (el.form.dataset.form === 'profile' || el.form.dataset.form === 'onb')) {

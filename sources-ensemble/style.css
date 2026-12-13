@@ -751,6 +751,8 @@ body[data-cm="edge"] .core { box-shadow: inset 0 0 0 2.5px var(--edge); }
 .p-row:last-child { border-bottom: 0; }
 .p-row > .ui:last-child { color: var(--ink-2); width: 20px; height: 20px; }
 .p-row.on { background: var(--surface-2); }
+.grow small.p-due { font-size: 13px; font-weight: 700; color: var(--ink); }
+.bk-last { font-weight: 700; margin: 4px 0 12px; }
 .p-ic { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 10px; background: var(--ink); color: var(--surface); }
 .p-ic .ui { width: 20px; height: 20px; }
 .parent.in-sec { grid-template-rows: auto auto minmax(0, 1fr); }

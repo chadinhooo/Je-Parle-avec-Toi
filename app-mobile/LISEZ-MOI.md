@@ -26,3 +26,6 @@ Réglages du téléphone → Synthèse vocale : choisir le moteur Google (ou Sam
   essayée sur un vrai téléphone. Sans compte, tout fonctionne sur l'appareil.
 - Règle de sécurité du site (Content-Security-Policy) : retirée dans l'appli mobile par `copier.mjs`,
   à remettre après un essai sur de vrais téléphones Android et iPhone.
+- Sauvegarde : dans l'appli, « Exporter une sauvegarde » écrit le fichier puis ouvre le menu de partage
+  du téléphone (Drive, Fichiers, e-mail…) grâce à `@capacitor/filesystem` et `@capacitor/share`.
+  Testé avec des extensions simulées seulement : à essayer sur un vrai téléphone.

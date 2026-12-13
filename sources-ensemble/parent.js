@@ -32,6 +32,8 @@ function pinPad(title, sub) {
 }
 function askPin() {
   if (U.layer) return;
+  /* Code désactivé par l'adulte (Sécurité) : l'appui long suffit */
+  if (S.pinOff) { const then = U.pinThen; U.pinThen = null; return then ? then() : openParent(); }
   pinBuf = '';
   openLayer('pin', pinPad(t('parents'), t('pin_enter')));
 }
@@ -47,7 +49,7 @@ const PSEC_GROUPS = [['kids', 'learn', 'words', 'day'], ['voice', 'lang'], ['acc
 const wide = () => matchMedia('(min-width: 900px) and (orientation: landscape)').matches;
 function parentHTML() {
   const sec = U.psec || (wide() ? 'kids' : null), ic = Object.fromEntries(PSEC);
-  const nav = `<nav class="p-list">${PSEC_GROUPS.map((gr) => `<div class="p-group">${gr.map((k) => `<button class="p-row${sec === k ? ' on' : ''}" data-act="psec" data-k="${k}"><span class="p-ic">${UI(ic[k])}</span><span class="grow">${t('ps_' + k)}</span>${UI('next')}</button>`).join('')}</div>`).join('')}</nav>`;
+  const nav = `<nav class="p-list">${PSEC_GROUPS.map((gr) => `<div class="p-group">${gr.map((k) => `<button class="p-row${sec === k ? ' on' : ''}" data-act="psec" data-k="${k}"><span class="p-ic">${UI(ic[k])}</span><span class="grow">${t('ps_' + k)}${k === 'backup' && bkDue() ? `<small class="p-due">${t('bk_due')}</small>` : ''}</span>${UI('next')}</button>`).join('')}</div>`).join('')}</nav>`;
   const head = sec && !wide()
     ? `<header class="p-head"><button class="btn ghost sm" data-act="psec" data-k="">${UI('left')}<span>${t('parents')}</span></button><button class="btn primary sm" data-act="closeLayer">${UI('home')}<span>${t('back_child')}</span></button></header><h2 class="p-title">${t('ps_' + sec)}</h2>`
     : `<header class="p-head"><h2 class="p-big">${t('parents')}</h2><button class="btn primary sm" data-act="closeLayer">${UI('home')}<span>${t('back_child')}</span></button></header>`;
@@ -150,13 +152,14 @@ const PVIEW = {
       <div class="row noprint"><button class="btn primary" data-act="rprint">${UI('print')}<span>${t('print')}</span></button><button class="btn danger" data-act="rclear">${UI('trash')}<span>${t('clear_history')}</span></button></div></div>`;
   },
   security() {
-    return `<form class="card form" data-form="pin">
+    return `<div class="card form"><div class="field"><span>${t('pin_ask')}</span>${seg('pinOff', S.pinOff ? 1 : 0, [[0, t('yes')], [1, t('no')]])}<small>${t('pin_ask_help')}</small></div></div>
+      <form class="card form" data-form="pin">
       <h3>${t('change_pin')}</h3>
       <label class="field"><span>${t('pin_old')}</span><input name="old" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off"></label>
       <label class="field"><span>${t('pin_new')}</span><input name="a" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off"></label>
       <label class="field"><span>${t('pin_again')}</span><input name="b" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off"></label>
       <button class="btn primary" type="submit">${t('save')}</button></form>
-      <div class="card"><h3>${t('how_open')}</h3><p class="muted">${t('hold_help')}</p></div>`;
+      <div class="card"><h3>${t('how_open')}</h3><p class="muted">${t(S.pinOff ? 'hold_help_nopin' : 'hold_help')}</p></div>`;
   },
   lang() {
     const p = P();
@@ -166,7 +169,8 @@ const PVIEW = {
         <div class="cm-demo">${['full', 'edge', 'neutral'].map((m) => `<div class="cm-sample" data-cm="${m}"><span class="cell c-orange"><span class="pic">${PICTO('pomme')}</span><span class="lbl">${esc(label(word('pomme')))}</span></span><span class="cell c-green"><span class="pic">${PICTO('jouer')}</span><span class="lbl">${esc(label(word('jouer')))}</span></span><small>${t('cm_' + m)}</small></div>`).join('')}</div></div></div>`;
   },
   backup() {
-    return `<div class="card"><h3>${t('export')}</h3><p class="muted">${t('export_help')}</p><button class="btn primary" data-act="bexport">${UI('save')}<span>${t('export')}</span></button></div>
+    const lb = S.lastBackup, last = lb ? t('bk_last', { d: new Date(lb).toLocaleDateString(LANG(), { day: 'numeric', month: 'long', year: 'numeric' }) }) : t('bk_never');
+    return `<div class="card"><h3>${t('export')}</h3><p class="muted">${t(isNative() ? 'export_help_app' : 'export_help')}</p><p class="bk-last">${last}</p><button class="btn primary" data-act="bexport">${UI('save')}<span>${t('export')}</span></button></div>
       <div class="card"><h3>${t('import')}</h3><p class="muted">${t('import_help')}</p><label class="btn">${UI('load')}<span>${t('import')}</span><input type="file" accept="application/json,.json" data-import hidden></label></div>`;
   },
   about() {
@@ -278,13 +282,29 @@ const toDataURL = (b) => new Promise((res) => { const r = new FileReader(); r.on
 async function exportAll() {
   const media = {};
   for (const p of S.profiles) for (const m of Object.values(p.media || {})) for (const k of [m.photo, m.voice]) if (k) { const b = await IDB.get(k).catch(() => null); if (b) media[k] = await toDataURL(b); }
-  const blob = new Blob([JSON.stringify({ app: 'ensemble', v: APP_VERSION, date: new Date().toISOString(), state: Object.assign({}, S, { pin: S.pin, cloud: undefined, sync: undefined, cloudDel: undefined, cloudLast: undefined }), media })], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = 'ensemble-sauvegarde-' + today() + '.json';
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  const now = Date.now(), name = 'ensemble-sauvegarde-' + today() + '.json';
+  const json = JSON.stringify({ app: 'ensemble', v: APP_VERSION, date: new Date(now).toISOString(), state: Object.assign({}, S, { pin: S.pin, lastBackup: now, cloud: undefined, sync: undefined, cloudDel: undefined, cloudLast: undefined }), media });
+  if (isNative()) {
+    /* Appli : un lien de téléchargement n'y fait rien. Le fichier passe par le menu de partage du téléphone (Drive, Fichiers, e-mail…) */
+    const C = window.Capacitor.Plugins;
+    try {
+      const r = await C.Filesystem.writeFile({ path: name, data: json, directory: 'CACHE', encoding: 'utf8' });
+      await C.Share.share({ title: name, files: [r.uri], dialogTitle: t('export') });
+    } catch (e) {
+      if (!/cancel/i.test(String((e && e.message) || e))) toast(t('export_fail'));
+      return;
+    }
+  } else {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' })); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+  S.lastBackup = now; save(); renderParent();
   toast(t('exported'));
 }
+/* Rappel discret côté adulte : aucune sauvegarde, ou la dernière date de plus de 30 jours */
+function bkDue() { return !S.lastBackup || Date.now() - S.lastBackup > 30 * 864e5; }
 /* Restaurer une sauvegarde : fichier contrôlé avant tout, copie de secours des données actuelles,
    compte en ligne et code parent conservés. Seules les images et les sons intégrés au fichier sont acceptés. */
 const MEDIA_OK = (k, d) => /^[\w-]{1,64}$/.test(k) && typeof d === 'string' && /^data:(image|audio)\/[\w.+-]+(;[\w.+-]+=[\w.+-]+)*;base64,/.test(d);
@@ -304,7 +324,7 @@ async function importAll(file) {
     if (MEDIA_OK(k, d)) try { await IDB.put(k, await (await fetch(d)).blob()); } catch (e) { /* média illisible : ignoré */ }
   }
   if (!st.pin) st.pin = S.pin;
-  S = Object.assign(st, { cloud: S.cloud, sync: S.sync, cloudDel: S.cloudDel, cloudLast: S.cloudLast });
+  S = Object.assign(st, { cloud: S.cloud, sync: S.sync, cloudDel: S.cloudDel, cloudLast: S.cloudLast, pinOff: S.pinOff });
   save();
   await loadMedia();
   toast(t('imported')); renderParent();
@@ -447,6 +467,7 @@ document.addEventListener('change', async (e) => {
   if (el.dataset.dtime !== undefined) { const it = P().day.find((x) => x.id === el.dataset.dtime); if (it) it.t = el.value; save(); return render(); }
   if (el.dataset.pset) { const k = el.dataset.pset; P()[k] = k === 'voice' ? el.value : +el.value; save(); const o = el.parentElement.querySelector('output'); if (o) o.textContent = (+el.value).toFixed(1); return; }
   if (el.name === 'plang' && U.layer === 'parent') { P().lang = el.value; U.toks = []; save(); return renderParent(); }
+  if (el.name === 'pinOff' && U.layer === 'parent') { S.pinOff = el.value === '1'; save(); return renderParent(); }
   if (el.name === 'theme' && U.layer === 'parent') { S.theme = el.value; save(); applyTheme(); return renderParent(); }
   if (el.name === 'colorMode' && U.layer === 'parent') { P().colorMode = el.value; save(); document.body.dataset.cm = el.value; return renderParent(); }
   if (el.name === 'lvl' && el.form && (el.form.dataset.form === 'profile' || el.form.dataset.form === 'onb')) {
