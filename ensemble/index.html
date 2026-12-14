@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-u185slZdlY8XsfVBBiDdNCvdn9bI+myW2uLvDWd12Dg=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rpwIzoQB0zJWynO+r5UfEZ6e/JsNyQGY64/zpLbV+AA=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F2F3F5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F1114" media="(prefers-color-scheme: dark)">
@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Ensemble · Je Parle avec Toi</title>
+<title>Je Parle avec Toi</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -1624,7 +1624,8 @@ const I18N = {
     export_help_app: 'Un fichier avec les personnes, les mots, les photos et les voix. Le téléphone vous propose où le garder : Drive, Fichiers, e-mail…',
     export_fail: 'La sauvegarde n’a pas pu être créée. Réessayez.', bk_last: 'Dernière sauvegarde : {d}', bk_never: 'Aucune sauvegarde pour l’instant.', bk_due: 'À faire',
     import: 'Restaurer une sauvegarde', import_help: 'Remplace tout ce qui est sur ce téléphone par le contenu du fichier.',
-    import_confirm: 'Remplacer toutes les données de ce téléphone ?', imported: 'Sauvegarde restaurée', import_bad: 'Ce fichier n’est pas une sauvegarde Ensemble.', exported: 'Sauvegarde créée',
+    import_confirm: 'Remplacer toutes les données de ce téléphone ?', imported: 'Sauvegarde restaurée', import_bad: 'Ce fichier n’est pas une sauvegarde de l’appli.', exported: 'Sauvegarde créée',
+    app_name: 'Je Parle avec Toi', bk_file: 'je-parle-avec-toi-sauvegarde',
     version: 'Version', about_text: 'Une appli de communication par images pour les enfants et les adultes qui parlent peu ou pas.',
     privacy: 'Confidentialité', privacy_text: 'Aucune publicité, aucun compte, aucun traceur. Tout reste sur l’appareil.',
     address: 'Dans l’appli, on dit', address_help: '« vous » convient souvent mieux à un adulte ou un adolescent.',
@@ -2210,7 +2211,8 @@ const I18N = {
     export_help_app: 'A file with people, words, photos and voices. Your phone lets you choose where to keep it: Drive, Files, email…',
     export_fail: 'The backup could not be created. Try again.', bk_last: 'Last backup: {d}', bk_never: 'No backup yet.', bk_due: 'To do',
     import: 'Restore a backup', import_help: 'Replaces everything on this phone with the file’s content.',
-    import_confirm: 'Replace all data on this phone?', imported: 'Backup restored', import_bad: 'This file is not an Ensemble backup.', exported: 'Backup created',
+    import_confirm: 'Replace all data on this phone?', imported: 'Backup restored', import_bad: 'This file is not a backup from this app.', exported: 'Backup created',
+    app_name: 'I Talk With You', bk_file: 'i-talk-with-you-backup',
     version: 'Version', about_text: 'A picture-based communication app for children and adults who speak little or not at all.',
     privacy: 'Privacy', privacy_text: 'No ads, no account, no tracking. Everything stays on the device.',
     address: 'The app says', address_help: 'French only: choose between « tu » and « vous ».',
@@ -4583,7 +4585,7 @@ const UI = (n, cls = '') => `<svg class="ui ${cls}" viewBox="0 0 24 24" aria-hid
 
 
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.9.2';
+const APP_VERSION = '4.9.3';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -4853,7 +4855,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 function applyTheme() {
   const th = S ? S.theme || 'auto' : 'auto';
   if (th === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = th;
-  document.documentElement.lang = UIL();
+  document.documentElement.lang = UIL(); document.title = t('app_name');
 }
 let AC = null;
 function chime() {
@@ -7373,7 +7375,7 @@ const PVIEW = {
       <div class="card"><h3>${t('import')}</h3><p class="muted">${t('import_help')}</p><label class="btn">${UI('load')}<span>${t('import')}</span><input type="file" accept="application/json,.json" data-import hidden></label></div>`;
   },
   about() {
-    return `<div class="card about"><h3>Je Parle avec Toi · Ensemble</h3><p>${t('version')} ${APP_VERSION}</p><p>${t('about_text')}</p>
+    return `<div class="card about"><h3>${t('app_name')}</h3><p>${t('version')} ${APP_VERSION}</p><p>${t('about_text')}</p>
       <h3>${t('privacy')}</h3><p>${t(typeof cloudCfg === 'function' && cloudCfg() ? 'privacy_text_cloud' : 'privacy_text')}</p><h3>${t('credits')}</h3><p>${t('credits_text')}</p></div>`;
   }
 };
@@ -7481,7 +7483,7 @@ const toDataURL = (b) => new Promise((res) => { const r = new FileReader(); r.on
 async function exportAll() {
   const media = {};
   for (const p of S.profiles) for (const m of Object.values(p.media || {})) for (const k of [m.photo, m.voice]) if (k) { const b = await IDB.get(k).catch(() => null); if (b) media[k] = await toDataURL(b); }
-  const now = Date.now(), name = 'ensemble-sauvegarde-' + today() + '.json';
+  const now = Date.now(), name = t('bk_file') + '-' + today() + '.json';
   const json = JSON.stringify({ app: 'ensemble', v: APP_VERSION, date: new Date(now).toISOString(), state: Object.assign({}, S, { pin: S.pin, lastBackup: now, cloud: undefined, sync: undefined, cloudDel: undefined, cloudLast: undefined }), media });
   if (isNative()) {
     /* Appli : un lien de téléchargement n'y fait rien. Le fichier passe par le menu de partage du téléphone (Drive, Fichiers, e-mail…) */

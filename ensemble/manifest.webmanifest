@@ -1,6 +1,6 @@
 {
-  "name": "Je Parle avec Toi · Ensemble",
-  "short_name": "Ensemble",
+  "name": "Je Parle avec Toi",
+  "short_name": "Je Parle avec Toi",
   "description": "Communication par images pour les enfants et les adultes qui parlent peu ou pas.",
   "lang": "fr",
   "start_url": "./",

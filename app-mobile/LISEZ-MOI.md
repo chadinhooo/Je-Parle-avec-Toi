@@ -29,3 +29,10 @@ Réglages du téléphone → Synthèse vocale : choisir le moteur Google (ou Sam
 - Sauvegarde : dans l'appli, « Exporter une sauvegarde » écrit le fichier puis ouvre le menu de partage
   du téléphone (Drive, Fichiers, e-mail…) grâce à `@capacitor/filesystem` et `@capacitor/share`.
   Testé avec des extensions simulées seulement : à essayer sur un vrai téléphone.
+
+## Nom de l'appli
+- Affiché « Je Parle avec Toi » ; sur un téléphone réglé en anglais : « I Talk With You »
+  (Android : `res/values/strings.xml` et `res/values-en/strings.xml`).
+- iPhone (après `npx cap add ios`) : faire de même avec un fichier `InfoPlist.strings` par langue
+  (`CFBundleDisplayName`), puis le nom de la fiche dans chaque langue de l'App Store.
+- L'identifiant technique `app.ensemble.aac` et les données enregistrées ne changent pas.

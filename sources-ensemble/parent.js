@@ -193,7 +193,7 @@ const PVIEW = {
       <div class="card"><h3>${t('import')}</h3><p class="muted">${t('import_help')}</p><label class="btn">${UI('load')}<span>${t('import')}</span><input type="file" accept="application/json,.json" data-import hidden></label></div>`;
   },
   about() {
-    return `<div class="card about"><h3>Je Parle avec Toi · Ensemble</h3><p>${t('version')} ${APP_VERSION}</p><p>${t('about_text')}</p>
+    return `<div class="card about"><h3>${t('app_name')}</h3><p>${t('version')} ${APP_VERSION}</p><p>${t('about_text')}</p>
       <h3>${t('privacy')}</h3><p>${t(typeof cloudCfg === 'function' && cloudCfg() ? 'privacy_text_cloud' : 'privacy_text')}</p><h3>${t('credits')}</h3><p>${t('credits_text')}</p></div>`;
   }
 };
@@ -301,7 +301,7 @@ const toDataURL = (b) => new Promise((res) => { const r = new FileReader(); r.on
 async function exportAll() {
   const media = {};
   for (const p of S.profiles) for (const m of Object.values(p.media || {})) for (const k of [m.photo, m.voice]) if (k) { const b = await IDB.get(k).catch(() => null); if (b) media[k] = await toDataURL(b); }
-  const now = Date.now(), name = 'ensemble-sauvegarde-' + today() + '.json';
+  const now = Date.now(), name = t('bk_file') + '-' + today() + '.json';
   const json = JSON.stringify({ app: 'ensemble', v: APP_VERSION, date: new Date(now).toISOString(), state: Object.assign({}, S, { pin: S.pin, lastBackup: now, cloud: undefined, sync: undefined, cloudDel: undefined, cloudLast: undefined }), media });
   if (isNative()) {
     /* Appli : un lien de téléchargement n'y fait rien. Le fichier passe par le menu de partage du téléphone (Drive, Fichiers, e-mail…) */
