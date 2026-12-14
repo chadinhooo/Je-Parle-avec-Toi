@@ -285,6 +285,9 @@ h2 { font-size: 22px; } h3 { font-size: 18px; }
 .pin-dots i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--ink); }
 .pin-dots i.on { background: var(--ink); }
 .pin-keys { display: grid; grid-template-columns: repeat(3, 76px); gap: 12px; }
+.pin-form { width: 100%; display: flex; flex-direction: column; gap: 12px; text-align: left; }
+.pin-form input { font-size: 22px; text-align: center; letter-spacing: 2px; }
+.pin .btn.pin-forgot { min-height: 48px; }
 .pin-k { width: 76px; height: 76px; display: grid; place-items: center; border: 1.5px solid var(--line); border-radius: 50%; background: var(--surface); font-weight: 700; font-size: 28px; }
 .shake { animation: shake .35s; }
 @keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }

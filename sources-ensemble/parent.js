@@ -28,12 +28,31 @@ function pinPad(title, sub) {
   return `<div class="pin"><span class="pin-ic">${UI('lock')}</span><h2>${title}</h2><p class="muted">${sub || ''}</p>
     <div class="pin-dots" aria-live="polite" aria-label="${t('pin_digits', { n: pinBuf.length })}">${[0, 1, 2, 3].map((i) => `<i class="${i < pinBuf.length ? 'on' : ''}"></i>`).join('')}</div>
     <div class="pin-keys">${keys.map((k) => (k === '' ? '<span></span>' : `<button class="pin-k" data-act="pinKey" data-k="${k}" aria-label="${k === 'del' ? t('erase_last') : k}">${k === 'del' ? UI('back') : k}</button>`)).join('')}</div>
+    <button class="btn ghost sm pin-forgot" data-act="pinForgot">${t('pin_forgot')}</button>
     <button class="btn ghost" data-act="closeLayer">${t('cancel')}</button></div>`;
+}
+/* Code oublié : vérification qu'un adulte est là (nombre écrit en toutes lettres), puis nouveau code. Rien d'autre n'est effacé. */
+let gateN = 0, gateFails = 0;
+function numWords(n, fr) {
+  const t = Math.floor(n / 10), u = n % 10;
+  if (!fr) { const T = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'], U1 = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine']; return u ? T[t] + '-' + U1[u] : T[t]; }
+  const T = ['', '', 'vingt', 'trente', 'quarante', 'cinquante', 'soixante', 'soixante', 'quatre-vingt', 'quatre-vingt'];
+  const U1 = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze', 'treize', 'quatorze', 'quinze', 'seize', 'dix-sept', 'dix-huit', 'dix-neuf'];
+  if (t === 7 || t === 9) return t === 7 && u === 1 ? 'soixante et onze' : T[t] + '-' + U1[10 + u];
+  if (!u) return t === 8 ? 'quatre-vingts' : T[t];
+  return u === 1 && t !== 8 ? T[t] + ' et un' : T[t] + '-' + U1[u];
+}
+function pinGate(msg) {
+  gateN = 21 + Math.floor(Math.random() * 79);
+  $('.l-pin').innerHTML = `<div class="pin"><span class="pin-ic">${UI('lock')}</span><h2>${t('pin_forgot')}</h2><p class="muted">${msg ? esc(msg) + ' ' : ''}${t('pin_gate', { n: `<b>${numWords(gateN, UIL() === 'fr')}</b>` })}</p>
+    <form class="form pin-form" data-form="pinGate"><label class="field"><span>${t('pin_gate_l')}</span><input name="x" inputmode="numeric" pattern="[0-9]*" maxlength="2" required autocomplete="off"></label>
+    <button class="btn primary" type="submit">${t('ok')}</button></form><button class="btn ghost" data-act="closeLayer">${t('cancel')}</button></div>`;
+  const i = $('.l-pin input'); if (i) i.focus();
 }
 function askPin() {
   if (U.layer) return;
   /* Code désactivé par l'adulte (Sécurité) : l'appui long suffit */
-  if (S.pinOff) { const then = U.pinThen; U.pinThen = null; return then ? then() : openParent(); }
+  if (S.pinOff || !S.pin) { const then = U.pinThen; U.pinThen = null; return then ? then() : openParent(); }
   pinBuf = '';
   openLayer('pin', pinPad(t('parents'), t('pin_enter')));
 }
@@ -154,8 +173,8 @@ const PVIEW = {
   security() {
     return `<div class="card form"><div class="field"><span>${t('pin_ask')}</span>${seg('pinOff', S.pinOff ? 1 : 0, [[0, t('yes')], [1, t('no')]])}<small>${t('pin_ask_help')}</small></div></div>
       <form class="card form" data-form="pin">
-      <h3>${t('change_pin')}</h3>
-      <label class="field"><span>${t('pin_old')}</span><input name="old" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off"></label>
+      <h3>${t(S.pin ? 'change_pin' : 'pin_create')}</h3>
+      ${S.pin ? `<label class="field"><span>${t('pin_old')}</span><input name="old" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off"></label>` : ''}
       <label class="field"><span>${t('pin_new')}</span><input name="a" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off"></label>
       <label class="field"><span>${t('pin_again')}</span><input name="b" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off"></label>
       <button class="btn primary" type="submit">${t('save')}</button></form>
@@ -332,6 +351,7 @@ async function importAll(file) {
 
 /* ---------- Actions de l'espace parents ---------- */
 window.PACT = {
+  pinForgot: () => pinGate(),
   pinKey: (el) => {
     if (Date.now() < pinLockUntil) return pinRefresh();
     const k = el.dataset.k;
@@ -424,9 +444,27 @@ window.PFORM = {
   },
   pin(f) {
     const fd = new FormData(f);
-    if (hashPin(fd.get('old')) !== S.pin) return toast(t('pin_wrong'));
+    if (S.pin && hashPin(fd.get('old')) !== S.pin) return toast(t('pin_wrong'));
     if (!/^\d{4}$/.test(fd.get('a')) || fd.get('a') !== fd.get('b')) return toast(t('pin_mismatch'));
-    S.pin = hashPin(fd.get('a')); save(); f.reset(); toast(t('pin_changed'));
+    const first = !S.pin;
+    S.pin = hashPin(fd.get('a')); if (first) S.pinOff = false;
+    save(); f.reset(); toast(t('pin_changed')); if (first) renderParent();
+  },
+  pinGate(f) {
+    if (Date.now() < pinLockUntil) return pinGate(t('pin_wait'));
+    if (+new FormData(f).get('x') !== gateN) { if (++gateFails >= 3) { gateFails = 0; pinLockUntil = Date.now() + 30000; } buzz([60, 40, 60]); return pinGate(t('pin_gate_bad')); }
+    gateFails = 0;
+    $('.l-pin').innerHTML = `<div class="pin"><span class="pin-ic">${UI('lock')}</span><h2>${t('pin_new')}</h2><p class="muted">${t('pin_reset')}</p>
+      <form class="form pin-form" data-form="pinReset"><label class="field"><span>${t('pin_new')}</span><input name="a" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off"></label>
+      <label class="field"><span>${t('pin_again')}</span><input name="b" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off"></label>
+      <button class="btn primary" type="submit">${t('save')}</button></form><button class="btn ghost" data-act="closeLayer">${t('cancel')}</button></div>`;
+  },
+  pinReset(f) {
+    const fd = new FormData(f);
+    if (!/^\d{4}$/.test(fd.get('a')) || fd.get('a') !== fd.get('b')) return toast(t('pin_mismatch'));
+    S.pin = hashPin(fd.get('a')); save(); pinBuf = ''; pinFails = 0; U.unlockUntil = Date.now() + 10 * 60000;
+    toast(t('pin_changed'));
+    const then = U.pinThen; U.pinThen = null; return then ? then() : openParent();
   },
   async customItem(f) {
     const fd = new FormData(f), kind = f.dataset.kind, p = P(), w = String(fd.get('w')).trim(), sayTxt = String(fd.get('say')).trim();
@@ -467,7 +505,7 @@ document.addEventListener('change', async (e) => {
   if (el.dataset.dtime !== undefined) { const it = P().day.find((x) => x.id === el.dataset.dtime); if (it) it.t = el.value; save(); return render(); }
   if (el.dataset.pset) { const k = el.dataset.pset; P()[k] = k === 'voice' ? el.value : +el.value; save(); const o = el.parentElement.querySelector('output'); if (o) o.textContent = (+el.value).toFixed(1); return; }
   if (el.name === 'plang' && U.layer === 'parent') { P().lang = el.value; U.toks = []; save(); return renderParent(); }
-  if (el.name === 'pinOff' && U.layer === 'parent') { S.pinOff = el.value === '1'; save(); return renderParent(); }
+  if (el.name === 'pinOff' && U.layer === 'parent') { if (el.value === '0' && !S.pin) { toast(t('pin_first')); return renderParent(); } S.pinOff = el.value === '1'; save(); return renderParent(); }
   if (el.name === 'theme' && U.layer === 'parent') { S.theme = el.value; save(); applyTheme(); return renderParent(); }
   if (el.name === 'colorMode' && U.layer === 'parent') { P().colorMode = el.value; save(); document.body.dataset.cm = el.value; return renderParent(); }
   if (el.name === 'lvl' && el.form && (el.form.dataset.form === 'profile' || el.form.dataset.form === 'onb')) {
@@ -537,7 +575,8 @@ function renderOnb() {
       <label class="field"><span>${t('pin_new')}</span><input name="a" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off"></label>
       <label class="field"><span>${t('pin_again')}</span><input name="b" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off"></label>
       <div class="card hint">${UI('lock')}<p>${t('hold_help')}</p></div>
-      <button class="btn primary big" type="submit">${t('lets_go')}</button></form>`;
+      <button class="btn primary big" type="submit">${t('lets_go')}</button>
+      <button class="btn ghost" type="button" data-act="onb" data-do="nopin">${t('onb_nopin')}</button><small class="muted">${t('onb_nopin_help')}</small></form>`;
   }
   L.innerHTML = `<div class="layer-in l-onb"><div class="onb">${inner}<div class="onb-steps">${[0, 1, 2].map((i) => `<i class="${i === o.step ? 'on' : ''}"></i>`).join('')}</div></div></div>`;
 }
@@ -545,6 +584,7 @@ function onbAct(el) {
   const d = el.dataset.do;
   if (d === 'lang') { U.onb.lang = el.dataset.v; return renderOnb(); }
   if (d === 'next') { U.onb.step = 1; renderOnb(); }
+  if (d === 'nopin') onbFinish(null);
 }
 function onbSubmit(f) {
   const fd = new FormData(f), o = U.onb;
@@ -554,8 +594,13 @@ function onbSubmit(f) {
     o.step = 2; return renderOnb();
   }
   if (!/^\d{4}$/.test(fd.get('a')) || fd.get('a') !== fd.get('b')) return toast(t('pin_mismatch'));
+  onbFinish(hashPin(fd.get('a')));
+}
+/* Fin du premier lancement, avec ou sans code (sans code : l'appui long de 2 secondes suffit, un code peut être ajouté dans Sécurité) */
+function onbFinish(pin) {
+  const o = U.onb;
   const p = newProfile({ name: o.name, g: o.g, who: o.who, lvl: o.lvl, lang: o.lang });
-  S = { v: 1, pin: hashPin(fd.get('a')), theme: 'auto', profiles: [p], cur: p.id, log: [] };
+  S = { v: 1, pin, pinOff: !pin, theme: 'auto', profiles: [p], cur: p.id, log: [] };
   save();
   $('#layer').innerHTML = ''; $('#layer').hidden = true; $('#app').hidden = false;
   render();
