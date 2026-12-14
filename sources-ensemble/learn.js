@@ -622,7 +622,7 @@ function lStart(force) {
   const q = lPlan(force);
   if (!q.length) { toast(t('l_none')); return; }
   U.L = { q, i: 0, t0: Date.now(), res: [], lock: false, len: q.length, pid: P().id, th: L_TH };
-  render(); lPrompt(300);
+  render(); lPrompt(120);
 }
 function lCur() { return U.L && !U.L.done && U.L.q && U.L.q[U.L.i]; }
 function lPrompt(delay) {
@@ -664,7 +664,7 @@ function lNext() {
   if (!U.L) return;
   U.L.i++; U.L.lock = false;
   if (U.L.i >= U.L.q.length) return lFinish();
-  render(); lPrompt(250);
+  render(); lPrompt(80);
 }
 function lGood(el, it, text) {
   U.L.lock = true;
@@ -680,9 +680,9 @@ function lGood(el, it, text) {
   /* Réponse juste : on parle tout de suite et on enchaîne dès la fin de la phrase (un appui passe à la suite).
      Au moins 0,9 s pour voir la bonne réponse, même si la voix ne marche pas. */
   const t0 = Date.now();
-  setTimeout(() => say(text, { onEnd: () => setTimeout(go, Math.max(250, t0 + 900 - Date.now())) }), LP().set.sound ? 120 : 0);
-  U.lNextT = setTimeout(go, 1400 + String(text).length * 45);
-  U.L.skipAt = Date.now() + 350;
+  setTimeout(() => say(text, { onEnd: () => setTimeout(go, Math.max(120, t0 + 650 - Date.now())) }), LP().set.sound ? 60 : 0);
+  U.lNextT = setTimeout(go, 1000 + String(text).length * 40);
+  U.L.skipAt = Date.now() + 150;
 }
 /* Pendant le bravo, toucher l'écran passe à la question suivante */
 document.addEventListener('click', (e) => {
@@ -710,7 +710,7 @@ function viewLearn() {
   const lv = actLvl(it.sk);
   const dots = U.L.q.map((x, i) => `<i class="${i < U.L.i ? 'done' : i === U.L.i ? 'cur' : ''}"></i>`).join('');
   const showT = lText() || !['see', 'find'].includes(it.sk);
-  const head = `<div class="l-top"><button class="l-x" data-act="lstop" aria-label="${t('l_stop')}">${UI('clear')}</button><div class="l-dots" aria-label="${t('l_progress', { a: U.L.i + 1, b: U.L.q.length })}">${dots}</div><span class="l-badge lv${lv}">${it.review ? t('l_review') : t('l_step_short', { n: lv })}</span>${U.L.th && ['see', 'pairs', 'find'].includes(it.sk) ? `<span class="l-theme">${PICTO(word(LTH_IC[U.L.th]) ? word(LTH_IC[U.L.th]).ic : ACT_IC[it.sk])}<span>${t('th_' + U.L.th)}</span></span>` : `<span class="l-sk">${PICTO(ACT_IC[it.sk])}</span>`}</div>`;
+  const head = `<div class="l-top"><button class="l-x" data-act="lstop" aria-label="${t('l_stop')}">${UI('clear')}</button><div class="l-dots" aria-label="${t('l_progress', { a: U.L.i + 1, b: U.L.q.length })}">${dots}</div><span class="l-badge lv${lv}">${it.review ? t('l_review') : t('l_step_short', { n: lv })}</span>${U.L.th && ['see', 'pairs', 'find'].includes(it.sk) ? `<span class="l-theme">${PICTO(word(LTH_IC[U.L.th]) ? word(LTH_IC[U.L.th]).ic : ACT_IC[it.sk])}<span>${t('th_' + U.L.th)}</span></span>` : `<span class="l-theme l-skn">${PICTO(ACT_IC[it.sk])}<span>${t('l_sk_' + it.sk)}</span></span>`}</div>`;
   const prompt = `<div class="l-prompt"><button class="l-ear" data-act="lsay" aria-label="${t('l_replay')}">${UI('speak')}</button><div class="l-q">${showT ? `<b>${esc(LEX[it.sk].text(it))}</b>` : `<b class="l-listen">${t('l_listen')}</b>`}${it.sk === 'guided' && it.model ? lModelStrip(it) : ''}</div></div>`;
   return `<div class="learn l-play la-${it.sk} lv${lv}">${head}${prompt}<div class="l-stage">${LSTAGE[it.sk](it)}</div></div>`;
 }

@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gulSQjL5kggbq3pOW885SYbOjYfno+BU9IDCl9SxZTw=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Tvr2SbQPQmN/J7slNFRC1vTWvevVEG8XMusF4OWvAxc=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F2F3F5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F1114" media="(prefers-color-scheme: dark)">
@@ -1520,8 +1520,24 @@ body[data-core="bottom"] .core .lbl, body[data-core="bottom"] .core.long .lbl { 
   .l-bk-t { font-size: 14px; }
   .l-bank { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); grid-auto-rows: 86px; }
   .l-scene-b .lbl { font-size: 13px; }
-  .l-word { font-size: 17px; min-height: 44px; }
+  .l-word { font-size: 17px; min-height: 52px; }
+  /* Téléphone en hauteur : l'image en grand au-dessus, la phrase et les réponses en dessous, de grands boutons */
+  .l-row { flex-direction: column; align-items: center; }
+  .l-row > .l-col { width: 100%; }
+  .scene { width: min(240px, 64vw); }
+  .scene.rich { width: min(210px, 58vw); }
+  .l-opts:not(.col) .l-opt:not(.sm) { flex: 1 1 auto; min-height: 64px; font-size: 19px; }
+  .l-scenes.pickable { grid-template-columns: 1fr; }
+  .l-scenes.pickable .l-scene-b { flex-direction: row; align-items: center; gap: 12px; padding: 8px 14px 8px 8px; }
+  .l-scenes.pickable .scene.mini { width: 150px; }
+  .l-scenes.pickable .l-scene-b .lbl { font-size: 19px; }
 }
+/* Téléphone court (barre du navigateur, petit écran) : image plus petite, les réponses gardent une vraie taille */
+@media (max-width: 480px) and (max-height: 720px) {
+  .scene { width: min(170px, 46vw); }
+  .scene.rich { width: min(160px, 44vw); }
+}
+.l-stage .cell.l-card { min-height: 88px; }
 @media (orientation: landscape) and (max-height: 560px) {
   .l-play .l-stage { grid-column: 2; grid-row: 2; }
   .scene { width: 120px; }
@@ -1534,6 +1550,10 @@ body[data-core="bottom"] .core .lbl, body[data-core="bottom"] .core.long .lbl { 
 /* v4.5 : thème de la séance */
 .l-theme { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border-radius: 999px; background: var(--surface); box-shadow: var(--shadow); font-weight: 700; font-size: 14px; }
 .l-theme svg { width: 28px; height: 28px; }
+/* Appuis immédiats sur téléphone et tablette (pas d'attente du double-tap) */
+.learn button, .learn .cell { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.l-top .l-theme.l-skn { min-width: 0; max-width: 46%; }
+.l-top .l-theme.l-skn > span:last-child { min-width: 0; white-space: normal; overflow-wrap: anywhere; line-height: 1.1; }
 </style>
 </head>
 <body>
@@ -4558,7 +4578,7 @@ const UI = (n, cls = '') => `<svg class="ui ${cls}" viewBox="0 0 24 24" aria-hid
 
 
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.9.0';
+const APP_VERSION = '4.9.1';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -6723,7 +6743,7 @@ function lStart(force) {
   const q = lPlan(force);
   if (!q.length) { toast(t('l_none')); return; }
   U.L = { q, i: 0, t0: Date.now(), res: [], lock: false, len: q.length, pid: P().id, th: L_TH };
-  render(); lPrompt(300);
+  render(); lPrompt(120);
 }
 function lCur() { return U.L && !U.L.done && U.L.q && U.L.q[U.L.i]; }
 function lPrompt(delay) {
@@ -6765,7 +6785,7 @@ function lNext() {
   if (!U.L) return;
   U.L.i++; U.L.lock = false;
   if (U.L.i >= U.L.q.length) return lFinish();
-  render(); lPrompt(250);
+  render(); lPrompt(80);
 }
 function lGood(el, it, text) {
   U.L.lock = true;
@@ -6781,9 +6801,9 @@ function lGood(el, it, text) {
   /* Réponse juste : on parle tout de suite et on enchaîne dès la fin de la phrase (un appui passe à la suite).
      Au moins 0,9 s pour voir la bonne réponse, même si la voix ne marche pas. */
   const t0 = Date.now();
-  setTimeout(() => say(text, { onEnd: () => setTimeout(go, Math.max(250, t0 + 900 - Date.now())) }), LP().set.sound ? 120 : 0);
-  U.lNextT = setTimeout(go, 1400 + String(text).length * 45);
-  U.L.skipAt = Date.now() + 350;
+  setTimeout(() => say(text, { onEnd: () => setTimeout(go, Math.max(120, t0 + 650 - Date.now())) }), LP().set.sound ? 60 : 0);
+  U.lNextT = setTimeout(go, 1000 + String(text).length * 40);
+  U.L.skipAt = Date.now() + 150;
 }
 /* Pendant le bravo, toucher l'écran passe à la question suivante */
 document.addEventListener('click', (e) => {
@@ -6811,7 +6831,7 @@ function viewLearn() {
   const lv = actLvl(it.sk);
   const dots = U.L.q.map((x, i) => `<i class="${i < U.L.i ? 'done' : i === U.L.i ? 'cur' : ''}"></i>`).join('');
   const showT = lText() || !['see', 'find'].includes(it.sk);
-  const head = `<div class="l-top"><button class="l-x" data-act="lstop" aria-label="${t('l_stop')}">${UI('clear')}</button><div class="l-dots" aria-label="${t('l_progress', { a: U.L.i + 1, b: U.L.q.length })}">${dots}</div><span class="l-badge lv${lv}">${it.review ? t('l_review') : t('l_step_short', { n: lv })}</span>${U.L.th && ['see', 'pairs', 'find'].includes(it.sk) ? `<span class="l-theme">${PICTO(word(LTH_IC[U.L.th]) ? word(LTH_IC[U.L.th]).ic : ACT_IC[it.sk])}<span>${t('th_' + U.L.th)}</span></span>` : `<span class="l-sk">${PICTO(ACT_IC[it.sk])}</span>`}</div>`;
+  const head = `<div class="l-top"><button class="l-x" data-act="lstop" aria-label="${t('l_stop')}">${UI('clear')}</button><div class="l-dots" aria-label="${t('l_progress', { a: U.L.i + 1, b: U.L.q.length })}">${dots}</div><span class="l-badge lv${lv}">${it.review ? t('l_review') : t('l_step_short', { n: lv })}</span>${U.L.th && ['see', 'pairs', 'find'].includes(it.sk) ? `<span class="l-theme">${PICTO(word(LTH_IC[U.L.th]) ? word(LTH_IC[U.L.th]).ic : ACT_IC[it.sk])}<span>${t('th_' + U.L.th)}</span></span>` : `<span class="l-theme l-skn">${PICTO(ACT_IC[it.sk])}<span>${t('l_sk_' + it.sk)}</span></span>`}</div>`;
   const prompt = `<div class="l-prompt"><button class="l-ear" data-act="lsay" aria-label="${t('l_replay')}">${UI('speak')}</button><div class="l-q">${showT ? `<b>${esc(LEX[it.sk].text(it))}</b>` : `<b class="l-listen">${t('l_listen')}</b>`}${it.sk === 'guided' && it.model ? lModelStrip(it) : ''}</div></div>`;
   return `<div class="learn l-play la-${it.sk} lv${lv}">${head}${prompt}<div class="l-stage">${LSTAGE[it.sk](it)}</div></div>`;
 }
