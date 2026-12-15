@@ -1,0 +1,70 @@
+# Fabrique l'appli iPhone / iPad sur un Mac de GitHub, la lance dans le simulateur d'Apple
+# et enregistre des captures d'écran (onglet « Actions » › ce lancement › « captures-ios »).
+# Aucun compte Apple n'est nécessaire pour le simulateur.
+name: Appli iPhone (simulateur)
+on:
+  push:
+    branches: [main, claude/keen-pascal-vlw35z]
+    paths: ['ensemble/**', 'app-mobile/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ios
+  cancel-in-progress: true
+jobs:
+  simulateur:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Copier l'appli dans le projet iPhone (+ visite de démonstration)
+        working-directory: app-mobile
+        run: |
+          npm ci --no-audit --no-fund
+          npm run copier
+          node apercu-ios.mjs
+          npx cap sync ios
+      - name: Fabriquer pour le simulateur
+        working-directory: app-mobile/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -n 25
+          test -d build/Build/Products/Debug-iphonesimulator/App.app
+      - name: Lancer dans le simulateur et prendre les captures
+        working-directory: app-mobile/ios/App
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/captures-ios"
+          APP=build/Build/Products/Debug-iphonesimulator/App.app
+          for KIND in iPhone iPad; do
+            UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          d = json.load(sys.stdin)['devices']
+          devs = [x for rt, l in d.items() if 'iOS' in rt for x in l if x['name'].startswith('$KIND')]
+          pref = [x for x in devs if ('Pro' not in x['name'] and 'Air' not in x['name'] and 'mini' not in x['name'])] or devs
+          print(pref[-1]['udid'])")
+            NAME=$(xcrun simctl list devices | grep "$UDID" | sed 's/ (.*//' | xargs)
+            echo "Simulateur : $NAME"
+            xcrun simctl boot "$UDID" || true
+            xcrun simctl bootstatus "$UDID" -b
+            xcrun simctl ui "$UDID" appearance light || true
+            xcrun simctl install "$UDID" "$APP"
+            xcrun simctl launch "$UDID" app.ensemble.aac
+            sleep 5
+            for i in 1 2 3 4 5 6; do
+              sleep 6
+              xcrun simctl io "$UDID" screenshot "$GITHUB_WORKSPACE/captures-ios/${KIND}-${i}.png"
+            done
+            xcrun simctl shutdown "$UDID" || true
+          done
+          ls -la "$GITHUB_WORKSPACE/captures-ios"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: captures-ios
+          path: captures-ios
+          retention-days: 14
