@@ -64,7 +64,12 @@ serveur.listen(8765, async () => {
     });
     const pb = echec(code, out), s = ((Date.now() - t0) / 1000).toFixed(0) + ' s';
     console.log((pb ? 'ÉCHEC ' : 'OK    ') + nom + ' (' + s + ')' + (pb ? ' : ' + pb : ''));
-    if (pb) { ko++; console.log(out.split('\n').filter((l) => /ÉCHEC|ERREURS|Error|erreur|CONTRASTE|PETIT|DÉBORDE/i.test(l)).slice(0, 15).join('\n')); }
+    if (pb) {
+      ko++;
+      const L = out.split('\n'), i = L.findIndex((l) => /problèmes distincts/.test(l));
+      /* détail : les lignes de problèmes (audit) ou les lignes en échec */
+      console.log((i >= 0 ? L.slice(i + 1).filter((l) => !/^ERREURS: aucune/.test(l)) : L.filter((l) => /ÉCHEC|ERREURS|Error|erreur|CONTRASTE/i.test(l))).slice(0, 15).map((l) => '      ' + l).join('\n'));
+    }
   }
   console.log(ko ? `\n${ko} test(s) en échec.` : '\nTous les tests sont passés.');
   serveur.close(); process.exit(ko ? 1 : 0);
