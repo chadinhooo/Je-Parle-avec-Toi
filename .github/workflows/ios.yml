@@ -8,7 +8,7 @@ on:
     paths: ['ensemble/**', 'app-mobile/**', '.github/workflows/ios.yml']
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: ios
   cancel-in-progress: true
@@ -62,6 +62,14 @@ jobs:
             xcrun simctl shutdown "$UDID" || true
           done
           ls -la "$GITHUB_WORKSPACE/captures-ios"
+      - name: Publier les captures dans « Releases »
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete captures-ios --yes --cleanup-tag || true
+          gh release create captures-ios captures-ios/*.png --prerelease --target "$GITHUB_SHA" \
+            --title "Captures iPhone et iPad (simulateur Apple)" \
+            --notes "Rendu de l'appli dans le simulateur d'Apple (pas un vrai appareil). Branche : ${GITHUB_REF_NAME}. Fait le $(date -u +%d/%m/%Y) à $(date -u +%H:%M) (UTC)."
       - uses: actions/upload-artifact@v4
         if: always()
         with:
