@@ -1,0 +1,7 @@
+{
+  "name": "je-parle-avec-toi-tests",
+  "private": true,
+  "description": "Tests de l'appli Je Parle avec Toi (lancer : npm test dans ce dossier)",
+  "scripts": { "test": "node tout.js" },
+  "devDependencies": { "playwright": "1.63.0" }
+}

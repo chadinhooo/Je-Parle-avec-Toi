@@ -36,3 +36,11 @@ Réglages du téléphone → Synthèse vocale : choisir le moteur Google (ou Sam
 - iPhone (après `npx cap add ios`) : faire de même avec un fichier `InfoPlist.strings` par langue
   (`CFBundleDisplayName`), puis le nom de la fiche dans chaque langue de l'App Store.
 - L'identifiant technique `app.ensemble.aac` et les données enregistrées ne changent pas.
+
+## Essayer l'appli Android sans rien installer sur un ordinateur
+À chaque envoi sur GitHub (branche `main` ou branche de travail), GitHub fabrique le fichier d'installation.
+1. Sur le téléphone ou la tablette Android, ouvrir la page « Releases » du dépôt GitHub,
+   puis « Appli Android de test » et toucher `je-parle-avec-toi-test.apk`.
+2. Android demande d'autoriser l'installation depuis le navigateur : accepter (une seule fois).
+3. Les versions suivantes s'installent par-dessus, sans effacer les données (clé de test fixe :
+   `android/app/test-debug.keystore`, réservée aux essais ; la version vendue aura sa propre clé secrète).

@@ -1,0 +1,71 @@
+/* Lance tous les tests de l'appli : node tests/tout.js
+   - grammaire (sans navigateur), puis les parcours dans un vrai navigateur (Playwright, Chromium) ;
+   - sert le dépôt sur http://localhost:8765 le temps des tests ;
+   - s'arrête avec un code d'erreur si un seul test échoue (utilisé par GitHub à chaque envoi). */
+const { spawnSync, spawn } = require('child_process');
+const http = require('http'), fs = require('fs'), path = require('path');
+
+const RACINE = path.join(__dirname, '..'), SORTIE = path.join(__dirname, 'sortie');
+fs.mkdirSync(SORTIE, { recursive: true });
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.css': 'text/css' };
+
+/* [fichier, arguments, nom lisible] */
+const TESTS = [
+  ['t_new.js', [], 'Premier lancement et parcours principaux'],
+  ['t_pin_bk.js', [], 'Code parent et sauvegarde'],
+  ['t_forgot.js', [], 'Code facultatif et « Code oublié ? »'],
+  ['t_voice.js', [], 'Voix'],
+  ['t_csp.js', [], 'Règle de sécurité de la page'],
+  ['t_name.js', [], 'Nom de l’appli (FR / EN)'],
+  ['t410.js', [], 'Ambiances, aide, prononciation, dossiers'],
+  ['t_edge.js', [], 'Cas limites'],
+  ['t_maint.js', [], 'Mémoire pleine, données abîmées'],
+  ['t_levels.js', [path.join(SORTIE, 'etapes')], 'Les 5 étapes d’Apprendre'],
+  ['audit_ui.js', [], 'Tailles des boutons et débordements'],
+  ['a11y.js', [], 'Contraste des textes'],
+  ['monkey.js', ['390', '844', '400', '41', 'fr'], 'Appuis au hasard (téléphone)'],
+  ['monkey.js', ['1024', '768', '350', '8', 'en-US'], 'Appuis au hasard (tablette, anglais)'],
+  ['monkey.js', ['1440', '900', '300', '5', 'fr'], 'Appuis au hasard (ordinateur)'],
+];
+
+/* Un test a échoué si : code de sortie non nul, une ligne « ÉCHEC », des erreurs listées, un problème de taille ou de contraste */
+function echec(code, sortie) {
+  if (code !== 0) return 'code de sortie ' + code;
+  if (/^ÉCHEC/m.test(sortie)) return 'vérification en échec';
+  const er = sortie.match(/ERREURS:\s*(.*)/);
+  if (er && !/^aucune/.test(er[1].trim())) return 'erreurs : ' + er[1].slice(0, 200);
+  const pb = sortie.match(/(\d+) problèmes distincts/);
+  if (pb && +pb[1] > 0) return pb[1] + ' problèmes d’affichage';
+  if (/^CONTRASTE/im.test(sortie)) return 'contraste insuffisant';
+  const mk = sortie.match(/, (\d+) erreurs\s*$/m);
+  if (mk && +mk[1] > 0) return mk[1] + ' erreurs pendant les appuis au hasard';
+  return '';
+}
+
+const serveur = http.createServer((req, res) => {
+  let f = path.join(RACINE, decodeURIComponent(req.url.split('?')[0]));
+  if (!f.startsWith(RACINE)) { res.writeHead(403); return res.end(); }
+  if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
+  fs.readFile(f, (e, d) => { if (e) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); res.end(d); });
+});
+
+serveur.listen(8765, async () => {
+  let ko = 0;
+  const g = spawnSync(process.execPath, [path.join(RACINE, 'sources-ensemble/test_grammar.js')], { encoding: 'utf8' });
+  const gr = (g.stdout || '') + (g.stderr || ''), gOk = g.status === 0 && /(\d+)\/\1 phrases correctes/.test(gr);
+  console.log((gOk ? 'OK    ' : 'ÉCHEC ') + 'Grammaire : ' + (gr.trim().split('\n').pop() || ''));
+  if (!gOk) { ko++; console.log(gr); }
+  for (const [f, args, nom] of TESTS) {
+    const t0 = Date.now();
+    const { code, out } = await new Promise((ok) => {
+      const p = spawn(process.execPath, [path.join(__dirname, f), ...args], { cwd: SORTIE });
+      let out = ''; p.stdout.on('data', (d) => { out += d; }); p.stderr.on('data', (d) => { out += d; });
+      p.on('close', (code) => ok({ code, out }));
+    });
+    const pb = echec(code, out), s = ((Date.now() - t0) / 1000).toFixed(0) + ' s';
+    console.log((pb ? 'ÉCHEC ' : 'OK    ') + nom + ' (' + s + ')' + (pb ? ' : ' + pb : ''));
+    if (pb) { ko++; console.log(out.split('\n').filter((l) => /ÉCHEC|ERREURS|Error|erreur|CONTRASTE|PETIT|DÉBORDE/i.test(l)).slice(0, 15).join('\n')); }
+  }
+  console.log(ko ? `\n${ko} test(s) en échec.` : '\nTous les tests sont passés.');
+  serveur.close(); process.exit(ko ? 1 : 0);
+});
