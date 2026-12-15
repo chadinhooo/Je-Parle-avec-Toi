@@ -26,6 +26,8 @@
   rapetissés au lieu d'être coupés ; cartes d'« Apprendre » pleine largeur.
 - Tests : `node tests/tout.js` (tout le projet) ; GitHub les lance à chaque envoi (onglet Actions). GitHub fabrique aussi
   l'APK de test : Releases › « Appli Android de test » (clé de test fixe dans app-mobile/android/app/).
+  iOS : projet dans app-mobile/ios ; GitHub (Mac) construit pour le simulateur et fait des captures iPhone/iPad
+  (Actions › « Appli iPhone », artefact captures-ios). Vrai iPhone : compte Apple Developer (99 $/an) + TestFlight.
 - Il teste sur téléphone, tablette et ordinateur : tout doit marcher sur tous les appareils.
 - À faire : essai de l'APK sur vrai téléphone (voix, partage, bouton retour) ; préparer le Play Store (clé secrète,
   format AAB, icône, page confidentialité, remettre la règle de sécurité CSP dans l'appli) ; essais avec 2 ou 3 familles ou une orthophoniste ; vérifier que le nom est libre
