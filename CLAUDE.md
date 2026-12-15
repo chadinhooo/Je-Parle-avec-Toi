@@ -22,7 +22,11 @@
   « Vive » plus contrastée, texte d'aide sous chaque réglage d'Apparence, « Clair ou sombre » dans Apparence,
   13 nouveaux pictogrammes (burger, restaurant, cinéma, hôpital…), « mcdo » trouvé par la recherche,
   Voix › Prononciation (McDo → Mac Do), image ou photo d'un dossier depuis Mots › « Modifier ce dossier ».
+- 4.11.0 (branche) : données de l'appli installée copiées aussi dans le stockage natif (Preferences) ; mots trop longs
+  rapetissés au lieu d'être coupés ; cartes d'« Apprendre » pleine largeur.
+- Tests : `node tests/tout.js` (tout le projet) ; GitHub les lance à chaque envoi (onglet Actions). GitHub fabrique aussi
+  l'APK de test : Releases › « Appli Android de test » (clé de test fixe dans app-mobile/android/app/).
 - Il teste sur téléphone, tablette et ordinateur : tout doit marcher sur tous les appareils.
-- À faire : cartes d'« Apprendre » serrées à gauche sur tablette en paysage ; fabrication automatique du fichier
-  Android par GitHub (proposée) ; essais avec 2 ou 3 familles ou une orthophoniste ; vérifier que le nom est libre
+- À faire : essai de l'APK sur vrai téléphone (voix, partage, bouton retour) ; préparer le Play Store (clé secrète,
+  format AAB, icône, page confidentialité, remettre la règle de sécurité CSP dans l'appli) ; essais avec 2 ou 3 familles ou une orthophoniste ; vérifier que le nom est libre
   (stores, INPI) ; compte Google Play.

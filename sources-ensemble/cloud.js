@@ -16,7 +16,7 @@ function devId() {
 /* Empreinte rapide d'un texte (FNV-1a) pour savoir si un profil a changé depuis le dernier envoi */
 function hash(str) { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36) + ':' + str.length; }
 const profJSON = (p) => JSON.stringify(p);
-function cloudSaveLocal() { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { /* plein */ } }
+function cloudSaveLocal() { writeState(); }
 
 async function cloudLoad() {
   if (CLOUD.sdk) return CLOUD.sdk;

@@ -1,5 +1,5 @@
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.10.1';
+const APP_VERSION = '4.11.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -65,10 +65,15 @@ function load() {
   }
   return null;
 }
+/* Appli installée (Android / iPhone) : une 2e copie des données dans le stockage natif de l'appli,
+   que le système ne vide pas pour faire de la place. Si la copie du navigateur intégré disparaît, on repart de celle-ci. */
+const prefsPlugin = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Preferences;
+function mirror(json) { const pf = prefsPlugin(); if (pf) Promise.resolve().then(() => pf.set({ key: STORE, value: json })).catch(() => {}); }
+function writeState() { const json = JSON.stringify(S); let ok = true; try { localStorage.setItem(STORE, json); } catch (e) { ok = false; } mirror(json); return ok; }
 let saveT;
-function save() { clearTimeout(saveT); saveT = setTimeout(() => { saveT = 0; try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { toast(t('err_save')); } if (typeof cloudDirty === 'function') cloudDirty(); }, 120); }
+function save() { clearTimeout(saveT); saveT = setTimeout(() => { saveT = 0; if (!writeState()) toast(t('err_save')); if (typeof cloudDirty === 'function') cloudDirty(); }, 120); }
 /* Fermeture de l'appli ou passage en arrière-plan : on enregistre tout de suite (sans attendre) */
-function saveNow() { if (!saveT || !S) return; clearTimeout(saveT); saveT = 0; try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { /* plein */ } if (typeof cloudDirty === 'function') cloudDirty(); }
+function saveNow() { if (!saveT || !S) return; clearTimeout(saveT); saveT = 0; writeState(); if (typeof cloudDirty === 'function') cloudDirty(); }
 addEventListener('pagehide', saveNow);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveNow(); });
 const P = () => S.profiles.find((p) => p.id === S.cur) || S.profiles[0];
@@ -340,6 +345,7 @@ function render() {
   m.innerHTML = ({ talk: viewTalk, learn: viewLearn, body: viewBody, feel: viewFeel, day: viewDay, ask: viewAsk, write: viewWrite }[U.tab] || viewTalk)();
   if (U.tab === 'write') initWrite();
   if (U.tab === 'talk' || U.tab === 'learn') fitBoard();
+  fitLabels();
 }
 function startEdit() {
   if (Date.now() < U.unlockUntil) { U.edit = true; render(); toast(t('edit_tip')); return; }
@@ -532,7 +538,18 @@ function speakNow() {
   refreshTalk();
   const bar = $('.bar'); if (bar) bar.classList.add('pulse');
 }
-function refreshTalk() { if (U.tab === 'talk') { $('#main').innerHTML = viewTalk(); fitBoard(); } }
+function refreshTalk() { if (U.tab === 'talk') { $('#main').innerHTML = viewTalk(); fitBoard(); fitLabels(); } }
+/* Un mot trop long pour sa case (« joyeusement », un mot ajouté par l'adulte…) : le texte rapetisse juste assez,
+   au lieu d'être coupé. Valable pour tous les écrans et toutes les langues. */
+function fitLabels() {
+  const over = (e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2;
+  $$('#main .cell .lbl').forEach((e) => {
+    if (e.style.fontSize) e.style.fontSize = '';
+    if (!e.clientWidth || !over(e)) return;
+    let fs = parseFloat(getComputedStyle(e).fontSize);
+    while (over(e) && fs > 9) { fs -= 0.5; e.style.fontSize = fs + 'px'; }
+  });
+}
 /* Cases par page réellement affichées : celles choisies par l'adulte, réduites si l'écran est trop petit
    pour que chaque image reste lisible (au moins 52 px de haut). Les places restent fixes sur un même écran. */
 function gridSide() { const s = Math.round(Math.sqrt(P().grid)); return Math.max(2, Math.min(s, U.fit || s)); }
@@ -1560,7 +1577,20 @@ document.addEventListener('submit', (e) => {
 function boot() {
   S = load();
   setupHold();
-  if (!S) { applyTheme(); return startOnboarding(); }
+  if (S) { mirror(JSON.stringify(S)); return start(); }
+  const pf = prefsPlugin(), fresh = () => { applyTheme(); startOnboarding(); };
+  if (!pf) return fresh();
+  /* Rien dans le navigateur intégré : on cherche la copie native avant de proposer un nouveau départ */
+  Promise.resolve().then(() => pf.get({ key: STORE })).then((r) => {
+    let s = null;
+    try { s = JSON.parse((r && r.value) || 'null'); } catch (e) { s = null; }
+    if (!s || !s.profiles || !s.profiles.length) return fresh();
+    s.profiles.forEach(fillProfile); S = s;
+    try { localStorage.setItem(STORE, r.value); } catch (e) { /* plein */ }
+    start();
+  }, fresh);
+}
+function start() {
   S.log = S.log || [];
   applyTheme();
   render();
