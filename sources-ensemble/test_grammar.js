@@ -7,6 +7,16 @@ const tok = (s) => s.split(' ').map((x) => (x[0] === '@' ? { t: 'st', id: x.slic
 const AIDE = { id: 'aide', k: 'thing', fr: D.CORE[3].fr.noun, en: D.CORE[3].en.noun };
 
 const cases = [
+  /* Mots ajoutés en 4.10 et h aspiré */
+  ['fr', 'm', '@want hamburger', 'Je veux un hamburger.'],
+  ['fr', 'm', '@notwant hamburger', 'Je ne veux pas de hamburger.'],
+  ['fr', 'm', '@where hamburger', 'Où est le hamburger ?'],
+  ['fr', 'm', '@want chips', 'Je veux des chips.'],
+  ['fr', 'm', '@go fastfood', 'Je vais au fast-food.'],
+  ['fr', 'm', '@go hopital', "Je vais à l'hôpital."],
+  ['fr', 'm', 'frere il @like hamburger', 'Mon frère, il aime les hamburgers.'],
+  ['en-GB', 'm', '@want chips', 'I want some crisps.'],
+  ['en-US', 'm', '@go cinema', "I'm going to the movies."],
   /* Sujets, temps et mots pour relier (étapes 4 et 5) */
   ['fr', 'f', 'il manger pomme', 'Il mange une pomme.'],
   ['fr', 'f', 'elle @want gateau', 'Elle veut du gâteau.'],

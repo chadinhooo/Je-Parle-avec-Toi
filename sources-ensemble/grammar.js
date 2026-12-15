@@ -15,7 +15,9 @@ const GRAMMAR = (() => {
   };
 
   /* ---------- Français ---------- */
-  const vow = (s) => /^[aeiouyhàâäéèêëîïôöùûüœ]/i.test(s || '');
+  /* h aspiré : « le hamburger », « de hamster » (pas d'apostrophe) */
+  const HASP = /^(hamburger|hamster|haricot|hibou|homard|hockey|handball|hache|hall|hamac|hangar|hanche|harpe|hérisson|héros|hoquet|hotte|houx|hublot|huit|huitième|hurl|hutte|haut|honte|hollande|hongrie)/i;
+  const vow = (s) => /^[aeiouyhàâäéèêëîïôöùûüœ]/i.test(s || '') && !HASP.test(s || '');
   const de = (x) => (vow(x) ? "d'" : 'de ') + x;
   const a2 = (x) => (vow(x) ? "à l'" + x : 'à ' + x);
   const feminize = (m) => {

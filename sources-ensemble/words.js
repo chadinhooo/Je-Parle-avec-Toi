@@ -301,9 +301,21 @@ W('jaloux', 'emo', 'feel', { m: 'jaloux', f: 'jalouse' }, { w: 'jealous' });
 W('enerve', 'emo', 'feel', { m: 'énervé' }, { w: 'annoyed' });
 W('seule', 'emo', 'feel', { m: 'seul' }, { w: 'lonely' });
 
+/* Ajouts 4.10 (placés après les autres mots de leur dossier : aucun mot existant ne change de place) */
+W('hamburger', 'food', 'food', { w: 'hamburger', g: 'm', a: 'ind' }, { w: 'burger', t: 'count' }, 'burger');
+W('soda', 'food', 'food', { w: 'soda', g: 'm', a: 'ind' }, { w: 'soda', t: 'count', gb: { w: 'fizzy drink' } });
+W('chips', 'food', 'food', { w: 'chips', g: 'f', a: 'part', pl: 1 }, { w: 'chips', t: 'pl', gb: { w: 'crisps' } });
+W('fastfood', 'places', 'place', { w: 'fast-food', g: 'm', a: 'def' }, { w: 'fast food restaurant', t: 'the' }, 'burger');
+W('restaurant', 'places', 'place', { w: 'restaurant', g: 'm', a: 'def' }, { w: 'restaurant', t: 'the' });
+W('cinema', 'places', 'place', { w: 'cinéma', g: 'm', a: 'def' }, { w: 'movies', t: 'the', gb: { w: 'cinema' } });
+W('hopital', 'places', 'place', { w: 'hôpital', g: 'm', a: 'def' }, { w: 'hospital', t: 'the' });
+W('robot', 'play', 'thing', { w: 'robot', g: 'm', a: 'def' }, { w: 'robot', t: 'the' });
+W('dinosaure', 'play', 'thing', { w: 'dinosaure', g: 'm', a: 'def' }, { w: 'dinosaur', t: 'the' });
+W('camion', 'play', 'thing', { w: 'camion', g: 'm', a: 'def' }, { w: 'truck', t: 'the', gb: { w: 'lorry' } });
+
 /* Ordre d'affichage de certains dossiers (sinon : ordre ci-dessus) */
 const FOLDER_ORDER = {
-  play: ['jouer', 'ballon', 'tablette', 'regarder', 'livre', 'lire', 'dessiner', 'bulles', 'musique', 'jeuvideo', 'crayons', 'peindre', 'danser', 'chanter', 'cubes', 'construire', 'puzzle', 'petitevoiture', 'cachecache', 'courir', 'sauter', 'pedaler', 'nager']
+  play: ['jouer', 'ballon', 'tablette', 'regarder', 'livre', 'lire', 'dessiner', 'bulles', 'musique', 'jeuvideo', 'crayons', 'peindre', 'danser', 'chanter', 'cubes', 'construire', 'puzzle', 'petitevoiture', 'cachecache', 'courir', 'sauter', 'robot', 'dinosaure', 'camion', 'pedaler', 'nager']
 };
 
 /* Étapes de langage (1 à 5). Une étape montre ses mots et ceux des étapes d'avant.

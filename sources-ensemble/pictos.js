@@ -492,6 +492,20 @@ const PICTO = (() => {
     meteo_pluie: () => cloud(32, 26, 1.4, GY) + drop(20, 50, 0.6) + drop(32, 54, 0.6) + drop(44, 50, 0.6),
     apprendre: () => p('M6 16 Q20 10 32 18 Q44 10 58 16 V52 Q44 46 32 54 Q20 46 6 52Z', W) + p('M32 18 V54', 'none') + p('M12 24 q8 -3 15 1 M12 32 q8 -3 15 1 M37 25 q8 -4 15 -1', 'none', ` stroke="${GY}" stroke-width="2.4"`) + star(48, 38, 8, Y)
   });
+  /* Ajouts 4.10 : sorties, restauration rapide, véhicules, métiers, jouets */
+  I.burger = () => p('M10 30 Q10 12 32 12 Q54 12 54 30Z', BB) + [22, 30, 38, 44].map((x, i) => e(x, 19 + (i % 2) * 3, 1.4, 0.9, CR, n)).join('') + p('M8 34 q6 -4 12 0 q6 4 12 0 q6 -4 12 0 q6 4 12 0', 'none', ` stroke="${G}" stroke-width="4"`) + r(9, 36, 46, 8, 4, BR) + p('M10 46 H54', 'none', ` stroke="${Y}" stroke-width="4"`) + p('M10 48 H54 Q54 56 46 56 H18 Q10 56 10 48Z', BB),
+  I.restaurant = () => c(32, 36, 20, W) + c(32, 36, 13, 'none', ` stroke="${GY}"`) + p('M6 10 V24 M10 10 V24 M14 10 V24 M6 24 Q10 30 14 24 M10 28 V58', 'none', ' stroke-width="2.6"') + p('M54 10 Q46 22 54 34 V58', W) + p('M54 10 V58'),
+  I.cinema = () => p('M14 24 L50 24 L45 58 H19Z', W) + p('M20 24 L23 58 M32 24 V58 M44 24 L41 58', 'none', ` stroke="${R}" stroke-width="4"`) + p('M14 24 L50 24 L45 58 H19Z') + [[18, 20], [26, 15], [34, 18], [42, 15], [48, 21], [22, 12], [38, 10], [30, 9]].map(([x, y]) => c(x, y, 5, CR)).join(''),
+  I.hopital = () => r(10, 18, 44, 40, 3, W) + r(24, 6, 16, 14, 2, W) + p('M32 9 v8 M28 13 h8', 'none', ` stroke="${R}" stroke-width="3"`) + [16, 28, 40].map((x) => r(x, 26, 8, 8, 1.5, SB)).join('') + r(16, 40, 8, 8, 1.5, SB) + r(40, 40, 8, 8, 1.5, SB) + r(27, 42, 10, 16, 1.5, B),
+  I.foot = () => c(32, 32, 24, W) + p('M32 22 L41 28.5 L37.5 39 H26.5 L23 28.5Z', K) + p('M32 22 V8 M41 28.5 L54 24 M37.5 39 L45 52 M26.5 39 L19 52 M23 28.5 L10 24', 'none') + c(32, 32, 24, 'none'),
+  I.soda = () => p('M18 14 H46 L42 58 H22Z', R) + r(16, 8, 32, 8, 3, W) + p('M36 8 L40 2 H46', 'none', ' stroke-width="3"') + p('M20 30 H44 L43 40 H21Z', W) + c(26, 48, 1.6, W, n) + c(36, 52, 1.4, W, n) + c(32, 46, 1.2, W, n),
+  I.chips = () => p('M14 10 Q32 14 50 10 L46 58 Q32 54 18 58Z', Y) + p('M14 10 Q32 14 50 10 M18 58 Q32 54 46 58', 'none') + e(32, 34, 10, 8, BB) + e(32, 34, 10, 8, 'none') + p('M26 32 q6 -4 12 0', 'none', ' stroke-width="1.6"'),
+  I.camion = () => r(4, 16, 34, 30, 3, O) + p('M38 26 H50 L58 36 V46 H38Z', B) + p('M42 29 H49 L54 36 H42Z', SB) + c(14, 50, 6, DK) + c(14, 50, 2, GY) + c(48, 50, 6, DK) + c(48, 50, 2, GY),
+  I.moto = () => c(14, 46, 9, DK) + c(14, 46, 3, GY) + c(50, 46, 9, DK) + c(50, 46, 3, GY) + p('M14 46 L26 34 H40 L50 46', 'none', ' stroke-width="3"') + p('M24 34 Q28 24 40 26 L42 34Z', R) + p('M40 26 L44 16 H50', 'none', ' stroke-width="3"'),
+  I.dinosaure = () => p('M8 50 Q14 30 28 30 Q34 30 38 22 Q40 8 50 8 Q58 8 58 16 Q58 22 50 22 Q46 22 46 28 Q46 44 40 50 L40 58 H34 V52 H24 V58 H18 V52 Q12 54 8 50Z', G) + dot(52, 13) + p('M26 30 l2 -5 l3 5 M33 28 l3 -5 l2 5', GD) + p('M38 36 l5 3', 'none'),
+  I.robot = () => r(14, 16, 36, 26, 5, GY) + p('M32 16 V8', 'none') + c(32, 7, 3, R) + c(24, 28, 4.5, SB) + c(40, 28, 4.5, SB) + dot(24, 28) + dot(40, 28) + p('M25 36 H39', 'none') + r(20, 44, 24, 14, 3, B) + r(26, 48, 12, 6, 1.5, Y) + p('M14 30 H8 M50 30 H56', 'none', ' stroke-width="3"'),
+  I.police = () => bust({ hair: 'short', hc: HD, shirt: B, collar: p('M26 40 L32 48 L38 40', 'none') + star(42, 50, 4, Y), extra: p('M18 15 Q32 4 46 15 L44 18 H20Z', '#1E3A6E') + r(18, 15, 28, 4, 2, '#1E3A6E') + c(32, 11, 2.2, Y, n) }),
+  I.pompier = () => bust({ hair: 'short', hc: HB, shirt: '#3B3F47', collar: p('M15 52 H49', 'none', ` stroke="${Y}" stroke-width="3"`), extra: p('M17 18 Q18 4 32 4 Q46 4 47 18 Q54 18 54 21 H10 Q10 18 17 18Z', R) + p('M32 5 V18', 'none', ` stroke="${Y}" stroke-width="2"`) }),
   I.mic_s = () => r(28, 16, 8, 16, 4, DK) + p('M22 26 q0 10 10 10 q10 0 10 -10 M32 36 v4', 'none', ' stroke-width="2.4"');
   I.calin_n = I.calin;
   I.aide_n = I.aide;

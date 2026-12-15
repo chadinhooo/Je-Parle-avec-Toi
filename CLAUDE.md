@@ -18,8 +18,11 @@
   Projet mobile Capacitor dans `app-mobile/`.
 
 ## Où on en est (décembre 2026)
-- Version 4.9.3 en ligne : code parent facultatif avec « Code oublié ? », nom « Je Parle avec Toi » / « I Talk With You ».
-- Il a déjà essayé sur téléphone ; premier essai sur tablette prévu. Attendre ses remarques.
+- En ligne : 4.9.3. Prête sur la branche : 4.10.0 (retours du test tablette) : ambiance « Calme » lisible en sombre,
+  « Vive » plus contrastée, texte d'aide sous chaque réglage d'Apparence, « Clair ou sombre » dans Apparence,
+  13 nouveaux pictogrammes (burger, restaurant, cinéma, hôpital…), « mcdo » trouvé par la recherche,
+  Voix › Prononciation (McDo → Mac Do), image ou photo d'un dossier depuis Mots › « Modifier ce dossier ».
+- Il teste sur téléphone, tablette et ordinateur : tout doit marcher sur tous les appareils.
 - À faire : cartes d'« Apprendre » serrées à gauche sur tablette en paysage ; fabrication automatique du fichier
   Android par GitHub (proposée) ; essais avec 2 ou 3 familles ou une orthophoniste ; vérifier que le nom est libre
   (stores, INPI) ; compte Google Play.

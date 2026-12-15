@@ -130,8 +130,10 @@ const PVIEW = {
         ${m.voice ? `<button class="ib" data-act="wplay" data-id="${id}" aria-label="${t('play')}">${UI('play')}</button><button class="ib" data-act="wvoiceDel" data-id="${id}" aria-label="${t('voice_del')}">${UI('trash')}</button>` : ''}
         ${w && w.custom ? `<button class="ib" data-act="wdel" data-id="${id}" aria-label="${t('delete')}">${UI('trash')}</button>` : ''}</div>`;
     }).join('');
+    const fo = U.pcat !== 'core' && folder(U.pcat);
     return `<p class="muted">${t('words_help')}</p>
       <div class="chips-row">${cats.map(([k, l]) => `<button class="chip${U.pcat === k ? ' on' : ''}" data-act="pcat" data-k="${k}">${esc(l)}</button>`).join('')}</div>
+      ${fo ? `<div class="card sub fold-card"><span class="pic sm">${picFor('cat:' + fo.id, fo.ic)}</span><div class="grow"><b>${esc(fo.name)}</b><small class="muted">${t('folder_edit_help')}</small></div><button class="btn" data-act="folderEdit" data-id="${fo.id}">${UI('pen')}<span>${t('folder_edit')}</span></button></div>` : ''}
       <div class="wlist">${rows || `<p class="muted">${t('no_words')}</p>`}</div>
       ${U.pcat !== 'core' ? `<button class="btn" data-act="wnew">${UI('plus')}<span>${t('add_word')}</span></button>` : ''}`;
   },
@@ -146,6 +148,9 @@ const PVIEW = {
       <label class="field"><span>${t('rate')} <output>${p.rate.toFixed(1)}</output></span><input type="range" min="0.6" max="1.4" step="0.1" value="${p.rate}" data-pset="rate"></label>
       <label class="field"><span>${t('pitch')} <output>${p.pitch.toFixed(1)}</output></span><input type="range" min="0.6" max="1.6" step="0.1" value="${p.pitch}" data-pset="pitch"></label>
       <button class="btn primary" data-act="vtest">${UI('speak')}<span>${t('try_voice')}</span></button></div>
+      <div class="card form"><h3>${t('pron')}</h3><p class="muted">${t('pron_help')}</p>
+        ${Object.keys(p.pron || {}).length ? Object.keys(p.pron).map((k) => `<div class="pron-row"><b>${esc(k)}</b><span aria-hidden="true">→</span><input data-pron="${esc(k)}" value="${esc(p.pron[k])}" maxlength="60" aria-label="${t('pron_say')} : ${esc(k)}"><button class="ib" data-act="pronTest" data-x="${esc(k)}" aria-label="${t('play')}">${UI('play')}</button><button class="ib" data-act="pronDel" data-k="${esc(k)}" aria-label="${t('delete')}">${UI('trash')}</button></div>`).join('') : `<p class="muted">${t('pron_none')}</p>`}
+        <form class="pron-add" data-form="pron"><label class="field"><span>${t('pron_w')}</span><input name="w" required maxlength="40" autocomplete="off" placeholder="McDo"></label><label class="field"><span>${t('pron_say')}</span><input name="say" required maxlength="60" autocomplete="off" placeholder="${t('pron_ph')}"></label><button class="btn" type="submit">${UI('plus')}<span>${t('pron_add')}</span></button></form></div>
       <div class="card"><h3>${t('loved_voice')}</h3><p class="muted">${t('loved_voice_help')}</p><button class="btn" data-act="psec" data-k="words">${UI('mic')}<span>${t('go_words')}</span></button></div>`;
   },
   report() {
@@ -183,7 +188,7 @@ const PVIEW = {
   lang() {
     const p = P();
     return `<div class="card form"><div class="field"><span>${t('lang_of', { n: esc(p.name) })}</span>${seg('plang', p.lang, [['fr', 'Français'], ['en-US', 'English (US)'], ['en-GB', 'English (UK)']])}<small>${t('lang_help')}</small></div>
-      <div class="field"><span>${t('theme')}</span>${seg('theme', S.theme || 'auto', [['auto', t('th_auto')], ['light', t('th_light')], ['dark', t('th_dark')]])}</div>
+      <div class="field"><span>${t('theme_ap')}</span>${seg('theme', S.theme || 'auto', [['auto', t('th_auto')], ['light', t('th_light')], ['dark', t('th_dark')]])}<small>${t('theme_help')}</small></div>
       <div class="field"><span>${t('color_mode')}</span>${seg('colorMode', p.colorMode || 'full', [['full', t('cm_full')], ['edge', t('cm_edge')], ['neutral', t('cm_neutral')]])}<small>${t('color_mode_help')}</small>
         <div class="cm-demo">${['full', 'edge', 'neutral'].map((m) => `<div class="cm-sample" data-cm="${m}"><span class="cell c-orange"><span class="pic">${PICTO('pomme')}</span><span class="lbl">${esc(label(word('pomme')))}</span></span><span class="cell c-green"><span class="pic">${PICTO('jouer')}</span><span class="lbl">${esc(label(word('jouer')))}</span></span><small>${t('cm_' + m)}</small></div>`).join('')}</div></div></div>`;
   },
@@ -217,6 +222,7 @@ function wordForm() {
   const detBlock = (grp) => { const dets = (fr ? DET_FR : DET_EN)[grp]; return `<div class="field det-${grp}" ${detGroup(k) === grp ? '' : 'hidden'}><span>${t('how_say')}</span>${seg('det_' + grp, 0, dets.map((d, i) => [i, d[0]]))}</div>`; };
   return `<form class="card form" data-form="word"><h3>${t('add_word')}</h3>
     <label class="field"><span>${t('word_label')}</span><input name="w" required maxlength="40" autocomplete="off" data-wprev></label>
+    <label class="field"><span>${t('pron_l')}</span><input name="say" maxlength="60" autocomplete="off" placeholder="${t('pron_ph')}"><small>${t('pron_field_help')}</small></label>
     <label class="field"><span>${t('category')}</span><select name="cat" data-wcatsel>${fl.map((f) => `<option value="${f.id}" ${f.id === cat ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select></label>
     <div class="field"><span>${t('word_kind')}</span>${seg('k', k, KINDS.map((x) => [x, t('kind_' + x)]))}<small>${t('word_kind_help')}</small></div>
     ${['noun', 'person', 'place'].map(detBlock).join('')}<small id="wPrev" class="muted"></small>
@@ -352,6 +358,10 @@ async function importAll(file) {
 /* ---------- Actions de l'espace parents ---------- */
 window.PACT = {
   pinForgot: () => pinGate(),
+  pronTest: (el) => say(el.dataset.x),
+  /* la feuille du dossier remplace l'espace parents (même entrée d'historique : le bouton retour la ferme) */
+  folderEdit: (el) => { const id = el.dataset.id; U.tab = 'talk'; U.cat = 'home'; U.edit = true; render(); openSheet(folderSheet(id)); },
+  pronDel: (el) => { delete P().pron[el.dataset.k]; save(); renderParent(); },
   pinKey: (el) => {
     if (Date.now() < pinLockUntil) return pinRefresh();
     const k = el.dataset.k;
@@ -433,11 +443,17 @@ window.PFORM = {
     U.editProfile = null; U.fit = null; save(); renderParent();
     if (e !== 'new' && oldLvl !== o.lvl) { U.cat = 'home'; U.L = null; toast(t('lvl_changed', { n: o.lvl, s: t('lvl' + o.lvl), w: wordsAtLevel(o.lvl) })); } else toast(t('saved'));
   },
+  pron(f) {
+    const w = f.w.value.trim(), s = f.say.value.trim();
+    if (!w || !s) return;
+    P().pron[w] = s; save(); say(w); renderParent();
+  },
   async word(f) {
     const w = buildCustom(f);
     if (!w) return;
     const file = f.photo && f.photo.files[0];
     P().custom.push(w);
+    const sv = (f.say && f.say.value.trim()) || '', lw = f.w.value.trim(); if (sv) P().pron[lw] = sv;
     if (file) { try { await setMedia(w.id, 'photo', await shrink(file)); } catch (e) { toast(t('photo_bad')); } }
     U.editWord = null; U.pcat = w.cat; save(); toast(t('word_added'));
     if (U.layer === 'sheet') { U.cat = w.cat; closeLayer(); } else renderParent();
@@ -535,6 +551,7 @@ document.addEventListener('change', async (e) => {
   }
   if (el.dataset.tcfg !== undefined) { timerCfg()[el.dataset.tcfg] = el.value.trim(); save(); return; }
   if (el.dataset.coresay !== undefined) { const v = el.value.trim(); if (v) P().coreSay[el.dataset.coresay] = v; else delete P().coreSay[el.dataset.coresay]; save(); return render(); }
+  if (el.dataset.pron !== undefined) { const k = el.dataset.pron, v = el.value.trim(), pr = P().pron; if (v) pr[k] = v; else delete pr[k]; save(); return; }
   if (el.dataset.fname !== undefined) {
     const id = el.dataset.fname, v = el.value.trim(), p = P(), f = p.folders.find((x) => x.id === id);
     if (!v) return;

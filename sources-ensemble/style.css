@@ -1056,6 +1056,13 @@ body[data-pic="big"] .grid .cell .pic svg, body[data-pic="big"] .grid .cell .pic
 body[data-amb="calme"] { --bg: #E7EAEE; --surface: #F6F7F9; --surface-2: #DCE0E6; --panel: #3A4049; --voice: #E6CC7A; --shadow: 0 1px 2px rgba(20, 22, 26, .05);
   --y-t: #F4EFDC; --y-e: #C9B26A; --g-t: #E3ECE3; --g-e: #7FA585; --b-t: #E1E7F0; --b-e: #7E97BF; --o-t: #F3E8DE; --o-e: #C49A72; --p-t: #F1E4EA; --p-e: #BE8AA0; --v-t: #E9E4F1; --v-e: #9C8BBE; --r-t: #F2E2E2; --r-e: #C08A8A; }
 body[data-amb="calme"] .pk { filter: saturate(.65); }
+/* Calme en mode sombre : mêmes couleurs atténuées, mais sur fond foncé (sinon texte clair sur fond clair) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body[data-amb="calme"] { --bg: #14171B; --surface: #1E2227; --surface-2: #2A2F36; --panel: #2A2F36; --voice: #B89F55;
+    --y-t: #2B2719; --y-e: #A8955A; --g-t: #1D2620; --g-e: #6E9877; --b-t: #1C2230; --b-e: #7189B0; --o-t: #2B231C; --o-e: #A88566; --p-t: #2A1F25; --p-e: #A57A8D; --v-t: #241F2D; --v-e: #8C7DAA; --r-t: #2B1E1E; --r-e: #A87878; }
+}
+:root[data-theme="dark"] body[data-amb="calme"] { --bg: #14171B; --surface: #1E2227; --surface-2: #2A2F36; --panel: #2A2F36; --voice: #B89F55;
+  --y-t: #2B2719; --y-e: #A8955A; --g-t: #1D2620; --g-e: #6E9877; --b-t: #1C2230; --b-e: #7189B0; --o-t: #2B231C; --o-e: #A88566; --p-t: #2A1F25; --p-e: #A57A8D; --v-t: #241F2D; --v-e: #8C7DAA; --r-t: #2B1E1E; --r-e: #A87878; }
 /* Ambiance contrastée : basse vision */
 body[data-amb="contraste"] { color-scheme: dark; --bg: #000; --surface: #000; --surface-2: #1A1A1A; --ink: #FFF; --ink-2: #E6E6E6; --line: #FFF; --panel: #000; --on-panel: #FFF; --voice: #FFE14D; --shadow: none; --plate: #FFF;
   --y-t: #000; --y-e: #FFE14D; --g-t: #000; --g-e: #5CFF7A; --b-t: #000; --b-e: #6EB4FF; --o-t: #000; --o-e: #FFA94D; --p-t: #000; --p-e: #FF7AB8; --v-t: #000; --v-e: #C49BFF; --r-t: #000; --r-e: #FF6B6B; }
@@ -1064,9 +1071,12 @@ body[data-amb="contraste"] .bar { box-shadow: inset 0 0 0 3px #FFF; }
 body[data-amb="contraste"] .cell .lbl { font-weight: 700; }
 body[data-amb="contraste"] .tabs, body[data-amb="contraste"] .top { background: #000; }
 /* Ambiance vive : cases pleines de couleur franche */
-body[data-amb="vive"] .grid .cell:not(.empty):not(.add), body[data-amb="vive"] .core, body[data-amb="vive"] .sug-it { background: var(--edge); color: #FFF; box-shadow: var(--shadow); }
+/* Couleurs foncées fixes (clair et sombre) : texte blanc lisible (contraste 4,5:1 au moins) ; le jaune garde un texte foncé */
+body[data-amb="vive"] .c-green { --vv: #1F7A36; } body[data-amb="vive"] .c-blue { --vv: #2457C5; } body[data-amb="vive"] .c-orange { --vv: #B4500C; }
+body[data-amb="vive"] .c-pink { --vv: #B02D62; } body[data-amb="vive"] .c-purple { --vv: #6A3DB3; } body[data-amb="vive"] .c-red { --vv: #B8262A; } body[data-amb="vive"] .c-neutral { --vv: #4E5561; }
+body[data-amb="vive"] .c-yellow { --vv: #F2C200; --vink: #16181D; }
+body[data-amb="vive"] .grid .cell:not(.empty):not(.add), body[data-amb="vive"] .core, body[data-amb="vive"] .sug-it { background: var(--vv, var(--edge)); color: var(--vink, #FFF); box-shadow: var(--shadow); }
 body[data-amb="vive"] .grid .cell .pic svg, body[data-amb="vive"] .core .pic svg, body[data-amb="vive"] .sug-it .pic svg { background: #FFF; padding: 4%; border-radius: 14px; }
-body[data-amb="vive"] .c-yellow { --edge: #E0A400; }
 /* Panneau Apparence : bas d'écran, l'aperçu reste visible */
 .sheet-card:has(.ap) { max-height: 58vh; }
 .ap { display: flex; flex-direction: column; gap: 14px; }
@@ -1540,3 +1550,12 @@ body[data-core="bottom"] .core .lbl, body[data-core="bottom"] .core.long .lbl { 
 .learn button, .learn .cell { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .l-top .l-theme.l-skn { min-width: 0; max-width: 46%; }
 .l-top .l-theme.l-skn > span:last-child { min-width: 0; white-space: normal; overflow-wrap: anywhere; line-height: 1.1; }
+
+/* Prononciation (Voix) et carte du dossier (Mots) */
+.pron-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.pron-row b { min-width: 0; max-width: 34%; overflow-wrap: anywhere; }
+.pron-row input { flex: 1; min-width: 0; min-height: 44px; }
+.pron-add { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin-top: 8px; }
+.pron-add .field { flex: 1 1 140px; }
+.fold-card { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.fold-card .grow { display: flex; flex-direction: column; min-width: 0; }

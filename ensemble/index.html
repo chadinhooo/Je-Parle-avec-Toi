@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rpwIzoQB0zJWynO+r5UfEZ6e/JsNyQGY64/zpLbV+AA=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-uzYgvqMk7IeWt9Q5bwNAjUZhVR5u7PEMPWI3WVnGLaA=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F2F3F5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F1114" media="(prefers-color-scheme: dark)">
@@ -1073,6 +1073,13 @@ body[data-pic="big"] .grid .cell .pic svg, body[data-pic="big"] .grid .cell .pic
 body[data-amb="calme"] { --bg: #E7EAEE; --surface: #F6F7F9; --surface-2: #DCE0E6; --panel: #3A4049; --voice: #E6CC7A; --shadow: 0 1px 2px rgba(20, 22, 26, .05);
   --y-t: #F4EFDC; --y-e: #C9B26A; --g-t: #E3ECE3; --g-e: #7FA585; --b-t: #E1E7F0; --b-e: #7E97BF; --o-t: #F3E8DE; --o-e: #C49A72; --p-t: #F1E4EA; --p-e: #BE8AA0; --v-t: #E9E4F1; --v-e: #9C8BBE; --r-t: #F2E2E2; --r-e: #C08A8A; }
 body[data-amb="calme"] .pk { filter: saturate(.65); }
+/* Calme en mode sombre : mêmes couleurs atténuées, mais sur fond foncé (sinon texte clair sur fond clair) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body[data-amb="calme"] { --bg: #14171B; --surface: #1E2227; --surface-2: #2A2F36; --panel: #2A2F36; --voice: #B89F55;
+    --y-t: #2B2719; --y-e: #A8955A; --g-t: #1D2620; --g-e: #6E9877; --b-t: #1C2230; --b-e: #7189B0; --o-t: #2B231C; --o-e: #A88566; --p-t: #2A1F25; --p-e: #A57A8D; --v-t: #241F2D; --v-e: #8C7DAA; --r-t: #2B1E1E; --r-e: #A87878; }
+}
+:root[data-theme="dark"] body[data-amb="calme"] { --bg: #14171B; --surface: #1E2227; --surface-2: #2A2F36; --panel: #2A2F36; --voice: #B89F55;
+  --y-t: #2B2719; --y-e: #A8955A; --g-t: #1D2620; --g-e: #6E9877; --b-t: #1C2230; --b-e: #7189B0; --o-t: #2B231C; --o-e: #A88566; --p-t: #2A1F25; --p-e: #A57A8D; --v-t: #241F2D; --v-e: #8C7DAA; --r-t: #2B1E1E; --r-e: #A87878; }
 /* Ambiance contrastée : basse vision */
 body[data-amb="contraste"] { color-scheme: dark; --bg: #000; --surface: #000; --surface-2: #1A1A1A; --ink: #FFF; --ink-2: #E6E6E6; --line: #FFF; --panel: #000; --on-panel: #FFF; --voice: #FFE14D; --shadow: none; --plate: #FFF;
   --y-t: #000; --y-e: #FFE14D; --g-t: #000; --g-e: #5CFF7A; --b-t: #000; --b-e: #6EB4FF; --o-t: #000; --o-e: #FFA94D; --p-t: #000; --p-e: #FF7AB8; --v-t: #000; --v-e: #C49BFF; --r-t: #000; --r-e: #FF6B6B; }
@@ -1081,9 +1088,12 @@ body[data-amb="contraste"] .bar { box-shadow: inset 0 0 0 3px #FFF; }
 body[data-amb="contraste"] .cell .lbl { font-weight: 700; }
 body[data-amb="contraste"] .tabs, body[data-amb="contraste"] .top { background: #000; }
 /* Ambiance vive : cases pleines de couleur franche */
-body[data-amb="vive"] .grid .cell:not(.empty):not(.add), body[data-amb="vive"] .core, body[data-amb="vive"] .sug-it { background: var(--edge); color: #FFF; box-shadow: var(--shadow); }
+/* Couleurs foncées fixes (clair et sombre) : texte blanc lisible (contraste 4,5:1 au moins) ; le jaune garde un texte foncé */
+body[data-amb="vive"] .c-green { --vv: #1F7A36; } body[data-amb="vive"] .c-blue { --vv: #2457C5; } body[data-amb="vive"] .c-orange { --vv: #B4500C; }
+body[data-amb="vive"] .c-pink { --vv: #B02D62; } body[data-amb="vive"] .c-purple { --vv: #6A3DB3; } body[data-amb="vive"] .c-red { --vv: #B8262A; } body[data-amb="vive"] .c-neutral { --vv: #4E5561; }
+body[data-amb="vive"] .c-yellow { --vv: #F2C200; --vink: #16181D; }
+body[data-amb="vive"] .grid .cell:not(.empty):not(.add), body[data-amb="vive"] .core, body[data-amb="vive"] .sug-it { background: var(--vv, var(--edge)); color: var(--vink, #FFF); box-shadow: var(--shadow); }
 body[data-amb="vive"] .grid .cell .pic svg, body[data-amb="vive"] .core .pic svg, body[data-amb="vive"] .sug-it .pic svg { background: #FFF; padding: 4%; border-radius: 14px; }
-body[data-amb="vive"] .c-yellow { --edge: #E0A400; }
 /* Panneau Apparence : bas d'écran, l'aperçu reste visible */
 .sheet-card:has(.ap) { max-height: 58vh; }
 .ap { display: flex; flex-direction: column; gap: 14px; }
@@ -1557,6 +1567,15 @@ body[data-core="bottom"] .core .lbl, body[data-core="bottom"] .core.long .lbl { 
 .learn button, .learn .cell { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .l-top .l-theme.l-skn { min-width: 0; max-width: 46%; }
 .l-top .l-theme.l-skn > span:last-child { min-width: 0; white-space: normal; overflow-wrap: anywhere; line-height: 1.1; }
+
+/* Prononciation (Voix) et carte du dossier (Mots) */
+.pron-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.pron-row b { min-width: 0; max-width: 34%; overflow-wrap: anywhere; }
+.pron-row input { flex: 1; min-width: 0; min-height: 44px; }
+.pron-add { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin-top: 8px; }
+.pron-add .field { flex: 1 1 140px; }
+.fold-card { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.fold-card .grow { display: flex; flex-direction: column; min-width: 0; }
 </style>
 </head>
 <body>
@@ -1697,7 +1716,7 @@ const I18N = {
     turn_screen: 'Tourner l\'écran',
     which_days: 'Quels jours ?',
     edit_saved: "Modifications enregistrées",
-    change_picto: "Changer le pictogramme",
+    change_picto: "Changer l’image",
     picto_find: "Chercher un pictogramme (ex. : pomme)",
     picto_reset: "Revenir au pictogramme d'origine",
     all_pictos: "Tous les pictogrammes",
@@ -1715,11 +1734,11 @@ const I18N = {
     ask_saved: "Question enregistrée",
     avatar: "Photo de profil",
     avatar_help: "Elle s'affiche en haut de l'écran, à la place de l'initiale.",
-    color_mode: "Couleurs des cases",
-    cm_full: "Pleines",
+    color_mode: "Remplissage des cases",
+    cm_full: "Couleur",
     cm_edge: "Contour",
-    cm_neutral: "Neutres",
-    color_mode_help: "Les couleurs aident à repérer la nature des mots (personnes en jaune, actions en vert…). En neutre, les cases sont blanches et seuls les pictogrammes sont en couleur.",
+    cm_neutral: "Blanches",
+    color_mode_help: "Couleur : chaque case prend la couleur de sa famille de mots (personnes en jaune, actions en vert, choses en orange…). Contour : seul le bord est coloré. Blanches : aucune couleur de famille, seules les images sont en couleur.",
     folder_new: "Nouveau dossier",
     folder_open: "Ouvrir le dossier",
     folder_name: "Nom du dossier",
@@ -1800,22 +1819,22 @@ const I18N = {
     lbl_normal: "Normaux",
     lbl_large: "Grands",
     lbl_off: "Cachés",
-    lbl_help: "Cachés : seules les images restent (les noms des dossiers restent écrits). Automatique : en bas et compacte sur téléphone, sur le côté et grande sur tablette.",
+    lbl_help: "Normaux ou Grands : taille du mot écrit sous chaque image. Cachés : seules les images restent (les noms des dossiers restent écrits).",
     hello_m: "Bonjour {n}",
     hello_a: "Bon après-midi {n}",
     hello_e: "Bonsoir {n}",
     for_you: "Pour toi",
     often: "Souvent",
     appearance: "Apparence",
-    ap_help: "Chaque choix s’applique tout de suite à l’écran, derrière cette fenêtre.",
+    ap_help: "Chaque choix s’applique tout de suite : l’écran derrière cette fenêtre montre le résultat.",
     ap_open: "Régler l’apparence (aperçu en direct)",
     ap_link_help: "Couleurs, taille des images, phrase, mots essentiels : réglés sur l’écran lui-même, en voyant le résultat.",
-    amb: "Ambiance",
-    amb_douce: "Douce",
+    amb: "Ambiance de l’écran",
+    amb_douce: "Normale",
     amb_calme: "Calme",
-    amb_contraste: "Contrastée",
+    amb_contraste: "Fort contraste",
     amb_vive: "Vive",
-    amb_help: "Calme : couleurs atténuées, pour les enfants vite submergés. Contrastée : fond noir et contours épais, pour la basse vision. Vive : couleurs franches.",
+    amb_help: "Normale : réglage conseillé pour commencer. Calme : couleurs pâles et peu d’ombres, pour une personne vite gênée par trop de couleurs. Fort contraste : fond noir et contours épais, pour une personne qui voit mal. Vive : cases entièrement colorées, pour bien distinguer les familles de mots.",
     pic_size: "Taille des images",
     pic_normal: "Normale",
     pic_big: "Grande",
@@ -1823,14 +1842,34 @@ const I18N = {
     sent_both: "Images et texte",
     sent_pics: "Images seules",
     sent_text: "Texte seul",
-    sent_help: "Images seules : pour un enfant qui ne lit pas encore, les images de la phrase sont plus grandes.",
+    sent_help: "Images et texte : la phrase montre les images et les mots. Images seules : pour une personne qui ne lit pas encore, les images sont plus grandes. Texte seul : pour une personne qui lit, la phrase prend moins de place.",
     suggest_on: "Rangée « Pour toi »",
-    suggest_help: "Propose les mots que l’enfant utilise le plus à cette heure-ci, ou après « Je veux », « Je suis »… Grand écran : seulement sur tablette et ordinateur, pour laisser la place aux mots sur téléphone. La grille, elle, ne bouge jamais.",
+    suggest_help: "Cette rangée propose les mots les plus utilisés à cette heure-ci ou après « Je veux », « Je suis »… Grand écran : seulement sur tablette et ordinateur. Toujours : aussi sur téléphone. Non : jamais. La grille, elle, ne bouge jamais.",
     yes: "Oui", no: "Non",
     motion: "Animations",
     motion_calm: "Réduites",
-    motion_help: "Automatique : suit le réglage de l’appareil. Réduites : aucun mouvement à l’écran.",
+    motion_help: "Automatique : suit le réglage de l’appareil. Réduites : rien ne bouge à l’écran, conseillé si les mouvements gênent.",
     haptics: "Petite vibration au toucher",
+    theme_ap: "Clair ou sombre",
+    theme_help: "Automatique : suit le réglage du téléphone ou de la tablette. Sombre : fond foncé, plus reposant le soir. Vaut pour toutes les personnes de cet appareil.",
+    grid_help: "Moins de cases : images plus grandes, plus faciles à toucher. Plus de cases : plus de mots sur la même page.",
+    pic_help: "Grande : l’image remplit presque toute la case, le mot écrit devient plus petit.",
+    bar_help: "Automatique : compacte sur téléphone, grande sur tablette. Compacte : laisse plus de place aux images. Grande : phrase plus lisible et boutons plus gros.",
+    core_help: "Oui, non, stop, aide… restent toujours visibles, à la même place. Automatique : en bas sur téléphone, sur le côté sur tablette.",
+    haptics_help: "Une légère vibration confirme chaque appui. Certains appareils, comme l’iPhone et beaucoup de tablettes, ne vibrent pas.",
+    folder_img: "Image du dossier",
+    folder_img_help: "Choisissez un pictogramme, ou une photo (par exemple la photo du vrai restaurant ou de la vraie école).",
+    folder_edit: "Modifier ce dossier",
+    folder_edit_help: "Image, nom, couleur, place sur l’écran.",
+    pron: "Prononciation",
+    pron_help: "Si la voix dit mal un mot (un prénom, « McDo »…), écrivez-le comme il se prononce. Le mot reste écrit normalement à l’écran. Touchez ▶ pour écouter.",
+    pron_l: "Prononciation (facultatif)",
+    pron_ph: "Ex. : Mac Do",
+    pron_field_help: "Seulement si la voix dit mal ce mot : écrivez-le comme il se prononce. Le mot reste écrit normalement.",
+    pron_w: "Mot écrit",
+    pron_say: "Se prononce",
+    pron_add: "Ajouter",
+    pron_none: "Aucune correction pour l’instant. « McDo » est déjà corrigé : la voix dit « Mac Do ».",
     tab_learn: "Apprendre",
     ps_learn: "Apprendre et progrès",
     ps_account: "Compte et synchronisation",
@@ -2284,7 +2323,7 @@ const I18N = {
     turn_screen: 'Turn screen',
     which_days: 'Which days?',
     edit_saved: "Changes saved",
-    change_picto: "Change pictogram",
+    change_picto: "Change picture",
     picto_find: "Search a pictogram (e.g. apple)",
     picto_reset: "Back to the original pictogram",
     all_pictos: "All pictograms",
@@ -2302,11 +2341,11 @@ const I18N = {
     ask_saved: "Question saved",
     avatar: "Profile photo",
     avatar_help: "It shows at the top of the screen instead of the initial.",
-    color_mode: "Cell colours",
-    cm_full: "Filled",
+    color_mode: "Cell fill",
+    cm_full: "Colour",
     cm_edge: "Outline",
-    cm_neutral: "Neutral",
-    color_mode_help: "Colours help spot the kind of word (people in yellow, actions in green…). In neutral, cells are white and only the pictograms are in colour.",
+    cm_neutral: "White",
+    color_mode_help: "Colour: each cell takes the colour of its word family (people in yellow, actions in green, things in orange…). Outline: only the border is coloured. White: no family colour, only the pictures are in colour.",
     folder_new: "New folder",
     folder_open: "Open folder",
     folder_name: "Folder name",
@@ -2387,22 +2426,22 @@ const I18N = {
     lbl_normal: "Normal",
     lbl_large: "Large",
     lbl_off: "Hidden",
-    lbl_help: "Hidden: only the pictures stay (folder names stay written). Automatic: at the bottom and compact on phones, on the side and large on tablets.",
+    lbl_help: "Normal or Large: size of the word written under each picture. Hidden: only the pictures stay (folder names stay written).",
     hello_m: "Good morning {n}",
     hello_a: "Good afternoon {n}",
     hello_e: "Good evening {n}",
     for_you: "For you",
     often: "Often",
     appearance: "Appearance",
-    ap_help: "Each choice applies right away to the screen behind this window.",
+    ap_help: "Each choice applies right away: the screen behind this window shows the result.",
     ap_open: "Adjust appearance (live preview)",
     ap_link_help: "Colours, picture size, sentence, core words: set on the screen itself, seeing the result.",
-    amb: "Mood",
-    amb_douce: "Soft",
+    amb: "Screen style",
+    amb_douce: "Normal",
     amb_calme: "Calm",
     amb_contraste: "High contrast",
     amb_vive: "Bright",
-    amb_help: "Calm: muted colours, for children easily overwhelmed. High contrast: black background and thick outlines, for low vision. Bright: bold colours.",
+    amb_help: "Normal: the recommended setting to start with. Calm: pale colours and few shadows, for someone easily bothered by lots of colour. High contrast: black background and thick borders, for someone with low vision. Bright: fully coloured cells, to tell word families apart easily.",
     pic_size: "Picture size",
     pic_normal: "Normal",
     pic_big: "Big",
@@ -2410,14 +2449,34 @@ const I18N = {
     sent_both: "Pictures and text",
     sent_pics: "Pictures only",
     sent_text: "Text only",
-    sent_help: "Pictures only: for a child who cannot read yet, the sentence pictures are bigger.",
+    sent_help: "Pictures and text: the sentence shows pictures and words. Pictures only: for someone who cannot read yet, the pictures are bigger. Text only: for someone who reads, the sentence takes less space.",
     suggest_on: "\"For you\" row",
-    suggest_help: "Offers the words the child uses most at this time of day, or after \"I want\", \"I am\"… Large screens: only on tablets and computers, to keep room for words on phones. The grid never moves.",
+    suggest_help: "This row offers the words used most at this time of day, or after \"I want\", \"I'm\"… Large screens: only on tablets and computers. Always: on phones too. Off: never. The grid itself never moves.",
     yes: "Yes", no: "No",
     motion: "Animations",
     motion_calm: "Reduced",
-    motion_help: "Automatic: follows the device setting. Reduced: nothing moves on screen.",
+    motion_help: "Automatic: follows the device setting. Reduced: nothing moves on screen, best if movement is bothersome.",
     haptics: "Small vibration on tap",
+    theme_ap: "Light or dark",
+    theme_help: "Automatic: follows the phone or tablet setting. Dark: dark background, more restful in the evening. Applies to everyone on this device.",
+    grid_help: "Fewer cells: bigger pictures, easier to tap. More cells: more words on the same page.",
+    pic_help: "Large: the picture fills almost the whole cell, the written word gets smaller.",
+    bar_help: "Automatic: compact on phones, large on tablets. Compact: leaves more room for pictures. Large: easier-to-read sentence and bigger buttons.",
+    core_help: "Yes, no, stop, help… always stay visible, in the same place. Automatic: at the bottom on phones, on the side on tablets.",
+    haptics_help: "A light vibration confirms each tap. Some devices, like iPhones and many tablets, do not vibrate.",
+    folder_img: "Folder picture",
+    folder_img_help: "Choose a pictogram, or a photo (for example a photo of the real restaurant or school).",
+    folder_edit: "Edit this folder",
+    folder_edit_help: "Picture, name, colour, place on screen.",
+    pron: "Pronunciation",
+    pron_help: "If the voice says a word wrong (a name, a brand…), type it the way it sounds. The word stays written normally on screen. Tap ▶ to listen.",
+    pron_l: "Pronunciation (optional)",
+    pron_ph: "e.g. Shiv-awn",
+    pron_field_help: "Only if the voice says this word wrong: type it the way it sounds. The word stays written normally.",
+    pron_w: "Written word",
+    pron_say: "Sounds like",
+    pron_add: "Add",
+    pron_none: "No corrections yet.",
     tab_learn: "Learn",
     ps_learn: "Learning and progress",
     ps_account: "Account and sync",
@@ -3073,9 +3132,21 @@ W('jaloux', 'emo', 'feel', { m: 'jaloux', f: 'jalouse' }, { w: 'jealous' });
 W('enerve', 'emo', 'feel', { m: 'énervé' }, { w: 'annoyed' });
 W('seule', 'emo', 'feel', { m: 'seul' }, { w: 'lonely' });
 
+/* Ajouts 4.10 (placés après les autres mots de leur dossier : aucun mot existant ne change de place) */
+W('hamburger', 'food', 'food', { w: 'hamburger', g: 'm', a: 'ind' }, { w: 'burger', t: 'count' }, 'burger');
+W('soda', 'food', 'food', { w: 'soda', g: 'm', a: 'ind' }, { w: 'soda', t: 'count', gb: { w: 'fizzy drink' } });
+W('chips', 'food', 'food', { w: 'chips', g: 'f', a: 'part', pl: 1 }, { w: 'chips', t: 'pl', gb: { w: 'crisps' } });
+W('fastfood', 'places', 'place', { w: 'fast-food', g: 'm', a: 'def' }, { w: 'fast food restaurant', t: 'the' }, 'burger');
+W('restaurant', 'places', 'place', { w: 'restaurant', g: 'm', a: 'def' }, { w: 'restaurant', t: 'the' });
+W('cinema', 'places', 'place', { w: 'cinéma', g: 'm', a: 'def' }, { w: 'movies', t: 'the', gb: { w: 'cinema' } });
+W('hopital', 'places', 'place', { w: 'hôpital', g: 'm', a: 'def' }, { w: 'hospital', t: 'the' });
+W('robot', 'play', 'thing', { w: 'robot', g: 'm', a: 'def' }, { w: 'robot', t: 'the' });
+W('dinosaure', 'play', 'thing', { w: 'dinosaure', g: 'm', a: 'def' }, { w: 'dinosaur', t: 'the' });
+W('camion', 'play', 'thing', { w: 'camion', g: 'm', a: 'def' }, { w: 'truck', t: 'the', gb: { w: 'lorry' } });
+
 /* Ordre d'affichage de certains dossiers (sinon : ordre ci-dessus) */
 const FOLDER_ORDER = {
-  play: ['jouer', 'ballon', 'tablette', 'regarder', 'livre', 'lire', 'dessiner', 'bulles', 'musique', 'jeuvideo', 'crayons', 'peindre', 'danser', 'chanter', 'cubes', 'construire', 'puzzle', 'petitevoiture', 'cachecache', 'courir', 'sauter', 'pedaler', 'nager']
+  play: ['jouer', 'ballon', 'tablette', 'regarder', 'livre', 'lire', 'dessiner', 'bulles', 'musique', 'jeuvideo', 'crayons', 'peindre', 'danser', 'chanter', 'cubes', 'construire', 'puzzle', 'petitevoiture', 'cachecache', 'courir', 'sauter', 'robot', 'dinosaure', 'camion', 'pedaler', 'nager']
 };
 
 /* Étapes de langage (1 à 5). Une étape montre ses mots et ceux des étapes d'avant.
@@ -3234,7 +3305,9 @@ const GRAMMAR = (() => {
   };
 
   /* ---------- Français ---------- */
-  const vow = (s) => /^[aeiouyhàâäéèêëîïôöùûüœ]/i.test(s || '');
+  /* h aspiré : « le hamburger », « de hamster » (pas d'apostrophe) */
+  const HASP = /^(hamburger|hamster|haricot|hibou|homard|hockey|handball|hache|hall|hamac|hangar|hanche|harpe|hérisson|héros|hoquet|hotte|houx|hublot|huit|huitième|hurl|hutte|haut|honte|hollande|hongrie)/i;
+  const vow = (s) => /^[aeiouyhàâäéèêëîïôöùûüœ]/i.test(s || '') && !HASP.test(s || '');
   const de = (x) => (vow(x) ? "d'" : 'de ') + x;
   const a2 = (x) => (vow(x) ? "à l'" + x : 'à ' + x);
   const feminize = (m) => {
@@ -4462,6 +4535,20 @@ const PICTO = (() => {
     meteo_pluie: () => cloud(32, 26, 1.4, GY) + drop(20, 50, 0.6) + drop(32, 54, 0.6) + drop(44, 50, 0.6),
     apprendre: () => p('M6 16 Q20 10 32 18 Q44 10 58 16 V52 Q44 46 32 54 Q20 46 6 52Z', W) + p('M32 18 V54', 'none') + p('M12 24 q8 -3 15 1 M12 32 q8 -3 15 1 M37 25 q8 -4 15 -1', 'none', ` stroke="${GY}" stroke-width="2.4"`) + star(48, 38, 8, Y)
   });
+  /* Ajouts 4.10 : sorties, restauration rapide, véhicules, métiers, jouets */
+  I.burger = () => p('M10 30 Q10 12 32 12 Q54 12 54 30Z', BB) + [22, 30, 38, 44].map((x, i) => e(x, 19 + (i % 2) * 3, 1.4, 0.9, CR, n)).join('') + p('M8 34 q6 -4 12 0 q6 4 12 0 q6 -4 12 0 q6 4 12 0', 'none', ` stroke="${G}" stroke-width="4"`) + r(9, 36, 46, 8, 4, BR) + p('M10 46 H54', 'none', ` stroke="${Y}" stroke-width="4"`) + p('M10 48 H54 Q54 56 46 56 H18 Q10 56 10 48Z', BB),
+  I.restaurant = () => c(32, 36, 20, W) + c(32, 36, 13, 'none', ` stroke="${GY}"`) + p('M6 10 V24 M10 10 V24 M14 10 V24 M6 24 Q10 30 14 24 M10 28 V58', 'none', ' stroke-width="2.6"') + p('M54 10 Q46 22 54 34 V58', W) + p('M54 10 V58'),
+  I.cinema = () => p('M14 24 L50 24 L45 58 H19Z', W) + p('M20 24 L23 58 M32 24 V58 M44 24 L41 58', 'none', ` stroke="${R}" stroke-width="4"`) + p('M14 24 L50 24 L45 58 H19Z') + [[18, 20], [26, 15], [34, 18], [42, 15], [48, 21], [22, 12], [38, 10], [30, 9]].map(([x, y]) => c(x, y, 5, CR)).join(''),
+  I.hopital = () => r(10, 18, 44, 40, 3, W) + r(24, 6, 16, 14, 2, W) + p('M32 9 v8 M28 13 h8', 'none', ` stroke="${R}" stroke-width="3"`) + [16, 28, 40].map((x) => r(x, 26, 8, 8, 1.5, SB)).join('') + r(16, 40, 8, 8, 1.5, SB) + r(40, 40, 8, 8, 1.5, SB) + r(27, 42, 10, 16, 1.5, B),
+  I.foot = () => c(32, 32, 24, W) + p('M32 22 L41 28.5 L37.5 39 H26.5 L23 28.5Z', K) + p('M32 22 V8 M41 28.5 L54 24 M37.5 39 L45 52 M26.5 39 L19 52 M23 28.5 L10 24', 'none') + c(32, 32, 24, 'none'),
+  I.soda = () => p('M18 14 H46 L42 58 H22Z', R) + r(16, 8, 32, 8, 3, W) + p('M36 8 L40 2 H46', 'none', ' stroke-width="3"') + p('M20 30 H44 L43 40 H21Z', W) + c(26, 48, 1.6, W, n) + c(36, 52, 1.4, W, n) + c(32, 46, 1.2, W, n),
+  I.chips = () => p('M14 10 Q32 14 50 10 L46 58 Q32 54 18 58Z', Y) + p('M14 10 Q32 14 50 10 M18 58 Q32 54 46 58', 'none') + e(32, 34, 10, 8, BB) + e(32, 34, 10, 8, 'none') + p('M26 32 q6 -4 12 0', 'none', ' stroke-width="1.6"'),
+  I.camion = () => r(4, 16, 34, 30, 3, O) + p('M38 26 H50 L58 36 V46 H38Z', B) + p('M42 29 H49 L54 36 H42Z', SB) + c(14, 50, 6, DK) + c(14, 50, 2, GY) + c(48, 50, 6, DK) + c(48, 50, 2, GY),
+  I.moto = () => c(14, 46, 9, DK) + c(14, 46, 3, GY) + c(50, 46, 9, DK) + c(50, 46, 3, GY) + p('M14 46 L26 34 H40 L50 46', 'none', ' stroke-width="3"') + p('M24 34 Q28 24 40 26 L42 34Z', R) + p('M40 26 L44 16 H50', 'none', ' stroke-width="3"'),
+  I.dinosaure = () => p('M8 50 Q14 30 28 30 Q34 30 38 22 Q40 8 50 8 Q58 8 58 16 Q58 22 50 22 Q46 22 46 28 Q46 44 40 50 L40 58 H34 V52 H24 V58 H18 V52 Q12 54 8 50Z', G) + dot(52, 13) + p('M26 30 l2 -5 l3 5 M33 28 l3 -5 l2 5', GD) + p('M38 36 l5 3', 'none'),
+  I.robot = () => r(14, 16, 36, 26, 5, GY) + p('M32 16 V8', 'none') + c(32, 7, 3, R) + c(24, 28, 4.5, SB) + c(40, 28, 4.5, SB) + dot(24, 28) + dot(40, 28) + p('M25 36 H39', 'none') + r(20, 44, 24, 14, 3, B) + r(26, 48, 12, 6, 1.5, Y) + p('M14 30 H8 M50 30 H56', 'none', ' stroke-width="3"'),
+  I.police = () => bust({ hair: 'short', hc: HD, shirt: B, collar: p('M26 40 L32 48 L38 40', 'none') + star(42, 50, 4, Y), extra: p('M18 15 Q32 4 46 15 L44 18 H20Z', '#1E3A6E') + r(18, 15, 28, 4, 2, '#1E3A6E') + c(32, 11, 2.2, Y, n) }),
+  I.pompier = () => bust({ hair: 'short', hc: HB, shirt: '#3B3F47', collar: p('M15 52 H49', 'none', ` stroke="${Y}" stroke-width="3"`), extra: p('M17 18 Q18 4 32 4 Q46 4 47 18 Q54 18 54 21 H10 Q10 18 17 18Z', R) + p('M32 5 V18', 'none', ` stroke="${Y}" stroke-width="2"`) }),
   I.mic_s = () => r(28, 16, 8, 16, 4, DK) + p('M22 26 q0 10 10 10 q10 0 10 -10 M32 36 v4', 'none', ' stroke-width="2.4"');
   I.calin_n = I.calin;
   I.aide_n = I.aide;
@@ -4585,7 +4672,7 @@ const UI = (n, cls = '') => `<svg class="ui ${cls}" viewBox="0 0 24 24" aria-hid
 
 
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.9.3';
+const APP_VERSION = '4.10.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -4622,7 +4709,7 @@ function fillProfile(p) {
     day: DEFAULT_DAY.map(([a, t]) => ({ id: uid('d'), a, t })), dayDone: { d: '', ids: [] },
     emos: EMOTIONS.slice(), emoCustom: [], needs: NEEDS_DEFAULT.slice(), needCustom: [],
     holdMs: 0, repeatMs: 0, autoHome: true, painScale: 3, search: true, colorMode: 'full', icons: {}, askSaved: [], askHidden: {},
-    corePos: 'auto', haptics: true, motion: 'auto', barSize: 'auto', lblSize: 'normal', amb: 'douce', picSize: 'normal', sentMode: 'both', suggest: true, usage: {}, folders: [], catHidden: {}, catName: {}, homeOrder: null, catOverride: {}, order: {}, core: CORE.map((c) => c.id), coreCustom: [], coreSay: {}, timer: {}
+    pron: {}, corePos: 'auto', haptics: true, motion: 'auto', barSize: 'auto', lblSize: 'normal', amb: 'douce', picSize: 'normal', sentMode: 'both', suggest: true, usage: {}, folders: [], catHidden: {}, catName: {}, homeOrder: null, catOverride: {}, order: {}, core: CORE.map((c) => c.id), coreCustom: [], coreSay: {}, timer: {}
   };
   Object.keys(d).forEach((k) => { if (p[k] === undefined) p[k] = d[k]; });
   if (p.vous === undefined) p.vous = p.who === 'adult';
@@ -4807,6 +4894,15 @@ function stopSpeech() {
   if (cap) { cap.stop().catch(() => {}); return; }
   if ('speechSynthesis' in window) try { speechSynthesis.cancel(); } catch (e) { /* rien */ }
 }
+/* Prononciation : la voix dit « Mac Do » quand l'écran affiche « McDo ». Corrections intégrées + celles de l'adulte (Voix). */
+const PRON_DEF = { fr: { McDo: 'Mac Do', Macdo: 'Mac Do', MacDo: 'Mac Do', "McDonald's": 'Mac Donalde', KFC: 'K F C' }, en: {} };
+function pron(text, lang) {
+  const m = Object.assign({}, PRON_DEF[String(lang || '').startsWith('fr') ? 'fr' : 'en'], S && S.profiles ? P().pron || {} : {});
+  const ks = Object.keys(m).filter((k) => k.trim() && m[k]).sort((a, b) => b.length - a.length);
+  let s = String(text).replace(/\u00a0/g, ' ');
+  ks.forEach((k) => { s = s.replace(new RegExp('(^|[^\\p{L}\\p{N}])(' + k.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?=$|[^\\p{L}\\p{N}])', 'giu'), (x, a) => a + m[k]); });
+  return s;
+}
 function say(text, o = {}) {
   if (!text) return;
   const p = S ? P() : { lang: LANG(), rate: 1, pitch: 1, voice: '' };
@@ -4814,7 +4910,7 @@ function say(text, o = {}) {
   stopSpeech();
   const tok = SPK.n, done = () => { if (tok === SPK.n && o.onEnd) o.onEnd(); };
   if (o.audio && URLS[o.audio]) { curAudio = new Audio(URLS[o.audio]); curAudio.onended = done; curAudio.play().catch(done); return; }
-  const clean = text.replace(/…/g, '').replace(/\s+\?/g, '?');
+  const clean = pron(text.replace(/…/g, '').replace(/\s+\?/g, '?'), p.lang);
   const cap = ttsPlugin();
   /* Appli Android / iPhone : voix du téléphone, même quand le bouton silencieux de l'iPhone est activé */
   if (cap) { cap.speak({ text: clean, lang: ttsLang(p.lang), rate: p.rate || 1, pitch: p.pitch || 1, volume: 1, category: 'playback', queueStrategy: 0 }).then(done, done); return; }
@@ -5179,7 +5275,7 @@ function suggestHTML() {
 
 /* Apparence : réglages visuels appliqués en direct, derrière la fenêtre */
 function apGroup(k, title, opts, help) {
-  const v = P()[k];
+  const v = k === 'theme' ? S.theme || 'auto' : P()[k];
   return `<div class="ap-g"><span class="ap-t">${title}</span><div class="ap-opts">${opts.map(([val, l, prev]) => `<button class="ap-o${String(v) === String(val) ? ' on' : ''}" data-act="apSet" data-k="${k}" data-v="${val}" aria-pressed="${String(v) === String(val)}">${prev || ''}<span>${l}</span></button>`).join('')}</div>${help ? `<small class="muted">${help}</small>` : ''}</div>`;
 }
 function appearanceSheet() {
@@ -5187,17 +5283,18 @@ function appearanceSheet() {
   const cm = (m) => `<span class="amb-prev cm" data-cm="${m}"><i class="c-orange"></i><i class="c-green"></i></span>`;
   return `<div class="ap"><div class="sheet-head"><span class="pic sm t-ic">${UI('eye')}</span><h2 class="grow">${t('appearance')}</h2><button class="ib" data-act="closeLayer" aria-label="${t('close')}">${UI('clear')}</button></div>
     <p class="muted">${t('ap_help')}</p>
+    ${apGroup('theme', t('theme_ap'), [['auto', t('th_auto')], ['light', t('th_light')], ['dark', t('th_dark')]], t('theme_help'))}
     ${apGroup('amb', t('amb'), [['douce', t('amb_douce'), amb('douce')], ['calme', t('amb_calme'), amb('calme')], ['contraste', t('amb_contraste'), amb('contraste')], ['vive', t('amb_vive'), amb('vive')]], t('amb_help'))}
-    ${apGroup('colorMode', t('color_mode'), [['full', t('cm_full'), cm('full')], ['edge', t('cm_edge'), cm('edge')], ['neutral', t('cm_neutral'), cm('neutral')]])}
-    ${apGroup('grid', t('grid'), [[4, '4'], [9, '9'], [16, '16'], [25, '25']])}
-    ${apGroup('picSize', t('pic_size'), [['normal', t('pic_normal')], ['big', t('pic_big')]])}
-    ${apGroup('lblSize', t('lbl_size'), [['normal', t('lbl_normal')], ['large', t('lbl_large')], ['off', t('lbl_off')]])}
+    ${apGroup('colorMode', t('color_mode'), [['full', t('cm_full'), cm('full')], ['edge', t('cm_edge'), cm('edge')], ['neutral', t('cm_neutral'), cm('neutral')]], t('color_mode_help'))}
+    ${apGroup('grid', t('grid'), [[4, '4'], [9, '9'], [16, '16'], [25, '25']], t('grid_help'))}
+    ${apGroup('picSize', t('pic_size'), [['normal', t('pic_normal')], ['big', t('pic_big')]], t('pic_help'))}
+    ${apGroup('lblSize', t('lbl_size'), [['normal', t('lbl_normal')], ['large', t('lbl_large')], ['off', t('lbl_off')]], t('lbl_help'))}
     ${apGroup('sentMode', t('sent_mode'), [['both', t('sent_both')], ['pics', t('sent_pics')], ['text', t('sent_text')]], t('sent_help'))}
-    ${apGroup('barSize', t('bar_size'), [['auto', t('opt_auto')], ['compact', t('bar_compact')], ['large', t('bar_large')]])}
-    ${apGroup('corePos', t('core_pos'), [['auto', t('opt_auto')], ['side', t('core_side')], ['bottom', t('core_bottom')]])}
+    ${apGroup('barSize', t('bar_size'), [['auto', t('opt_auto')], ['compact', t('bar_compact')], ['large', t('bar_large')]], t('bar_help'))}
+    ${apGroup('corePos', t('core_pos'), [['auto', t('opt_auto')], ['side', t('core_side')], ['bottom', t('core_bottom')]], t('core_help'))}
     ${apGroup('suggest', t('suggest_on'), [[true, t('sug_auto')], ['always', t('sug_always')], [false, t('off')]], t('suggest_help'))}
     ${apGroup('motion', t('motion'), [['auto', t('opt_auto')], ['calm', t('motion_calm')]], t('motion_help'))}
-    ${apGroup('haptics', t('haptics'), [[true, t('yes')], [false, t('off')]])}
+    ${apGroup('haptics', t('haptics'), [[true, t('yes')], [false, t('off')]], t('haptics_help'))}
   </div>`;
 }
 
@@ -5238,7 +5335,7 @@ function findWords(q) {
   STARTERS.filter((s) => s.lvl <= P().lvl).forEach((s) => { if (normS(s[UIL()]).includes(q)) out.push({ id: 'st:' + s.id, cat: 'start', score: normS(s[UIL()]).startsWith(q) ? 0 : 1 }); });
   WORDS.concat(P().custom).forEach((w) => {
     if (w.cat === 'emo' || P().hidden[w.id] || (w.lvl || 2) > P().lvl || !folder(effCat(w))) return;
-    const d = GRAMMAR.data(w, LANG()) || {}, forms = [label(w), d.p, d.inf, d.v].filter(Boolean).map(normS);
+    const d = GRAMMAR.data(w, LANG()) || {}, forms = [label(w), d.p, d.inf, d.v].concat(WSYN[w.id] || []).filter(Boolean).map(normS);
     const hit = forms.findIndex((f) => f.includes(q));
     if (hit >= 0) out.push({ id: w.id, cat: effCat(w), score: forms[hit].startsWith(q) ? 0 : 1 });
   });
@@ -5740,6 +5837,10 @@ function mediaButtons(key) {
     <div class="row"><button class="btn${U.recFor === key ? ' rec' : ''}" data-act="mRec" data-k="${esc(key)}">${UI(U.recFor === key ? 'stopsq' : 'mic')}<span>${t(U.recFor === key ? 'rec_stop' : m.voice ? 'rec_again' : 'record')}</span></button>
     ${m.voice ? `<button class="btn ghost" data-act="mPlay" data-k="${esc(key)}">${UI('play')}<span>${t('play')}</span></button><button class="btn ghost" data-act="mDel" data-k="${esc(key)}" data-kind="voice">${UI('trash')}<span>${t('voice_del')}</span></button>` : ''}</div>`;
 }
+function photoBtn(key) {
+  const m = media(key);
+  return `<label class="btn">${UI('cam')}<span>${t(m.photo ? 'photo_change' : 'photo_add')}</span><input type="file" accept="image/*" data-photo="${esc(key)}" hidden></label>${m.photo ? `<button class="btn ghost" data-act="mDel" data-k="${esc(key)}" data-kind="photo">${UI('clear')}<span>${t('photo_del')}</span></button>` : ''}`;
+}
 function sheetHead(html, title) {
   return `<div class="sheet-head"><span class="pic sm">${html}</span><h2 class="grow">${esc(title)}</h2><button class="ib" data-act="closeLayer" aria-label="${t('close')}">${UI('clear')}</button></div>`;
 }
@@ -5751,8 +5852,12 @@ function wordSheet(id) {
       (core ? '' : `<label class="field"><span>${t('in_folder')}</span><select data-wcat="${esc(id)}">${wordFolders().map((f) => `<option value="${f.id}" ${effCat(w) === f.id ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select></label>
         <div class="row"><button class="btn" data-act="wMove" data-id="${esc(id)}" data-d="-1">${UI('prev')}<span>${t('move_before')}</span></button><button class="btn" data-act="wMove" data-id="${esc(id)}" data-d="1"><span>${t('move_after')}</span>${UI('next')}</button></div>`) +
       `<button class="btn" data-act="icOpen" data-k="${esc(id)}">${UI('grid')}<span>${t('change_picto')}</span></button>` +
+      (w ? pronField(labelRaw(w)) : '') +
       mediaButtons(id) + (w && w.custom ? `<button class="btn danger" data-act="eDelWord" data-id="${esc(id)}">${UI('trash')}<span>${t('delete')}</span></button>` : '');
   };
+}
+function pronField(lbl) {
+  return `<label class="field"><span>${t('pron_l')}</span><input class="big-input" data-pron="${esc(lbl)}" value="${esc((P().pron || {})[lbl] || '')}" maxlength="60" autocomplete="off" placeholder="${t('pron_ph')}"><small>${t('pron_field_help')}</small></label>`;
 }
 function listSheet(kind, id) {
   return () => {
@@ -5850,10 +5955,10 @@ function folderSheet(id) {
     if (!f) return '';
     return sheetHead(picFor('cat:' + id, f.ic), f.name) +
       `<button class="btn primary" data-act="folderOpen" data-id="${id}">${UI('next')}<span>${t('folder_open')}</span></button>
+      <div class="field"><span>${t('folder_img')}</span><div class="row"><button class="btn" data-act="icOpen" data-k="cat:${id}">${UI('grid')}<span>${t('change_picto')}</span></button>${photoBtn('cat:' + id)}</div><small>${t('folder_img_help')}</small></div>
       ${id === 'start' || id === 'saved' ? '' : `<label class="field"><span>${t('folder_name')}</span><input class="big-input" data-fname="${id}" value="${esc(f.name)}"></label>`}
       ${f.custom ? `<div class="field"><span>${t('color')}</span><div class="swatches">${FCOLS.map((c) => `<button class="sw-b c-${c}${f.col === c ? ' on' : ''}" style="--c:var(--edge)" data-act="folderCol" data-id="${id}" data-c="${c}" aria-label="${c}"></button>`).join('')}</div></div>` : ''}
       <div class="row"><button class="btn" data-act="folderMove" data-id="${id}" data-d="-1" ${ord.indexOf(id) ? '' : 'disabled'}>${UI('prev')}<span>${t('move_before')}</span></button><button class="btn" data-act="folderMove" data-id="${id}" data-d="1" ${ord.indexOf(id) < ord.length - 1 ? '' : 'disabled'}><span>${t('move_after')}</span>${UI('next')}</button></div>
-      <button class="btn" data-act="icOpen" data-k="cat:${id}">${UI('grid')}<span>${t('change_picto')}</span></button>
       ${f.custom ? `<button class="btn danger" data-act="folderDel" data-id="${id}">${UI('trash')}<span>${t('folder_del')}</span></button>` : `<button class="btn" data-act="folderHide" data-id="${id}">${UI(hid ? 'eye' : 'eyeoff')}<span>${t(hid ? 'folder_show' : 'folder_hide')}</span></button>`}`;
   };
 }
@@ -5873,12 +5978,24 @@ function dayAddSheet() {
 /* ---------- Pictogrammes : suggestions par mot et liste complète ---------- */
 let PIDX = null;
 /* Pictogrammes sans mot dans le vocabulaire : mots-clés pour les proposer quand l'adulte crée un mot */
-const PICTO_KW = {"chevre": ["chèvre", "goat"], "poule": ["poule", "poulette", "hen", "chicken"], "ane": ["âne", "donkey"], "souris": ["souris", "mouse"], "tortue": ["tortue", "turtle", "tortoise"], "ours": ["ours", "nounours", "bear", "teddy"], "singe": ["singe", "monkey"], "elephant": ["éléphant", "elephant"], "girafe": ["girafe", "giraffe"], "serpent": ["serpent", "snake"], "grenouille": ["grenouille", "frog"], "abeille": ["abeille", "bee"], "papillon": ["papillon", "butterfly"], "escargot": ["escargot", "snail"], "tomate": ["tomate", "tomato"], "poire": ["poire", "pear"], "raisin": ["raisin", "raisins", "grapes"], "cerise": ["cerise", "cerises", "cherry", "cherries"], "orangef": ["orange fruit", "clémentine", "mandarine", "clementine"], "salade": ["salade", "légumes", "salad", "lettuce"], "glace": ["glace", "ice cream"], "jambon": ["jambon", "ham"], "viande": ["viande", "steak", "meat"], "saucisse": ["saucisse", "saucisson", "sausage", "hot dog"], "sandwich": ["sandwich", "tartine"], "crepe": ["crêpe", "crêpes", "pancake", "pancakes"], "compote": ["compote", "purée", "applesauce", "puree"], "lit": ["lit", "bed"], "table": ["table"], "chaise": ["chaise", "chair"], "porte": ["porte", "door"], "fenetre": ["fenêtre", "window"], "cle": ["clé", "clef", "key"], "sac": ["sac", "cartable", "sac à dos", "bag", "backpack", "schoolbag"], "ciseaux": ["ciseaux", "scissors"], "colle": ["colle", "glue"], "ordinateur": ["ordinateur", "ordi", "computer", "laptop"], "savon": ["savon", "soap"], "serviette": ["serviette", "towel"], "couche": ["couche", "nappy", "diaper"], "biberon": ["biberon", "bottle", "baby bottle"], "tetine": ["tétine", "sucette", "pacifier", "dummy"], "robe": ["robe", "dress"], "jupe": ["jupe", "skirt"], "bottes": ["bottes", "botte", "boots"], "gants": ["gants", "moufles", "gloves", "mittens"], "echarpe": ["écharpe", "scarf"], "chapeau": ["chapeau", "casquette", "hat", "cap"], "parapluie": ["parapluie", "umbrella"], "fleur": ["fleur", "fleurs", "flower"], "arbre": ["arbre", "tree"], "lune": ["lune", "nuit", "moon", "night"], "nuage": ["nuage", "cloud"], "neige": ["neige", "flocon", "snow"], "train": ["train"], "avion": ["avion", "plane", "airplane"], "bus": ["bus", "car scolaire", "autobus", "school bus"], "bateau": ["bateau", "boat"], "trottinette": ["trottinette", "scooter"], "toboggan": ["toboggan", "slide"], "balancoire": ["balançoire", "swing"], "cadeau": ["cadeau", "gift", "present"], "anniversaire": ["anniversaire", "fête", "birthday", "party"]};
+const PICTO_KW = {"chevre": ["chèvre", "goat"], "poule": ["poule", "poulette", "hen", "chicken"], "ane": ["âne", "donkey"], "souris": ["souris", "mouse"], "tortue": ["tortue", "turtle", "tortoise"], "ours": ["ours", "nounours", "bear", "teddy"], "singe": ["singe", "monkey"], "elephant": ["éléphant", "elephant"], "girafe": ["girafe", "giraffe"], "serpent": ["serpent", "snake"], "grenouille": ["grenouille", "frog"], "abeille": ["abeille", "bee"], "papillon": ["papillon", "butterfly"], "escargot": ["escargot", "snail"], "tomate": ["tomate", "tomato"], "poire": ["poire", "pear"], "raisin": ["raisin", "raisins", "grapes"], "cerise": ["cerise", "cerises", "cherry", "cherries"], "orangef": ["orange fruit", "clémentine", "mandarine", "clementine"], "salade": ["salade", "légumes", "salad", "lettuce"], "glace": ["glace", "ice cream"], "jambon": ["jambon", "ham"], "viande": ["viande", "steak", "meat"], "saucisse": ["saucisse", "saucisson", "sausage", "hot dog"], "sandwich": ["sandwich", "tartine"], "crepe": ["crêpe", "crêpes", "pancake", "pancakes"], "compote": ["compote", "purée", "applesauce", "puree"], "lit": ["lit", "bed"], "table": ["table"], "chaise": ["chaise", "chair"], "porte": ["porte", "door"], "fenetre": ["fenêtre", "window"], "cle": ["clé", "clef", "key"], "sac": ["sac", "cartable", "sac à dos", "bag", "backpack", "schoolbag"], "ciseaux": ["ciseaux", "scissors"], "colle": ["colle", "glue"], "ordinateur": ["ordinateur", "ordi", "computer", "laptop"], "savon": ["savon", "soap"], "serviette": ["serviette", "towel"], "couche": ["couche", "nappy", "diaper"], "biberon": ["biberon", "bottle", "baby bottle"], "tetine": ["tétine", "sucette", "pacifier", "dummy"], "robe": ["robe", "dress"], "jupe": ["jupe", "skirt"], "bottes": ["bottes", "botte", "boots"], "gants": ["gants", "moufles", "gloves", "mittens"], "echarpe": ["écharpe", "scarf"], "chapeau": ["chapeau", "casquette", "hat", "cap"], "parapluie": ["parapluie", "umbrella"], "fleur": ["fleur", "fleurs", "flower"], "arbre": ["arbre", "tree"], "lune": ["lune", "nuit", "moon", "night"], "nuage": ["nuage", "cloud"], "neige": ["neige", "flocon", "snow"], "train": ["train"], "avion": ["avion", "plane", "airplane"], "bus": ["bus", "car scolaire", "autobus", "school bus"], "bateau": ["bateau", "boat"], "trottinette": ["trottinette", "scooter"], "toboggan": ["toboggan", "slide"], "balancoire": ["balançoire", "swing"], "cadeau": ["cadeau", "gift", "present"], "anniversaire": ["anniversaire", "fête", "birthday", "party"], "foot": ["foot", "football", "match", "soccer", "ballon de foot"], "police": ["police", "policier", "policière", "gendarme", "police officer"], "pompier": ["pompier", "pompiers", "firefighter", "fireman"], "moto": ["moto", "scooter", "motorbike", "motorcycle"], "burger": ["mcdo", "macdo", "fast-food", "fast food", "burger king", "quick"], "cinema": ["cinéma", "ciné", "popcorn", "film"], "soda": ["coca", "limonade", "soda"], "ciseaux": ["coiffeur", "coiffeuse", "hairdresser"]};
+/* Autres façons de dire un mot (recherche et choix d'image) : « mcdo » trouve fast-food et hamburger */
+const WSYN = {
+  fastfood: ['mcdo', 'macdo', 'mc do', 'mcdonald', 'mcdonalds', 'burger king', 'quick', 'kfc', 'fast food'], hamburger: ['burger', 'cheeseburger', 'mcdo', 'macdo', 'big mac'],
+  soda: ['coca', 'cola', 'limonade', 'sirop', 'fanta', 'boisson', 'pop'], chips: ['crisps'], restaurant: ['resto', 'cantine', 'self', 'manger dehors'],
+  cinema: ['ciné', 'cine', 'film', 'popcorn', 'pop corn', 'movie', 'movies'], hopital: ['urgences', 'clinique', 'hospital'], robot: [], dinosaure: ['dino', 'dinosaur'],
+  camion: ['camion poubelle', 'tracteur', 'lorry'], tablette: ['ipad', 'tab'], jeuvideo: ['console', 'switch', 'playstation', 'ps5', 'nintendo', 'manette', 'xbox'],
+  tele: ['dessin animé', 'dessins animés', 'youtube', 'télévision', 'cartoon', 'tv'], pates: ['spaghetti', 'spaghettis', 'nouilles', 'coquillettes', 'noodles'],
+  poulet: ['nuggets', 'nugget'], doudou: ['peluche', 'nounours', 'teddy'], magasin: ['supermarché', 'courses', 'shopping'], parc: ['aire de jeux', 'playground'],
+  docteur: ['médecin', 'doctor'], bonbon: ['sucette', 'sucreries'], gateau: ['gâteau anniversaire', 'cake'], telephone: ['portable', 'smartphone', 'phone'],
+  ecole: ['classe', 'crèche', 'maternelle', 'school'], copain: ['ami', 'pote'], copine: ['amie'], mamie: ['grand-mère', 'mémé', 'grandma'], papi: ['grand-père', 'pépé', 'grandpa'],
+  cubes: ['lego', 'duplo', 'construction'], musique: ['chanson', 'chansons'], toilettes: ['wc', 'pipi', 'caca', 'pot'], voiture: ['auto'], velo: ['bicyclette'],
+};
 function pictoIndex() {
   if (PIDX) return PIDX;
   const m = {};
   const add = (ic, ...ls) => { if (!ic || !PICTO.has(ic)) return; ls.flat().filter(Boolean).forEach((l) => { const k = normS(l); if (k) (m[ic] = m[ic] || new Set()).add(k); }); };
-  WORDS.forEach((w) => ['fr', 'en'].forEach((L) => { const d = w[L] || {}; add(w.ic, d.w, d.p, d.inf, d.v, d.m, d.av, (d.gb || {}).w); }));
+  WORDS.forEach((w) => { ['fr', 'en'].forEach((L) => { const d = w[L] || {}; add(w.ic, d.w, d.p, d.inf, d.v, d.m, d.av, (d.gb || {}).w); }); add(w.ic, WSYN[w.id]); });
   CORE.forEach((c) => add(c.id, c.fr.w, c.en.w));
   NEEDS.forEach((n) => add(n.ic || n.id, n.w.fr, n.w.en, n.fr, n.en));
   SYMPTOMS.forEach((s) => add(s.id, s.w.fr, s.w.en, s.fr, s.en));
@@ -5965,6 +6082,7 @@ const ACT = {
   appearance: () => { U.cat = U.cat || 'home'; openSheet(appearanceSheet); },
   apSet: (el) => {
     const p = P(), k = el.dataset.k, raw = el.dataset.v;
+    if (k === 'theme') { S.theme = raw; save(); applyTheme(); render(); refreshSheet(); return; }
     p[k] = raw === 'true' ? true : raw === 'false' ? false : k === 'grid' ? +raw : raw;
     save(); render(); refreshSheet();
   },
@@ -7312,8 +7430,10 @@ const PVIEW = {
         ${m.voice ? `<button class="ib" data-act="wplay" data-id="${id}" aria-label="${t('play')}">${UI('play')}</button><button class="ib" data-act="wvoiceDel" data-id="${id}" aria-label="${t('voice_del')}">${UI('trash')}</button>` : ''}
         ${w && w.custom ? `<button class="ib" data-act="wdel" data-id="${id}" aria-label="${t('delete')}">${UI('trash')}</button>` : ''}</div>`;
     }).join('');
+    const fo = U.pcat !== 'core' && folder(U.pcat);
     return `<p class="muted">${t('words_help')}</p>
       <div class="chips-row">${cats.map(([k, l]) => `<button class="chip${U.pcat === k ? ' on' : ''}" data-act="pcat" data-k="${k}">${esc(l)}</button>`).join('')}</div>
+      ${fo ? `<div class="card sub fold-card"><span class="pic sm">${picFor('cat:' + fo.id, fo.ic)}</span><div class="grow"><b>${esc(fo.name)}</b><small class="muted">${t('folder_edit_help')}</small></div><button class="btn" data-act="folderEdit" data-id="${fo.id}">${UI('pen')}<span>${t('folder_edit')}</span></button></div>` : ''}
       <div class="wlist">${rows || `<p class="muted">${t('no_words')}</p>`}</div>
       ${U.pcat !== 'core' ? `<button class="btn" data-act="wnew">${UI('plus')}<span>${t('add_word')}</span></button>` : ''}`;
   },
@@ -7328,6 +7448,9 @@ const PVIEW = {
       <label class="field"><span>${t('rate')} <output>${p.rate.toFixed(1)}</output></span><input type="range" min="0.6" max="1.4" step="0.1" value="${p.rate}" data-pset="rate"></label>
       <label class="field"><span>${t('pitch')} <output>${p.pitch.toFixed(1)}</output></span><input type="range" min="0.6" max="1.6" step="0.1" value="${p.pitch}" data-pset="pitch"></label>
       <button class="btn primary" data-act="vtest">${UI('speak')}<span>${t('try_voice')}</span></button></div>
+      <div class="card form"><h3>${t('pron')}</h3><p class="muted">${t('pron_help')}</p>
+        ${Object.keys(p.pron || {}).length ? Object.keys(p.pron).map((k) => `<div class="pron-row"><b>${esc(k)}</b><span aria-hidden="true">→</span><input data-pron="${esc(k)}" value="${esc(p.pron[k])}" maxlength="60" aria-label="${t('pron_say')} : ${esc(k)}"><button class="ib" data-act="pronTest" data-x="${esc(k)}" aria-label="${t('play')}">${UI('play')}</button><button class="ib" data-act="pronDel" data-k="${esc(k)}" aria-label="${t('delete')}">${UI('trash')}</button></div>`).join('') : `<p class="muted">${t('pron_none')}</p>`}
+        <form class="pron-add" data-form="pron"><label class="field"><span>${t('pron_w')}</span><input name="w" required maxlength="40" autocomplete="off" placeholder="McDo"></label><label class="field"><span>${t('pron_say')}</span><input name="say" required maxlength="60" autocomplete="off" placeholder="${t('pron_ph')}"></label><button class="btn" type="submit">${UI('plus')}<span>${t('pron_add')}</span></button></form></div>
       <div class="card"><h3>${t('loved_voice')}</h3><p class="muted">${t('loved_voice_help')}</p><button class="btn" data-act="psec" data-k="words">${UI('mic')}<span>${t('go_words')}</span></button></div>`;
   },
   report() {
@@ -7365,7 +7488,7 @@ const PVIEW = {
   lang() {
     const p = P();
     return `<div class="card form"><div class="field"><span>${t('lang_of', { n: esc(p.name) })}</span>${seg('plang', p.lang, [['fr', 'Français'], ['en-US', 'English (US)'], ['en-GB', 'English (UK)']])}<small>${t('lang_help')}</small></div>
-      <div class="field"><span>${t('theme')}</span>${seg('theme', S.theme || 'auto', [['auto', t('th_auto')], ['light', t('th_light')], ['dark', t('th_dark')]])}</div>
+      <div class="field"><span>${t('theme_ap')}</span>${seg('theme', S.theme || 'auto', [['auto', t('th_auto')], ['light', t('th_light')], ['dark', t('th_dark')]])}<small>${t('theme_help')}</small></div>
       <div class="field"><span>${t('color_mode')}</span>${seg('colorMode', p.colorMode || 'full', [['full', t('cm_full')], ['edge', t('cm_edge')], ['neutral', t('cm_neutral')]])}<small>${t('color_mode_help')}</small>
         <div class="cm-demo">${['full', 'edge', 'neutral'].map((m) => `<div class="cm-sample" data-cm="${m}"><span class="cell c-orange"><span class="pic">${PICTO('pomme')}</span><span class="lbl">${esc(label(word('pomme')))}</span></span><span class="cell c-green"><span class="pic">${PICTO('jouer')}</span><span class="lbl">${esc(label(word('jouer')))}</span></span><small>${t('cm_' + m)}</small></div>`).join('')}</div></div></div>`;
   },
@@ -7399,6 +7522,7 @@ function wordForm() {
   const detBlock = (grp) => { const dets = (fr ? DET_FR : DET_EN)[grp]; return `<div class="field det-${grp}" ${detGroup(k) === grp ? '' : 'hidden'}><span>${t('how_say')}</span>${seg('det_' + grp, 0, dets.map((d, i) => [i, d[0]]))}</div>`; };
   return `<form class="card form" data-form="word"><h3>${t('add_word')}</h3>
     <label class="field"><span>${t('word_label')}</span><input name="w" required maxlength="40" autocomplete="off" data-wprev></label>
+    <label class="field"><span>${t('pron_l')}</span><input name="say" maxlength="60" autocomplete="off" placeholder="${t('pron_ph')}"><small>${t('pron_field_help')}</small></label>
     <label class="field"><span>${t('category')}</span><select name="cat" data-wcatsel>${fl.map((f) => `<option value="${f.id}" ${f.id === cat ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select></label>
     <div class="field"><span>${t('word_kind')}</span>${seg('k', k, KINDS.map((x) => [x, t('kind_' + x)]))}<small>${t('word_kind_help')}</small></div>
     ${['noun', 'person', 'place'].map(detBlock).join('')}<small id="wPrev" class="muted"></small>
@@ -7534,6 +7658,10 @@ async function importAll(file) {
 /* ---------- Actions de l'espace parents ---------- */
 window.PACT = {
   pinForgot: () => pinGate(),
+  pronTest: (el) => say(el.dataset.x),
+  /* la feuille du dossier remplace l'espace parents (même entrée d'historique : le bouton retour la ferme) */
+  folderEdit: (el) => { const id = el.dataset.id; U.tab = 'talk'; U.cat = 'home'; U.edit = true; render(); openSheet(folderSheet(id)); },
+  pronDel: (el) => { delete P().pron[el.dataset.k]; save(); renderParent(); },
   pinKey: (el) => {
     if (Date.now() < pinLockUntil) return pinRefresh();
     const k = el.dataset.k;
@@ -7615,11 +7743,17 @@ window.PFORM = {
     U.editProfile = null; U.fit = null; save(); renderParent();
     if (e !== 'new' && oldLvl !== o.lvl) { U.cat = 'home'; U.L = null; toast(t('lvl_changed', { n: o.lvl, s: t('lvl' + o.lvl), w: wordsAtLevel(o.lvl) })); } else toast(t('saved'));
   },
+  pron(f) {
+    const w = f.w.value.trim(), s = f.say.value.trim();
+    if (!w || !s) return;
+    P().pron[w] = s; save(); say(w); renderParent();
+  },
   async word(f) {
     const w = buildCustom(f);
     if (!w) return;
     const file = f.photo && f.photo.files[0];
     P().custom.push(w);
+    const sv = (f.say && f.say.value.trim()) || '', lw = f.w.value.trim(); if (sv) P().pron[lw] = sv;
     if (file) { try { await setMedia(w.id, 'photo', await shrink(file)); } catch (e) { toast(t('photo_bad')); } }
     U.editWord = null; U.pcat = w.cat; save(); toast(t('word_added'));
     if (U.layer === 'sheet') { U.cat = w.cat; closeLayer(); } else renderParent();
@@ -7717,6 +7851,7 @@ document.addEventListener('change', async (e) => {
   }
   if (el.dataset.tcfg !== undefined) { timerCfg()[el.dataset.tcfg] = el.value.trim(); save(); return; }
   if (el.dataset.coresay !== undefined) { const v = el.value.trim(); if (v) P().coreSay[el.dataset.coresay] = v; else delete P().coreSay[el.dataset.coresay]; save(); return render(); }
+  if (el.dataset.pron !== undefined) { const k = el.dataset.pron, v = el.value.trim(), pr = P().pron; if (v) pr[k] = v; else delete pr[k]; save(); return; }
   if (el.dataset.fname !== undefined) {
     const id = el.dataset.fname, v = el.value.trim(), p = P(), f = p.folders.find((x) => x.id === id);
     if (!v) return;

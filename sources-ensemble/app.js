@@ -1,5 +1,5 @@
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.9.3';
+const APP_VERSION = '4.10.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -36,7 +36,7 @@ function fillProfile(p) {
     day: DEFAULT_DAY.map(([a, t]) => ({ id: uid('d'), a, t })), dayDone: { d: '', ids: [] },
     emos: EMOTIONS.slice(), emoCustom: [], needs: NEEDS_DEFAULT.slice(), needCustom: [],
     holdMs: 0, repeatMs: 0, autoHome: true, painScale: 3, search: true, colorMode: 'full', icons: {}, askSaved: [], askHidden: {},
-    corePos: 'auto', haptics: true, motion: 'auto', barSize: 'auto', lblSize: 'normal', amb: 'douce', picSize: 'normal', sentMode: 'both', suggest: true, usage: {}, folders: [], catHidden: {}, catName: {}, homeOrder: null, catOverride: {}, order: {}, core: CORE.map((c) => c.id), coreCustom: [], coreSay: {}, timer: {}
+    pron: {}, corePos: 'auto', haptics: true, motion: 'auto', barSize: 'auto', lblSize: 'normal', amb: 'douce', picSize: 'normal', sentMode: 'both', suggest: true, usage: {}, folders: [], catHidden: {}, catName: {}, homeOrder: null, catOverride: {}, order: {}, core: CORE.map((c) => c.id), coreCustom: [], coreSay: {}, timer: {}
   };
   Object.keys(d).forEach((k) => { if (p[k] === undefined) p[k] = d[k]; });
   if (p.vous === undefined) p.vous = p.who === 'adult';
@@ -221,6 +221,15 @@ function stopSpeech() {
   if (cap) { cap.stop().catch(() => {}); return; }
   if ('speechSynthesis' in window) try { speechSynthesis.cancel(); } catch (e) { /* rien */ }
 }
+/* Prononciation : la voix dit « Mac Do » quand l'écran affiche « McDo ». Corrections intégrées + celles de l'adulte (Voix). */
+const PRON_DEF = { fr: { McDo: 'Mac Do', Macdo: 'Mac Do', MacDo: 'Mac Do', "McDonald's": 'Mac Donalde', KFC: 'K F C' }, en: {} };
+function pron(text, lang) {
+  const m = Object.assign({}, PRON_DEF[String(lang || '').startsWith('fr') ? 'fr' : 'en'], S && S.profiles ? P().pron || {} : {});
+  const ks = Object.keys(m).filter((k) => k.trim() && m[k]).sort((a, b) => b.length - a.length);
+  let s = String(text).replace(/\u00a0/g, ' ');
+  ks.forEach((k) => { s = s.replace(new RegExp('(^|[^\\p{L}\\p{N}])(' + k.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?=$|[^\\p{L}\\p{N}])', 'giu'), (x, a) => a + m[k]); });
+  return s;
+}
 function say(text, o = {}) {
   if (!text) return;
   const p = S ? P() : { lang: LANG(), rate: 1, pitch: 1, voice: '' };
@@ -228,7 +237,7 @@ function say(text, o = {}) {
   stopSpeech();
   const tok = SPK.n, done = () => { if (tok === SPK.n && o.onEnd) o.onEnd(); };
   if (o.audio && URLS[o.audio]) { curAudio = new Audio(URLS[o.audio]); curAudio.onended = done; curAudio.play().catch(done); return; }
-  const clean = text.replace(/…/g, '').replace(/\s+\?/g, '?');
+  const clean = pron(text.replace(/…/g, '').replace(/\s+\?/g, '?'), p.lang);
   const cap = ttsPlugin();
   /* Appli Android / iPhone : voix du téléphone, même quand le bouton silencieux de l'iPhone est activé */
   if (cap) { cap.speak({ text: clean, lang: ttsLang(p.lang), rate: p.rate || 1, pitch: p.pitch || 1, volume: 1, category: 'playback', queueStrategy: 0 }).then(done, done); return; }
@@ -593,7 +602,7 @@ function suggestHTML() {
 
 /* Apparence : réglages visuels appliqués en direct, derrière la fenêtre */
 function apGroup(k, title, opts, help) {
-  const v = P()[k];
+  const v = k === 'theme' ? S.theme || 'auto' : P()[k];
   return `<div class="ap-g"><span class="ap-t">${title}</span><div class="ap-opts">${opts.map(([val, l, prev]) => `<button class="ap-o${String(v) === String(val) ? ' on' : ''}" data-act="apSet" data-k="${k}" data-v="${val}" aria-pressed="${String(v) === String(val)}">${prev || ''}<span>${l}</span></button>`).join('')}</div>${help ? `<small class="muted">${help}</small>` : ''}</div>`;
 }
 function appearanceSheet() {
@@ -601,17 +610,18 @@ function appearanceSheet() {
   const cm = (m) => `<span class="amb-prev cm" data-cm="${m}"><i class="c-orange"></i><i class="c-green"></i></span>`;
   return `<div class="ap"><div class="sheet-head"><span class="pic sm t-ic">${UI('eye')}</span><h2 class="grow">${t('appearance')}</h2><button class="ib" data-act="closeLayer" aria-label="${t('close')}">${UI('clear')}</button></div>
     <p class="muted">${t('ap_help')}</p>
+    ${apGroup('theme', t('theme_ap'), [['auto', t('th_auto')], ['light', t('th_light')], ['dark', t('th_dark')]], t('theme_help'))}
     ${apGroup('amb', t('amb'), [['douce', t('amb_douce'), amb('douce')], ['calme', t('amb_calme'), amb('calme')], ['contraste', t('amb_contraste'), amb('contraste')], ['vive', t('amb_vive'), amb('vive')]], t('amb_help'))}
-    ${apGroup('colorMode', t('color_mode'), [['full', t('cm_full'), cm('full')], ['edge', t('cm_edge'), cm('edge')], ['neutral', t('cm_neutral'), cm('neutral')]])}
-    ${apGroup('grid', t('grid'), [[4, '4'], [9, '9'], [16, '16'], [25, '25']])}
-    ${apGroup('picSize', t('pic_size'), [['normal', t('pic_normal')], ['big', t('pic_big')]])}
-    ${apGroup('lblSize', t('lbl_size'), [['normal', t('lbl_normal')], ['large', t('lbl_large')], ['off', t('lbl_off')]])}
+    ${apGroup('colorMode', t('color_mode'), [['full', t('cm_full'), cm('full')], ['edge', t('cm_edge'), cm('edge')], ['neutral', t('cm_neutral'), cm('neutral')]], t('color_mode_help'))}
+    ${apGroup('grid', t('grid'), [[4, '4'], [9, '9'], [16, '16'], [25, '25']], t('grid_help'))}
+    ${apGroup('picSize', t('pic_size'), [['normal', t('pic_normal')], ['big', t('pic_big')]], t('pic_help'))}
+    ${apGroup('lblSize', t('lbl_size'), [['normal', t('lbl_normal')], ['large', t('lbl_large')], ['off', t('lbl_off')]], t('lbl_help'))}
     ${apGroup('sentMode', t('sent_mode'), [['both', t('sent_both')], ['pics', t('sent_pics')], ['text', t('sent_text')]], t('sent_help'))}
-    ${apGroup('barSize', t('bar_size'), [['auto', t('opt_auto')], ['compact', t('bar_compact')], ['large', t('bar_large')]])}
-    ${apGroup('corePos', t('core_pos'), [['auto', t('opt_auto')], ['side', t('core_side')], ['bottom', t('core_bottom')]])}
+    ${apGroup('barSize', t('bar_size'), [['auto', t('opt_auto')], ['compact', t('bar_compact')], ['large', t('bar_large')]], t('bar_help'))}
+    ${apGroup('corePos', t('core_pos'), [['auto', t('opt_auto')], ['side', t('core_side')], ['bottom', t('core_bottom')]], t('core_help'))}
     ${apGroup('suggest', t('suggest_on'), [[true, t('sug_auto')], ['always', t('sug_always')], [false, t('off')]], t('suggest_help'))}
     ${apGroup('motion', t('motion'), [['auto', t('opt_auto')], ['calm', t('motion_calm')]], t('motion_help'))}
-    ${apGroup('haptics', t('haptics'), [[true, t('yes')], [false, t('off')]])}
+    ${apGroup('haptics', t('haptics'), [[true, t('yes')], [false, t('off')]], t('haptics_help'))}
   </div>`;
 }
 
@@ -652,7 +662,7 @@ function findWords(q) {
   STARTERS.filter((s) => s.lvl <= P().lvl).forEach((s) => { if (normS(s[UIL()]).includes(q)) out.push({ id: 'st:' + s.id, cat: 'start', score: normS(s[UIL()]).startsWith(q) ? 0 : 1 }); });
   WORDS.concat(P().custom).forEach((w) => {
     if (w.cat === 'emo' || P().hidden[w.id] || (w.lvl || 2) > P().lvl || !folder(effCat(w))) return;
-    const d = GRAMMAR.data(w, LANG()) || {}, forms = [label(w), d.p, d.inf, d.v].filter(Boolean).map(normS);
+    const d = GRAMMAR.data(w, LANG()) || {}, forms = [label(w), d.p, d.inf, d.v].concat(WSYN[w.id] || []).filter(Boolean).map(normS);
     const hit = forms.findIndex((f) => f.includes(q));
     if (hit >= 0) out.push({ id: w.id, cat: effCat(w), score: forms[hit].startsWith(q) ? 0 : 1 });
   });
@@ -1154,6 +1164,10 @@ function mediaButtons(key) {
     <div class="row"><button class="btn${U.recFor === key ? ' rec' : ''}" data-act="mRec" data-k="${esc(key)}">${UI(U.recFor === key ? 'stopsq' : 'mic')}<span>${t(U.recFor === key ? 'rec_stop' : m.voice ? 'rec_again' : 'record')}</span></button>
     ${m.voice ? `<button class="btn ghost" data-act="mPlay" data-k="${esc(key)}">${UI('play')}<span>${t('play')}</span></button><button class="btn ghost" data-act="mDel" data-k="${esc(key)}" data-kind="voice">${UI('trash')}<span>${t('voice_del')}</span></button>` : ''}</div>`;
 }
+function photoBtn(key) {
+  const m = media(key);
+  return `<label class="btn">${UI('cam')}<span>${t(m.photo ? 'photo_change' : 'photo_add')}</span><input type="file" accept="image/*" data-photo="${esc(key)}" hidden></label>${m.photo ? `<button class="btn ghost" data-act="mDel" data-k="${esc(key)}" data-kind="photo">${UI('clear')}<span>${t('photo_del')}</span></button>` : ''}`;
+}
 function sheetHead(html, title) {
   return `<div class="sheet-head"><span class="pic sm">${html}</span><h2 class="grow">${esc(title)}</h2><button class="ib" data-act="closeLayer" aria-label="${t('close')}">${UI('clear')}</button></div>`;
 }
@@ -1165,8 +1179,12 @@ function wordSheet(id) {
       (core ? '' : `<label class="field"><span>${t('in_folder')}</span><select data-wcat="${esc(id)}">${wordFolders().map((f) => `<option value="${f.id}" ${effCat(w) === f.id ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select></label>
         <div class="row"><button class="btn" data-act="wMove" data-id="${esc(id)}" data-d="-1">${UI('prev')}<span>${t('move_before')}</span></button><button class="btn" data-act="wMove" data-id="${esc(id)}" data-d="1"><span>${t('move_after')}</span>${UI('next')}</button></div>`) +
       `<button class="btn" data-act="icOpen" data-k="${esc(id)}">${UI('grid')}<span>${t('change_picto')}</span></button>` +
+      (w ? pronField(labelRaw(w)) : '') +
       mediaButtons(id) + (w && w.custom ? `<button class="btn danger" data-act="eDelWord" data-id="${esc(id)}">${UI('trash')}<span>${t('delete')}</span></button>` : '');
   };
+}
+function pronField(lbl) {
+  return `<label class="field"><span>${t('pron_l')}</span><input class="big-input" data-pron="${esc(lbl)}" value="${esc((P().pron || {})[lbl] || '')}" maxlength="60" autocomplete="off" placeholder="${t('pron_ph')}"><small>${t('pron_field_help')}</small></label>`;
 }
 function listSheet(kind, id) {
   return () => {
@@ -1264,10 +1282,10 @@ function folderSheet(id) {
     if (!f) return '';
     return sheetHead(picFor('cat:' + id, f.ic), f.name) +
       `<button class="btn primary" data-act="folderOpen" data-id="${id}">${UI('next')}<span>${t('folder_open')}</span></button>
+      <div class="field"><span>${t('folder_img')}</span><div class="row"><button class="btn" data-act="icOpen" data-k="cat:${id}">${UI('grid')}<span>${t('change_picto')}</span></button>${photoBtn('cat:' + id)}</div><small>${t('folder_img_help')}</small></div>
       ${id === 'start' || id === 'saved' ? '' : `<label class="field"><span>${t('folder_name')}</span><input class="big-input" data-fname="${id}" value="${esc(f.name)}"></label>`}
       ${f.custom ? `<div class="field"><span>${t('color')}</span><div class="swatches">${FCOLS.map((c) => `<button class="sw-b c-${c}${f.col === c ? ' on' : ''}" style="--c:var(--edge)" data-act="folderCol" data-id="${id}" data-c="${c}" aria-label="${c}"></button>`).join('')}</div></div>` : ''}
       <div class="row"><button class="btn" data-act="folderMove" data-id="${id}" data-d="-1" ${ord.indexOf(id) ? '' : 'disabled'}>${UI('prev')}<span>${t('move_before')}</span></button><button class="btn" data-act="folderMove" data-id="${id}" data-d="1" ${ord.indexOf(id) < ord.length - 1 ? '' : 'disabled'}><span>${t('move_after')}</span>${UI('next')}</button></div>
-      <button class="btn" data-act="icOpen" data-k="cat:${id}">${UI('grid')}<span>${t('change_picto')}</span></button>
       ${f.custom ? `<button class="btn danger" data-act="folderDel" data-id="${id}">${UI('trash')}<span>${t('folder_del')}</span></button>` : `<button class="btn" data-act="folderHide" data-id="${id}">${UI(hid ? 'eye' : 'eyeoff')}<span>${t(hid ? 'folder_show' : 'folder_hide')}</span></button>`}`;
   };
 }
@@ -1287,12 +1305,24 @@ function dayAddSheet() {
 /* ---------- Pictogrammes : suggestions par mot et liste complète ---------- */
 let PIDX = null;
 /* Pictogrammes sans mot dans le vocabulaire : mots-clés pour les proposer quand l'adulte crée un mot */
-const PICTO_KW = {"chevre": ["chèvre", "goat"], "poule": ["poule", "poulette", "hen", "chicken"], "ane": ["âne", "donkey"], "souris": ["souris", "mouse"], "tortue": ["tortue", "turtle", "tortoise"], "ours": ["ours", "nounours", "bear", "teddy"], "singe": ["singe", "monkey"], "elephant": ["éléphant", "elephant"], "girafe": ["girafe", "giraffe"], "serpent": ["serpent", "snake"], "grenouille": ["grenouille", "frog"], "abeille": ["abeille", "bee"], "papillon": ["papillon", "butterfly"], "escargot": ["escargot", "snail"], "tomate": ["tomate", "tomato"], "poire": ["poire", "pear"], "raisin": ["raisin", "raisins", "grapes"], "cerise": ["cerise", "cerises", "cherry", "cherries"], "orangef": ["orange fruit", "clémentine", "mandarine", "clementine"], "salade": ["salade", "légumes", "salad", "lettuce"], "glace": ["glace", "ice cream"], "jambon": ["jambon", "ham"], "viande": ["viande", "steak", "meat"], "saucisse": ["saucisse", "saucisson", "sausage", "hot dog"], "sandwich": ["sandwich", "tartine"], "crepe": ["crêpe", "crêpes", "pancake", "pancakes"], "compote": ["compote", "purée", "applesauce", "puree"], "lit": ["lit", "bed"], "table": ["table"], "chaise": ["chaise", "chair"], "porte": ["porte", "door"], "fenetre": ["fenêtre", "window"], "cle": ["clé", "clef", "key"], "sac": ["sac", "cartable", "sac à dos", "bag", "backpack", "schoolbag"], "ciseaux": ["ciseaux", "scissors"], "colle": ["colle", "glue"], "ordinateur": ["ordinateur", "ordi", "computer", "laptop"], "savon": ["savon", "soap"], "serviette": ["serviette", "towel"], "couche": ["couche", "nappy", "diaper"], "biberon": ["biberon", "bottle", "baby bottle"], "tetine": ["tétine", "sucette", "pacifier", "dummy"], "robe": ["robe", "dress"], "jupe": ["jupe", "skirt"], "bottes": ["bottes", "botte", "boots"], "gants": ["gants", "moufles", "gloves", "mittens"], "echarpe": ["écharpe", "scarf"], "chapeau": ["chapeau", "casquette", "hat", "cap"], "parapluie": ["parapluie", "umbrella"], "fleur": ["fleur", "fleurs", "flower"], "arbre": ["arbre", "tree"], "lune": ["lune", "nuit", "moon", "night"], "nuage": ["nuage", "cloud"], "neige": ["neige", "flocon", "snow"], "train": ["train"], "avion": ["avion", "plane", "airplane"], "bus": ["bus", "car scolaire", "autobus", "school bus"], "bateau": ["bateau", "boat"], "trottinette": ["trottinette", "scooter"], "toboggan": ["toboggan", "slide"], "balancoire": ["balançoire", "swing"], "cadeau": ["cadeau", "gift", "present"], "anniversaire": ["anniversaire", "fête", "birthday", "party"]};
+const PICTO_KW = {"chevre": ["chèvre", "goat"], "poule": ["poule", "poulette", "hen", "chicken"], "ane": ["âne", "donkey"], "souris": ["souris", "mouse"], "tortue": ["tortue", "turtle", "tortoise"], "ours": ["ours", "nounours", "bear", "teddy"], "singe": ["singe", "monkey"], "elephant": ["éléphant", "elephant"], "girafe": ["girafe", "giraffe"], "serpent": ["serpent", "snake"], "grenouille": ["grenouille", "frog"], "abeille": ["abeille", "bee"], "papillon": ["papillon", "butterfly"], "escargot": ["escargot", "snail"], "tomate": ["tomate", "tomato"], "poire": ["poire", "pear"], "raisin": ["raisin", "raisins", "grapes"], "cerise": ["cerise", "cerises", "cherry", "cherries"], "orangef": ["orange fruit", "clémentine", "mandarine", "clementine"], "salade": ["salade", "légumes", "salad", "lettuce"], "glace": ["glace", "ice cream"], "jambon": ["jambon", "ham"], "viande": ["viande", "steak", "meat"], "saucisse": ["saucisse", "saucisson", "sausage", "hot dog"], "sandwich": ["sandwich", "tartine"], "crepe": ["crêpe", "crêpes", "pancake", "pancakes"], "compote": ["compote", "purée", "applesauce", "puree"], "lit": ["lit", "bed"], "table": ["table"], "chaise": ["chaise", "chair"], "porte": ["porte", "door"], "fenetre": ["fenêtre", "window"], "cle": ["clé", "clef", "key"], "sac": ["sac", "cartable", "sac à dos", "bag", "backpack", "schoolbag"], "ciseaux": ["ciseaux", "scissors"], "colle": ["colle", "glue"], "ordinateur": ["ordinateur", "ordi", "computer", "laptop"], "savon": ["savon", "soap"], "serviette": ["serviette", "towel"], "couche": ["couche", "nappy", "diaper"], "biberon": ["biberon", "bottle", "baby bottle"], "tetine": ["tétine", "sucette", "pacifier", "dummy"], "robe": ["robe", "dress"], "jupe": ["jupe", "skirt"], "bottes": ["bottes", "botte", "boots"], "gants": ["gants", "moufles", "gloves", "mittens"], "echarpe": ["écharpe", "scarf"], "chapeau": ["chapeau", "casquette", "hat", "cap"], "parapluie": ["parapluie", "umbrella"], "fleur": ["fleur", "fleurs", "flower"], "arbre": ["arbre", "tree"], "lune": ["lune", "nuit", "moon", "night"], "nuage": ["nuage", "cloud"], "neige": ["neige", "flocon", "snow"], "train": ["train"], "avion": ["avion", "plane", "airplane"], "bus": ["bus", "car scolaire", "autobus", "school bus"], "bateau": ["bateau", "boat"], "trottinette": ["trottinette", "scooter"], "toboggan": ["toboggan", "slide"], "balancoire": ["balançoire", "swing"], "cadeau": ["cadeau", "gift", "present"], "anniversaire": ["anniversaire", "fête", "birthday", "party"], "foot": ["foot", "football", "match", "soccer", "ballon de foot"], "police": ["police", "policier", "policière", "gendarme", "police officer"], "pompier": ["pompier", "pompiers", "firefighter", "fireman"], "moto": ["moto", "scooter", "motorbike", "motorcycle"], "burger": ["mcdo", "macdo", "fast-food", "fast food", "burger king", "quick"], "cinema": ["cinéma", "ciné", "popcorn", "film"], "soda": ["coca", "limonade", "soda"], "ciseaux": ["coiffeur", "coiffeuse", "hairdresser"]};
+/* Autres façons de dire un mot (recherche et choix d'image) : « mcdo » trouve fast-food et hamburger */
+const WSYN = {
+  fastfood: ['mcdo', 'macdo', 'mc do', 'mcdonald', 'mcdonalds', 'burger king', 'quick', 'kfc', 'fast food'], hamburger: ['burger', 'cheeseburger', 'mcdo', 'macdo', 'big mac'],
+  soda: ['coca', 'cola', 'limonade', 'sirop', 'fanta', 'boisson', 'pop'], chips: ['crisps'], restaurant: ['resto', 'cantine', 'self', 'manger dehors'],
+  cinema: ['ciné', 'cine', 'film', 'popcorn', 'pop corn', 'movie', 'movies'], hopital: ['urgences', 'clinique', 'hospital'], robot: [], dinosaure: ['dino', 'dinosaur'],
+  camion: ['camion poubelle', 'tracteur', 'lorry'], tablette: ['ipad', 'tab'], jeuvideo: ['console', 'switch', 'playstation', 'ps5', 'nintendo', 'manette', 'xbox'],
+  tele: ['dessin animé', 'dessins animés', 'youtube', 'télévision', 'cartoon', 'tv'], pates: ['spaghetti', 'spaghettis', 'nouilles', 'coquillettes', 'noodles'],
+  poulet: ['nuggets', 'nugget'], doudou: ['peluche', 'nounours', 'teddy'], magasin: ['supermarché', 'courses', 'shopping'], parc: ['aire de jeux', 'playground'],
+  docteur: ['médecin', 'doctor'], bonbon: ['sucette', 'sucreries'], gateau: ['gâteau anniversaire', 'cake'], telephone: ['portable', 'smartphone', 'phone'],
+  ecole: ['classe', 'crèche', 'maternelle', 'school'], copain: ['ami', 'pote'], copine: ['amie'], mamie: ['grand-mère', 'mémé', 'grandma'], papi: ['grand-père', 'pépé', 'grandpa'],
+  cubes: ['lego', 'duplo', 'construction'], musique: ['chanson', 'chansons'], toilettes: ['wc', 'pipi', 'caca', 'pot'], voiture: ['auto'], velo: ['bicyclette'],
+};
 function pictoIndex() {
   if (PIDX) return PIDX;
   const m = {};
   const add = (ic, ...ls) => { if (!ic || !PICTO.has(ic)) return; ls.flat().filter(Boolean).forEach((l) => { const k = normS(l); if (k) (m[ic] = m[ic] || new Set()).add(k); }); };
-  WORDS.forEach((w) => ['fr', 'en'].forEach((L) => { const d = w[L] || {}; add(w.ic, d.w, d.p, d.inf, d.v, d.m, d.av, (d.gb || {}).w); }));
+  WORDS.forEach((w) => { ['fr', 'en'].forEach((L) => { const d = w[L] || {}; add(w.ic, d.w, d.p, d.inf, d.v, d.m, d.av, (d.gb || {}).w); }); add(w.ic, WSYN[w.id]); });
   CORE.forEach((c) => add(c.id, c.fr.w, c.en.w));
   NEEDS.forEach((n) => add(n.ic || n.id, n.w.fr, n.w.en, n.fr, n.en));
   SYMPTOMS.forEach((s) => add(s.id, s.w.fr, s.w.en, s.fr, s.en));
@@ -1379,6 +1409,7 @@ const ACT = {
   appearance: () => { U.cat = U.cat || 'home'; openSheet(appearanceSheet); },
   apSet: (el) => {
     const p = P(), k = el.dataset.k, raw = el.dataset.v;
+    if (k === 'theme') { S.theme = raw; save(); applyTheme(); render(); refreshSheet(); return; }
     p[k] = raw === 'true' ? true : raw === 'false' ? false : k === 'grid' ? +raw : raw;
     save(); render(); refreshSheet();
   },
