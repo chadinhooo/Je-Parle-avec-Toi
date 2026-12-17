@@ -35,7 +35,7 @@ const LP = () => learnFill(P());
 const LLV = () => LP().set.lvl || P().lvl;
 const lShuf = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const lRnd = (a) => a[Math.floor(Math.random() * a.length)];
-const lOk = (id) => { const w = word(id), p = P(); return !!w && w.cat !== 'emo' && (w.custom || (w.lvl || 2) <= p.lvl) && !p.hidden[id]; };
+const lOk = (id) => { const w = word(id), p = P(); return !!w && w.cat !== 'emo' && w.cat !== 'small' && (w.custom || (w.lvl || 2) <= p.lvl) && !p.hidden[id]; };
 const lHas = (id) => { const w = word(id); return !!w && !P().hidden[id]; };
 const lLv = (ids) => ids.filter(lOk);
 const lAny = (ids) => ids.filter(lHas);

@@ -297,6 +297,62 @@ const senseCases = [
 ];
 senseCases.forEach(([lang, g, src, want]) => { const got = G.compose(tok(src), lang, { g }); if (got === want) ok++; else console.log('ÉCHEC', lang, src, '→', JSON.stringify(got), 'attendu', JSON.stringify(want)); });
 [['fr', 'il @itis content', 'Il est content.'], ['fr', 'ils @itis grand', 'Ils sont grands.']].forEach(([lang, src, want]) => { const got = G.compose(tok(src), lang, { g: 'f', subj: true }); if (got === want) ok++; else console.log('ÉCHEC', lang, src, '→', JSON.stringify(got), 'attendu', JSON.stringify(want)); });
-const total = cases.length + extra.length + subjCases.length + customCases.length + senseCases.length + 2;
+/* 4.14 : aide réduite. 'none' (niveau 5) : l'enfant choisit chaque mot, l'appli accorde, conjugue et élide seulement.
+   'some' (niveau 4) : elle ajoute en plus le petit mot devant un nom, jamais de verbe. ».x » = petit mot sm_x. */
+const tk = (s) => tok(s.split(' ').map((x) => (x[0] === '.' ? 'sm_' + x.slice(1) : x)).join(' '));
+const litCases = [
+  ['fr', 'f', 'none', '@itis content', "C'est content."],
+  ['fr', 'f', 'none', '.ca .me .rendre content', 'Ça me rend contente.'],
+  ['fr', 'm', 'none', '.ca .me .rendre content', 'Ça me rend content.'],
+  ['fr', 'f', 'none', '.ca .me .faire peur', 'Ça me fait peur.'],
+  ['fr', 'f', 'none', '@want pomme', 'Je veux pomme.'],
+  ['fr', 'f', 'none', '@want .le pomme', 'Je veux la pomme.'],
+  ['fr', 'f', 'none', '@want .les pomme', 'Je veux les pommes.'],
+  ['fr', 'f', 'none', '@want .du eau', "Je veux de l'eau."],
+  ['fr', 'f', 'none', 'il .vouloir manger .un gateau', 'Il veut manger un gâteau.'],
+  ['fr', 'f', 'none', 'nous .etre content', 'Nous sommes contents.'],
+  ['fr', 'f', 'none', 'je .avoir faim', "J'ai faim."],
+  ['fr', 'f', 'none', '@am faim', 'Je suis faim.'],
+  ['fr', 'f', 'none', 'je .ne .vouloir .pas .de soupe', 'Je ne veux pas de soupe.'],
+  ['fr', 'f', 'none', 'il @want boire', 'Il veut boire.'],
+  ['fr', 'f', 'none', 'hier je manger .une pomme', "Hier, j'ai mangé une pomme."],
+  ['fr', 'f', 'none', 'demain nous aller .a .la piscine', 'Demain, nous allons à la piscine.'],
+  ['fr', 'f', 'none', 'je aller .a .le parc', 'Je vais au parc.'],
+  ['fr', 'f', 'none', '@need .de .le eau', "J'ai besoin de l'eau."],
+  ['fr', 'f', 'none', 'il mains', 'Il se lave les mains.'],
+  ['fr', 'f', 'none', 'je .me .sentir seule', 'Je me sens seule.'],
+  ['fr', 'f', 'none', '.la grand voiture rouge', 'La grande voiture rouge.'],
+  ['fr', 'f', 'none', '.ma frere', 'Mon frère.'],
+  ['fr', 'f', 'none', '.ce ecole', 'Cette école.'],
+  ['fr', 'f', 'none', 'maman .etre content', 'Maman est contente.'],
+  ['fr', 'f', 'none', 'je jouer parceque je .etre content', 'Je joue parce que je suis contente.'],
+  ['fr', 'f', 'none', '@did manger', "J'ai mangé."],
+  ['fr', 'f', 'none', '.ca .etre beau', "C'est beau."],
+  ['fr', 'f', 'some', '@want pomme', 'Je veux une pomme.'],
+  ['fr', 'f', 'some', '@notwant soupe', 'Je ne veux pas de soupe.'],
+  ['fr', 'f', 'some', '@like chocolat', "J'aime le chocolat."],
+  ['fr', 'f', 'some', '@need eau', "J'ai besoin d'eau."],
+  ['fr', 'f', 'some', '@go ecole', "Je vais à l'école."],
+  ['fr', 'f', 'some', '@am faim', "J'ai faim."],
+  ['fr', 'f', 'some', '@itis content', "C'est content."],
+  ['fr', 'f', 'some', 'il jouer ballon', 'Il joue au ballon.'],
+  ['fr', 'f', 'some', 'je .etre maison', 'Je suis à la maison.'],
+  ['fr', 'f', 'some', '@where pomme', 'Où est la pomme ?'],
+  ['en-US', 'f', 'none', '@itis content', "It's happy."],
+  ['en-US', 'f', 'none', '.ca .rendre .me content', 'It makes me happy.'],
+  ['en-US', 'f', 'none', '@want .un pomme', 'I want an apple.'],
+  ['en-US', 'f', 'none', '@want .du pomme', 'I want some apples.'],
+  ['en-US', 'f', 'none', 'il .dont .aimer chocolat', "He doesn't like chocolate."],
+  ['en-US', 'f', 'none', 'hier il .etre content', 'Yesterday, he was happy.'],
+  ['en-US', 'f', 'none', 'il brosser', 'He brushes his teeth.'],
+  ['en-US', 'f', 'none', '@go parc', "I'm going to park."],
+  ['en-US', 'f', 'some', '@want pomme', 'I want an apple.'],
+  ['en-US', 'f', 'some', '@notwant soupe', "I don't want any soup."],
+  ['en-US', 'f', 'some', '@go maison', "I'm going home."],
+  ['en-US', 'f', 'some', '@want manger pomme', 'I want to eat an apple.'],
+  ['en-GB', 'f', 'some', '@want chips', 'I want some crisps.']
+];
+litCases.forEach(([lang, g, help, src, want]) => { const got = G.compose(tk(src), lang, { g, help }); if (got === want) ok++; else console.log('ÉCHEC', lang, help, src, '→', JSON.stringify(got), 'attendu', JSON.stringify(want)); });
+const total = cases.length + extra.length + subjCases.length + customCases.length + senseCases.length + 2 + litCases.length;
 console.log(ok + '/' + total + ' phrases correctes');
 process.exit(ok === total ? 0 : 1);

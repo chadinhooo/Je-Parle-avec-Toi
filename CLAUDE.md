@@ -35,6 +35,13 @@
   « de yaourt » (pas d'apostrophe) ; « J'aime Maman » = « I love Mom » ; les 7 onglets possibles, cochés d'office selon le niveau
   (tabsFor dans app.js) ; deux colonnes d'onglets sur téléphone à l'horizontale ; cases « Onglets visibles » réalignées.
   Relecture faite : chaque début de phrase × chaque mot (script dump dans les tests t413).
+- 4.14.0 (branche, demande du 17/12 : « niveau 5, l'enfant compose lui-même ») : réglage par personne « Aide pour faire la phrase »
+  (p.help, helpFor dans app.js) : Complète (niveaux 1-3, moteur habituel), Un peu (niveau 4 : ajoute seulement le petit mot
+  devant un nom, « je suis faim » → « j'ai faim », aucun verbe inventé), Mot à mot (niveau 5 : dit les mots dans l'ordre,
+  accorde le/la/un/une/mon/ma et les adjectifs, conjugue au sujet, hier/demain, élisions). Adulte : complète par défaut.
+  Moteur litFR/litEN dans grammar.js (compose bascule si help ≠ full ou si un petit mot est dans la phrase).
+  Dossier « Petits mots » (cat small, 34 mots FR / 24 EN, champ only = langue) visible seulement si l'aide n'est pas complète ;
+  tuiles écrites (PICTO.txt). Tests : 50 phrases dans test_grammar (313/313), t414 dans le navigateur.
 - Tests : `node tests/tout.js` (tout le projet) ; GitHub les lance à chaque envoi (onglet Actions). GitHub fabrique aussi
   l'APK de test : Releases › « Appli Android de test » (clé de test fixe dans app-mobile/android/app/).
   iOS : projet dans app-mobile/ios ; GitHub (Mac) construit pour le simulateur et fait des captures iPhone/iPad

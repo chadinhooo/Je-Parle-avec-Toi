@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-WQJkD23r0BH/7bAJ1tvCbwUrZ2GMHn6ZQGuzq7uk0h8=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wJ9gyIVVs5dU1eECpnLc7z7Vj7jEuqcUPXbz5afXSNc=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F2F3F5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F1114" media="(prefers-color-scheme: dark)">
@@ -2273,7 +2273,12 @@ const I18N = {
     cd_say2: "Reformule une phrase",
     ls_lvl: "Étape des activités",
     ls_lvl_auto: "Comme l’étape de langage ({n})",
-    ls_lvl_help: "Un enfant peut avoir beaucoup de mots mais du mal à faire des phrases (ou l’inverse) : l’étape des activités se règle à part du vocabulaire de Parler."
+    ls_lvl_help: "Un enfant peut avoir beaucoup de mots mais du mal à faire des phrases (ou l’inverse) : l’étape des activités se règle à part du vocabulaire de Parler.",
+    help_title: 'Aide pour faire la phrase', help_full: 'Complète', help_some: 'Un peu', help_none: 'Mot à mot',
+    help_desc_full: 'L’appli construit la phrase : « C’est » + « content » dit « Ça me rend content ». Conseillé aux niveaux 1 à 3.',
+    help_desc_some: 'L’appli ajoute seulement le petit mot devant un nom (« une pomme », « au parc ») et accorde. Elle n’ajoute aucun verbe : « C’est » + « content » dit « C’est content ». Conseillé au niveau 4.',
+    help_desc_none: 'L’enfant choisit chaque mot, même « le », « ça », « me » (dossier « Petits mots ») : « ça » + « me » + « rendre » + « content » dit « Ça me rend content ». L’appli conjugue et accorde seulement. Conseillé au niveau 5.',
+    help_more: 'Changer de niveau choisit l’aide conseillée. Pour un adulte, l’aide reste complète sauf si vous la changez.'
   },
   en: {
     tab_talk: 'Talk', tab_body: 'Body', tab_feel: 'Feelings', tab_day: 'My day', tab_together: 'Together', tab_write: 'Write',
@@ -2882,7 +2887,12 @@ const I18N = {
     cd_say2: "Rephrases a sentence",
     ls_lvl: "Activity stage",
     ls_lvl_auto: "Same as the language stage ({n})",
-    ls_lvl_help: "A child may have many words but find sentences hard (or the opposite): the activity stage is set apart from the Talk vocabulary."
+    ls_lvl_help: "A child may have many words but find sentences hard (or the opposite): the activity stage is set apart from the Talk vocabulary.",
+    help_title: 'Sentence help', help_full: 'Full', help_some: 'Some', help_none: 'Word by word',
+    help_desc_full: 'The app builds the sentence: "It’s" + "happy" says "It makes me happy". Suggested for levels 1 to 3.',
+    help_desc_some: 'The app only adds the little word before a noun ("an apple", "to the park") and fixes the forms. It adds no verb: "It’s" + "happy" says "It’s happy". Suggested for level 4.',
+    help_desc_none: 'The child picks every word, even "the", "it", "me" (folder "Little words"): "it" + "make" + "me" + "happy" says "It makes me happy". The app only conjugates and fixes the forms. Suggested for level 5.',
+    help_more: 'Changing the level picks the suggested help. For an adult, help stays full unless you change it.'
   }
 };
 
@@ -2948,7 +2958,8 @@ const CATS = [
   { id: 'link', lvl: 4, fr: 'Temps et mots-liens', en: 'Time and linking words', ic: 'lien' },
   { id: 'talk', lvl: 2, fr: 'Politesse et questions', en: 'Social and questions', ic: 'bonjour' },
   { id: 'saved', lvl: 2, fr: 'Mes phrases', en: 'My phrases', ic: 'etoile' },
-  { id: 'mine', lvl: 1, fr: 'Mes mots', en: 'My words', ic: 'mesmots' }
+  { id: 'mine', lvl: 1, fr: 'Mes mots', en: 'My words', ic: 'mesmots' },
+  { id: 'small', lvl: 1, fr: 'Petits mots', en: 'Little words', ic: 'petitsmots' }
 ];
 
 const WORDS = [];
@@ -3226,6 +3237,47 @@ W('robot', 'play', 'thing', { w: 'robot', g: 'm', a: 'def' }, { w: 'robot', t: '
 W('dinosaure', 'play', 'thing', { w: 'dinosaure', g: 'm', a: 'def' }, { w: 'dinosaur', t: 'the' });
 W('camion', 'play', 'thing', { w: 'camion', g: 'm', a: 'def' }, { w: 'truck', t: 'the', gb: { w: 'lorry' } });
 
+/* Petits mots (4.14) : pour composer soi-même la phrase quand l'aide est réduite (réglage « Aide pour faire la phrase »).
+   Dossier visible seulement si l'aide n'est pas complète (quel que soit le niveau). only : mot propre à une langue (« la », « don't »).
+   Rôles (r) : det (d = def, ind, part, poss, dem ; pl = pluriel), prep, clit (me, te), tonic (moi), neg, dont. */
+const SM = (id, k, fr, en, more) => { W(id, 'small', k, fr, en, 'txt'); Object.assign(WORDS[WORDS.length - 1], more || {}, !fr ? { only: 'en' } : !en ? { only: 'fr' } : {}); };
+SM('sm_le', 'small', { w: 'le', r: 'det', d: 'def' }, { w: 'the', r: 'det', d: 'def' });
+SM('sm_la', 'small', { w: 'la', r: 'det', d: 'def', g: 'f' }, null);
+SM('sm_les', 'small', { w: 'les', r: 'det', d: 'def', pl: 1 }, null);
+SM('sm_un', 'small', { w: 'un', r: 'det', d: 'ind' }, { w: 'a', r: 'det', d: 'ind' });
+SM('sm_une', 'small', { w: 'une', r: 'det', d: 'ind', g: 'f' }, null);
+SM('sm_des', 'small', { w: 'des', r: 'det', d: 'ind', pl: 1 }, null);
+SM('sm_du', 'small', { w: 'du', r: 'det', d: 'part' }, { w: 'some', r: 'det', d: 'part' });
+SM('sm_mon', 'small', { w: 'mon', r: 'det', d: 'poss', p: 'm' }, { w: 'my', r: 'det', d: 'poss' });
+SM('sm_ma', 'small', { w: 'ma', r: 'det', d: 'poss', p: 'm', g: 'f' }, null);
+SM('sm_mes', 'small', { w: 'mes', r: 'det', d: 'poss', p: 'm', pl: 1 }, null);
+SM('sm_ton', 'small', { w: 'ton', r: 'det', d: 'poss', p: 't' }, { w: 'your', r: 'det', d: 'poss' });
+SM('sm_ce', 'small', { w: 'ce', r: 'det', d: 'dem' }, { w: 'this', r: 'det', d: 'dem' });
+SM('sm_ca', 'pron', { w: 'ça', pr: 3 }, { w: 'it', pr: 3 });
+SM('sm_me', 'small', { w: 'me', r: 'clit' }, { w: 'me', r: 'obj' });
+SM('sm_te', 'small', { w: 'te', r: 'clit' }, null);
+SM('sm_moi', 'small', { w: 'moi', r: 'tonic' }, null);
+SM('sm_toi', 'small', { w: 'toi', r: 'tonic' }, null);
+SM('sm_a', 'small', { w: 'à', r: 'prep' }, { w: 'to', r: 'prep' });
+SM('sm_de', 'small', { w: 'de', r: 'prep' }, null);
+SM('sm_at', 'small', null, { w: 'at', r: 'prep' });
+SM('sm_dans', 'small', { w: 'dans', r: 'prep' }, { w: 'in', r: 'prep' });
+SM('sm_sur', 'small', { w: 'sur', r: 'prep' }, { w: 'on', r: 'prep' });
+SM('sm_sous', 'small', { w: 'sous', r: 'prep' }, null);
+SM('sm_avec', 'small', { w: 'avec', r: 'prep' }, { w: 'with', r: 'prep' });
+SM('sm_pour', 'small', { w: 'pour', r: 'prep' }, { w: 'for', r: 'prep' });
+SM('sm_ne', 'small', { w: 'ne', r: 'neg' }, null, { col: 'red' });
+SM('sm_pas', 'small', { w: 'pas', r: 'neg' }, { w: 'not', r: 'neg' }, { col: 'red' });
+SM('sm_dont', 'small', null, { w: "don't", r: 'dont' }, { col: 'red' });
+SM('sm_etre', 'verb', { inf: 'être', pp: 'été', cop: 1 }, { v: 'be', past: 'was', cop: 1 });
+SM('sm_avoir', 'verb', { inf: 'avoir', pp: 'eu' }, { v: 'have', past: 'had' });
+SM('sm_faire', 'verb', { inf: 'faire', pp: 'fait' }, { v: 'do', past: 'did' });
+SM('sm_vouloir', 'verb', { inf: 'vouloir', pp: 'voulu' }, { v: 'want', past: 'wanted', to: 1 });
+SM('sm_pouvoir', 'verb', { inf: 'pouvoir', pp: 'pu' }, { v: 'can', past: 'could', modal: 1 });
+SM('sm_aimer', 'verb', { inf: 'aimer', pp: 'aimé', gen: 1 }, { v: 'like', past: 'liked', to: 1, gen: 1 });
+SM('sm_rendre', 'verb', { inf: 'rendre', pp: 'rendu', cop: 2 }, { v: 'make', past: 'made' });
+SM('sm_sentir', 'verb', { inf: 'sentir', w: 'me sentir', refl: 1, pp: 'senti', cop: 1 }, { v: 'feel', past: 'felt', cop: 1 });
+
 /* Ordre d'affichage de certains dossiers (sinon : ordre ci-dessus) */
 const FOLDER_ORDER = {
   play: ['jouer', 'ballon', 'tablette', 'regarder', 'livre', 'lire', 'dessiner', 'bulles', 'musique', 'jeuvideo', 'crayons', 'peindre', 'danser', 'chanter', 'cubes', 'construire', 'puzzle', 'petitevoiture', 'cachecache', 'courir', 'sauter', 'robot', 'dinosaure', 'camion', 'pedaler', 'nager']
@@ -3250,7 +3302,7 @@ const LVL4 = ['telephoner', 'cuisiner', 'ranger', 'lever', 'coucher', 'chercher'
   'jeuvideo', 'pourquoi', 'quand', 'comment', 'pasdire', 'je', 'tu', 'il', 'elle', 'nous', 'hier', 'aujourdhui', 'demain', 'maintenant', 'et', 'parceque', 'apres',
   'joyeusement', 'vite', 'doucement', 'lentement', 'beautemps', 'pluie'];
 const LVL5 = ['on', 'vous', 'ils', 'elles', 'mais', 'alors', 'quandc'];
-WORDS.forEach((w) => { w.lvl = LVL1.includes(w.id) ? 1 : LVL3.includes(w.id) ? 3 : LVL4.includes(w.id) ? 4 : LVL5.includes(w.id) ? 5 : 2; });
+WORDS.forEach((w) => { w.lvl = w.cat === 'small' ? 1 : LVL1.includes(w.id) ? 1 : LVL3.includes(w.id) ? 3 : LVL4.includes(w.id) ? 4 : LVL5.includes(w.id) ? 5 : 2; });
 /* Ancienne échelle (1 à 3) → nouvelle : aucun mot connu ne disparaît */
 const LVL_FROM_V1 = { 1: 1, 2: 3, 3: 5 };
 
@@ -3741,7 +3793,8 @@ const GRAMMAR = (() => {
     'vouloir': 'veux veux veut voulons voulez veulent', 'pouvoir': 'peux peux peut pouvons pouvez peuvent', 'mettre': 'mets mets met mettons mettez mettent',
     'dire': 'dis dis dit disons dites disent', 'venir': 'viens viens vient venons venez viennent', 'savoir': 'sais sais sait savons savez savent',
     'écrire': 'écris écris écrit écrivons écrivez écrivent', 'ennuyer': 'ennuie ennuies ennuie ennuyons ennuyez ennuient',
-    'attendre': 'attends attends attend attendons attendez attendent', 'rire': 'ris ris rit rions riez rient'
+    'attendre': 'attends attends attend attendons attendez attendent', 'rire': 'ris ris rit rions riez rient',
+    'sentir': 'sens sens sent sentons sentez sentent'
   };
   function presFR(inf) {
     if (IRR[inf]) return IRR[inf].split(' ');
@@ -3987,6 +4040,283 @@ const GRAMMAR = (() => {
     }
   }
 
+  /* ---------- L'enfant compose (aide réduite : réglage « Aide pour faire la phrase ») ----------
+     help 'none' (niveau 5 conseillé) : les mots sont dits dans l'ordre où l'enfant les a touchés. L'appli ne fait
+       qu'accorder (le/la/les, un/une, mon/ma, content/contente, pluriel après « les »), conjuguer au sujet choisi
+       (je veux, il veut ; hier → passé composé ; demain → futur proche) et élider (l'eau, j'aime, d'eau, du, au, an apple).
+     help 'some' (niveau 4 conseillé) : en plus, elle met le petit mot qui manque devant un nom (« une pomme »,
+       « au parc », « some water ») et « je suis » + « faim » devient « j'ai faim ».
+     Dans les deux cas, elle n'ajoute ni verbe ni idée : « ça me rend content » se compose mot à mot. */
+  const AVOIR = { k: 'verb', fr: { inf: 'avoir', pp: 'eu' } };
+  const LIT_ST = { want: 'vouloir', notwant: 'vouloir', am: 'être', need: 'avoir', like: 'aimer', dislike: 'aimer', see: 'voir', can: 'pouvoir', go: 'aller', did: 'faire' };
+  const LIT_CTX = { want: 'obj', notwant: 'neg', like: 'gen', dislike: 'gen', need: 'de', see: 'obj', can: 'obj', go: 'go', am: 'am', did: 'obj' };
+  const isNounish = (w) => !!w && (isNoun(w) || w.k === 'person' || w.k === 'place');
+  const nextW = (T, i) => (T[i + 1] && T[i + 1].w) || null;
+  const plurW = (f) => (f.pl ? f.w : f.pw || f.w.replace(/^(\S+)/, (m) => plur(m)));
+  function detFR(dt, g, pl, next) {
+    const v = vow(next);
+    if (dt.d === 'def') return pl ? 'les' : v ? "l'" : g === 'f' ? 'la' : 'le';
+    if (dt.d === 'ind') return pl ? 'des' : g === 'f' ? 'une' : 'un';
+    if (dt.d === 'part') return pl ? 'des' : v ? "de l'" : g === 'f' ? 'de la' : 'du';
+    if (dt.d === 'poss') { const P = dt.p === 't' ? ['ton', 'ta', 'tes'] : ['mon', 'ma', 'mes']; return pl ? P[2] : g === 'f' && !v ? P[1] : P[0]; }
+    if (dt.d === 'dem') return pl ? 'ces' : g === 'f' ? 'cette' : v ? 'cet' : 'ce';
+    return dt.w;
+  }
+  const ELI = { je: "j'", me: "m'", te: "t'", se: "s'", le: "l'", la: "l'", ne: "n'", de: "d'", que: "qu'", ce: "c'" };
+  function tidyFR(s) {
+    const w = s.replace(/' +/g, "'").split(/\s+/).filter(Boolean);
+    for (let i = 0; i < w.length - 1; i++) {
+      const a = w[i].toLowerCase(), b = w[i + 1];
+      if (a === 'de' && b === 'de') { w.splice(i, 1); i--; continue; }
+      if (a === 'ça' && /^(est|était)$/.test(b)) { w.splice(i, 2, (w[i][0] === 'Ç' ? 'C' : 'c') + "'" + b); continue; }
+      if ((a === 'de' || a === 'à') && (b === 'le' || b === 'les') && (b === 'les' || !vow(w[i + 2]))) { w.splice(i, 2, (a === 'de' ? (b === 'le' ? 'du' : 'des') : b === 'le' ? 'au' : 'aux')); continue; }
+      if (ELI[a] && vow(b) && (a !== 'ce' || /^(est|était)$/.test(b))) w.splice(i, 2, ELI[a] + b);
+    }
+    return w.join(' ');
+  }
+  function tidyEN(s, some) {
+    const w = s.split(/\s+/).filter(Boolean);
+    for (let i = 0; i < w.length - 1; i++) if (w[i].toLowerCase() === 'a' && /^[aeiou]/i.test(w[i + 1]) && !/^(uni|eu|one)/i.test(w[i + 1])) w[i] += 'n';
+    s = w.join(' ');
+    return some ? s.replace(/\b(going|went) to (home|outside)\b/g, '$1 $2') : s;
+  }
+
+  function litFR(tokens, g0, some) {
+    const T = tokens.map((t) => (t.t === 'st' ? { st: t.id } : t.t === 'more' ? { more: 1 } : { w: t.w, d: data(t.w, 'fr') || {} }));
+    const out = [], me = { pr: 1, g: g0 || 'm', pl: false };
+    let cand = null, subj = null, fin = false, lastInf = false, tense = 'pres', agr = null, q = false, end = '', ctx = null, neg = false;
+    const push = (x, o) => { const u = Object.assign({ x }, o || {}); out.push(u); return u; };
+    const last = () => out[out.length - 1];
+    const setCX = (s) => { CX = { pr: (s && s.pr) || 1, g: (s && s.g) || g0 || 'm', pl: !!(s && s.pl) }; };
+    const sgOf = (d) => ({ pr: d.pr, g: d.g || (d.pr === 1 ? g0 || 'm' : 'm'), pl: d.pr >= 4 });
+    const conjV = (v, t) => vpFR(v, t === 'past' ? 'past' : t === 'fut' && v.head !== 'aller' ? 'fut' : '');
+    try {
+      T.forEach((t, i) => {
+        const nx = nextW(T, i);
+        if (t.more) { push('encore'); return; }
+        if (t.st) {
+          const id = t.st, past = tense === 'past';
+          if (id === 'where') { push('où est'); q = true; fin = true; ctx = 'where'; return; }
+          if (id === 'youcan') { push('tu peux'); q = true; fin = true; subj = { pr: 2, g: 'm' }; ctx = 'obj'; return; }
+          if (id === 'itis') { push(past ? "c'était" : "c'est"); fin = true; agr = { g: 'm', pl: false }; ctx = 'itis'; subj = { pr: 3, g: 'm' }; return; }
+          const s = cand && !fin ? cand : me, pr = s.pr;
+          if (s === me) push('je');
+          setCX(s); subj = s; fin = true; lastInf = false; neg = id === 'notwant' || id === 'dislike'; ctx = LIT_CTX[id];
+          if (id === 'did' && nx && nx.k === 'verb') { fin = false; cand = s; tense = 'past'; return; }
+          const inf = LIT_ST[id];
+          let h;
+          if (id === 'go' && past) h = conjFR('être', pr) + ' ' + ppAgreeN({ f: { pp: 'allé' }, pp: 'allé' });
+          else if (id === 'did' || (id === 'see' && past)) h = conjFR('avoir', pr) + (id === 'did' ? ' fait' : ' vu');
+          else h = conjFR(inf, pr, past && id !== 'go' ? 'imp' : '');
+          if (neg) h = neFR(h) + ' pas';
+          if (id === 'need') h += ' besoin de';
+          const u = push(h, { v: 1 });
+          if (id === 'am') { agr = { g: s.g, pl: s.pl }; u.alt = conjFR('avoir', pr, past ? 'imp' : ''); }
+          if (id === 'can') q = true;
+          return;
+        }
+        const w = t.w, d = t.d, k = w.k;
+        if (k === 'pron') { const s = sgOf(d); push(d.w); cand = s; subj = s; fin = false; agr = null; ctx = null; neg = false; return; }
+        if (k === 'verb') {
+          const L = last(), afterPrep = !!(L && L.prep), finite = !fin && cand && !afterPrep;
+          setCX(finite ? cand : subj || cand || me);
+          const v = verbFR(w);
+          if (v.r && L && L.clit) out.pop();
+          if (finite) {
+            subj = cand; fin = true; lastInf = false;
+            const u = push(conjV(v, tense), { v: 1 });
+            if (d.inf === 'être' && w.cat === 'small') u.alt = conjV(verbFR(AVOIR), tense);
+            agr = d.cop === 1 ? { g: cand.g, pl: cand.pl } : d.cop === 2 && L && L.clit ? (L.x === 'me' ? { g: g0 || 'm', pl: false } : { g: 'm', pl: false }) : null;
+          } else {
+            lastInf = true;
+            push(infFR(v), { v: 1 });
+            agr = d.cop === 2 && L && L.clit ? (L.x === 'me' ? { g: g0 || 'm', pl: false } : { g: 'm', pl: false }) : d.cop === 1 ? (subj ? { g: subj.g, pl: subj.pl } : null) : agr;
+          }
+          ctx = d.gen ? 'gen' : d.cop === 1 ? 'am' : w.cat === 'small' ? 'obj' : { verb: w };
+          return;
+        }
+        if (isNounish(w)) {
+          const name = d.a === 'name' || d.a === 'chez' || d.a === 'ville' || d.adv || !d.w;
+          let di = out.length - 1;
+          while (di >= 0 && out[di].bef) di--;
+          const dt = di >= 0 && out[di].det && !name ? out[di].det : null;
+          const pl = !!(d.pl || (dt && dt.pl)), g = d.g || 'm';
+          let x = d.a === 'chez' ? 'chez ' + d.w : pl && !d.pl ? plurW(d) : d.w || '';
+          if (!dt && some && !name) {
+            const f = Object.assign({}, d), L = last(), P0 = L && L.prep;
+            if (ctx === 'de' || P0 === 'de') x = f.a === 'part' ? (f.pl ? plurW(f) : f.w) : FR.direct(f);
+            else if (P0) x = ['avec', 'pour'].includes(P0) && k !== 'place' ? FR.direct(f) : FR.def(f);
+            else if (neg) x = FR.neg(f);
+            else if (ctx === 'gen') x = FR.generic(f);
+            else if (ctx === 'go' || ctx === 'am') x = k === 'place' ? FR.loc(f) : FR.direct(f);
+            else if (ctx === 'where') x = FR.def(f);
+            else if (ctx && ctx.verb) { setCX(subj || me); x = compFR({ w }, ctx.verb, neg); }
+            else x = k === 'place' ? FR.def(f) : FR.direct(f);
+          }
+          push(x, { n: { g, pl } });
+          if (dt) out[di].x = detFR(dt, g, pl, out[di + 1].x);
+          if (!fin && !cand) cand = { pr: pl ? 6 : 3, g, pl, thing: k !== 'person' };
+          return;
+        }
+        if (k === 'feel') {
+          const L = last();
+          if (some && d.av && (!d.m || d.after) && L && L.alt && !(subj && subj.thing)) { L.x = L.alt; L.alt = null; push(d.av); return; }
+          if (!d.m) { push(d.av || d.se || ''); return; }
+          let a = null;
+          if (d.before && nx && isNounish(nx)) {
+            const nd = data(nx, 'fr') || {};
+            let di = out.length - 1;
+            while (di >= 0 && out[di].bef) di--;
+            a = { g: nd.g || 'm', pl: !!(nd.pl || (di >= 0 && out[di].det && out[di].det.pl)) };
+          } else {
+            let j = out.length - 1;
+            while (j >= 0 && out[j].adj) j--;
+            if (j >= 0 && out[j].n && j < out.length) a = out[j].n;
+          }
+          a = a || agr || (subj ? { g: subj.g, pl: subj.pl } : { g: me.g, pl: false });
+          push(adjFR(d, a.g, a.pl), { adj: 1, bef: !!(d.before && nx && isNounish(nx)) });
+          return;
+        }
+        if (k === 'social' || k === 'q') {
+          let p = (k === 'q' ? d.w || d.p : d.p || d.w) || '';
+          const m = p.match(/\s*([!?.])$/);
+          if (m) { p = p.slice(0, m.index); if (m[1] === '?') q = true; else if (m[1] === '!') end = '!'; }
+          if (k === 'q') q = true;
+          push(out.length && !/^.[A-Z]/.test(p) ? p.charAt(0).toLowerCase() + p.slice(1) : p);
+          return;
+        }
+        if (k === 'time') { push(d.w + (!out.length && T.length > 1 ? ',' : '')); tense = d.tense === 'now' ? 'pres' : d.tense || 'pres'; return; }
+        if (k === 'conj') {
+          push(d.w);
+          if (w.id === 'et') { if (!lastInf && subj) { fin = false; cand = subj; } }
+          else { fin = false; cand = null; subj = null; agr = null; }
+          ctx = null; neg = false;
+          return;
+        }
+        if (k === 'small') {
+          if (d.r === 'det') { push(d.w, { det: d }); return; }
+          if (d.r === 'prep') { push(d.w, { prep: d.w }); return; }
+          if (d.r === 'clit') { push(d.w, { clit: 1 }); return; }
+          if (d.r === 'neg') { push(d.w); if (d.w === 'pas') neg = true; return; }
+          push(d.w);
+          return;
+        }
+        push(d.w || d.p || '');
+      });
+    } finally { CX = { pr: 1, g: 'm', pl: false }; }
+    const s = tidyFR(out.map((u) => u.x).filter(Boolean).join(' '));
+    if (!s) return '';
+    return cap(s) + (q ? ' ?' : end ? ' ' + end : '.');
+  }
+
+  function litEN(tokens, lang, some) {
+    const T = tokens.map((t) => (t.t === 'st' ? { st: t.id } : t.t === 'more' ? { more: 1 } : { w: t.w, d: data(t.w, lang) || {}, f: data(t.w, 'fr') || {} }));
+    const out = [], me = { pr: 1 };
+    let cand = null, subj = null, fin = false, lastInf = false, tense = 'pres', q = false, end = '', ctx = null, toNext = false;
+    const push = (x, o) => { const u = Object.assign({ x }, o || {}); out.push(u); return u; };
+    const last = () => out[out.length - 1];
+    const POS3 = (s) => (s && s.pr === 3 ? (s.g === 'f' ? 'her' : s.g === 'm' ? 'his' : 'its') : POSS_EN[(s && s.pr) || 1]);
+    const pos = (x, s) => (!s || s.pr === 1 ? x : x.replace(/\bmy\b/g, POS3(s)));
+    const beF = (s, past) => (past ? BEP_EN : BE_EN)[(s.pr || 1) - 1];
+    T.forEach((t, i) => {
+      const nx = nextW(T, i);
+      if (t.more) { push('more'); return; }
+      if (t.st) {
+        const id = t.st, past = tense === 'past';
+        if (id === 'where') { push('where is'); q = true; fin = true; ctx = 'where'; return; }
+        if (id === 'youcan') { push('can you'); q = true; fin = true; ctx = 'obj'; toNext = false; return; }
+        if (id === 'itis') { push(past ? 'it was' : "it's"); fin = true; ctx = 'itis'; return; }
+        const s = cand && !fin ? cand : me, he = s.pr === 3, I = s === me;
+        if (I && id !== 'can') push('I');
+        subj = s; fin = true; lastInf = false; ctx = LIT_CTX[id]; toNext = ['want', 'need', 'like', 'dislike', 'notwant'].includes(id);
+        if (id === 'did' && nx && nx.k === 'verb') { fin = false; cand = s; tense = 'past'; return; }
+        const dn = past ? "didn't" : he ? "doesn't" : "don't";
+        const pres = (v) => (past ? { want: 'wanted', need: 'needed', like: 'liked', see: 'saw' }[v] : he ? s3(v) : v);
+        let h;
+        if (id === 'notwant' || id === 'dislike') h = dn + ' ' + (id === 'notwant' ? 'want' : 'like');
+        else if (id === 'am') h = I && !past ? "'m" : beF(s, past);
+        else if (id === 'can') { h = (past ? 'could' : 'can') + (I ? ' I' : ''); q = true; }
+        else if (id === 'go') h = past ? 'went to' : (I ? "'m" : beF(s)) + ' going to';
+        else if (id === 'did') h = 'did';
+        else h = pres({ want: 'want', need: 'need', like: 'like', see: 'see' }[id]);
+        if (/^'/.test(h)) { last().x += h.split(' ')[0]; h = h.split(' ').slice(1).join(' '); }
+        if (h) push(h, { v: 1 });
+        return;
+      }
+      const w = t.w, d = t.d, k = w.k;
+      if (k === 'pron') { const s = { pr: d.pr, g: t.f.g }; push(d.sw || d.w); cand = s; subj = s; fin = false; ctx = null; toNext = false; return; }
+      if (k === 'verb') {
+        const L = last(), afterPrep = !!(L && L.prep && L.x !== 'to');
+        if (!fin && cand && !afterPrep) {
+          const s = cand, past = tense === 'past', he = s.pr === 3;
+          subj = s; fin = true; lastInf = false;
+          const v = d.v || '', head = v.split(' ')[0];
+          const x = past ? (head === 'be' ? beF(s, true) + v.slice(2) : d.past || v) : tense === 'fut' ? 'will ' + v : head === 'be' ? beF(s) + v.slice(2) : d.modal ? v : he ? s3(v) : v;
+          push(pos(x, s), { v: 1 });
+          toNext = !!d.to;
+        } else {
+          lastInf = true;
+          push((some && toNext && !(L && L.x === 'to') ? 'to ' : '') + pos(d.v || '', subj || cand), { v: 1 });
+          toNext = !!d.to;
+        }
+        ctx = { verb: w };
+        return;
+      }
+      if (isNounish(w)) {
+        const L = last(), dt = L && L.det, name = d.t === 'name' || !d.w;
+        let x = d.w || '';
+        if (dt && !name) { if (dt.d === 'part' && d.t === 'count') x = d.plw || plEN(d.w); if (dt.d === 'dem' && d.t === 'pl') L.x = 'these'; }
+        else if (some && !name) {
+          const P0 = L && L.prep;
+          if (P0) x = k === 'person' || k === 'place' ? EN.fixed(d, d.w) : EN.np(d, 'the');
+          else if (ctx === 'go') x = k === 'place' ? EN.go(d).replace(/^to /, '') : EN.np(d, 'the');
+          else if (ctx === 'am') x = k === 'place' ? EN.at(d) : EN.np(d, 'itis');
+          else if (ctx === 'obj' || ctx === 'de') x = k === 'person' || k === 'place' ? EN.fixed(d, d.w) : EN.np(d, 'some');
+          else if (ctx === 'neg') x = k === 'person' || k === 'place' ? EN.fixed(d, d.w) : EN.np(d, 'any');
+          else if (ctx === 'gen') x = k === 'person' || k === 'place' ? EN.fixed(d, d.w) : EN.np(d, 'gen');
+          else if (ctx === 'where') x = k === 'person' ? EN.fixed(d, d.w) : EN.np(d, 'the');
+          else if (ctx && ctx.verb) {
+            const vid = ctx.verb.id;
+            x = k === 'place' ? (vid === 'aller' ? EN.go(d) : EN.at(d)) : k === 'person' ? EN.fixed(d, d.w) : vid === 'jouer' ? 'with ' + EN.np(d, 'the') : EN.np(d, 'itis');
+          } else x = k === 'place' || k === 'person' ? EN.fixed(d, d.w) : EN.np(d, 'itis');
+          x = pos(x, subj);
+        }
+        push(x, { n: 1 });
+        if (!fin && !cand) cand = { pr: d.t === 'pl' ? 6 : 3, g: t.f.g };
+        return;
+      }
+      if (k === 'feel') { push(d.w || ''); return; }
+      if (k === 'social' || k === 'q') {
+        let p = (k === 'q' ? d.w || d.p : d.p || d.w) || '';
+        const m = p.match(/\s*([!?.])$/);
+        if (m) { p = p.slice(0, m.index); if (m[1] === '?') q = true; else if (m[1] === '!') end = '!'; }
+        if (k === 'q') q = true;
+        push(out.length && !/^I\b/.test(p) && !/^.[A-Z]/.test(p) ? p.charAt(0).toLowerCase() + p.slice(1) : p);
+        return;
+      }
+      if (k === 'time') { push(d.w + (!out.length && T.length > 1 ? ',' : '')); tense = d.tense === 'now' ? 'pres' : d.tense || 'pres'; return; }
+      if (k === 'conj') {
+        push(d.w);
+        if (w.id === 'et') { if (!lastInf && subj) { fin = false; cand = subj; } }
+        else { fin = false; cand = null; subj = null; }
+        ctx = null;
+        return;
+      }
+      if (k === 'small') {
+        if (d.r === 'det') { push(d.w, { det: d }); return; }
+        if (d.r === 'prep') { push(d.w, { prep: d.w }); return; }
+        if (d.r === 'dont') { const s = !fin && cand ? cand : subj || me; push(tense === 'past' ? "didn't" : s.pr === 3 ? "doesn't" : "don't"); if (!fin && cand) { fin = true; subj = cand; } toNext = false; ctx = 'neg'; return; }
+        if (d.r === 'neg') { push(d.w); ctx = 'neg'; return; }
+        push(d.w);
+        return;
+      }
+      push(d.w || d.p || '');
+    });
+    const s = tidyEN(out.map((u) => u.x).filter(Boolean).join(' '), some);
+    if (!s) return '';
+    return cap(s) + (q ? '?' : end || '.');
+  }
+
   /* ---------- Commun ---------- */
   function labelOf(w, lang) {
     const d = data(w, lang);
@@ -4075,6 +4405,11 @@ const GRAMMAR = (() => {
   function compose(tokens, lang, opts) {
     opts = opts || {};
     const fr = lang === 'fr', parts = [];
+    /* Aide réduite (ou phrase faite avec les « Petits mots ») : l'enfant compose, l'appli accorde et conjugue */
+    if (opts.help === 'some' || opts.help === 'none' || tokens.some((t) => t.t === 'w' && t.w && t.w.cat === 'small')) {
+      const some = opts.help !== 'none';
+      return fr ? litFR(tokens, opts.g, some) : litEN(tokens, lang, some);
+    }
     clauses(tokens, opts.subj).forEach((c) => {
       let s;
       if (c.phrase) {
@@ -4682,6 +5017,7 @@ const PICTO = (() => {
   I.police = () => bust({ hair: 'short', hc: HD, shirt: B, collar: p('M26 40 L32 48 L38 40', 'none') + star(42, 50, 4, Y), extra: p('M18 15 Q32 4 46 15 L44 18 H20Z', '#1E3A6E') + r(18, 15, 28, 4, 2, '#1E3A6E') + c(32, 11, 2.2, Y, n) }),
   I.pompier = () => bust({ hair: 'short', hc: HB, shirt: '#3B3F47', collar: p('M15 52 H49', 'none', ` stroke="${Y}" stroke-width="3"`), extra: p('M17 18 Q18 4 32 4 Q46 4 47 18 Q54 18 54 21 H10 Q10 18 17 18Z', R) + p('M32 5 V18', 'none', ` stroke="${Y}" stroke-width="2"`) }),
   I.mic_s = () => r(28, 16, 8, 16, 4, DK) + p('M22 26 q0 10 10 10 q10 0 10 -10 M32 36 v4', 'none', ' stroke-width="2.4"');
+  I.petitsmots = () => r(5, 12, 54, 40, 10, W) + `<text x="32" y="40" text-anchor="middle" font-size="22" font-weight="700" fill="${K}" stroke="none" font-family="inherit">le à</text>`;
   I.calin_n = I.calin;
   I.aide_n = I.aide;
   I.casque_n = I.casque;
@@ -4693,6 +5029,12 @@ const PICTO = (() => {
     return (cache[id] = `<svg viewBox="0 0 64 64" class="pk" aria-hidden="true" fill="none" stroke="${K}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${f()}</svg>`);
   }
   PICTO.has = (id) => !!I[id];
+  /* Tuile « mot écrit » (petits mots : le, ça, à, être…) */
+  PICTO.txt = (s) => {
+    s = String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const fs = Math.min(34, Math.floor(52 / (0.64 * Math.max(1, s.replace(/&\w+;/g, 'x').length))));
+    return `<svg viewBox="0 0 64 64" class="pk txt" aria-hidden="true"><rect x="5" y="9" width="54" height="46" rx="10" fill="${W}" stroke="${K}" stroke-width="2.4"/><text x="32" y="${32 + fs * 0.36}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${K}" font-family="inherit">${s}</text></svg>`;
+  };
   PICTO.ids = () => Object.keys(I);
   PICTO.face = (mood, fill) => `<svg viewBox="0 0 64 64" class="pk" aria-hidden="true" fill="none" stroke="${K}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${face(32, 32, 26, mood, fill)}</svg>`;
   return PICTO;
@@ -4804,7 +5146,7 @@ const UI = (n, cls = '') => `<svg class="ui ${cls}" viewBox="0 0 24 24" aria-hid
 
 
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.13.0';
+const APP_VERSION = '4.14.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -4823,6 +5165,10 @@ const U = {
 const LEVEL = { 1: { grid: 4, auto: true }, 2: { grid: 9, auto: false }, 3: { grid: 16, auto: false }, 4: { grid: 16, auto: false }, 5: { grid: 25, auto: false } };
 const LEVELS = [1, 2, 3, 4, 5];
 const TABS = ['talk', 'learn', 'body', 'feel', 'day', 'ask', 'write'];
+/* Aide pour faire la phrase : complète (niveaux 1 à 3), un peu (niveau 4), mot à mot (niveau 5 : l'enfant choisit
+   chaque mot, même « le », « ça », « me »). Pour un adulte, l'aide reste complète sauf si l'aidant la change. */
+const HELPS = ['full', 'some', 'none'];
+const helpFor = (lvl, who) => (who === 'adult' || lvl <= 3 ? 'full' : lvl === 4 ? 'some' : 'none');
 const TAB_IC = { talk: 'talk', learn: 'learn', body: 'body', feel: 'feel', day: 'day', ask: 'ask', write: 'write' };
 /* Onglets conseillés selon le niveau : l'adulte peut ensuite en ajouter ou en retirer, jusqu'à les afficher tous.
    Niveau 1 : l'essentiel (5). Niveaux 2 à 4 : + Questions (l'adulte propose des choix). Niveau 5 et adultes dès le niveau 3 : + Écrire. */
@@ -4840,7 +5186,7 @@ const CHILD_ONLY = ['doudou', 'bulles', 'cachecache', 'petitevoiture', 'cubes', 
 function newProfile(o) {
   const lvl = (o && o.lvl) || 2, adult = !!o && o.who === 'adult';
   const forAdult = adult ? { speakWords: false, painScale: 10, hidden: Object.fromEntries(CHILD_ONLY.map((id) => [id, 1])) } : {};
-  return fillProfile(Object.assign({ id: uid('p'), name: '', g: 'f', who: 'child', lang: 'fr', lvl, lvV: 2, ltab: 2, grid: LEVEL[lvl].grid, auto: LEVEL[lvl].auto, tabs: tabsFor(lvl, adult ? 'adult' : 'child') }, forAdult, o || {}));
+  return fillProfile(Object.assign({ id: uid('p'), name: '', g: 'f', who: 'child', lang: 'fr', lvl, lvV: 2, ltab: 2, grid: LEVEL[lvl].grid, auto: LEVEL[lvl].auto, tabs: tabsFor(lvl, adult ? 'adult' : 'child'), help: helpFor(lvl, adult ? 'adult' : 'child') }, forAdult, o || {}));
 }
 /* Complète un profil (nouveau ou venant d'une ancienne version) */
 function fillProfile(p) {
@@ -4859,6 +5205,7 @@ function fillProfile(p) {
   if (!LEVELS.includes(p.lvl)) p.lvl = 3;
   if (!p.ltab) { p.ltab = 1; if (!p.tabs.includes('learn')) p.tabs.splice(Math.min(1, p.tabs.length), 0, 'learn'); p.tabs = p.tabs.slice(0, 6); }
   if (p.ltab < 2) { p.ltab = 2; if (p.tabs.length > 5) p.tabs = p.tabs.includes('ask') && p.tabs.indexOf('ask') > 0 ? p.tabs.filter((x) => x !== 'ask').slice(0, 5) : p.tabs.slice(0, 5); }
+  if (!HELPS.includes(p.help)) p.help = helpFor(p.lvl, p.who);
   if (typeof learnFill === 'function') learnFill(p);
   if (p.cmV !== 2) { p.colorMode = 'full'; p.cmV = 2; }
   if (!p.fv) {
@@ -4939,9 +5286,9 @@ function labelRaw(w) {
   if (w.k === 'feel' && LANG() === 'fr' && w.cat !== 'colors' && !w.fr.before && !w.fr.after) return GRAMMAR.agree(w, P().g);
   return GRAMMAR.labelOf(w, LANG());
 }
-const KCOL = { person: 'yellow', pron: 'yellow', verb: 'green', feel: 'blue', adv: 'blue', social: 'pink', q: 'purple', conj: 'neutral', time: 'neutral' };
-const colOf = (w) => KCOL[w.k] || 'orange';
-const FOLDER_COL = { start: 'green', who: 'yellow', food: 'orange', do: 'green', play: 'green', animals: 'orange', mine: 'neutral', things: 'orange', people: 'yellow', places: 'orange', feel: 'blue', colors: 'blue', link: 'neutral', talk: 'pink', saved: 'neutral' };
+const KCOL = { person: 'yellow', pron: 'yellow', verb: 'green', feel: 'blue', adv: 'blue', social: 'pink', q: 'purple', conj: 'neutral', time: 'neutral', small: 'neutral' };
+const colOf = (w) => w.col || KCOL[w.k] || 'orange';
+const FOLDER_COL = { start: 'green', who: 'yellow', food: 'orange', do: 'green', play: 'green', animals: 'orange', mine: 'neutral', things: 'orange', people: 'yellow', places: 'orange', feel: 'blue', colors: 'blue', link: 'neutral', talk: 'pink', saved: 'neutral', small: 'neutral' };
 /* Dossier où se trouve un mot (l'adulte peut le déplacer) */
 const effCat = (w) => (w.custom ? w.cat : (P().catOverride || {})[w.id] || w.cat);
 /* Un dossier : intégré (CATS) ou créé par l'adulte */
@@ -4958,7 +5305,10 @@ function homeOrderIds() {
   all.forEach((id) => { if (!ord.includes(id)) { const si = ord.indexOf('saved'); if (id.startsWith('f_') && si >= 0) ord.splice(si, 0, id); else ord.push(id); } });
   return ord;
 }
-const homeCats = () => homeOrderIds().map(folder).filter((f) => f && (U.edit || !P().catHidden[f.id]) && f.lvl <= P().lvl);
+const homeCats = () => homeOrderIds().map(folder).filter((f) => f && (U.edit || !P().catHidden[f.id]) && f.lvl <= P().lvl && (f.id !== 'small' || smallOn()));
+/* Petits mots : seulement quand l'aide n'est pas complète, et dans la langue du profil */
+const smallOn = () => P().help === 'some' || P().help === 'none';
+const wordOk = (w) => !w.only || w.only === (LANG() === 'fr' ? 'fr' : 'en');
 /* Dossiers où l'on peut ranger des mots */
 const wordFolders = () => homeOrderIds().filter((id) => id !== 'start' && id !== 'saved').map(folder).filter(Boolean);
 /* Mots d'un dossier, dans l'ordre fixe, selon le niveau (all : tout, pour l'adulte) */
@@ -4967,7 +5317,7 @@ function catIds(cat, all) {
   if (cat === 'start') return STARTERS.filter((s) => s.lvl <= lvl).map((s) => 'st:' + s.id);
   if (cat === 'mine') return p.custom.map((c) => c.id);
   const ov = p.catOverride || {};
-  let ids = WORDS.filter((w) => effCat(w) === cat && ((w.lvl || 2) <= lvl || ov[w.id])).map((w) => w.id);
+  let ids = WORDS.filter((w) => effCat(w) === cat && wordOk(w) && ((w.lvl || 2) <= lvl || ov[w.id])).map((w) => w.id);
   const ord = FOLDER_ORDER[cat];
   if (ord) ids.sort((x, y) => ord.indexOf(x) - ord.indexOf(y));
   ids = ids.concat(p.custom.filter((c) => c.cat === cat).map((c) => c.id));
@@ -4975,7 +5325,7 @@ function catIds(cat, all) {
   if (o) ids.sort((x, y) => { const i = o.indexOf(x), j = o.indexOf(y); return (i < 0 ? 1e4 : i) - (j < 0 ? 1e4 : j); });
   return ids;
 }
-const wordsAtLevel = (l) => WORDS.filter((w) => w.cat !== 'emo' && (w.lvl || 2) <= l).length + STARTERS.filter((s) => s.lvl <= l).length;
+const wordsAtLevel = (l) => WORDS.filter((w) => w.cat !== 'emo' && w.cat !== 'small' && (w.lvl || 2) <= l).length + STARTERS.filter((s) => s.lvl <= l).length;
 function media(id) { return (P().media || {})[id] || {}; }
 const URLS = {};
 function picFor(id, ic) {
@@ -4984,7 +5334,8 @@ function picFor(id, ic) {
   if (m.photo && URLS[m.photo]) return `<img src="${URLS[m.photo]}" alt="">`;
   return PICTO(ic || 'etoile');
 }
-const pic = (w, ic) => picFor(w ? w.id : '', ic || (w && w.ic));
+/* Petits mots (le, ça, à…) : le mot lui-même tient lieu d'image, sauf photo ou image choisie par l'adulte */
+const pic = (w, ic) => (w && w.ic === 'txt' && !ic && !(P().icons || {})[w.id] && !media(w.id).photo ? PICTO.txt(labelRaw(w)) : picFor(w ? w.id : '', ic || (w && w.ic)));
 const longW = (s, n = 8) => String(s).length > 13 || String(s).split(/\s+/).some((x) => x.length > n);
 
 /* ---------- Médias (photos, voix) : IndexedDB ---------- */
@@ -5202,7 +5553,7 @@ function curStarter() {
   U.toks.forEach((x) => { if (x.t === 'st') st = x.id; });
   return st;
 }
-function sentence() { return GRAMMAR.compose(U.toks, LANG(), { g: P().g, auto: P().auto, subj: P().lvl >= 3 }); }
+function sentence() { const p = P(); return GRAMMAR.compose(U.toks, LANG(), { g: p.g, auto: p.auto && p.help === 'full', subj: p.lvl >= 3, help: p.help }); }
 function compat(st, w) {
   if (!st || !w) return true;
   const k = w.k, noun = ['food', 'drink', 'thing', 'animal'].includes(k), adj = k === 'feel' && w.fr && (w.fr.before || w.fr.after);
@@ -5326,7 +5677,7 @@ function tapWord(id) {
   buzz();
   if (data(w).chime) chime();
   const st = curStarter(), only = U.toks.length === 1;
-  const fullAuto = p.auto && !['person', 'pron', 'conj', 'time'].includes(w.k) && ((only && !st) || (st && U.toks[U.toks.length - 2].t === 'st'));
+  const fullAuto = p.auto && p.help === 'full' && !['person', 'pron', 'conj', 'time'].includes(w.k) && ((only && !st) || (st && U.toks[U.toks.length - 2].t === 'st'));
   if (fullAuto) speakNow();
   else if (p.speakWords) say(wordSpeech(w), { audio: media(id).voice });
   refreshTalk();
@@ -5461,7 +5812,7 @@ const SUG_ST = {
 };
 function suggestions(n) {
   const p = P(), u = p.usage || {}, h = new Date().getHours(), st = U.done ? null : curStarter();
-  const usable = (id) => { const w = word(id); return w && w.cat !== 'emo' && !p.hidden[id] && ((w.lvl || 2) <= p.lvl || (p.catOverride || {})[id]) && (!st || compat(st, w)) && w.k !== 'social' && w.k !== 'q'; };
+  const usable = (id) => { const w = word(id); return w && w.cat !== 'emo' && wordOk(w) && (w.cat !== 'small' || smallOn()) && !p.hidden[id] && ((w.lvl || 2) <= p.lvl || (p.catOverride || {})[id]) && (!st || compat(st, w)) && w.k !== 'social' && w.k !== 'q'; };
   const score = {};
   const add = (id, s2) => { if (usable(id)) score[id] = (score[id] || 0) + s2; };
   Object.keys(u).forEach((id) => {
@@ -5546,10 +5897,10 @@ function findWords(q) {
   const out = [];
   STARTERS.filter((s) => s.lvl <= P().lvl).forEach((s) => { if (normS(s[UIL()]).includes(q)) out.push({ id: 'st:' + s.id, cat: 'start', score: normS(s[UIL()]).startsWith(q) ? 0 : 1 }); });
   WORDS.concat(P().custom).forEach((w) => {
-    if (w.cat === 'emo' || P().hidden[w.id] || (w.lvl || 2) > P().lvl || !folder(effCat(w))) return;
+    if (w.cat === 'emo' || P().hidden[w.id] || (w.lvl || 2) > P().lvl || !folder(effCat(w)) || !wordOk(w) || (w.cat === 'small' && !smallOn())) return;
     const d = GRAMMAR.data(w, LANG()) || {}, forms = [label(w), d.p, d.inf, d.v].concat(WSYN[w.id] || []).filter(Boolean).map(normS);
     const hit = forms.findIndex((f) => f.includes(q));
-    if (hit >= 0) out.push({ id: w.id, cat: effCat(w), score: forms[hit].startsWith(q) ? 0 : 1 });
+    if (hit >= 0) out.push({ id: w.id, cat: effCat(w), score: forms[hit] === q ? -1 : forms[hit].startsWith(q) ? 0 : 1 });
   });
   return out.sort((a, b) => a.score - b.score).slice(0, 12);
 }
@@ -6561,7 +6912,7 @@ const LP = () => learnFill(P());
 const LLV = () => LP().set.lvl || P().lvl;
 const lShuf = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const lRnd = (a) => a[Math.floor(Math.random() * a.length)];
-const lOk = (id) => { const w = word(id), p = P(); return !!w && w.cat !== 'emo' && (w.custom || (w.lvl || 2) <= p.lvl) && !p.hidden[id]; };
+const lOk = (id) => { const w = word(id), p = P(); return !!w && w.cat !== 'emo' && w.cat !== 'small' && (w.custom || (w.lvl || 2) <= p.lvl) && !p.hidden[id]; };
 const lHas = (id) => { const w = word(id); return !!w && !P().hidden[id]; };
 const lLv = (ids) => ids.filter(lOk);
 const lAny = (ids) => ids.filter(lHas);
@@ -7677,6 +8028,7 @@ const PVIEW = {
         <div class="field"><span>${t('who')}</span>${seg('who', p.who, [['child', t('child')], ['adult', t('adult')]])}</div>
         ${p.lang === 'fr' ? `<div class="field"><span>${t('address')}</span>${seg('vous', p.vous ? 1 : 0, [[0, '« tu »'], [1, '« vous »']])}<small class="muted">${t('address_help')}</small></div>` : ''}
         <div class="field"><span>${t('level')}</span>${lvlPick(p.lvl)}<small id="lvlHelp">${lvlHelp(p.lvl)}</small><small class="muted">${t('level_help')}</small></div>
+        <div class="field"><span>${t('help_title')}</span>${seg('help', p.help, HELPS.map((h) => [h, t('help_' + h)]))}<small id="helpDesc">${t('help_desc_' + p.help)}</small><small class="muted">${t('help_more')}</small></div>
         <div class="field"><span>${t('grid')}</span>${seg('grid', p.grid, [[4, '4'], [9, '9'], [16, '16'], [25, '25']])}</div>
         <div class="field"><span>${t('tabs_shown')}</span><div class="checks">${TABS.map((x) => `<label class="chk"><input type="checkbox" name="tabs" value="${x}" ${p.tabs.includes(x) ? 'checked' : ''}>${UI(TAB_IC[x])}<span>${t('tab_' + x)}</span></label>`).join('')}</div><small>${t('tabs_help')}</small></div>
         ${sw('auto', p.auto, t('auto'))}${sw('speakWords', p.speakWords, t('speak_words'))}${sw('autoHome', p.autoHome, t('auto_home'))}${sw('search', p.search, t('search_on'))}
@@ -7818,6 +8170,15 @@ function tickTabs(f) {
   if (!lv) return;
   const want = tabsFor(+lv.value, who ? who.value : 'child');
   $$('input[name=tabs]', f).forEach((c) => { c.checked = want.includes(c.value); });
+}
+/* Aide pour faire la phrase conseillée selon le niveau et la personne (enfant ou adulte) */
+function tickHelp(f) {
+  const lv = f.querySelector('input[name=lvl]:checked'), who = f.querySelector('input[name=who]:checked');
+  if (!lv) return;
+  const h = f.querySelector(`input[name=help][value="${helpFor(+lv.value, who ? who.value : 'child')}"]`);
+  if (!h) return;
+  h.checked = true; $$('label', h.closest('.seg')).forEach((l) => l.classList.toggle('on', l.contains(h)));
+  const d = $('#helpDesc', f); if (d) d.textContent = t('help_desc_' + h.value);
 }
 function lvlHelp(l) { return t('lvl_desc_' + l, { n: wordsAtLevel(l) }); }
 /* Choix de l'étape : 5 cartes numérotées (même fonctionnement qu'un groupe de boutons radio) */
@@ -8033,7 +8394,7 @@ window.PFORM = {
   async profile(f) {
     const fd = new FormData(f), e = U.editProfile, file = f.avatar && f.avatar.files[0];
     const tabs = fd.getAll('tabs');
-    const o = { name: String(fd.get('name')).trim(), g: fd.get('g'), who: fd.get('who'), lvl: +fd.get('lvl'), grid: +fd.get('grid'), tabs: tabs.length ? tabs : ['talk'], auto: !!fd.get('auto'), speakWords: !!fd.get('speakWords'), autoHome: !!fd.get('autoHome'), search: !!fd.get('search'), painScale: +fd.get('painScale') || 3, holdMs: +fd.get('holdMs') || 0, repeatMs: +fd.get('repeatMs') || 0 };
+    const o = { name: String(fd.get('name')).trim(), g: fd.get('g'), who: fd.get('who'), lvl: +fd.get('lvl'), grid: +fd.get('grid'), tabs: tabs.length ? tabs : ['talk'], help: HELPS.includes(fd.get('help')) ? fd.get('help') : 'full', auto: !!fd.get('auto'), speakWords: !!fd.get('speakWords'), autoHome: !!fd.get('autoHome'), search: !!fd.get('search'), painScale: +fd.get('painScale') || 3, holdMs: +fd.get('holdMs') || 0, repeatMs: +fd.get('repeatMs') || 0 };
     if (fd.has('vous')) o.vous = fd.get('vous') === '1';
     if (!o.name) return;
     let target;
@@ -8124,18 +8485,19 @@ document.addEventListener('change', async (e) => {
   if (el.name === 'pinOff' && U.layer === 'parent') { if (el.value === '0' && !S.pin) { toast(t('pin_first')); return renderParent(); } S.pinOff = el.value === '1'; save(); return renderParent(); }
   if (el.name === 'theme' && U.layer === 'parent') { S.theme = el.value; save(); applyTheme(); return renderParent(); }
   if (el.name === 'colorMode' && U.layer === 'parent') { P().colorMode = el.value; save(); document.body.dataset.cm = el.value; return renderParent(); }
+  if (el.name === 'help' && el.form && el.form.dataset.form === 'profile') { const h = $('#helpDesc', el.form); if (h) h.textContent = t('help_desc_' + el.value); }
   if (el.name === 'lvl' && el.form && (el.form.dataset.form === 'profile' || el.form.dataset.form === 'onb')) {
     const L = LEVEL[+el.value], f = el.form, h = $('#lvlHelp', f);
     if (h) h.textContent = lvlHelp(+el.value);
     if (f.dataset.form === 'profile') {
       const g = f.querySelector(`input[name=grid][value="${L.grid}"]`); if (g) { g.checked = true; $$('label', g.closest('.seg')).forEach((l) => l.classList.toggle('on', l.contains(g))); }
       if (f.auto) f.auto.checked = L.auto;
-      tickTabs(f);
+      tickTabs(f); tickHelp(f);
     }
   }
   /* Adulte : « vous » proposé d'office (on peut repasser à « tu ») */
   if (el.name === 'who' && el.form && el.form.dataset.form === 'profile') {
-    tickTabs(el.form);
+    tickTabs(el.form); tickHelp(el.form);
     const v = el.form.querySelector(`input[name=vous][value="${el.value === 'adult' ? 1 : 0}"]`);
     if (v) { v.checked = true; $$('label', v.closest('.seg')).forEach((l) => l.classList.toggle('on', l.contains(v))); }
   }

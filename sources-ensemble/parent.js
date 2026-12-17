@@ -97,6 +97,7 @@ const PVIEW = {
         <div class="field"><span>${t('who')}</span>${seg('who', p.who, [['child', t('child')], ['adult', t('adult')]])}</div>
         ${p.lang === 'fr' ? `<div class="field"><span>${t('address')}</span>${seg('vous', p.vous ? 1 : 0, [[0, '« tu »'], [1, '« vous »']])}<small class="muted">${t('address_help')}</small></div>` : ''}
         <div class="field"><span>${t('level')}</span>${lvlPick(p.lvl)}<small id="lvlHelp">${lvlHelp(p.lvl)}</small><small class="muted">${t('level_help')}</small></div>
+        <div class="field"><span>${t('help_title')}</span>${seg('help', p.help, HELPS.map((h) => [h, t('help_' + h)]))}<small id="helpDesc">${t('help_desc_' + p.help)}</small><small class="muted">${t('help_more')}</small></div>
         <div class="field"><span>${t('grid')}</span>${seg('grid', p.grid, [[4, '4'], [9, '9'], [16, '16'], [25, '25']])}</div>
         <div class="field"><span>${t('tabs_shown')}</span><div class="checks">${TABS.map((x) => `<label class="chk"><input type="checkbox" name="tabs" value="${x}" ${p.tabs.includes(x) ? 'checked' : ''}>${UI(TAB_IC[x])}<span>${t('tab_' + x)}</span></label>`).join('')}</div><small>${t('tabs_help')}</small></div>
         ${sw('auto', p.auto, t('auto'))}${sw('speakWords', p.speakWords, t('speak_words'))}${sw('autoHome', p.autoHome, t('auto_home'))}${sw('search', p.search, t('search_on'))}
@@ -238,6 +239,15 @@ function tickTabs(f) {
   if (!lv) return;
   const want = tabsFor(+lv.value, who ? who.value : 'child');
   $$('input[name=tabs]', f).forEach((c) => { c.checked = want.includes(c.value); });
+}
+/* Aide pour faire la phrase conseillée selon le niveau et la personne (enfant ou adulte) */
+function tickHelp(f) {
+  const lv = f.querySelector('input[name=lvl]:checked'), who = f.querySelector('input[name=who]:checked');
+  if (!lv) return;
+  const h = f.querySelector(`input[name=help][value="${helpFor(+lv.value, who ? who.value : 'child')}"]`);
+  if (!h) return;
+  h.checked = true; $$('label', h.closest('.seg')).forEach((l) => l.classList.toggle('on', l.contains(h)));
+  const d = $('#helpDesc', f); if (d) d.textContent = t('help_desc_' + h.value);
 }
 function lvlHelp(l) { return t('lvl_desc_' + l, { n: wordsAtLevel(l) }); }
 /* Choix de l'étape : 5 cartes numérotées (même fonctionnement qu'un groupe de boutons radio) */
@@ -453,7 +463,7 @@ window.PFORM = {
   async profile(f) {
     const fd = new FormData(f), e = U.editProfile, file = f.avatar && f.avatar.files[0];
     const tabs = fd.getAll('tabs');
-    const o = { name: String(fd.get('name')).trim(), g: fd.get('g'), who: fd.get('who'), lvl: +fd.get('lvl'), grid: +fd.get('grid'), tabs: tabs.length ? tabs : ['talk'], auto: !!fd.get('auto'), speakWords: !!fd.get('speakWords'), autoHome: !!fd.get('autoHome'), search: !!fd.get('search'), painScale: +fd.get('painScale') || 3, holdMs: +fd.get('holdMs') || 0, repeatMs: +fd.get('repeatMs') || 0 };
+    const o = { name: String(fd.get('name')).trim(), g: fd.get('g'), who: fd.get('who'), lvl: +fd.get('lvl'), grid: +fd.get('grid'), tabs: tabs.length ? tabs : ['talk'], help: HELPS.includes(fd.get('help')) ? fd.get('help') : 'full', auto: !!fd.get('auto'), speakWords: !!fd.get('speakWords'), autoHome: !!fd.get('autoHome'), search: !!fd.get('search'), painScale: +fd.get('painScale') || 3, holdMs: +fd.get('holdMs') || 0, repeatMs: +fd.get('repeatMs') || 0 };
     if (fd.has('vous')) o.vous = fd.get('vous') === '1';
     if (!o.name) return;
     let target;
@@ -544,18 +554,19 @@ document.addEventListener('change', async (e) => {
   if (el.name === 'pinOff' && U.layer === 'parent') { if (el.value === '0' && !S.pin) { toast(t('pin_first')); return renderParent(); } S.pinOff = el.value === '1'; save(); return renderParent(); }
   if (el.name === 'theme' && U.layer === 'parent') { S.theme = el.value; save(); applyTheme(); return renderParent(); }
   if (el.name === 'colorMode' && U.layer === 'parent') { P().colorMode = el.value; save(); document.body.dataset.cm = el.value; return renderParent(); }
+  if (el.name === 'help' && el.form && el.form.dataset.form === 'profile') { const h = $('#helpDesc', el.form); if (h) h.textContent = t('help_desc_' + el.value); }
   if (el.name === 'lvl' && el.form && (el.form.dataset.form === 'profile' || el.form.dataset.form === 'onb')) {
     const L = LEVEL[+el.value], f = el.form, h = $('#lvlHelp', f);
     if (h) h.textContent = lvlHelp(+el.value);
     if (f.dataset.form === 'profile') {
       const g = f.querySelector(`input[name=grid][value="${L.grid}"]`); if (g) { g.checked = true; $$('label', g.closest('.seg')).forEach((l) => l.classList.toggle('on', l.contains(g))); }
       if (f.auto) f.auto.checked = L.auto;
-      tickTabs(f);
+      tickTabs(f); tickHelp(f);
     }
   }
   /* Adulte : « vous » proposé d'office (on peut repasser à « tu ») */
   if (el.name === 'who' && el.form && el.form.dataset.form === 'profile') {
-    tickTabs(el.form);
+    tickTabs(el.form); tickHelp(el.form);
     const v = el.form.querySelector(`input[name=vous][value="${el.value === 'adult' ? 1 : 0}"]`);
     if (v) { v.checked = true; $$('label', v.closest('.seg')).forEach((l) => l.classList.toggle('on', l.contains(v))); }
   }

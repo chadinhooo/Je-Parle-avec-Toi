@@ -607,7 +607,12 @@ const I18N = {
     cd_say2: "Reformule une phrase",
     ls_lvl: "Étape des activités",
     ls_lvl_auto: "Comme l’étape de langage ({n})",
-    ls_lvl_help: "Un enfant peut avoir beaucoup de mots mais du mal à faire des phrases (ou l’inverse) : l’étape des activités se règle à part du vocabulaire de Parler."
+    ls_lvl_help: "Un enfant peut avoir beaucoup de mots mais du mal à faire des phrases (ou l’inverse) : l’étape des activités se règle à part du vocabulaire de Parler.",
+    help_title: 'Aide pour faire la phrase', help_full: 'Complète', help_some: 'Un peu', help_none: 'Mot à mot',
+    help_desc_full: 'L’appli construit la phrase : « C’est » + « content » dit « Ça me rend content ». Conseillé aux niveaux 1 à 3.',
+    help_desc_some: 'L’appli ajoute seulement le petit mot devant un nom (« une pomme », « au parc ») et accorde. Elle n’ajoute aucun verbe : « C’est » + « content » dit « C’est content ». Conseillé au niveau 4.',
+    help_desc_none: 'L’enfant choisit chaque mot, même « le », « ça », « me » (dossier « Petits mots ») : « ça » + « me » + « rendre » + « content » dit « Ça me rend content ». L’appli conjugue et accorde seulement. Conseillé au niveau 5.',
+    help_more: 'Changer de niveau choisit l’aide conseillée. Pour un adulte, l’aide reste complète sauf si vous la changez.'
   },
   en: {
     tab_talk: 'Talk', tab_body: 'Body', tab_feel: 'Feelings', tab_day: 'My day', tab_together: 'Together', tab_write: 'Write',
@@ -1216,7 +1221,12 @@ const I18N = {
     cd_say2: "Rephrases a sentence",
     ls_lvl: "Activity stage",
     ls_lvl_auto: "Same as the language stage ({n})",
-    ls_lvl_help: "A child may have many words but find sentences hard (or the opposite): the activity stage is set apart from the Talk vocabulary."
+    ls_lvl_help: "A child may have many words but find sentences hard (or the opposite): the activity stage is set apart from the Talk vocabulary.",
+    help_title: 'Sentence help', help_full: 'Full', help_some: 'Some', help_none: 'Word by word',
+    help_desc_full: 'The app builds the sentence: "It’s" + "happy" says "It makes me happy". Suggested for levels 1 to 3.',
+    help_desc_some: 'The app only adds the little word before a noun ("an apple", "to the park") and fixes the forms. It adds no verb: "It’s" + "happy" says "It’s happy". Suggested for level 4.',
+    help_desc_none: 'The child picks every word, even "the", "it", "me" (folder "Little words"): "it" + "make" + "me" + "happy" says "It makes me happy". The app only conjugates and fixes the forms. Suggested for level 5.',
+    help_more: 'Changing the level picks the suggested help. For an adult, help stays full unless you change it.'
   }
 };
 

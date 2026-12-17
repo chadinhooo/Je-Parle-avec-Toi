@@ -507,6 +507,7 @@ const PICTO = (() => {
   I.police = () => bust({ hair: 'short', hc: HD, shirt: B, collar: p('M26 40 L32 48 L38 40', 'none') + star(42, 50, 4, Y), extra: p('M18 15 Q32 4 46 15 L44 18 H20Z', '#1E3A6E') + r(18, 15, 28, 4, 2, '#1E3A6E') + c(32, 11, 2.2, Y, n) }),
   I.pompier = () => bust({ hair: 'short', hc: HB, shirt: '#3B3F47', collar: p('M15 52 H49', 'none', ` stroke="${Y}" stroke-width="3"`), extra: p('M17 18 Q18 4 32 4 Q46 4 47 18 Q54 18 54 21 H10 Q10 18 17 18Z', R) + p('M32 5 V18', 'none', ` stroke="${Y}" stroke-width="2"`) }),
   I.mic_s = () => r(28, 16, 8, 16, 4, DK) + p('M22 26 q0 10 10 10 q10 0 10 -10 M32 36 v4', 'none', ' stroke-width="2.4"');
+  I.petitsmots = () => r(5, 12, 54, 40, 10, W) + `<text x="32" y="40" text-anchor="middle" font-size="22" font-weight="700" fill="${K}" stroke="none" font-family="inherit">le à</text>`;
   I.calin_n = I.calin;
   I.aide_n = I.aide;
   I.casque_n = I.casque;
@@ -518,6 +519,12 @@ const PICTO = (() => {
     return (cache[id] = `<svg viewBox="0 0 64 64" class="pk" aria-hidden="true" fill="none" stroke="${K}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${f()}</svg>`);
   }
   PICTO.has = (id) => !!I[id];
+  /* Tuile « mot écrit » (petits mots : le, ça, à, être…) */
+  PICTO.txt = (s) => {
+    s = String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const fs = Math.min(34, Math.floor(52 / (0.64 * Math.max(1, s.replace(/&\w+;/g, 'x').length))));
+    return `<svg viewBox="0 0 64 64" class="pk txt" aria-hidden="true"><rect x="5" y="9" width="54" height="46" rx="10" fill="${W}" stroke="${K}" stroke-width="2.4"/><text x="32" y="${32 + fs * 0.36}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${K}" font-family="inherit">${s}</text></svg>`;
+  };
   PICTO.ids = () => Object.keys(I);
   PICTO.face = (mood, fill) => `<svg viewBox="0 0 64 64" class="pk" aria-hidden="true" fill="none" stroke="${K}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${face(32, 32, 26, mood, fill)}</svg>`;
   return PICTO;

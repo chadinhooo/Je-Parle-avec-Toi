@@ -36,7 +36,8 @@ const CATS = [
   { id: 'link', lvl: 4, fr: 'Temps et mots-liens', en: 'Time and linking words', ic: 'lien' },
   { id: 'talk', lvl: 2, fr: 'Politesse et questions', en: 'Social and questions', ic: 'bonjour' },
   { id: 'saved', lvl: 2, fr: 'Mes phrases', en: 'My phrases', ic: 'etoile' },
-  { id: 'mine', lvl: 1, fr: 'Mes mots', en: 'My words', ic: 'mesmots' }
+  { id: 'mine', lvl: 1, fr: 'Mes mots', en: 'My words', ic: 'mesmots' },
+  { id: 'small', lvl: 1, fr: 'Petits mots', en: 'Little words', ic: 'petitsmots' }
 ];
 
 const WORDS = [];
@@ -314,6 +315,47 @@ W('robot', 'play', 'thing', { w: 'robot', g: 'm', a: 'def' }, { w: 'robot', t: '
 W('dinosaure', 'play', 'thing', { w: 'dinosaure', g: 'm', a: 'def' }, { w: 'dinosaur', t: 'the' });
 W('camion', 'play', 'thing', { w: 'camion', g: 'm', a: 'def' }, { w: 'truck', t: 'the', gb: { w: 'lorry' } });
 
+/* Petits mots (4.14) : pour composer soi-même la phrase quand l'aide est réduite (réglage « Aide pour faire la phrase »).
+   Dossier visible seulement si l'aide n'est pas complète (quel que soit le niveau). only : mot propre à une langue (« la », « don't »).
+   Rôles (r) : det (d = def, ind, part, poss, dem ; pl = pluriel), prep, clit (me, te), tonic (moi), neg, dont. */
+const SM = (id, k, fr, en, more) => { W(id, 'small', k, fr, en, 'txt'); Object.assign(WORDS[WORDS.length - 1], more || {}, !fr ? { only: 'en' } : !en ? { only: 'fr' } : {}); };
+SM('sm_le', 'small', { w: 'le', r: 'det', d: 'def' }, { w: 'the', r: 'det', d: 'def' });
+SM('sm_la', 'small', { w: 'la', r: 'det', d: 'def', g: 'f' }, null);
+SM('sm_les', 'small', { w: 'les', r: 'det', d: 'def', pl: 1 }, null);
+SM('sm_un', 'small', { w: 'un', r: 'det', d: 'ind' }, { w: 'a', r: 'det', d: 'ind' });
+SM('sm_une', 'small', { w: 'une', r: 'det', d: 'ind', g: 'f' }, null);
+SM('sm_des', 'small', { w: 'des', r: 'det', d: 'ind', pl: 1 }, null);
+SM('sm_du', 'small', { w: 'du', r: 'det', d: 'part' }, { w: 'some', r: 'det', d: 'part' });
+SM('sm_mon', 'small', { w: 'mon', r: 'det', d: 'poss', p: 'm' }, { w: 'my', r: 'det', d: 'poss' });
+SM('sm_ma', 'small', { w: 'ma', r: 'det', d: 'poss', p: 'm', g: 'f' }, null);
+SM('sm_mes', 'small', { w: 'mes', r: 'det', d: 'poss', p: 'm', pl: 1 }, null);
+SM('sm_ton', 'small', { w: 'ton', r: 'det', d: 'poss', p: 't' }, { w: 'your', r: 'det', d: 'poss' });
+SM('sm_ce', 'small', { w: 'ce', r: 'det', d: 'dem' }, { w: 'this', r: 'det', d: 'dem' });
+SM('sm_ca', 'pron', { w: 'ça', pr: 3 }, { w: 'it', pr: 3 });
+SM('sm_me', 'small', { w: 'me', r: 'clit' }, { w: 'me', r: 'obj' });
+SM('sm_te', 'small', { w: 'te', r: 'clit' }, null);
+SM('sm_moi', 'small', { w: 'moi', r: 'tonic' }, null);
+SM('sm_toi', 'small', { w: 'toi', r: 'tonic' }, null);
+SM('sm_a', 'small', { w: 'à', r: 'prep' }, { w: 'to', r: 'prep' });
+SM('sm_de', 'small', { w: 'de', r: 'prep' }, null);
+SM('sm_at', 'small', null, { w: 'at', r: 'prep' });
+SM('sm_dans', 'small', { w: 'dans', r: 'prep' }, { w: 'in', r: 'prep' });
+SM('sm_sur', 'small', { w: 'sur', r: 'prep' }, { w: 'on', r: 'prep' });
+SM('sm_sous', 'small', { w: 'sous', r: 'prep' }, null);
+SM('sm_avec', 'small', { w: 'avec', r: 'prep' }, { w: 'with', r: 'prep' });
+SM('sm_pour', 'small', { w: 'pour', r: 'prep' }, { w: 'for', r: 'prep' });
+SM('sm_ne', 'small', { w: 'ne', r: 'neg' }, null, { col: 'red' });
+SM('sm_pas', 'small', { w: 'pas', r: 'neg' }, { w: 'not', r: 'neg' }, { col: 'red' });
+SM('sm_dont', 'small', null, { w: "don't", r: 'dont' }, { col: 'red' });
+SM('sm_etre', 'verb', { inf: 'être', pp: 'été', cop: 1 }, { v: 'be', past: 'was', cop: 1 });
+SM('sm_avoir', 'verb', { inf: 'avoir', pp: 'eu' }, { v: 'have', past: 'had' });
+SM('sm_faire', 'verb', { inf: 'faire', pp: 'fait' }, { v: 'do', past: 'did' });
+SM('sm_vouloir', 'verb', { inf: 'vouloir', pp: 'voulu' }, { v: 'want', past: 'wanted', to: 1 });
+SM('sm_pouvoir', 'verb', { inf: 'pouvoir', pp: 'pu' }, { v: 'can', past: 'could', modal: 1 });
+SM('sm_aimer', 'verb', { inf: 'aimer', pp: 'aimé', gen: 1 }, { v: 'like', past: 'liked', to: 1, gen: 1 });
+SM('sm_rendre', 'verb', { inf: 'rendre', pp: 'rendu', cop: 2 }, { v: 'make', past: 'made' });
+SM('sm_sentir', 'verb', { inf: 'sentir', w: 'me sentir', refl: 1, pp: 'senti', cop: 1 }, { v: 'feel', past: 'felt', cop: 1 });
+
 /* Ordre d'affichage de certains dossiers (sinon : ordre ci-dessus) */
 const FOLDER_ORDER = {
   play: ['jouer', 'ballon', 'tablette', 'regarder', 'livre', 'lire', 'dessiner', 'bulles', 'musique', 'jeuvideo', 'crayons', 'peindre', 'danser', 'chanter', 'cubes', 'construire', 'puzzle', 'petitevoiture', 'cachecache', 'courir', 'sauter', 'robot', 'dinosaure', 'camion', 'pedaler', 'nager']
@@ -338,7 +380,7 @@ const LVL4 = ['telephoner', 'cuisiner', 'ranger', 'lever', 'coucher', 'chercher'
   'jeuvideo', 'pourquoi', 'quand', 'comment', 'pasdire', 'je', 'tu', 'il', 'elle', 'nous', 'hier', 'aujourdhui', 'demain', 'maintenant', 'et', 'parceque', 'apres',
   'joyeusement', 'vite', 'doucement', 'lentement', 'beautemps', 'pluie'];
 const LVL5 = ['on', 'vous', 'ils', 'elles', 'mais', 'alors', 'quandc'];
-WORDS.forEach((w) => { w.lvl = LVL1.includes(w.id) ? 1 : LVL3.includes(w.id) ? 3 : LVL4.includes(w.id) ? 4 : LVL5.includes(w.id) ? 5 : 2; });
+WORDS.forEach((w) => { w.lvl = w.cat === 'small' ? 1 : LVL1.includes(w.id) ? 1 : LVL3.includes(w.id) ? 3 : LVL4.includes(w.id) ? 4 : LVL5.includes(w.id) ? 5 : 2; });
 /* Ancienne échelle (1 à 3) → nouvelle : aucun mot connu ne disparaît */
 const LVL_FROM_V1 = { 1: 1, 2: 3, 3: 5 };
 

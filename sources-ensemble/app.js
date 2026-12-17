@@ -1,5 +1,5 @@
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.13.0';
+const APP_VERSION = '4.14.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -18,6 +18,10 @@ const U = {
 const LEVEL = { 1: { grid: 4, auto: true }, 2: { grid: 9, auto: false }, 3: { grid: 16, auto: false }, 4: { grid: 16, auto: false }, 5: { grid: 25, auto: false } };
 const LEVELS = [1, 2, 3, 4, 5];
 const TABS = ['talk', 'learn', 'body', 'feel', 'day', 'ask', 'write'];
+/* Aide pour faire la phrase : complète (niveaux 1 à 3), un peu (niveau 4), mot à mot (niveau 5 : l'enfant choisit
+   chaque mot, même « le », « ça », « me »). Pour un adulte, l'aide reste complète sauf si l'aidant la change. */
+const HELPS = ['full', 'some', 'none'];
+const helpFor = (lvl, who) => (who === 'adult' || lvl <= 3 ? 'full' : lvl === 4 ? 'some' : 'none');
 const TAB_IC = { talk: 'talk', learn: 'learn', body: 'body', feel: 'feel', day: 'day', ask: 'ask', write: 'write' };
 /* Onglets conseillés selon le niveau : l'adulte peut ensuite en ajouter ou en retirer, jusqu'à les afficher tous.
    Niveau 1 : l'essentiel (5). Niveaux 2 à 4 : + Questions (l'adulte propose des choix). Niveau 5 et adultes dès le niveau 3 : + Écrire. */
@@ -35,7 +39,7 @@ const CHILD_ONLY = ['doudou', 'bulles', 'cachecache', 'petitevoiture', 'cubes', 
 function newProfile(o) {
   const lvl = (o && o.lvl) || 2, adult = !!o && o.who === 'adult';
   const forAdult = adult ? { speakWords: false, painScale: 10, hidden: Object.fromEntries(CHILD_ONLY.map((id) => [id, 1])) } : {};
-  return fillProfile(Object.assign({ id: uid('p'), name: '', g: 'f', who: 'child', lang: 'fr', lvl, lvV: 2, ltab: 2, grid: LEVEL[lvl].grid, auto: LEVEL[lvl].auto, tabs: tabsFor(lvl, adult ? 'adult' : 'child') }, forAdult, o || {}));
+  return fillProfile(Object.assign({ id: uid('p'), name: '', g: 'f', who: 'child', lang: 'fr', lvl, lvV: 2, ltab: 2, grid: LEVEL[lvl].grid, auto: LEVEL[lvl].auto, tabs: tabsFor(lvl, adult ? 'adult' : 'child'), help: helpFor(lvl, adult ? 'adult' : 'child') }, forAdult, o || {}));
 }
 /* Complète un profil (nouveau ou venant d'une ancienne version) */
 function fillProfile(p) {
@@ -54,6 +58,7 @@ function fillProfile(p) {
   if (!LEVELS.includes(p.lvl)) p.lvl = 3;
   if (!p.ltab) { p.ltab = 1; if (!p.tabs.includes('learn')) p.tabs.splice(Math.min(1, p.tabs.length), 0, 'learn'); p.tabs = p.tabs.slice(0, 6); }
   if (p.ltab < 2) { p.ltab = 2; if (p.tabs.length > 5) p.tabs = p.tabs.includes('ask') && p.tabs.indexOf('ask') > 0 ? p.tabs.filter((x) => x !== 'ask').slice(0, 5) : p.tabs.slice(0, 5); }
+  if (!HELPS.includes(p.help)) p.help = helpFor(p.lvl, p.who);
   if (typeof learnFill === 'function') learnFill(p);
   if (p.cmV !== 2) { p.colorMode = 'full'; p.cmV = 2; }
   if (!p.fv) {
@@ -134,9 +139,9 @@ function labelRaw(w) {
   if (w.k === 'feel' && LANG() === 'fr' && w.cat !== 'colors' && !w.fr.before && !w.fr.after) return GRAMMAR.agree(w, P().g);
   return GRAMMAR.labelOf(w, LANG());
 }
-const KCOL = { person: 'yellow', pron: 'yellow', verb: 'green', feel: 'blue', adv: 'blue', social: 'pink', q: 'purple', conj: 'neutral', time: 'neutral' };
-const colOf = (w) => KCOL[w.k] || 'orange';
-const FOLDER_COL = { start: 'green', who: 'yellow', food: 'orange', do: 'green', play: 'green', animals: 'orange', mine: 'neutral', things: 'orange', people: 'yellow', places: 'orange', feel: 'blue', colors: 'blue', link: 'neutral', talk: 'pink', saved: 'neutral' };
+const KCOL = { person: 'yellow', pron: 'yellow', verb: 'green', feel: 'blue', adv: 'blue', social: 'pink', q: 'purple', conj: 'neutral', time: 'neutral', small: 'neutral' };
+const colOf = (w) => w.col || KCOL[w.k] || 'orange';
+const FOLDER_COL = { start: 'green', who: 'yellow', food: 'orange', do: 'green', play: 'green', animals: 'orange', mine: 'neutral', things: 'orange', people: 'yellow', places: 'orange', feel: 'blue', colors: 'blue', link: 'neutral', talk: 'pink', saved: 'neutral', small: 'neutral' };
 /* Dossier où se trouve un mot (l'adulte peut le déplacer) */
 const effCat = (w) => (w.custom ? w.cat : (P().catOverride || {})[w.id] || w.cat);
 /* Un dossier : intégré (CATS) ou créé par l'adulte */
@@ -153,7 +158,10 @@ function homeOrderIds() {
   all.forEach((id) => { if (!ord.includes(id)) { const si = ord.indexOf('saved'); if (id.startsWith('f_') && si >= 0) ord.splice(si, 0, id); else ord.push(id); } });
   return ord;
 }
-const homeCats = () => homeOrderIds().map(folder).filter((f) => f && (U.edit || !P().catHidden[f.id]) && f.lvl <= P().lvl);
+const homeCats = () => homeOrderIds().map(folder).filter((f) => f && (U.edit || !P().catHidden[f.id]) && f.lvl <= P().lvl && (f.id !== 'small' || smallOn()));
+/* Petits mots : seulement quand l'aide n'est pas complète, et dans la langue du profil */
+const smallOn = () => P().help === 'some' || P().help === 'none';
+const wordOk = (w) => !w.only || w.only === (LANG() === 'fr' ? 'fr' : 'en');
 /* Dossiers où l'on peut ranger des mots */
 const wordFolders = () => homeOrderIds().filter((id) => id !== 'start' && id !== 'saved').map(folder).filter(Boolean);
 /* Mots d'un dossier, dans l'ordre fixe, selon le niveau (all : tout, pour l'adulte) */
@@ -162,7 +170,7 @@ function catIds(cat, all) {
   if (cat === 'start') return STARTERS.filter((s) => s.lvl <= lvl).map((s) => 'st:' + s.id);
   if (cat === 'mine') return p.custom.map((c) => c.id);
   const ov = p.catOverride || {};
-  let ids = WORDS.filter((w) => effCat(w) === cat && ((w.lvl || 2) <= lvl || ov[w.id])).map((w) => w.id);
+  let ids = WORDS.filter((w) => effCat(w) === cat && wordOk(w) && ((w.lvl || 2) <= lvl || ov[w.id])).map((w) => w.id);
   const ord = FOLDER_ORDER[cat];
   if (ord) ids.sort((x, y) => ord.indexOf(x) - ord.indexOf(y));
   ids = ids.concat(p.custom.filter((c) => c.cat === cat).map((c) => c.id));
@@ -170,7 +178,7 @@ function catIds(cat, all) {
   if (o) ids.sort((x, y) => { const i = o.indexOf(x), j = o.indexOf(y); return (i < 0 ? 1e4 : i) - (j < 0 ? 1e4 : j); });
   return ids;
 }
-const wordsAtLevel = (l) => WORDS.filter((w) => w.cat !== 'emo' && (w.lvl || 2) <= l).length + STARTERS.filter((s) => s.lvl <= l).length;
+const wordsAtLevel = (l) => WORDS.filter((w) => w.cat !== 'emo' && w.cat !== 'small' && (w.lvl || 2) <= l).length + STARTERS.filter((s) => s.lvl <= l).length;
 function media(id) { return (P().media || {})[id] || {}; }
 const URLS = {};
 function picFor(id, ic) {
@@ -179,7 +187,8 @@ function picFor(id, ic) {
   if (m.photo && URLS[m.photo]) return `<img src="${URLS[m.photo]}" alt="">`;
   return PICTO(ic || 'etoile');
 }
-const pic = (w, ic) => picFor(w ? w.id : '', ic || (w && w.ic));
+/* Petits mots (le, ça, à…) : le mot lui-même tient lieu d'image, sauf photo ou image choisie par l'adulte */
+const pic = (w, ic) => (w && w.ic === 'txt' && !ic && !(P().icons || {})[w.id] && !media(w.id).photo ? PICTO.txt(labelRaw(w)) : picFor(w ? w.id : '', ic || (w && w.ic)));
 const longW = (s, n = 8) => String(s).length > 13 || String(s).split(/\s+/).some((x) => x.length > n);
 
 /* ---------- Médias (photos, voix) : IndexedDB ---------- */
@@ -397,7 +406,7 @@ function curStarter() {
   U.toks.forEach((x) => { if (x.t === 'st') st = x.id; });
   return st;
 }
-function sentence() { return GRAMMAR.compose(U.toks, LANG(), { g: P().g, auto: P().auto, subj: P().lvl >= 3 }); }
+function sentence() { const p = P(); return GRAMMAR.compose(U.toks, LANG(), { g: p.g, auto: p.auto && p.help === 'full', subj: p.lvl >= 3, help: p.help }); }
 function compat(st, w) {
   if (!st || !w) return true;
   const k = w.k, noun = ['food', 'drink', 'thing', 'animal'].includes(k), adj = k === 'feel' && w.fr && (w.fr.before || w.fr.after);
@@ -521,7 +530,7 @@ function tapWord(id) {
   buzz();
   if (data(w).chime) chime();
   const st = curStarter(), only = U.toks.length === 1;
-  const fullAuto = p.auto && !['person', 'pron', 'conj', 'time'].includes(w.k) && ((only && !st) || (st && U.toks[U.toks.length - 2].t === 'st'));
+  const fullAuto = p.auto && p.help === 'full' && !['person', 'pron', 'conj', 'time'].includes(w.k) && ((only && !st) || (st && U.toks[U.toks.length - 2].t === 'st'));
   if (fullAuto) speakNow();
   else if (p.speakWords) say(wordSpeech(w), { audio: media(id).voice });
   refreshTalk();
@@ -656,7 +665,7 @@ const SUG_ST = {
 };
 function suggestions(n) {
   const p = P(), u = p.usage || {}, h = new Date().getHours(), st = U.done ? null : curStarter();
-  const usable = (id) => { const w = word(id); return w && w.cat !== 'emo' && !p.hidden[id] && ((w.lvl || 2) <= p.lvl || (p.catOverride || {})[id]) && (!st || compat(st, w)) && w.k !== 'social' && w.k !== 'q'; };
+  const usable = (id) => { const w = word(id); return w && w.cat !== 'emo' && wordOk(w) && (w.cat !== 'small' || smallOn()) && !p.hidden[id] && ((w.lvl || 2) <= p.lvl || (p.catOverride || {})[id]) && (!st || compat(st, w)) && w.k !== 'social' && w.k !== 'q'; };
   const score = {};
   const add = (id, s2) => { if (usable(id)) score[id] = (score[id] || 0) + s2; };
   Object.keys(u).forEach((id) => {
@@ -741,10 +750,10 @@ function findWords(q) {
   const out = [];
   STARTERS.filter((s) => s.lvl <= P().lvl).forEach((s) => { if (normS(s[UIL()]).includes(q)) out.push({ id: 'st:' + s.id, cat: 'start', score: normS(s[UIL()]).startsWith(q) ? 0 : 1 }); });
   WORDS.concat(P().custom).forEach((w) => {
-    if (w.cat === 'emo' || P().hidden[w.id] || (w.lvl || 2) > P().lvl || !folder(effCat(w))) return;
+    if (w.cat === 'emo' || P().hidden[w.id] || (w.lvl || 2) > P().lvl || !folder(effCat(w)) || !wordOk(w) || (w.cat === 'small' && !smallOn())) return;
     const d = GRAMMAR.data(w, LANG()) || {}, forms = [label(w), d.p, d.inf, d.v].concat(WSYN[w.id] || []).filter(Boolean).map(normS);
     const hit = forms.findIndex((f) => f.includes(q));
-    if (hit >= 0) out.push({ id: w.id, cat: effCat(w), score: forms[hit].startsWith(q) ? 0 : 1 });
+    if (hit >= 0) out.push({ id: w.id, cat: effCat(w), score: forms[hit] === q ? -1 : forms[hit].startsWith(q) ? 0 : 1 });
   });
   return out.sort((a, b) => a.score - b.score).slice(0, 12);
 }

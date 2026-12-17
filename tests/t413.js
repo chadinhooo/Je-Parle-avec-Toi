@@ -34,7 +34,8 @@ const tabsInfo = (p) => p.evaluate(() => [...document.querySelectorAll('#tabs .t
   /* Toutes les phrases d'un mot avec chaque début de phrase : aucune erreur, aucun « undefined », pas de « ?, » */
   const bad = await p.evaluate(() => {
     const out = [];
-    STARTERS.forEach((st) => WORDS.forEach((w) => ['fr', 'en-US', 'en-GB'].forEach((lang) => ['m', 'f'].forEach((g) => {
+    /* Les « Petits mots » (4.14) sont dits tels que l'enfant les a choisis : ils sont vérifiés dans t414 */
+    STARTERS.forEach((st) => WORDS.filter((w) => w.cat !== 'small').forEach((w) => ['fr', 'en-US', 'en-GB'].forEach((lang) => ['m', 'f'].forEach((g) => {
       let s; try { s = GRAMMAR.compose([{ t: 'st', id: st.id }, { t: 'w', w }], lang, { g }); } catch (e) { s = 'ERREUR ' + e.message; }
       if (/ERREUR|undefined|null|NaN|\?,|  |C'est (content|avoir|en colère|fatigué|malade)|It's (happy|scared|hungry|angry)|d'y[aeiou]|l'y[aeiou]|être (rouge|bleu|vert|jaune)/.test(s)) out.push(st.id + '+' + w.id + ' ' + lang + ' : ' + s);
     }))));
