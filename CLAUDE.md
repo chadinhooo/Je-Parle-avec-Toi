@@ -30,6 +30,11 @@
   ajoutées ; taille du mot et de l'image calculée d'après la case (sizeCells) ; photos toujours dans leur cadre ;
   vibration (module Haptics dans l'appli, clic iOS 18 dans Safari, bouton « Tester ») ; Respirer guidé (voix, souffle,
   anneau, rythme, 5 respirations) ; crayon sur les dossiers et « Modifier ce dossier » en mode modification.
+- 4.13.0 (branche, retours du 17/12) : « C'est » + ressenti → « Ça me rend content(e) », « Ça me fait peur » (champs ca/it
+  dans words.js) ; couleur seule → « Je veux le rouge », « J'aime le rouge », « Où est le rouge ? » ; « aller » seul → « y aller » ;
+  « de yaourt » (pas d'apostrophe) ; « J'aime Maman » = « I love Mom » ; les 7 onglets possibles, cochés d'office selon le niveau
+  (tabsFor dans app.js) ; deux colonnes d'onglets sur téléphone à l'horizontale ; cases « Onglets visibles » réalignées.
+  Relecture faite : chaque début de phrase × chaque mot (script dump dans les tests t413).
 - Tests : `node tests/tout.js` (tout le projet) ; GitHub les lance à chaque envoi (onglet Actions). GitHub fabrique aussi
   l'APK de test : Releases › « Appli Android de test » (clé de test fixe dans app-mobile/android/app/).
   iOS : projet dans app-mobile/ios ; GitHub (Mac) construit pour le simulateur et fait des captures iPhone/iPad

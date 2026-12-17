@@ -70,7 +70,7 @@ W('oeuf', 'food', 'food', { w: 'œuf', g: 'm', a: 'ind' }, { w: 'egg', t: 'count
 /* Faire (actions). pp : participe passé (« J'ai fait »), etre : auxiliaire être, you : forme après « Tu peux… ? » */
 W('manger', 'do', 'verb', { inf: 'manger', pp: 'mangé', you: 'me donner à manger' }, { v: 'eat', past: 'ate', you: 'give me something to eat' });
 W('boire', 'do', 'verb', { inf: 'boire', pp: 'bu', you: 'me donner à boire' }, { v: 'drink', past: 'drank', you: 'give me something to drink' });
-W('aller', 'do', 'verb', { inf: 'aller', pp: 'allé', etre: 1, you: 'venir avec moi' }, { v: 'go', past: 'went', you: 'come with me' });
+W('aller', 'do', 'verb', { inf: 'aller', pp: 'allé', etre: 1, y: 1, you: 'venir avec moi' }, { v: 'go', past: 'went', you: 'come with me' });
 W('aider', 'do', 'verb', { inf: 'aider', pp: 'aidé', you: "m'aider" }, { v: 'help', past: 'helped', you: 'help me' });
 W('voir', 'do', 'verb', { inf: 'voir', pp: 'vu', you: 'venir voir' }, { v: 'see', past: 'saw', you: 'come and see' }, 'regarde');
 W('regard', 'do', 'verb', { inf: 'regarder', pp: 'regardé', you: 'regarder' }, { v: 'look', past: 'looked', you: 'look' }, 'regarde');
@@ -186,20 +186,21 @@ W('piscine', 'places', 'place', { w: 'piscine', g: 'f', a: 'def' }, { w: 'pool',
 W('plage', 'places', 'place', { w: 'plage', g: 'f', a: 'def' }, { w: 'beach', t: 'the' });
 W('jardin', 'places', 'place', { w: 'jardin', g: 'm', a: 'def' }, { w: 'yard', t: 'the', at: 'in the yard', gb: { w: 'garden', at: 'in the garden' } });
 
-/* Comment (descriptions et ressentis) */
-W('content', 'feel', 'feel', { m: 'content' }, { w: 'happy' });
+/* Comment (descriptions et ressentis)
+   ca / it : ce que dit « C'est » + ce ressenti (« Ça me rend content », « It makes me happy »), # = l'adjectif accordé */
+W('content', 'feel', 'feel', { m: 'content', ca: 'ça me rend #' }, { w: 'happy', it: 'it makes me happy' });
 W('triste', 'feel', 'feel', { m: 'triste' }, { w: 'sad' });
-W('colere', 'feel', 'feel', { m: 'en colère', inv: 1 }, { w: 'angry' });
-W('peur', 'feel', 'feel', { av: 'peur' }, { w: 'scared' });
-W('fatigue', 'feel', 'feel', { m: 'fatigué' }, { w: 'tired' });
-W('malade', 'feel', 'feel', { m: 'malade' }, { w: 'sick', gb: { w: 'poorly' } });
-W('faim', 'feel', 'feel', { av: 'faim' }, { w: 'hungry' });
-W('soif', 'feel', 'feel', { av: 'soif' }, { w: 'thirsty' });
+W('colere', 'feel', 'feel', { m: 'en colère', inv: 1, ca: 'ça me met en colère' }, { w: 'angry', it: 'it makes me angry' });
+W('peur', 'feel', 'feel', { av: 'peur', ca: 'ça me fait peur' }, { w: 'scared', it: 'it scares me' });
+W('fatigue', 'feel', 'feel', { m: 'fatigué', ca: 'ça me fatigue' }, { w: 'tired', it: 'it makes me tired' });
+W('malade', 'feel', 'feel', { m: 'malade', ca: 'ça me rend malade' }, { w: 'sick', it: 'it makes me sick', gb: { w: 'poorly', it: 'it makes me feel ill' } });
+W('faim', 'feel', 'feel', { av: 'faim', ca: 'ça me donne faim' }, { w: 'hungry', it: 'it makes me hungry' });
+W('soif', 'feel', 'feel', { av: 'soif', ca: 'ça me donne soif' }, { w: 'thirsty', it: 'it makes me thirsty' });
 W('chaud', 'feel', 'feel', { av: 'chaud', m: 'chaud', after: 1 }, { w: 'hot' });
 W('froid', 'feel', 'feel', { av: 'froid', m: 'froid', after: 1 }, { w: 'cold' });
 W('calme', 'feel', 'feel', { m: 'calme' }, { w: 'calm' });
-W('surpris', 'feel', 'feel', { m: 'surpris' }, { w: 'surprised' });
-W('inquiet', 'feel', 'feel', { m: 'inquiet', f: 'inquiète' }, { w: 'worried' });
+W('surpris', 'feel', 'feel', { m: 'surpris', ca: 'ça me surprend' }, { w: 'surprised', it: "it's surprising" });
+W('inquiet', 'feel', 'feel', { m: 'inquiet', f: 'inquiète', ca: "ça m'inquiète" }, { w: 'worried', it: 'it worries me' });
 W('bon', 'feel', 'feel', { m: 'bon', f: 'bonne', before: 1 }, { w: 'good' });
 W('grand', 'feel', 'feel', { m: 'grand', before: 1 }, { w: 'big' });
 W('petit', 'feel', 'feel', { m: 'petit', before: 1 }, { w: 'little' });
@@ -287,19 +288,19 @@ W('pourquoi', 'talk', 'q', { p: 'Pourquoi ?' }, { p: 'Why?' });
 W('comment', 'talk', 'q', { p: 'Comment ?' }, { p: 'How?' });
 
 /* Émotions en plus (écran Émotions, à ajouter par l'adulte) */
-W('fier', 'emo', 'feel', { m: 'fier', f: 'fière' }, { w: 'proud' });
-W('frustre', 'emo', 'feel', { m: 'frustré' }, { w: 'frustrated' });
-W('excite', 'emo', 'feel', { m: 'excité' }, { w: 'excited' });
-W('ennuie', 'emo', 'feel', { se: "m'ennuie", m: 'ennuyé' }, { w: 'bored' });
-W('decu', 'emo', 'feel', { m: 'déçu' }, { w: 'disappointed' });
-W('gene', 'emo', 'feel', { m: 'gêné' }, { w: 'embarrassed' });
-W('timide', 'emo', 'feel', { m: 'timide' }, { w: 'shy' });
-W('degoute', 'emo', 'feel', { m: 'dégoûté' }, { w: 'disgusted' });
-W('stresse', 'emo', 'feel', { m: 'stressé' }, { w: 'stressed' });
-W('perdu', 'emo', 'feel', { m: 'perdu' }, { w: 'confused' });
-W('jaloux', 'emo', 'feel', { m: 'jaloux', f: 'jalouse' }, { w: 'jealous' });
-W('enerve', 'emo', 'feel', { m: 'énervé' }, { w: 'annoyed' });
-W('seule', 'emo', 'feel', { m: 'seul' }, { w: 'lonely' });
+W('fier', 'emo', 'feel', { m: 'fier', f: 'fière', ca: 'ça me rend #' }, { w: 'proud', it: 'it makes me proud' });
+W('frustre', 'emo', 'feel', { m: 'frustré', ca: "c'est frustrant" }, { w: 'frustrated', it: "it's frustrating" });
+W('excite', 'emo', 'feel', { m: 'excité', ca: 'ça me rend tout #', caf: 'ça me rend toute excitée' }, { w: 'excited', it: "it's exciting" });
+W('ennuie', 'emo', 'feel', { se: "m'ennuie", m: 'ennuyé', ca: "c'est ennuyeux" }, { w: 'bored', it: "it's boring" });
+W('decu', 'emo', 'feel', { m: 'déçu', ca: 'ça me déçoit' }, { w: 'disappointed', it: "it's disappointing" });
+W('gene', 'emo', 'feel', { m: 'gêné', ca: 'ça me gêne' }, { w: 'embarrassed', it: "it's embarrassing" });
+W('timide', 'emo', 'feel', { m: 'timide', ca: 'ça me rend timide' }, { w: 'shy', it: 'it makes me shy' });
+W('degoute', 'emo', 'feel', { m: 'dégoûté', ca: 'ça me dégoûte' }, { w: 'disgusted', it: "it's disgusting" });
+W('stresse', 'emo', 'feel', { m: 'stressé', ca: 'ça me stresse' }, { w: 'stressed', it: "it's stressful" });
+W('perdu', 'emo', 'feel', { m: 'perdu', ca: "ça m'embrouille" }, { w: 'confused', it: "it's confusing" });
+W('jaloux', 'emo', 'feel', { m: 'jaloux', f: 'jalouse', ca: 'ça me rend #' }, { w: 'jealous', it: 'it makes me jealous' });
+W('enerve', 'emo', 'feel', { m: 'énervé', ca: "ça m'énerve" }, { w: 'annoyed', it: "it's annoying" });
+W('seule', 'emo', 'feel', { m: 'seul', ca: 'je me sens #' }, { w: 'lonely', be: 'alone', it: 'I feel lonely' });
 
 /* Ajouts 4.10 (placés après les autres mots de leur dossier : aucun mot existant ne change de place) */
 W('hamburger', 'food', 'food', { w: 'hamburger', g: 'm', a: 'ind' }, { w: 'burger', t: 'count' }, 'burger');

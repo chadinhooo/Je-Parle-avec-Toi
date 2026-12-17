@@ -196,7 +196,7 @@ function cloudHTML() {
       <form class="card form" data-form="cloud" autocomplete="on">
         <label class="field"><span>${t('cl_email')}</span><input name="email" type="email" required autocomplete="email" inputmode="email" maxlength="120" value="${esc(CLOUD.em || '')}"></label>
         <label class="field"><span>${t('cl_pass')}</span><input name="pass" type="password" required minlength="8" autocomplete="${f === 'up' ? 'new-password' : 'current-password'}" maxlength="120"><small>${f === 'up' ? t('cl_pass_help') : ''}</small></label>
-        ${f === 'up' ? `<label class="chk"><input type="checkbox" name="adult" required><span>${t('cl_adult')}</span></label>` : ''}
+        ${f === 'up' ? `<label class="chk tick"><input type="checkbox" name="adult" required><span>${t('cl_adult')}</span></label>` : ''}
         <button class="btn primary big" type="submit">${t(f === 'up' ? 'cl_create' : 'cl_signin')}</button>
         ${f === 'in' ? `<button type="button" class="btn ghost" data-act="clReset">${t('cl_forgot')}</button>` : ''}
       </form>${privacy}</div>`;

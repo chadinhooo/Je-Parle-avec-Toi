@@ -131,7 +131,8 @@ const speak = async (p) => { await p.click('[data-act=speak]'); await p.waitForT
   /* ---------- 7. Adulte en français ---------- */
   ({ p, errs } = await start(b, { name: 'Michel', g: 'm', lvl: 4, adult: true }));
   const a = await p.evaluate(() => ({ vous: P().vous, tabs: P().tabs.join(), hid: ['doudou', 'bulles', 'cachecache', 'petitevoiture', 'cubes', 'maitresse'].every((k) => P().hidden[k]), bar: document.querySelector('.bar') ? document.querySelector('.bar').innerText : '', tabsShown: document.querySelectorAll('#tabs [data-tab], #tabs button').length }));
-  ok(a.vous === true && a.tabs === 'talk,learn,write,body,feel' && a.tabsShown === 5, 'adulte : « vous », 5 onglets (' + a.tabs + ')');
+  /* 4.13 : onglets conseillés selon le niveau ; adulte niveau 4 : les 7, dont Écrire et Questions */
+  ok(a.vous === true && a.tabs === 'talk,learn,body,feel,day,ask,write' && a.tabsShown === 7, 'adulte niveau 4 : « vous », 7 onglets (' + a.tabs + ')');
   ok(a.hid, 'adulte : mots de la petite enfance cachés au départ (doudou, bulles…)');
   ok(/Touchez des images/.test(a.bar), 'adulte : « Touchez des images pour faire une phrase »');
   await p.evaluate(() => { U.tab = 'body'; render(); });

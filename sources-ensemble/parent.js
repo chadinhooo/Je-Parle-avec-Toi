@@ -232,6 +232,13 @@ function wordForm() {
     <div class="row"><button type="button" class="btn ghost" data-act="${U.layer === 'sheet' ? 'closeLayer' : 'wcancel'}">${t('cancel')}</button><button class="btn primary" type="submit">${t('save')}</button></div>
     <small class="muted">${t('add_word_help')}</small></form>`;
 }
+/* Fiche de la personne : le niveau (ou enfant/adulte) coche les onglets conseillés */
+function tickTabs(f) {
+  const lv = f.querySelector('input[name=lvl]:checked'), who = f.querySelector('input[name=who]:checked');
+  if (!lv) return;
+  const want = tabsFor(+lv.value, who ? who.value : 'child');
+  $$('input[name=tabs]', f).forEach((c) => { c.checked = want.includes(c.value); });
+}
 function lvlHelp(l) { return t('lvl_desc_' + l, { n: wordsAtLevel(l) }); }
 /* Choix de l'étape : 5 cartes numérotées (même fonctionnement qu'un groupe de boutons radio) */
 const lvlPick = (v) => `<div class="seg lvl-pick">${LEVELS.map((l) => `<label class="${+v === l ? 'on' : ''}"><input type="radio" name="lvl" value="${l}" ${+v === l ? 'checked' : ''}><b>${l}</b><span>${t('lvl' + l)}</span></label>`).join('')}</div>`;
@@ -445,7 +452,7 @@ window.PACT = {
 window.PFORM = {
   async profile(f) {
     const fd = new FormData(f), e = U.editProfile, file = f.avatar && f.avatar.files[0];
-    const tabs = fd.getAll('tabs').slice(0, 5);
+    const tabs = fd.getAll('tabs');
     const o = { name: String(fd.get('name')).trim(), g: fd.get('g'), who: fd.get('who'), lvl: +fd.get('lvl'), grid: +fd.get('grid'), tabs: tabs.length ? tabs : ['talk'], auto: !!fd.get('auto'), speakWords: !!fd.get('speakWords'), autoHome: !!fd.get('autoHome'), search: !!fd.get('search'), painScale: +fd.get('painScale') || 3, holdMs: +fd.get('holdMs') || 0, repeatMs: +fd.get('repeatMs') || 0 };
     if (fd.has('vous')) o.vous = fd.get('vous') === '1';
     if (!o.name) return;
@@ -453,7 +460,6 @@ window.PFORM = {
     if (e === 'new') { target = newProfile(Object.assign({ lang: P().lang, color: COLORS[S.profiles.length % COLORS.length] }, o)); target.grid = o.grid; S.profiles.push(target); }
     else { target = S.profiles.find((x) => x.id === e); var oldLvl = target.lvl; Object.assign(target, o); }
     if (file) { try { await setMedia('avatar', 'photo', await shrink(file, 320), target); } catch (x) { toast(t('photo_bad')); } }
-    if (fd.getAll('tabs').length > 5) toast(t('tabs_max'));
     U.editProfile = null; U.fit = null; save(); renderParent();
     if (e !== 'new' && oldLvl !== o.lvl) { U.cat = 'home'; U.L = null; toast(t('lvl_changed', { n: o.lvl, s: t('lvl' + o.lvl), w: wordsAtLevel(o.lvl) })); } else toast(t('saved'));
   },
@@ -544,10 +550,12 @@ document.addEventListener('change', async (e) => {
     if (f.dataset.form === 'profile') {
       const g = f.querySelector(`input[name=grid][value="${L.grid}"]`); if (g) { g.checked = true; $$('label', g.closest('.seg')).forEach((l) => l.classList.toggle('on', l.contains(g))); }
       if (f.auto) f.auto.checked = L.auto;
+      tickTabs(f);
     }
   }
   /* Adulte : « vous » proposé d'office (on peut repasser à « tu ») */
   if (el.name === 'who' && el.form && el.form.dataset.form === 'profile') {
+    tickTabs(el.form);
     const v = el.form.querySelector(`input[name=vous][value="${el.value === 'adult' ? 1 : 0}"]`);
     if (v) { v.checked = true; $$('label', v.closest('.seg')).forEach((l) => l.classList.toggle('on', l.contains(v))); }
   }

@@ -1,5 +1,5 @@
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.12.0';
+const APP_VERSION = '4.13.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -19,6 +19,14 @@ const LEVEL = { 1: { grid: 4, auto: true }, 2: { grid: 9, auto: false }, 3: { gr
 const LEVELS = [1, 2, 3, 4, 5];
 const TABS = ['talk', 'learn', 'body', 'feel', 'day', 'ask', 'write'];
 const TAB_IC = { talk: 'talk', learn: 'learn', body: 'body', feel: 'feel', day: 'day', ask: 'ask', write: 'write' };
+/* Onglets conseillés selon le niveau : l'adulte peut ensuite en ajouter ou en retirer, jusqu'à les afficher tous.
+   Niveau 1 : l'essentiel (5). Niveaux 2 à 4 : + Questions (l'adulte propose des choix). Niveau 5 et adultes dès le niveau 3 : + Écrire. */
+function tabsFor(lvl, who) {
+  const t = ['talk', 'learn', 'body', 'feel', 'day'];
+  if (lvl >= 2 || who === 'adult') t.push('ask');
+  if (lvl >= 5 || (who === 'adult' && lvl >= 3)) t.push('write');
+  return t;
+}
 const COLORS = ['#3D7FE0', '#E5484D', '#2F8A4E', '#9A6AD6', '#E07B1A', '#D9437A'];
 const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 
@@ -26,8 +34,8 @@ const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slic
 const CHILD_ONLY = ['doudou', 'bulles', 'cachecache', 'petitevoiture', 'cubes', 'maitresse'];
 function newProfile(o) {
   const lvl = (o && o.lvl) || 2, adult = !!o && o.who === 'adult';
-  const forAdult = adult ? { tabs: ['talk', 'learn', 'write', 'body', 'feel'], speakWords: false, painScale: 10, hidden: Object.fromEntries(CHILD_ONLY.map((id) => [id, 1])) } : {};
-  return fillProfile(Object.assign({ id: uid('p'), name: '', g: 'f', who: 'child', lang: 'fr', lvl, lvV: 2, grid: LEVEL[lvl].grid, auto: LEVEL[lvl].auto, tabs: ['talk', 'learn', 'body', 'feel', 'day'] }, forAdult, o || {}));
+  const forAdult = adult ? { speakWords: false, painScale: 10, hidden: Object.fromEntries(CHILD_ONLY.map((id) => [id, 1])) } : {};
+  return fillProfile(Object.assign({ id: uid('p'), name: '', g: 'f', who: 'child', lang: 'fr', lvl, lvV: 2, ltab: 2, grid: LEVEL[lvl].grid, auto: LEVEL[lvl].auto, tabs: tabsFor(lvl, adult ? 'adult' : 'child') }, forAdult, o || {}));
 }
 /* Complète un profil (nouveau ou venant d'une ancienne version) */
 function fillProfile(p) {
@@ -354,6 +362,7 @@ function renderShell() {
   if (!tabs.includes(U.tab)) U.tab = tabs[0] || 'talk';
   $('#tabs').innerHTML = tabs.map((x) => `<button class="tab${U.tab === x ? ' on' : ''}" data-act="tab" data-tab="${x}" aria-current="${U.tab === x ? 'page' : 'false'}"><span class="tab-ic">${UI(TAB_IC[x])}</span><span class="tab-l">${t('tab_' + x)}</span></button>`).join('');
   $('#tabs').hidden = tabs.length < 2;
+  $('#tabs').classList.toggle('many', tabs.length > 5);
   document.body.classList.toggle('editing', U.edit);
   if (U.edit) {
     $('#topTitle').innerHTML = `<span class="edit-pill">${UI('pen')}<span>${t('edit_mode')}</span></span>`;
@@ -597,7 +606,7 @@ function fitLabels() {
   if (S && S.profiles && S.profiles.length) sizeCells();
   const over = (e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2;
   /* mots des cases et nom du dossier ouvert ; « important » pour passer devant les tailles fixes du téléphone à l'horizontale */
-  $$('#main .cell .lbl, #main .bt-n').forEach((e) => {
+  $$('#main .cell .lbl, #main .bt-n, #tabs .tab-l').forEach((e) => {
     if (e.style.fontSize) e.style.fontSize = '';
     if (!e.clientWidth || !over(e)) return;
     let fs = parseFloat(getComputedStyle(e).fontSize);

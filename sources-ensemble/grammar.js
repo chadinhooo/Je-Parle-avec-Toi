@@ -38,7 +38,7 @@ const GRAMMAR = (() => {
   /* ---------- Français ---------- */
   /* h aspiré : « le hamburger », « de hamster » (pas d'apostrophe) */
   const HASP = /^(hamburger|hamster|haricot|hibou|homard|hockey|handball|hache|hall|hamac|hangar|hanche|harpe|hérisson|héros|hoquet|hotte|houx|hublot|huit|huitième|hurl|hutte|haut|honte|hollande|hongrie)/i;
-  const vow = (s) => /^[aeiouyhàâäéèêëîïôöùûüœ]/i.test(s || '') && !HASP.test(s || '');
+  const vow = (s) => /^[aeiouyhàâäéèêëîïôöùûüœ]/i.test(s || '') && !HASP.test(s || '') && !/^y[aeiouéèêàâ]/i.test(s || '');
   const de = (x) => (vow(x) ? "d'" : 'de ') + x;
   const a2 = (x) => (vow(x) ? "à l'" + x : 'à ' + x);
   const feminize = (m) => {
@@ -96,8 +96,8 @@ const GRAMMAR = (() => {
       if (vow(f.w)) return "à l'" + f.w;
       return (f.g === 'f' ? 'à la ' : 'au ') + f.w;
     },
-    vp(f) {
-      const t = possFix(f.inf);
+    vp(f, alone) {
+      const t = possFix(alone && f.y ? 'y ' + f.inf : f.inf);
       return f.refl ? refl(t) : t;
     }
   };
@@ -106,10 +106,15 @@ const GRAMMAR = (() => {
     const w = item.w, k = w.k;
     let f = data(w, 'fr');
     if (k === 'verb') {
-      const v = FR.vp(f);
+      const v = FR.vp(f, true);
       return mode === 'de' ? de(v) : v;
     }
     if (k === 'feel') {
+      /* Une couleur seule : « Je veux le rouge », « J'aime le rouge », « J'ai besoin du rouge » */
+      if (isColor(w) && ['direct', 'neg', 'gen', 'de', 'can', 'where'].includes(mode)) {
+        const np = (vow(f.m) ? "l'" : 'le ') + f.m;
+        return mode === 'de' ? (vow(f.m) ? "de l'" : 'du ') + f.m : mode === 'can' ? 'avoir ' + np : np;
+      }
       if (mode === 'itis' && f.m) return f.m;
       if (f.av) return mode === 'de' ? de('avoir ' + f.av) : 'avoir ' + f.av;
       const adj = adjFR(f, g);
@@ -143,7 +148,7 @@ const GRAMMAR = (() => {
   const ppAgree = (f, g) => (g === 'f' && !f.inv ? f.pf || f.pp.replace(/^(\S+)/, (m) => (/[éi]$/.test(m) ? m + 'e' : m)) : f.pp);
   function pastFR(i, g) {
     const w = i.w, k = w.k, f = data(w, 'fr');
-    if (k === 'verb') return f.refl ? 'je me suis ' + ppAgree(f, g) : f.etre ? 'je suis ' + ppAgree(f, g) : "j'ai " + f.pp;
+    if (k === 'verb') return f.refl ? 'je me suis ' + ppAgree(f, g) : f.etre ? (f.y ? "j'y suis " : 'je suis ') + ppAgree(f, g) : "j'ai " + f.pp;
     if (k === 'place') return 'je suis ' + (g === 'f' ? 'allée ' : 'allé ') + FR.loc(f);
     if (k === 'person') return "j'ai vu " + FR.direct(f);
     if (k === 'feel') return f.se ? 'je me suis ' + adjFR(f, g) : f.av ? "j'avais " + f.av : "j'étais " + adjFR(f, g);
@@ -152,9 +157,10 @@ const GRAMMAR = (() => {
   }
   function goFR(i, g) {
     const w = i.w, k = w.k, f = data(w, 'fr');
-    if (k === 'verb') return FR.vp(f);
+    if (k === 'verb') return FR.vp(f, true);
     if (k === 'place') return FR.loc(f);
     if (k === 'person') return 'voir ' + FR.direct(f);
+    if (isColor(w)) return 'prendre ' + (vow(f.m) ? "l'" : 'le ') + f.m;
     if (k === 'feel') return f.av ? 'avoir ' + f.av : f.se ? "m'ennuyer" : 'être ' + adjFR(f, g);
     const n = FR.direct(FR.withAdj(f, i.adj && data(i.adj, 'fr')));
     return (k === 'drink' ? 'boire ' : k === 'food' ? 'manger ' : 'prendre ') + n;
@@ -164,6 +170,7 @@ const GRAMMAR = (() => {
     if (k === 'verb') return f.you || (f.refl ? "m'aider à " + FR.vp(f) : f.inf);
     if (k === 'place') return "m'emmener " + FR.loc(f);
     if (k === 'person') return 'appeler ' + FR.direct(f);
+    if (isColor(w)) return 'me donner ' + (vow(f.m) ? "l'" : 'le ') + f.m;
     if (k === 'feel') return "m'aider";
     return 'me donner ' + FR.direct(FR.withAdj(f, i.adj && data(i.adj, 'fr')));
   }
@@ -174,7 +181,7 @@ const GRAMMAR = (() => {
       case 'did': return it.length ? it.map((i) => pastFR(i, g)).join(' et ') : "j'ai fait ça";
       case 'go': return it.length ? 'je vais ' + join(it.map((i) => goFR(i, g)), 'et') : "j'y vais";
       case 'youcan': return (it.length ? 'tu peux ' + join(it.map(youFR), 'et') : "tu peux m'aider") + ' ?';
-      case 'see': return it.length ? 'je vois ' + join(o('where'), 'et') : 'je vois';
+      case 'see': return it.length ? 'je vois ' + join(it.map((i) => (isColor(i.w) ? 'quelque chose ' + de(data(i.w, 'fr').m) : objFR(i, 'where', g))), 'et') : 'je vois';
       case 'want': return it.length ? 'je veux' + more + ' ' + join(o('direct'), 'et') : 'je veux' + more;
       case 'notwant': return it.length ? 'je ne veux pas ' + join(o('neg'), 'ni') : 'je ne veux pas';
       case 'need': return it.length ? "j'ai" + more + ' besoin ' + join(o('de'), 'et') : "j'ai besoin d'aide";
@@ -183,9 +190,12 @@ const GRAMMAR = (() => {
       case 'can': return (it.length ? 'je peux' + more + ' ' + join(o('can'), 'et') : 'je peux') + ' ?';
       case 'itis': {
         if (!it.length) return "c'est ça";
-        if (it.every((i) => i.w.k === 'verb')) return "c'est l'heure " + de(join(it.map((i) => FR.vp(data(i.w, 'fr'))), 'et'));
-        const pl = it.length > 1 || (data(it[0].w, 'fr').pl && it[0].w.k !== 'feel');
-        return (pl ? 'ce sont ' : "c'est ") + join(o('itis'), 'et');
+        if (it.every((i) => i.w.k === 'verb')) return "c'est l'heure " + de(join(it.map((i) => FR.vp(data(i.w, 'fr'), true)), 'et'));
+        /* Un ressenti de la personne : « Ça me rend content », « Ça me fait peur » (et pas « C'est content ») */
+        const caOf = (i) => { const f = data(i.w, 'fr'); return i.w.k === 'feel' && f.ca ? (g === 'f' && f.caf ? f.caf : f.ca.replace('#', adjFR(f, g))) : ''; };
+        const rest = it.filter((i) => !caOf(i)), parts = [];
+        if (rest.length) parts.push((rest.length > 1 || (data(rest[0].w, 'fr').pl && rest[0].w.k !== 'feel') ? 'ce sont ' : "c'est ") + join(rest.map((i) => objFR(i, 'itis', g)), 'et'));
+        return parts.concat(it.map(caOf).filter(Boolean)).join(' et ');
       }
       case 'where': {
         if (!it.length) return 'où ?';
@@ -200,7 +210,7 @@ const GRAMMAR = (() => {
           const f = data(i.w, 'fr');
           if (i.w.k === 'feel' && f.se) rest.push('SE:' + f.se);
           else if (i.w.k === 'feel') (f.av ? av : adj).push(f.av ? f.av : adjFR(f, g));
-          else if (i.w.k === 'verb') doing.push(FR.vp(f));
+          else if (i.w.k === 'verb') doing.push(FR.vp(f, true));
           else if (NOUNS.includes(i.w.k)) have.push(FR.direct(FR.withAdj(f, i.adj && data(i.adj, 'fr'))));
           else rest.push(objFR(i, 'am', g));
         });
@@ -244,7 +254,8 @@ const GRAMMAR = (() => {
       const v = e.v + (more ? ' again' : '');
       return mode === 'can' ? v : 'to ' + v;
     }
-    if (k === 'feel') return mode === 'itis' || mode === 'am' ? e.w : mode === 'can' ? 'be ' + e.w : 'to be ' + e.w;
+    if (k === 'feel' && isColor(w) && mode !== 'itis' && mode !== 'am') return mode === 'gen' ? e.w : (mode === 'can' ? 'have the ' : 'the ') + e.w + ' one';
+    if (k === 'feel') return mode === 'itis' || mode === 'am' ? e.w : mode === 'can' ? 'be ' + (e.be || e.w) : 'to be ' + (e.be || e.w);
     const adj = item.adj ? data(item.adj, lang).w : '';
     if (k === 'place') {
       if (mode === 'gen') return e.like || (e.t === 'none' ? e.w : EN.fixed(e, e.w));
@@ -287,7 +298,8 @@ const GRAMMAR = (() => {
     if (k === 'verb') return 'to ' + e.v;
     if (k === 'place') return EN.go(e);
     if (k === 'person') return 'to see ' + EN.fixed(e, e.w);
-    if (k === 'feel') return 'to be ' + e.w;
+    if (isColor(w)) return 'to get the ' + e.w + ' one';
+    if (k === 'feel') return 'to be ' + (e.be || e.w);
     return (k === 'drink' ? 'to drink ' : k === 'food' ? 'to eat ' : 'to get ') + npEN(i, lang, 'some');
   }
   function youEN(i, lang) {
@@ -295,27 +307,36 @@ const GRAMMAR = (() => {
     if (k === 'verb') return e.you || (w.fr && w.fr.refl ? 'help me ' + e.v.replace(/\bmy\b/, 'my') : e.v);
     if (k === 'place') return 'take me ' + EN.go(e);
     if (k === 'person') return 'call ' + EN.fixed(e, e.w);
+    if (isColor(w)) return 'give me the ' + e.w + ' one';
     if (k === 'feel') return 'help me';
     return 'give me ' + npEN(i, lang, 'some');
   }
 
+  const LIKE_ONLY = ['maitresse', 'garcon', 'fille', 'docteur'];
   function clauseEN(c, lang) {
     const it = c.items, m = c.more, o = (mode) => it.map((i) => objEN(i, mode, lang, m));
     if (c.st === 'did') return it.length ? it.map((i) => pastEN(i, lang)).join(' and ') : 'I did it';
     if (c.st === 'go') return it.length ? "I'm going " + join(it.map((i) => goEN(i, lang)), 'and') : "I'm going";
-    if (c.st === 'see') return it.length ? 'I see ' + join(it.map((i) => (i.w.k === 'person' || i.w.k === 'place' ? EN.fixed(data(i.w, lang), data(i.w, lang).w) : npEN(i, lang, 'itis'))), 'and') : 'I see';
+    if (c.st === 'see') return it.length ? 'I see ' + join(it.map((i) => (i.w.k === 'person' || i.w.k === 'place' ? EN.fixed(data(i.w, lang), data(i.w, lang).w) : isColor(i.w) ? 'something ' + data(i.w, lang).w : npEN(i, lang, 'itis'))), 'and') : 'I see';
     if (c.st === 'youcan') return it.length ? 'Can you ' + join(it.map((i) => youEN(i, lang)), 'and') + '?' : 'Can you help me?';
     const isPl = () => it.length > 1 || (data(it[0].w, lang).pl || data(it[0].w, lang).t === 'pl');
     switch (c.st) {
       case 'want': return it.length ? 'I want ' + join(o('some'), 'and') : m ? 'I want more' : 'I want';
       case 'notwant': return it.length ? "I don't want " + join(o('any'), 'or') : "I don't want";
       case 'need': return it.length ? 'I need ' + join(o('some'), 'and') : 'I need help';
-      case 'like': return it.length ? 'I like ' + join(o('gen'), 'and') : 'I like it';
+      /* « J'aime Maman » = « I love Mom » */
+      case 'like': return it.length ? 'I ' + (it.some((i) => i.w.k === 'person' && !LIKE_ONLY.includes(i.w.id)) ? 'love ' : 'like ') + join(o('gen'), 'and') : 'I like it';
       case 'dislike': return it.length ? "I don't like " + join(o('gen'), 'or') : "I don't like it";
       case 'can': return it.length ? 'Can I ' + join(o('can'), 'and') + '?' : 'Can I?';
       case 'itis':
         if (it.length && it.every((i) => i.w.k === 'verb')) return "It's time to " + join(it.map((i) => data(i.w, lang).v), 'and');
-        return it.length ? (isPl() && it[0].w.k !== 'feel' ? "They're " : "It's ") + join(o('itis'), 'and') : "It's this";
+        if (!it.length) return "It's this";
+        {
+          const itOf = (i) => (i.w.k === 'feel' && data(i.w, lang).it) || '';
+          const rest = it.filter((i) => !itOf(i)), parts = [];
+          if (rest.length) parts.push((rest.length > 1 || ((data(rest[0].w, lang).pl || data(rest[0].w, lang).t === 'pl') && rest[0].w.k !== 'feel') ? "They're " : "It's ") + join(rest.map((i) => objEN(i, 'itis', lang, m)), 'and'));
+          return parts.concat(it.map(itOf).filter(Boolean)).join(' and ');
+        }
       case 'where':
         if (it.length && it.every((i) => i.w.k === 'verb')) return 'Where can I ' + join(it.map((i) => data(i.w, lang).v), 'and') + '?';
         return it.length ? (isPl() ? 'Where are ' : 'Where is ') + join(o('where'), 'and') + '?' : 'Where?';
@@ -403,6 +424,7 @@ const GRAMMAR = (() => {
     return (v.r ? refl(h) : h) + rest;
   }
   const isNoun = (w) => NOUNS.includes(w.k);
+  function isColor(w) { return !!w && w.k === 'feel' && w.cat === 'colors'; }
   const DIRECT_P = ['voir', 'regard', 'aider', 'attendre', 'chercher', 'ecouter', 'prendre'];
   const TO_P = ['calin', 'bisou', 'parler', 'donner', 'telephoner'];
   /* Complément d'un verbe */
@@ -609,8 +631,8 @@ const GRAMMAR = (() => {
   const isAdj = (w) => w && w.k === 'feel' && w.fr && (w.fr.before || w.fr.after);
 
   function fits(st, w) {
-    if (st === 'see') return w.k !== 'verb' && w.k !== 'feel';
-    if (st === 'where' || st === 'youcan') return w.k !== 'feel';
+    if (st === 'see') return w.k !== 'verb' && (w.k !== 'feel' || isColor(w));
+    if (st === 'where' || st === 'youcan') return w.k !== 'feel' || isColor(w);
     return true;
   }
   function clauses(tokens, subj) {
@@ -656,7 +678,7 @@ const GRAMMAR = (() => {
       }
       const last = cur && cur.items[cur.items.length - 1];
       if (isAdj(w) && last && NOUNS.includes(last.w.k) && !last.adj && cur.st !== 'am' && cur.st !== 'itis') { last.adj = w; return; }
-      if (!cur || cur.phrase || !fits(cur.st, w)) open({ st: null });
+      if (!cur || cur.phrase || !fits(cur.st, w)) open({ st: null, split: !!(cur && !cur.phrase && cur.st && !fits(cur.st, w)) });
       cur.items.push({ w });
     });
     if (voc.length) open({ st: null });
@@ -688,12 +710,14 @@ const GRAMMAR = (() => {
         if (c.voc.length) s = join(c.voc.map((v) => vocName(v, lang)), fr ? 'et' : 'and') + ', ' + (fr ? p.charAt(0).toLowerCase() + p.slice(1) : p);
         else s = p + (c.addr ? ' ' + vocName(c.addr, lang) : '');
       } else {
+        /* « Il » + « C'est » + « content » : « Il est content » */
+        if (c.sub && c.st === 'itis' && c.items.length && c.items.every((i) => i.w.k === 'feel')) c.st = 'am';
         const narr = !!(c.sub || c.tense === 'past' || c.tense === 'fut');
-        if (c.st === null && c.items.length && opts.auto && !narr) c.st = defaultStarter(c.items[0]);
+        if (c.st === null && c.items.length && (opts.auto || (c.split && c.items[0].w.k === 'feel')) && !narr) c.st = defaultStarter(c.items[0]);
         /* « J'ai besoin » + « aider » : la personne demande de l'aide (« J'ai besoin d'aide »), pas « d'aider » */
         if (c.st === 'need' && c.items.length === 1 && c.items[0].w.id === 'aider') c.items = [];
         const gen = GEN_ST.includes(c.st) && (narr || verbObj(c) || c.items.some((i) => i.w.k === 'adv'));
-        if (c.st && c.items.length && c.items.every((i) => i.w.k === 'adv')) { const a = c.items.map((i) => data(i.w, lang).w); c.items = []; s = (fr ? clauseFR(c, opts.g) : clauseEN(c, lang)).replace(/[.!]$/, '') + ', ' + a.join(' ') + ' !'; if (!fr) s = s.replace(/ !$/, '!'); }
+        if (c.st && c.items.length && c.items.every((i) => i.w.k === 'adv')) { const a = c.items.map((i) => data(i.w, lang).w); c.items = []; const b = (fr ? clauseFR(c, opts.g) : clauseEN(c, lang)).trim(), q = /\?$/.test(b); s = b.replace(/\s*[.!?]$/, '') + ', ' + a.join(' ') + (q ? ' ?' : ' !'); if (!fr) s = s.replace(/ ([!?])$/, '$1'); }
         else if (c.st === null && !c.items.length && !c.more && !c.sub) s = '';
         else if (c.st === null && !c.items.length && !c.sub) s = fr ? 'encore' : 'more';
         else s = gen ? (fr ? genFR(c, opts.g) : genEN(c, lang, opts.g)) : fr ? clauseFR(c, opts.g) : clauseEN(c, lang);

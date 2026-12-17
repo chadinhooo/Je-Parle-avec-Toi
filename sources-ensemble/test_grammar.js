@@ -261,6 +261,42 @@ const customCases = [
   [ust('did', U('verb', 'en-US', { v: 'carry my bag', w: 'carry my bag' })), 'en-US', 'm', 'I carried my bag.']
 ];
 customCases.forEach(([toks, lang, g, want]) => { const got = G.compose(toks, lang, { g }); if (got === want) ok++; else console.log('ÉCHEC', lang, JSON.stringify(toks[1].w), '→', JSON.stringify(got), 'attendu', JSON.stringify(want)); });
-const total = cases.length + extra.length + subjCases.length + customCases.length;
+/* 4.13 : phrases sans sens trouvées en relisant chaque début de phrase avec chaque mot */
+const senseCases = [
+  ['fr', 'f', '@itis content', 'Ça me rend contente.'],
+  ['fr', 'm', '@itis content', 'Ça me rend content.'],
+  ['en-US', 'm', '@itis content', 'It makes me happy.'],
+  ['fr', 'm', '@itis peur', 'Ça me fait peur.'],
+  ['en-US', 'm', '@itis peur', 'It scares me.'],
+  ['fr', 'm', '@itis faim', 'Ça me donne faim.'],
+  ['fr', 'f', '@itis excite', 'Ça me rend toute excitée.'],
+  ['fr', 'f', '@itis seule', 'Je me sens seule.'],
+  ['fr', 'm', '@itis triste', "C'est triste."],
+  ['fr', 'm', '@itis chaud', "C'est chaud."],
+  ['fr', 'm', '@itis pomme content', "C'est une pomme et ça me rend content."],
+  ['fr', 'f', '@want rouge', 'Je veux le rouge.'],
+  ['en-US', 'f', '@want rouge', 'I want the red one.'],
+  ['fr', 'f', '@like orange', "J'aime l'orange."],
+  ['en-US', 'f', '@like rouge', 'I like red.'],
+  ['fr', 'f', '@need bleu', "J'ai besoin du bleu."],
+  ['fr', 'f', '@where rouge', 'Où est le rouge ?'],
+  ['fr', 'f', '@see orange', "Je vois quelque chose d'orange."],
+  ['fr', 'f', '@youcan vert', 'Tu peux me donner le vert ?'],
+  ['fr', 'f', '@want pomme rouge', 'Je veux une pomme rouge.'],
+  ['fr', 'f', '@youcan triste', "Tu peux m'aider ? Je suis triste."],
+  ['fr', 'm', '@notwant yaourt', 'Je ne veux pas de yaourt.'],
+  ['fr', 'm', '@where yaourt', 'Où est le yaourt ?'],
+  ['fr', 'm', '@want aller', 'Je veux y aller.'],
+  ['fr', 'f', '@did aller', "J'y suis allée."],
+  ['fr', 'm', '@itis aller', "C'est l'heure d'y aller."],
+  ['fr', 'm', '@want aller parc', 'Je veux aller au parc.'],
+  ['fr', 'm', '@can vite', 'Je peux, vite ?'],
+  ['en-US', 'm', '@want seule', 'I want to be alone.'],
+  ['en-US', 'm', '@like maman', 'I love Mom.'],
+  ['en-US', 'm', '@like docteur', 'I like the doctor.']
+];
+senseCases.forEach(([lang, g, src, want]) => { const got = G.compose(tok(src), lang, { g }); if (got === want) ok++; else console.log('ÉCHEC', lang, src, '→', JSON.stringify(got), 'attendu', JSON.stringify(want)); });
+[['fr', 'il @itis content', 'Il est content.'], ['fr', 'ils @itis grand', 'Ils sont grands.']].forEach(([lang, src, want]) => { const got = G.compose(tok(src), lang, { g: 'f', subj: true }); if (got === want) ok++; else console.log('ÉCHEC', lang, src, '→', JSON.stringify(got), 'attendu', JSON.stringify(want)); });
+const total = cases.length + extra.length + subjCases.length + customCases.length + senseCases.length + 2;
 console.log(ok + '/' + total + ' phrases correctes');
 process.exit(ok === total ? 0 : 1);

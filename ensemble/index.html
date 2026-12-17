@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9wX3Owspoc/BFVP6Rca/ZsS4jb2C/f2DJooJd8cfOTM=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-WQJkD23r0BH/7bAJ1tvCbwUrZ2GMHn6ZQGuzq7uk0h8=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F2F3F5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F1114" media="(prefers-color-scheme: dark)">
@@ -1339,8 +1339,23 @@ body[data-amb="vive"] .grid .cell .pic svg, body[data-amb="vive"] .core .pic svg
 .cl-priv ul { margin: 6px 0 4px; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; line-height: 1.45; }
 .ava.big { width: 48px; height: 48px; font-size: 21px; }
 .row.wrap { flex-wrap: wrap; }
-.chk { display: flex; gap: 10px; align-items: flex-start; line-height: 1.4; }
-.chk input { width: 22px; height: 22px; flex: none; margin-top: 1px; }
+/* Case à cocher visible (compte : « Je suis un adulte »). Les onglets, eux, sont des pastilles (.checks .chk) */
+.chk.tick { display: flex; gap: 10px; align-items: flex-start; line-height: 1.4; min-height: 0; padding: 0; border: 0; border-radius: 0; font-weight: 400; }
+.chk.tick input { position: static; opacity: 1; width: 22px; height: 22px; flex: none; margin-top: 1px; }
+.chk.tick:has(input:checked) { background: none; border-color: transparent; color: inherit; }
+/* 6 ou 7 onglets : un peu plus serrés, les mots restent entiers (fitLabels réduit si besoin) */
+.tabs.many { gap: 0; }
+.tabs.many .tab { padding-left: 0; padding-right: 0; }
+.tabs.many .tab-ic { width: min(56px, 100%); }
+.tabs.many .tab-l { text-overflow: clip; }
+/* Téléphone à l'horizontale avec 6 ou 7 onglets : deux colonnes d'onglets (chacun garde au moins 48 px),
+   la photo et le crayon côte à côte au-dessus */
+@media (max-height: 560px) and (orientation: landscape) {
+  body:has(.tabs.many) .top { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; }
+  body:has(.tabs.many) .top .who { flex: none; }
+  .tabs.many { display: grid; grid-template-columns: repeat(2, 72px); grid-auto-rows: minmax(52px, auto); align-content: start; gap: 4px 2px; overflow-y: auto; }
+  .tabs.many .tab { width: 72px; min-height: 52px; }
+}
 .grid.home .cell.add { gap: 6px; min-height: 44px; flex-direction: row; padding-top: 4px; padding-bottom: 4px; } .grid.home .cell.add .ui { width: 24px; height: 24px; }
 .l-grid { justify-content: center; } @media (min-width: 900px) { .l-grid { grid-template-columns: repeat(var(--c), minmax(0, 260px)); } .l-play .l-stage { align-items: stretch; } }
 
@@ -1676,7 +1691,7 @@ const I18N = {
     grammar_help: '« Je suis contente » ou « Je suis content ».', who: "Qui utilise l'appli ?", child: 'Enfant', adult: 'Adulte',
     level: 'Étape de langage',
     level_help: 'Le niveau règle le nombre de débuts de phrase. On peut le changer à tout moment.',
-    grid: 'Cases par page', tabs_shown: 'Onglets visibles', tabs_help: '5 au maximum. « Questions » sert à l’adulte pour interroger l’enfant.', tabs_max: 'Seuls les 5 premiers onglets sont gardés.', th_food: 'À manger', th_animal: 'Les animaux', th_person: 'Les gens', th_clothes: 'Les habits', th_thing: 'Les objets',
+    grid: 'Cases par page', tabs_shown: 'Onglets visibles', tabs_help: 'Changer de niveau coche les onglets conseillés pour ce niveau. Vous pouvez ensuite en ajouter ou en retirer, et même tous les afficher. « Questions » sert à l’adulte pour interroger l’enfant.', th_food: 'À manger', th_animal: 'Les animaux', th_person: 'Les gens', th_clothes: 'Les habits', th_thing: 'Les objets',
     auto: 'Phrase complète en un appui (« eau » dit « Je veux de l’eau »)', speak_words: 'Dire chaque mot touché', color: 'Couleur',
     save: 'Enregistrer', saved: 'Enregistré', delete_person: 'Supprimer cette personne', delete_confirm: 'Supprimer {n} et ses réglages ?',
     cells: 'cases', in_use: 'en cours', use: 'Utiliser', edit: 'Modifier', now_using: "L'appli est maintenant à {n}.",
@@ -2285,7 +2300,7 @@ const I18N = {
     grammar_help: 'Used for agreement in French sentences.', who: 'Who uses the app?', child: 'Child', adult: 'Adult',
     level: 'Language stage',
     level_help: 'The level sets how many sentence starters are shown. You can change it any time.',
-    grid: 'Cells per page', tabs_shown: 'Visible tabs', tabs_help: '5 at most. "Questions" lets the adult ask the child.', tabs_max: 'Only the first 5 tabs are kept.', th_food: 'Food', th_animal: 'Animals', th_person: 'People', th_clothes: 'Clothes', th_thing: 'Things',
+    grid: 'Cells per page', tabs_shown: 'Visible tabs', tabs_help: 'Changing the level ticks the tabs suggested for that level. You can then add or remove any of them, or even show them all. "Questions" lets the adult ask the child.', th_food: 'Food', th_animal: 'Animals', th_person: 'People', th_clothes: 'Clothes', th_thing: 'Things',
     auto: 'Full sentence in one tap ("water" says "I want some water")', speak_words: 'Speak each word tapped', color: 'Colour',
     save: 'Save', saved: 'Saved', delete_person: 'Delete this person', delete_confirm: 'Delete {n} and their settings?',
     cells: 'cells', in_use: 'in use', use: 'Use', edit: 'Edit', now_using: 'The app is now set for {n}.',
@@ -2967,7 +2982,7 @@ W('oeuf', 'food', 'food', { w: 'œuf', g: 'm', a: 'ind' }, { w: 'egg', t: 'count
 /* Faire (actions). pp : participe passé (« J'ai fait »), etre : auxiliaire être, you : forme après « Tu peux… ? » */
 W('manger', 'do', 'verb', { inf: 'manger', pp: 'mangé', you: 'me donner à manger' }, { v: 'eat', past: 'ate', you: 'give me something to eat' });
 W('boire', 'do', 'verb', { inf: 'boire', pp: 'bu', you: 'me donner à boire' }, { v: 'drink', past: 'drank', you: 'give me something to drink' });
-W('aller', 'do', 'verb', { inf: 'aller', pp: 'allé', etre: 1, you: 'venir avec moi' }, { v: 'go', past: 'went', you: 'come with me' });
+W('aller', 'do', 'verb', { inf: 'aller', pp: 'allé', etre: 1, y: 1, you: 'venir avec moi' }, { v: 'go', past: 'went', you: 'come with me' });
 W('aider', 'do', 'verb', { inf: 'aider', pp: 'aidé', you: "m'aider" }, { v: 'help', past: 'helped', you: 'help me' });
 W('voir', 'do', 'verb', { inf: 'voir', pp: 'vu', you: 'venir voir' }, { v: 'see', past: 'saw', you: 'come and see' }, 'regarde');
 W('regard', 'do', 'verb', { inf: 'regarder', pp: 'regardé', you: 'regarder' }, { v: 'look', past: 'looked', you: 'look' }, 'regarde');
@@ -3083,20 +3098,21 @@ W('piscine', 'places', 'place', { w: 'piscine', g: 'f', a: 'def' }, { w: 'pool',
 W('plage', 'places', 'place', { w: 'plage', g: 'f', a: 'def' }, { w: 'beach', t: 'the' });
 W('jardin', 'places', 'place', { w: 'jardin', g: 'm', a: 'def' }, { w: 'yard', t: 'the', at: 'in the yard', gb: { w: 'garden', at: 'in the garden' } });
 
-/* Comment (descriptions et ressentis) */
-W('content', 'feel', 'feel', { m: 'content' }, { w: 'happy' });
+/* Comment (descriptions et ressentis)
+   ca / it : ce que dit « C'est » + ce ressenti (« Ça me rend content », « It makes me happy »), # = l'adjectif accordé */
+W('content', 'feel', 'feel', { m: 'content', ca: 'ça me rend #' }, { w: 'happy', it: 'it makes me happy' });
 W('triste', 'feel', 'feel', { m: 'triste' }, { w: 'sad' });
-W('colere', 'feel', 'feel', { m: 'en colère', inv: 1 }, { w: 'angry' });
-W('peur', 'feel', 'feel', { av: 'peur' }, { w: 'scared' });
-W('fatigue', 'feel', 'feel', { m: 'fatigué' }, { w: 'tired' });
-W('malade', 'feel', 'feel', { m: 'malade' }, { w: 'sick', gb: { w: 'poorly' } });
-W('faim', 'feel', 'feel', { av: 'faim' }, { w: 'hungry' });
-W('soif', 'feel', 'feel', { av: 'soif' }, { w: 'thirsty' });
+W('colere', 'feel', 'feel', { m: 'en colère', inv: 1, ca: 'ça me met en colère' }, { w: 'angry', it: 'it makes me angry' });
+W('peur', 'feel', 'feel', { av: 'peur', ca: 'ça me fait peur' }, { w: 'scared', it: 'it scares me' });
+W('fatigue', 'feel', 'feel', { m: 'fatigué', ca: 'ça me fatigue' }, { w: 'tired', it: 'it makes me tired' });
+W('malade', 'feel', 'feel', { m: 'malade', ca: 'ça me rend malade' }, { w: 'sick', it: 'it makes me sick', gb: { w: 'poorly', it: 'it makes me feel ill' } });
+W('faim', 'feel', 'feel', { av: 'faim', ca: 'ça me donne faim' }, { w: 'hungry', it: 'it makes me hungry' });
+W('soif', 'feel', 'feel', { av: 'soif', ca: 'ça me donne soif' }, { w: 'thirsty', it: 'it makes me thirsty' });
 W('chaud', 'feel', 'feel', { av: 'chaud', m: 'chaud', after: 1 }, { w: 'hot' });
 W('froid', 'feel', 'feel', { av: 'froid', m: 'froid', after: 1 }, { w: 'cold' });
 W('calme', 'feel', 'feel', { m: 'calme' }, { w: 'calm' });
-W('surpris', 'feel', 'feel', { m: 'surpris' }, { w: 'surprised' });
-W('inquiet', 'feel', 'feel', { m: 'inquiet', f: 'inquiète' }, { w: 'worried' });
+W('surpris', 'feel', 'feel', { m: 'surpris', ca: 'ça me surprend' }, { w: 'surprised', it: "it's surprising" });
+W('inquiet', 'feel', 'feel', { m: 'inquiet', f: 'inquiète', ca: "ça m'inquiète" }, { w: 'worried', it: 'it worries me' });
 W('bon', 'feel', 'feel', { m: 'bon', f: 'bonne', before: 1 }, { w: 'good' });
 W('grand', 'feel', 'feel', { m: 'grand', before: 1 }, { w: 'big' });
 W('petit', 'feel', 'feel', { m: 'petit', before: 1 }, { w: 'little' });
@@ -3184,19 +3200,19 @@ W('pourquoi', 'talk', 'q', { p: 'Pourquoi ?' }, { p: 'Why?' });
 W('comment', 'talk', 'q', { p: 'Comment ?' }, { p: 'How?' });
 
 /* Émotions en plus (écran Émotions, à ajouter par l'adulte) */
-W('fier', 'emo', 'feel', { m: 'fier', f: 'fière' }, { w: 'proud' });
-W('frustre', 'emo', 'feel', { m: 'frustré' }, { w: 'frustrated' });
-W('excite', 'emo', 'feel', { m: 'excité' }, { w: 'excited' });
-W('ennuie', 'emo', 'feel', { se: "m'ennuie", m: 'ennuyé' }, { w: 'bored' });
-W('decu', 'emo', 'feel', { m: 'déçu' }, { w: 'disappointed' });
-W('gene', 'emo', 'feel', { m: 'gêné' }, { w: 'embarrassed' });
-W('timide', 'emo', 'feel', { m: 'timide' }, { w: 'shy' });
-W('degoute', 'emo', 'feel', { m: 'dégoûté' }, { w: 'disgusted' });
-W('stresse', 'emo', 'feel', { m: 'stressé' }, { w: 'stressed' });
-W('perdu', 'emo', 'feel', { m: 'perdu' }, { w: 'confused' });
-W('jaloux', 'emo', 'feel', { m: 'jaloux', f: 'jalouse' }, { w: 'jealous' });
-W('enerve', 'emo', 'feel', { m: 'énervé' }, { w: 'annoyed' });
-W('seule', 'emo', 'feel', { m: 'seul' }, { w: 'lonely' });
+W('fier', 'emo', 'feel', { m: 'fier', f: 'fière', ca: 'ça me rend #' }, { w: 'proud', it: 'it makes me proud' });
+W('frustre', 'emo', 'feel', { m: 'frustré', ca: "c'est frustrant" }, { w: 'frustrated', it: "it's frustrating" });
+W('excite', 'emo', 'feel', { m: 'excité', ca: 'ça me rend tout #', caf: 'ça me rend toute excitée' }, { w: 'excited', it: "it's exciting" });
+W('ennuie', 'emo', 'feel', { se: "m'ennuie", m: 'ennuyé', ca: "c'est ennuyeux" }, { w: 'bored', it: "it's boring" });
+W('decu', 'emo', 'feel', { m: 'déçu', ca: 'ça me déçoit' }, { w: 'disappointed', it: "it's disappointing" });
+W('gene', 'emo', 'feel', { m: 'gêné', ca: 'ça me gêne' }, { w: 'embarrassed', it: "it's embarrassing" });
+W('timide', 'emo', 'feel', { m: 'timide', ca: 'ça me rend timide' }, { w: 'shy', it: 'it makes me shy' });
+W('degoute', 'emo', 'feel', { m: 'dégoûté', ca: 'ça me dégoûte' }, { w: 'disgusted', it: "it's disgusting" });
+W('stresse', 'emo', 'feel', { m: 'stressé', ca: 'ça me stresse' }, { w: 'stressed', it: "it's stressful" });
+W('perdu', 'emo', 'feel', { m: 'perdu', ca: "ça m'embrouille" }, { w: 'confused', it: "it's confusing" });
+W('jaloux', 'emo', 'feel', { m: 'jaloux', f: 'jalouse', ca: 'ça me rend #' }, { w: 'jealous', it: 'it makes me jealous' });
+W('enerve', 'emo', 'feel', { m: 'énervé', ca: "ça m'énerve" }, { w: 'annoyed', it: "it's annoying" });
+W('seule', 'emo', 'feel', { m: 'seul', ca: 'je me sens #' }, { w: 'lonely', be: 'alone', it: 'I feel lonely' });
 
 /* Ajouts 4.10 (placés après les autres mots de leur dossier : aucun mot existant ne change de place) */
 W('hamburger', 'food', 'food', { w: 'hamburger', g: 'm', a: 'ind' }, { w: 'burger', t: 'count' }, 'burger');
@@ -3394,7 +3410,7 @@ const GRAMMAR = (() => {
   /* ---------- Français ---------- */
   /* h aspiré : « le hamburger », « de hamster » (pas d'apostrophe) */
   const HASP = /^(hamburger|hamster|haricot|hibou|homard|hockey|handball|hache|hall|hamac|hangar|hanche|harpe|hérisson|héros|hoquet|hotte|houx|hublot|huit|huitième|hurl|hutte|haut|honte|hollande|hongrie)/i;
-  const vow = (s) => /^[aeiouyhàâäéèêëîïôöùûüœ]/i.test(s || '') && !HASP.test(s || '');
+  const vow = (s) => /^[aeiouyhàâäéèêëîïôöùûüœ]/i.test(s || '') && !HASP.test(s || '') && !/^y[aeiouéèêàâ]/i.test(s || '');
   const de = (x) => (vow(x) ? "d'" : 'de ') + x;
   const a2 = (x) => (vow(x) ? "à l'" + x : 'à ' + x);
   const feminize = (m) => {
@@ -3452,8 +3468,8 @@ const GRAMMAR = (() => {
       if (vow(f.w)) return "à l'" + f.w;
       return (f.g === 'f' ? 'à la ' : 'au ') + f.w;
     },
-    vp(f) {
-      const t = possFix(f.inf);
+    vp(f, alone) {
+      const t = possFix(alone && f.y ? 'y ' + f.inf : f.inf);
       return f.refl ? refl(t) : t;
     }
   };
@@ -3462,10 +3478,15 @@ const GRAMMAR = (() => {
     const w = item.w, k = w.k;
     let f = data(w, 'fr');
     if (k === 'verb') {
-      const v = FR.vp(f);
+      const v = FR.vp(f, true);
       return mode === 'de' ? de(v) : v;
     }
     if (k === 'feel') {
+      /* Une couleur seule : « Je veux le rouge », « J'aime le rouge », « J'ai besoin du rouge » */
+      if (isColor(w) && ['direct', 'neg', 'gen', 'de', 'can', 'where'].includes(mode)) {
+        const np = (vow(f.m) ? "l'" : 'le ') + f.m;
+        return mode === 'de' ? (vow(f.m) ? "de l'" : 'du ') + f.m : mode === 'can' ? 'avoir ' + np : np;
+      }
       if (mode === 'itis' && f.m) return f.m;
       if (f.av) return mode === 'de' ? de('avoir ' + f.av) : 'avoir ' + f.av;
       const adj = adjFR(f, g);
@@ -3499,7 +3520,7 @@ const GRAMMAR = (() => {
   const ppAgree = (f, g) => (g === 'f' && !f.inv ? f.pf || f.pp.replace(/^(\S+)/, (m) => (/[éi]$/.test(m) ? m + 'e' : m)) : f.pp);
   function pastFR(i, g) {
     const w = i.w, k = w.k, f = data(w, 'fr');
-    if (k === 'verb') return f.refl ? 'je me suis ' + ppAgree(f, g) : f.etre ? 'je suis ' + ppAgree(f, g) : "j'ai " + f.pp;
+    if (k === 'verb') return f.refl ? 'je me suis ' + ppAgree(f, g) : f.etre ? (f.y ? "j'y suis " : 'je suis ') + ppAgree(f, g) : "j'ai " + f.pp;
     if (k === 'place') return 'je suis ' + (g === 'f' ? 'allée ' : 'allé ') + FR.loc(f);
     if (k === 'person') return "j'ai vu " + FR.direct(f);
     if (k === 'feel') return f.se ? 'je me suis ' + adjFR(f, g) : f.av ? "j'avais " + f.av : "j'étais " + adjFR(f, g);
@@ -3508,9 +3529,10 @@ const GRAMMAR = (() => {
   }
   function goFR(i, g) {
     const w = i.w, k = w.k, f = data(w, 'fr');
-    if (k === 'verb') return FR.vp(f);
+    if (k === 'verb') return FR.vp(f, true);
     if (k === 'place') return FR.loc(f);
     if (k === 'person') return 'voir ' + FR.direct(f);
+    if (isColor(w)) return 'prendre ' + (vow(f.m) ? "l'" : 'le ') + f.m;
     if (k === 'feel') return f.av ? 'avoir ' + f.av : f.se ? "m'ennuyer" : 'être ' + adjFR(f, g);
     const n = FR.direct(FR.withAdj(f, i.adj && data(i.adj, 'fr')));
     return (k === 'drink' ? 'boire ' : k === 'food' ? 'manger ' : 'prendre ') + n;
@@ -3520,6 +3542,7 @@ const GRAMMAR = (() => {
     if (k === 'verb') return f.you || (f.refl ? "m'aider à " + FR.vp(f) : f.inf);
     if (k === 'place') return "m'emmener " + FR.loc(f);
     if (k === 'person') return 'appeler ' + FR.direct(f);
+    if (isColor(w)) return 'me donner ' + (vow(f.m) ? "l'" : 'le ') + f.m;
     if (k === 'feel') return "m'aider";
     return 'me donner ' + FR.direct(FR.withAdj(f, i.adj && data(i.adj, 'fr')));
   }
@@ -3530,7 +3553,7 @@ const GRAMMAR = (() => {
       case 'did': return it.length ? it.map((i) => pastFR(i, g)).join(' et ') : "j'ai fait ça";
       case 'go': return it.length ? 'je vais ' + join(it.map((i) => goFR(i, g)), 'et') : "j'y vais";
       case 'youcan': return (it.length ? 'tu peux ' + join(it.map(youFR), 'et') : "tu peux m'aider") + ' ?';
-      case 'see': return it.length ? 'je vois ' + join(o('where'), 'et') : 'je vois';
+      case 'see': return it.length ? 'je vois ' + join(it.map((i) => (isColor(i.w) ? 'quelque chose ' + de(data(i.w, 'fr').m) : objFR(i, 'where', g))), 'et') : 'je vois';
       case 'want': return it.length ? 'je veux' + more + ' ' + join(o('direct'), 'et') : 'je veux' + more;
       case 'notwant': return it.length ? 'je ne veux pas ' + join(o('neg'), 'ni') : 'je ne veux pas';
       case 'need': return it.length ? "j'ai" + more + ' besoin ' + join(o('de'), 'et') : "j'ai besoin d'aide";
@@ -3539,9 +3562,12 @@ const GRAMMAR = (() => {
       case 'can': return (it.length ? 'je peux' + more + ' ' + join(o('can'), 'et') : 'je peux') + ' ?';
       case 'itis': {
         if (!it.length) return "c'est ça";
-        if (it.every((i) => i.w.k === 'verb')) return "c'est l'heure " + de(join(it.map((i) => FR.vp(data(i.w, 'fr'))), 'et'));
-        const pl = it.length > 1 || (data(it[0].w, 'fr').pl && it[0].w.k !== 'feel');
-        return (pl ? 'ce sont ' : "c'est ") + join(o('itis'), 'et');
+        if (it.every((i) => i.w.k === 'verb')) return "c'est l'heure " + de(join(it.map((i) => FR.vp(data(i.w, 'fr'), true)), 'et'));
+        /* Un ressenti de la personne : « Ça me rend content », « Ça me fait peur » (et pas « C'est content ») */
+        const caOf = (i) => { const f = data(i.w, 'fr'); return i.w.k === 'feel' && f.ca ? (g === 'f' && f.caf ? f.caf : f.ca.replace('#', adjFR(f, g))) : ''; };
+        const rest = it.filter((i) => !caOf(i)), parts = [];
+        if (rest.length) parts.push((rest.length > 1 || (data(rest[0].w, 'fr').pl && rest[0].w.k !== 'feel') ? 'ce sont ' : "c'est ") + join(rest.map((i) => objFR(i, 'itis', g)), 'et'));
+        return parts.concat(it.map(caOf).filter(Boolean)).join(' et ');
       }
       case 'where': {
         if (!it.length) return 'où ?';
@@ -3556,7 +3582,7 @@ const GRAMMAR = (() => {
           const f = data(i.w, 'fr');
           if (i.w.k === 'feel' && f.se) rest.push('SE:' + f.se);
           else if (i.w.k === 'feel') (f.av ? av : adj).push(f.av ? f.av : adjFR(f, g));
-          else if (i.w.k === 'verb') doing.push(FR.vp(f));
+          else if (i.w.k === 'verb') doing.push(FR.vp(f, true));
           else if (NOUNS.includes(i.w.k)) have.push(FR.direct(FR.withAdj(f, i.adj && data(i.adj, 'fr'))));
           else rest.push(objFR(i, 'am', g));
         });
@@ -3600,7 +3626,8 @@ const GRAMMAR = (() => {
       const v = e.v + (more ? ' again' : '');
       return mode === 'can' ? v : 'to ' + v;
     }
-    if (k === 'feel') return mode === 'itis' || mode === 'am' ? e.w : mode === 'can' ? 'be ' + e.w : 'to be ' + e.w;
+    if (k === 'feel' && isColor(w) && mode !== 'itis' && mode !== 'am') return mode === 'gen' ? e.w : (mode === 'can' ? 'have the ' : 'the ') + e.w + ' one';
+    if (k === 'feel') return mode === 'itis' || mode === 'am' ? e.w : mode === 'can' ? 'be ' + (e.be || e.w) : 'to be ' + (e.be || e.w);
     const adj = item.adj ? data(item.adj, lang).w : '';
     if (k === 'place') {
       if (mode === 'gen') return e.like || (e.t === 'none' ? e.w : EN.fixed(e, e.w));
@@ -3643,7 +3670,8 @@ const GRAMMAR = (() => {
     if (k === 'verb') return 'to ' + e.v;
     if (k === 'place') return EN.go(e);
     if (k === 'person') return 'to see ' + EN.fixed(e, e.w);
-    if (k === 'feel') return 'to be ' + e.w;
+    if (isColor(w)) return 'to get the ' + e.w + ' one';
+    if (k === 'feel') return 'to be ' + (e.be || e.w);
     return (k === 'drink' ? 'to drink ' : k === 'food' ? 'to eat ' : 'to get ') + npEN(i, lang, 'some');
   }
   function youEN(i, lang) {
@@ -3651,27 +3679,36 @@ const GRAMMAR = (() => {
     if (k === 'verb') return e.you || (w.fr && w.fr.refl ? 'help me ' + e.v.replace(/\bmy\b/, 'my') : e.v);
     if (k === 'place') return 'take me ' + EN.go(e);
     if (k === 'person') return 'call ' + EN.fixed(e, e.w);
+    if (isColor(w)) return 'give me the ' + e.w + ' one';
     if (k === 'feel') return 'help me';
     return 'give me ' + npEN(i, lang, 'some');
   }
 
+  const LIKE_ONLY = ['maitresse', 'garcon', 'fille', 'docteur'];
   function clauseEN(c, lang) {
     const it = c.items, m = c.more, o = (mode) => it.map((i) => objEN(i, mode, lang, m));
     if (c.st === 'did') return it.length ? it.map((i) => pastEN(i, lang)).join(' and ') : 'I did it';
     if (c.st === 'go') return it.length ? "I'm going " + join(it.map((i) => goEN(i, lang)), 'and') : "I'm going";
-    if (c.st === 'see') return it.length ? 'I see ' + join(it.map((i) => (i.w.k === 'person' || i.w.k === 'place' ? EN.fixed(data(i.w, lang), data(i.w, lang).w) : npEN(i, lang, 'itis'))), 'and') : 'I see';
+    if (c.st === 'see') return it.length ? 'I see ' + join(it.map((i) => (i.w.k === 'person' || i.w.k === 'place' ? EN.fixed(data(i.w, lang), data(i.w, lang).w) : isColor(i.w) ? 'something ' + data(i.w, lang).w : npEN(i, lang, 'itis'))), 'and') : 'I see';
     if (c.st === 'youcan') return it.length ? 'Can you ' + join(it.map((i) => youEN(i, lang)), 'and') + '?' : 'Can you help me?';
     const isPl = () => it.length > 1 || (data(it[0].w, lang).pl || data(it[0].w, lang).t === 'pl');
     switch (c.st) {
       case 'want': return it.length ? 'I want ' + join(o('some'), 'and') : m ? 'I want more' : 'I want';
       case 'notwant': return it.length ? "I don't want " + join(o('any'), 'or') : "I don't want";
       case 'need': return it.length ? 'I need ' + join(o('some'), 'and') : 'I need help';
-      case 'like': return it.length ? 'I like ' + join(o('gen'), 'and') : 'I like it';
+      /* « J'aime Maman » = « I love Mom » */
+      case 'like': return it.length ? 'I ' + (it.some((i) => i.w.k === 'person' && !LIKE_ONLY.includes(i.w.id)) ? 'love ' : 'like ') + join(o('gen'), 'and') : 'I like it';
       case 'dislike': return it.length ? "I don't like " + join(o('gen'), 'or') : "I don't like it";
       case 'can': return it.length ? 'Can I ' + join(o('can'), 'and') + '?' : 'Can I?';
       case 'itis':
         if (it.length && it.every((i) => i.w.k === 'verb')) return "It's time to " + join(it.map((i) => data(i.w, lang).v), 'and');
-        return it.length ? (isPl() && it[0].w.k !== 'feel' ? "They're " : "It's ") + join(o('itis'), 'and') : "It's this";
+        if (!it.length) return "It's this";
+        {
+          const itOf = (i) => (i.w.k === 'feel' && data(i.w, lang).it) || '';
+          const rest = it.filter((i) => !itOf(i)), parts = [];
+          if (rest.length) parts.push((rest.length > 1 || ((data(rest[0].w, lang).pl || data(rest[0].w, lang).t === 'pl') && rest[0].w.k !== 'feel') ? "They're " : "It's ") + join(rest.map((i) => objEN(i, 'itis', lang, m)), 'and'));
+          return parts.concat(it.map(itOf).filter(Boolean)).join(' and ');
+        }
       case 'where':
         if (it.length && it.every((i) => i.w.k === 'verb')) return 'Where can I ' + join(it.map((i) => data(i.w, lang).v), 'and') + '?';
         return it.length ? (isPl() ? 'Where are ' : 'Where is ') + join(o('where'), 'and') + '?' : 'Where?';
@@ -3759,6 +3796,7 @@ const GRAMMAR = (() => {
     return (v.r ? refl(h) : h) + rest;
   }
   const isNoun = (w) => NOUNS.includes(w.k);
+  function isColor(w) { return !!w && w.k === 'feel' && w.cat === 'colors'; }
   const DIRECT_P = ['voir', 'regard', 'aider', 'attendre', 'chercher', 'ecouter', 'prendre'];
   const TO_P = ['calin', 'bisou', 'parler', 'donner', 'telephoner'];
   /* Complément d'un verbe */
@@ -3965,8 +4003,8 @@ const GRAMMAR = (() => {
   const isAdj = (w) => w && w.k === 'feel' && w.fr && (w.fr.before || w.fr.after);
 
   function fits(st, w) {
-    if (st === 'see') return w.k !== 'verb' && w.k !== 'feel';
-    if (st === 'where' || st === 'youcan') return w.k !== 'feel';
+    if (st === 'see') return w.k !== 'verb' && (w.k !== 'feel' || isColor(w));
+    if (st === 'where' || st === 'youcan') return w.k !== 'feel' || isColor(w);
     return true;
   }
   function clauses(tokens, subj) {
@@ -4012,7 +4050,7 @@ const GRAMMAR = (() => {
       }
       const last = cur && cur.items[cur.items.length - 1];
       if (isAdj(w) && last && NOUNS.includes(last.w.k) && !last.adj && cur.st !== 'am' && cur.st !== 'itis') { last.adj = w; return; }
-      if (!cur || cur.phrase || !fits(cur.st, w)) open({ st: null });
+      if (!cur || cur.phrase || !fits(cur.st, w)) open({ st: null, split: !!(cur && !cur.phrase && cur.st && !fits(cur.st, w)) });
       cur.items.push({ w });
     });
     if (voc.length) open({ st: null });
@@ -4044,12 +4082,14 @@ const GRAMMAR = (() => {
         if (c.voc.length) s = join(c.voc.map((v) => vocName(v, lang)), fr ? 'et' : 'and') + ', ' + (fr ? p.charAt(0).toLowerCase() + p.slice(1) : p);
         else s = p + (c.addr ? ' ' + vocName(c.addr, lang) : '');
       } else {
+        /* « Il » + « C'est » + « content » : « Il est content » */
+        if (c.sub && c.st === 'itis' && c.items.length && c.items.every((i) => i.w.k === 'feel')) c.st = 'am';
         const narr = !!(c.sub || c.tense === 'past' || c.tense === 'fut');
-        if (c.st === null && c.items.length && opts.auto && !narr) c.st = defaultStarter(c.items[0]);
+        if (c.st === null && c.items.length && (opts.auto || (c.split && c.items[0].w.k === 'feel')) && !narr) c.st = defaultStarter(c.items[0]);
         /* « J'ai besoin » + « aider » : la personne demande de l'aide (« J'ai besoin d'aide »), pas « d'aider » */
         if (c.st === 'need' && c.items.length === 1 && c.items[0].w.id === 'aider') c.items = [];
         const gen = GEN_ST.includes(c.st) && (narr || verbObj(c) || c.items.some((i) => i.w.k === 'adv'));
-        if (c.st && c.items.length && c.items.every((i) => i.w.k === 'adv')) { const a = c.items.map((i) => data(i.w, lang).w); c.items = []; s = (fr ? clauseFR(c, opts.g) : clauseEN(c, lang)).replace(/[.!]$/, '') + ', ' + a.join(' ') + ' !'; if (!fr) s = s.replace(/ !$/, '!'); }
+        if (c.st && c.items.length && c.items.every((i) => i.w.k === 'adv')) { const a = c.items.map((i) => data(i.w, lang).w); c.items = []; const b = (fr ? clauseFR(c, opts.g) : clauseEN(c, lang)).trim(), q = /\?$/.test(b); s = b.replace(/\s*[.!?]$/, '') + ', ' + a.join(' ') + (q ? ' ?' : ' !'); if (!fr) s = s.replace(/ ([!?])$/, '$1'); }
         else if (c.st === null && !c.items.length && !c.more && !c.sub) s = '';
         else if (c.st === null && !c.items.length && !c.sub) s = fr ? 'encore' : 'more';
         else s = gen ? (fr ? genFR(c, opts.g) : genEN(c, lang, opts.g)) : fr ? clauseFR(c, opts.g) : clauseEN(c, lang);
@@ -4764,7 +4804,7 @@ const UI = (n, cls = '') => `<svg class="ui ${cls}" viewBox="0 0 24 24" aria-hid
 
 
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.12.0';
+const APP_VERSION = '4.13.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -4784,6 +4824,14 @@ const LEVEL = { 1: { grid: 4, auto: true }, 2: { grid: 9, auto: false }, 3: { gr
 const LEVELS = [1, 2, 3, 4, 5];
 const TABS = ['talk', 'learn', 'body', 'feel', 'day', 'ask', 'write'];
 const TAB_IC = { talk: 'talk', learn: 'learn', body: 'body', feel: 'feel', day: 'day', ask: 'ask', write: 'write' };
+/* Onglets conseillés selon le niveau : l'adulte peut ensuite en ajouter ou en retirer, jusqu'à les afficher tous.
+   Niveau 1 : l'essentiel (5). Niveaux 2 à 4 : + Questions (l'adulte propose des choix). Niveau 5 et adultes dès le niveau 3 : + Écrire. */
+function tabsFor(lvl, who) {
+  const t = ['talk', 'learn', 'body', 'feel', 'day'];
+  if (lvl >= 2 || who === 'adult') t.push('ask');
+  if (lvl >= 5 || (who === 'adult' && lvl >= 3)) t.push('write');
+  return t;
+}
 const COLORS = ['#3D7FE0', '#E5484D', '#2F8A4E', '#9A6AD6', '#E07B1A', '#D9437A'];
 const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 
@@ -4791,8 +4839,8 @@ const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slic
 const CHILD_ONLY = ['doudou', 'bulles', 'cachecache', 'petitevoiture', 'cubes', 'maitresse'];
 function newProfile(o) {
   const lvl = (o && o.lvl) || 2, adult = !!o && o.who === 'adult';
-  const forAdult = adult ? { tabs: ['talk', 'learn', 'write', 'body', 'feel'], speakWords: false, painScale: 10, hidden: Object.fromEntries(CHILD_ONLY.map((id) => [id, 1])) } : {};
-  return fillProfile(Object.assign({ id: uid('p'), name: '', g: 'f', who: 'child', lang: 'fr', lvl, lvV: 2, grid: LEVEL[lvl].grid, auto: LEVEL[lvl].auto, tabs: ['talk', 'learn', 'body', 'feel', 'day'] }, forAdult, o || {}));
+  const forAdult = adult ? { speakWords: false, painScale: 10, hidden: Object.fromEntries(CHILD_ONLY.map((id) => [id, 1])) } : {};
+  return fillProfile(Object.assign({ id: uid('p'), name: '', g: 'f', who: 'child', lang: 'fr', lvl, lvV: 2, ltab: 2, grid: LEVEL[lvl].grid, auto: LEVEL[lvl].auto, tabs: tabsFor(lvl, adult ? 'adult' : 'child') }, forAdult, o || {}));
 }
 /* Complète un profil (nouveau ou venant d'une ancienne version) */
 function fillProfile(p) {
@@ -5119,6 +5167,7 @@ function renderShell() {
   if (!tabs.includes(U.tab)) U.tab = tabs[0] || 'talk';
   $('#tabs').innerHTML = tabs.map((x) => `<button class="tab${U.tab === x ? ' on' : ''}" data-act="tab" data-tab="${x}" aria-current="${U.tab === x ? 'page' : 'false'}"><span class="tab-ic">${UI(TAB_IC[x])}</span><span class="tab-l">${t('tab_' + x)}</span></button>`).join('');
   $('#tabs').hidden = tabs.length < 2;
+  $('#tabs').classList.toggle('many', tabs.length > 5);
   document.body.classList.toggle('editing', U.edit);
   if (U.edit) {
     $('#topTitle').innerHTML = `<span class="edit-pill">${UI('pen')}<span>${t('edit_mode')}</span></span>`;
@@ -5362,7 +5411,7 @@ function fitLabels() {
   if (S && S.profiles && S.profiles.length) sizeCells();
   const over = (e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2;
   /* mots des cases et nom du dossier ouvert ; « important » pour passer devant les tailles fixes du téléphone à l'horizontale */
-  $$('#main .cell .lbl, #main .bt-n').forEach((e) => {
+  $$('#main .cell .lbl, #main .bt-n, #tabs .tab-l').forEach((e) => {
     if (e.style.fontSize) e.style.fontSize = '';
     if (!e.clientWidth || !over(e)) return;
     let fs = parseFloat(getComputedStyle(e).fontSize);
@@ -7763,6 +7812,13 @@ function wordForm() {
     <div class="row"><button type="button" class="btn ghost" data-act="${U.layer === 'sheet' ? 'closeLayer' : 'wcancel'}">${t('cancel')}</button><button class="btn primary" type="submit">${t('save')}</button></div>
     <small class="muted">${t('add_word_help')}</small></form>`;
 }
+/* Fiche de la personne : le niveau (ou enfant/adulte) coche les onglets conseillés */
+function tickTabs(f) {
+  const lv = f.querySelector('input[name=lvl]:checked'), who = f.querySelector('input[name=who]:checked');
+  if (!lv) return;
+  const want = tabsFor(+lv.value, who ? who.value : 'child');
+  $$('input[name=tabs]', f).forEach((c) => { c.checked = want.includes(c.value); });
+}
 function lvlHelp(l) { return t('lvl_desc_' + l, { n: wordsAtLevel(l) }); }
 /* Choix de l'étape : 5 cartes numérotées (même fonctionnement qu'un groupe de boutons radio) */
 const lvlPick = (v) => `<div class="seg lvl-pick">${LEVELS.map((l) => `<label class="${+v === l ? 'on' : ''}"><input type="radio" name="lvl" value="${l}" ${+v === l ? 'checked' : ''}><b>${l}</b><span>${t('lvl' + l)}</span></label>`).join('')}</div>`;
@@ -7976,7 +8032,7 @@ window.PACT = {
 window.PFORM = {
   async profile(f) {
     const fd = new FormData(f), e = U.editProfile, file = f.avatar && f.avatar.files[0];
-    const tabs = fd.getAll('tabs').slice(0, 5);
+    const tabs = fd.getAll('tabs');
     const o = { name: String(fd.get('name')).trim(), g: fd.get('g'), who: fd.get('who'), lvl: +fd.get('lvl'), grid: +fd.get('grid'), tabs: tabs.length ? tabs : ['talk'], auto: !!fd.get('auto'), speakWords: !!fd.get('speakWords'), autoHome: !!fd.get('autoHome'), search: !!fd.get('search'), painScale: +fd.get('painScale') || 3, holdMs: +fd.get('holdMs') || 0, repeatMs: +fd.get('repeatMs') || 0 };
     if (fd.has('vous')) o.vous = fd.get('vous') === '1';
     if (!o.name) return;
@@ -7984,7 +8040,6 @@ window.PFORM = {
     if (e === 'new') { target = newProfile(Object.assign({ lang: P().lang, color: COLORS[S.profiles.length % COLORS.length] }, o)); target.grid = o.grid; S.profiles.push(target); }
     else { target = S.profiles.find((x) => x.id === e); var oldLvl = target.lvl; Object.assign(target, o); }
     if (file) { try { await setMedia('avatar', 'photo', await shrink(file, 320), target); } catch (x) { toast(t('photo_bad')); } }
-    if (fd.getAll('tabs').length > 5) toast(t('tabs_max'));
     U.editProfile = null; U.fit = null; save(); renderParent();
     if (e !== 'new' && oldLvl !== o.lvl) { U.cat = 'home'; U.L = null; toast(t('lvl_changed', { n: o.lvl, s: t('lvl' + o.lvl), w: wordsAtLevel(o.lvl) })); } else toast(t('saved'));
   },
@@ -8075,10 +8130,12 @@ document.addEventListener('change', async (e) => {
     if (f.dataset.form === 'profile') {
       const g = f.querySelector(`input[name=grid][value="${L.grid}"]`); if (g) { g.checked = true; $$('label', g.closest('.seg')).forEach((l) => l.classList.toggle('on', l.contains(g))); }
       if (f.auto) f.auto.checked = L.auto;
+      tickTabs(f);
     }
   }
   /* Adulte : « vous » proposé d'office (on peut repasser à « tu ») */
   if (el.name === 'who' && el.form && el.form.dataset.form === 'profile') {
+    tickTabs(el.form);
     const v = el.form.querySelector(`input[name=vous][value="${el.value === 'adult' ? 1 : 0}"]`);
     if (v) { v.checked = true; $$('label', v.closest('.seg')).forEach((l) => l.classList.toggle('on', l.contains(v))); }
   }
@@ -8375,7 +8432,7 @@ function cloudHTML() {
       <form class="card form" data-form="cloud" autocomplete="on">
         <label class="field"><span>${t('cl_email')}</span><input name="email" type="email" required autocomplete="email" inputmode="email" maxlength="120" value="${esc(CLOUD.em || '')}"></label>
         <label class="field"><span>${t('cl_pass')}</span><input name="pass" type="password" required minlength="8" autocomplete="${f === 'up' ? 'new-password' : 'current-password'}" maxlength="120"><small>${f === 'up' ? t('cl_pass_help') : ''}</small></label>
-        ${f === 'up' ? `<label class="chk"><input type="checkbox" name="adult" required><span>${t('cl_adult')}</span></label>` : ''}
+        ${f === 'up' ? `<label class="chk tick"><input type="checkbox" name="adult" required><span>${t('cl_adult')}</span></label>` : ''}
         <button class="btn primary big" type="submit">${t(f === 'up' ? 'cl_create' : 'cl_signin')}</button>
         ${f === 'in' ? `<button type="button" class="btn ghost" data-act="clReset">${t('cl_forgot')}</button>` : ''}
       </form>${privacy}</div>`;

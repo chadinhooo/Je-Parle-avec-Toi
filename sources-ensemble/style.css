@@ -1322,8 +1322,23 @@ body[data-amb="vive"] .grid .cell .pic svg, body[data-amb="vive"] .core .pic svg
 .cl-priv ul { margin: 6px 0 4px; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; line-height: 1.45; }
 .ava.big { width: 48px; height: 48px; font-size: 21px; }
 .row.wrap { flex-wrap: wrap; }
-.chk { display: flex; gap: 10px; align-items: flex-start; line-height: 1.4; }
-.chk input { width: 22px; height: 22px; flex: none; margin-top: 1px; }
+/* Case à cocher visible (compte : « Je suis un adulte »). Les onglets, eux, sont des pastilles (.checks .chk) */
+.chk.tick { display: flex; gap: 10px; align-items: flex-start; line-height: 1.4; min-height: 0; padding: 0; border: 0; border-radius: 0; font-weight: 400; }
+.chk.tick input { position: static; opacity: 1; width: 22px; height: 22px; flex: none; margin-top: 1px; }
+.chk.tick:has(input:checked) { background: none; border-color: transparent; color: inherit; }
+/* 6 ou 7 onglets : un peu plus serrés, les mots restent entiers (fitLabels réduit si besoin) */
+.tabs.many { gap: 0; }
+.tabs.many .tab { padding-left: 0; padding-right: 0; }
+.tabs.many .tab-ic { width: min(56px, 100%); }
+.tabs.many .tab-l { text-overflow: clip; }
+/* Téléphone à l'horizontale avec 6 ou 7 onglets : deux colonnes d'onglets (chacun garde au moins 48 px),
+   la photo et le crayon côte à côte au-dessus */
+@media (max-height: 560px) and (orientation: landscape) {
+  body:has(.tabs.many) .top { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; }
+  body:has(.tabs.many) .top .who { flex: none; }
+  .tabs.many { display: grid; grid-template-columns: repeat(2, 72px); grid-auto-rows: minmax(52px, auto); align-content: start; gap: 4px 2px; overflow-y: auto; }
+  .tabs.many .tab { width: 72px; min-height: 52px; }
+}
 .grid.home .cell.add { gap: 6px; min-height: 44px; flex-direction: row; padding-top: 4px; padding-bottom: 4px; } .grid.home .cell.add .ui { width: 24px; height: 24px; }
 .l-grid { justify-content: center; } @media (min-width: 900px) { .l-grid { grid-template-columns: repeat(var(--c), minmax(0, 260px)); } .l-play .l-stage { align-items: stretch; } }
 
