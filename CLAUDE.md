@@ -18,13 +18,13 @@
   Projet mobile Capacitor dans `app-mobile/`.
 
 ## Où on en est (décembre 2026)
-- En ligne : 4.9.3. Prête sur la branche : 4.10.0 (retours du test tablette) : ambiance « Calme » lisible en sombre,
+- En ligne (main, 17/12/2026) : 4.12.0, qui contient tout ce qui suit. 4.10.0 (retours du test tablette) : ambiance « Calme » lisible en sombre,
   « Vive » plus contrastée, texte d'aide sous chaque réglage d'Apparence, « Clair ou sombre » dans Apparence,
   13 nouveaux pictogrammes (burger, restaurant, cinéma, hôpital…), « mcdo » trouvé par la recherche,
   Voix › Prononciation (McDo → Mac Do), image ou photo d'un dossier depuis Mots › « Modifier ce dossier ».
-- 4.11.0 (branche) : données de l'appli installée copiées aussi dans le stockage natif (Preferences) ; mots trop longs
+- 4.11.0 : données de l'appli installée copiées aussi dans le stockage natif (Preferences) ; mots trop longs
   rapetissés au lieu d'être coupés ; cartes d'« Apprendre » pleine largeur.
-- 4.12.0 (branche, retours du test du 15/12) : dossiers renommés (Débuts de phrase, Nourriture et boissons, Actions,
+- 4.12.0 (retours du test du 15/12) : dossiers renommés (Débuts de phrase, Nourriture et boissons, Actions,
   Jeux et loisirs, Objets et vêtements, Émotions et descriptions, Temps et mots-liens, Politesse et questions) ;
   lieux ajoutés « chez… » / « à (ville) » (+ « Comment le dit-on ? » modifiable dans la fiche du mot) ; passé des actions
   ajoutées ; taille du mot et de l'image calculée d'après la case (sizeCells) ; photos toujours dans leur cadre ;
