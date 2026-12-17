@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-X7md+s6NXASbcHmRwXu6oDPi8Epq8gPSlDW9LBPqecA=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9wX3Owspoc/BFVP6Rca/ZsS4jb2C/f2DJooJd8cfOTM=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F2F3F5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F1114" media="(prefers-color-scheme: dark)">
@@ -1576,6 +1576,68 @@ body[data-core="bottom"] .core .lbl, body[data-core="bottom"] .core.long .lbl { 
 .pron-add .field { flex: 1 1 140px; }
 .fold-card { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .fold-card .grow { display: flex; flex-direction: column; min-width: 0; }
+
+/* ==================== 4.12 : tailles qui se voient, photos qui restent dans leur case ==================== */
+/* Mot : taille calculée d'après la case (voir sizeCells) */
+#main .grid.sized .cell:not(.add) .lbl { font-size: var(--lfs); line-height: 1.12; }
+/* Image : « Normale » laisse une marge autour, « Grande » remplit toute la place */
+#main .grid.sized .cell .pic > svg, #main .grid.sized .cell .pic > img { max-height: 86%; max-width: 86%; }
+body[data-pic="big"] #main .grid.sized .cell .pic > svg, body[data-pic="big"] #main .grid.sized .cell .pic > img { max-height: 100%; max-width: 100%; }
+#main .grid.sized.g-wide .cell .pic { height: 84%; }
+body[data-pic="big"] #main .grid.sized.g-wide .cell .pic { height: 100%; }
+body[data-pic="big"] #main .grid.sized .cell:not(.folder) { padding: 3px; gap: 2px; }
+/* Une photo ne dépasse jamais de sa case, quel que soit l'écran */
+.pic { overflow: hidden; }
+.pic > img { display: block; max-width: 100%; max-height: 100%; object-fit: cover; }
+.emos .emo .pic img, .needs .cell .pic img { height: 100%; width: auto; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
+.breathe-btn .pic img, .pic.big img, .ask-tile .pic img, .ask-q .pic img, .res-card .pic img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
+/* Bandeau du dossier sur téléphone : maison seule (sans le mot), nom du dossier sur 2 lignes au plus */
+.bt-n { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: break-word; }
+@media (max-width: 480px) {
+  .in-folder .home-btn { padding: 0; width: 48px; justify-content: center; }
+  .in-folder .home-btn span { display: none; }
+  .in-folder .board-title { font-size: 17px; gap: 8px; }
+}
+.ios-tick { position: fixed; left: -9999px; top: 0; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+/* Respirer : cercle qui grandit, anneau qui se remplit (visible même quand les animations sont réduites), voix et souffle */
+.breathe { gap: 14px; }
+.breathe > .b-stop { position: absolute; top: calc(env(safe-area-inset-top) + 12px); right: calc(env(safe-area-inset-right) + 16px); }
+.b-stage { position: relative; width: min(62vmin, 360px); aspect-ratio: 1; display: grid; place-items: center; }
+.b-stage .b-circle { position: absolute; inset: 4%; width: auto; transition-duration: var(--bd, 4s); transition-timing-function: ease-in-out; }
+.breathe[data-phase="out"] .b-circle { transition-duration: var(--bd, 6s); }
+.breathe[data-phase="done"] .b-circle { transform: scale(.75); }
+.b-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.b-ring circle { fill: none; stroke-width: 3; }
+.b-track { stroke: var(--line); }
+.b-prog { stroke: #2457C5; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 1s linear; }
+.breathe[data-phase="out"] .b-prog { stroke: #1F7A36; }
+.breathe[data-phase="hold"] .b-prog { stroke: #6A3DB3; }
+.b-count { position: relative; margin: 0; font-weight: 800; font-size: clamp(40px, 11vmin, 64px); color: #10213A; }
+.breathe[data-phase="done"] .b-count, .breathe[data-phase="done"] > .b-word, .breathe[data-phase="done"] .b-turns { visibility: hidden; }
+.b-turns { display: flex; gap: 8px; }
+.b-turns i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--ink-2); }
+.b-turns i.on { background: var(--ink); border-color: var(--ink); }
+.b-done { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.b-done[hidden] { display: none; }
+.b-opts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.b-opts .chip { min-height: 48px; display: inline-flex; align-items: center; gap: 6px; }
+.b-opts .chip .ui { width: 20px; height: 20px; }
+@media (max-height: 560px) and (orientation: landscape) { .b-stage { width: min(48vmin, 260px); } .breathe { gap: 6px; } }
+/* Mode modification : un crayon sur chaque dossier, et « Modifier ce dossier » dans le bandeau */
+.cell .badge.ed { background: var(--focus); color: var(--on-accent); }
+.fold-ed { flex: none; min-height: 44px; white-space: nowrap; }
+@media (max-width: 600px) { .fold-ed span { display: none; } .fold-ed { width: 44px; padding: 0; justify-content: center; } }
+/* Photo d'un dossier dans son bandeau, photo dans la phrase, dans Apprendre : toujours dans son cadre */
+img { max-width: 100%; }
+.crumb-ic, .tok, .cb-a, .cb-col { overflow: hidden; }
+.crumb-ic { display: grid; place-items: center; flex: none; }
+.crumb-ic > img, .crumb-ic > svg, .tok > img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+.cb-a > img, .cb-col > img { display: block; height: 100%; width: auto; max-width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
+/* Accueil : noms des dossiers à la même taille (voir sizeCells) */
+#main .grid.home.sized .cell.folder .lbl, #main .grid.home.sized .cell.folder.long .lbl { font-size: var(--hfs); line-height: 1.1; -webkit-line-clamp: 3; }
+.seg.wrap { flex-wrap: wrap; border-radius: 18px; }
+/* Petit téléphone en mode modification : le crayon remplace l'image du dossier dans le bandeau, le nom garde sa place */
+@media (max-width: 600px) { body.editing .in-folder .board-title .crumb-ic { display: none; } }
 </style>
 </head>
 <body>
@@ -1598,8 +1660,9 @@ const I18N = {
     front: 'Devant', back_side: 'Derrière', face: 'Visage', where_hurt: 'Où as-tu mal ? Touche le corps.',
     pain1: 'Un peu', pain2: 'Mal', pain3: 'Très mal',
     i_feel: 'Je me sens', i_need: "J'ai besoin", breathe: 'Respirer', how_feel: 'Comment te sens-tu ?',
-    a_little: 'Un peu', normal: 'Normal', very: 'Très', breathe_start: 'Respirer avec moi', breathe_hint: 'Le cercle grandit : on inspire. Il rétrécit : on souffle.',
+    a_little: 'Un peu', normal: 'Normal', very: 'Très', breathe_start: 'Respirer avec moi', breathe_hint: 'Le cercle grandit : on inspire. Il rétrécit : on souffle. Une voix et un bruit de souffle guident l’enfant.',
     in: 'Inspire…', hold: 'Garde l’air…', out: 'Souffle doucement…', stop_breathe: "J'ai fini",
+    breathe_done: 'Bravo, c’est fini.', breathe_again: 'Encore une fois', breathe_sound: 'Voix et souffle', breathe_lent: 'Lent', breathe_court: 'Plus court',
     now: 'Maintenant', then: 'Après', finished: "C'est fini", day_empty: 'Aucune activité. Les parents peuvent préparer la journée.',
     day_all_done: 'Bravo ! La journée est finie.', day_restart: 'Recommencer', timer: 'Minuteur', min: 'min', stop: 'Arrêter', close: 'Fermer', timer_end: "C'est fini !",
     tog_hint: "Ce que l'enfant dit s'affiche ici, en grand.", q_want: 'Qu\'est-ce que tu veux ?', q_yesno: 'Oui ou non ?', q_pain: 'Où as-tu mal ?', q_feel: 'Comment tu te sens ?', q_choose: 'Choisir entre…',
@@ -1675,7 +1738,7 @@ const I18N = {
     edit_hint: 'Adulte : maintenez pour modifier',
     edit_mode: 'Modification',
     edit_on_screen: 'Modifier sur l\'écran',
-    edit_tip: 'Touchez un élément pour le changer.',
+    edit_tip: 'Touchez un mot ou un dossier pour changer son image, son nom ou sa place.',
     emo_ph: 'Ex. : Je suis fatiguée de l’école',
     feel_parent_help: 'Ajoutez, masquez ou réordonnez les émotions et les besoins, avec photos et voix.',
     hold_ms: 'Garder le doigt avant que l\'image parle',
@@ -1856,7 +1919,8 @@ const I18N = {
     pic_help: "Grande : l’image remplit presque toute la case, le mot écrit devient plus petit.",
     bar_help: "Automatique : compacte sur téléphone, grande sur tablette. Compacte : laisse plus de place aux images. Grande : phrase plus lisible et boutons plus gros.",
     core_help: "Oui, non, stop, aide… restent toujours visibles, à la même place. Automatique : en bas sur téléphone, sur le côté sur tablette.",
-    haptics_help: "Une légère vibration confirme chaque appui. Certains appareils, comme l’iPhone et beaucoup de tablettes, ne vibrent pas.",
+    haptics_help: "Une vibration confirme chaque appui. Elle marche dans l’appli installée et sur la plupart des téléphones Android. Sur iPhone dans le navigateur : un léger clic, à partir d’iOS 18. La plupart des tablettes n’ont pas de vibreur : là, rien ne se passe.",
+    haptics_test: "Tester la vibration", haptics_sent: "Vibration envoyée. Si tu ne sens rien, cet appareil n’a pas de vibreur.", haptics_is_off: "La vibration est réglée sur « Non ».",
     folder_img: "Image du dossier",
     folder_img_help: "Choisissez un pictogramme, ou une photo (par exemple la photo du vrai restaurant ou de la vraie école).",
     folder_edit: "Modifier ce dossier",
@@ -2205,8 +2269,9 @@ const I18N = {
     front: 'Front', back_side: 'Back', face: 'Face', where_hurt: 'Where does it hurt? Touch the body.',
     pain1: 'A little', pain2: 'Hurts', pain3: 'A lot',
     i_feel: 'I feel', i_need: 'I need', breathe: 'Breathe', how_feel: 'How do you feel?',
-    a_little: 'A little', normal: 'Normal', very: 'Very', breathe_start: 'Breathe with me', breathe_hint: 'The circle grows: breathe in. It shrinks: breathe out.',
+    a_little: 'A little', normal: 'Normal', very: 'Very', breathe_start: 'Breathe with me', breathe_hint: 'The circle grows: breathe in. It shrinks: breathe out. A voice and a breathing sound guide the child.',
     in: 'Breathe in…', hold: 'Hold…', out: 'Breathe out slowly…', stop_breathe: "I'm done",
+    breathe_done: 'Well done, all finished.', breathe_again: 'Once more', breathe_sound: 'Voice and breath', breathe_lent: 'Slow', breathe_court: 'Shorter',
     now: 'Now', then: 'Next', finished: 'All done', day_empty: 'No activities yet. Parents can plan the day.',
     day_all_done: 'Well done! The day is finished.', day_restart: 'Start again', timer: 'Timer', min: 'min', stop: 'Stop', close: 'Close', timer_end: 'Time is up!',
     tog_hint: 'What the child says shows here, in big letters.', q_want: 'What do you want?', q_yesno: 'Yes or no?', q_pain: 'Where does it hurt?', q_feel: 'How do you feel?', q_choose: 'Choose between…',
@@ -2282,7 +2347,7 @@ const I18N = {
     edit_hint: 'Adult: press and hold to edit',
     edit_mode: 'Editing',
     edit_on_screen: 'Edit on screen',
-    edit_tip: 'Tap an item to change it.',
+    edit_tip: 'Tap a word or a folder to change its picture, name or place.',
     emo_ph: 'E.g. I am tired of school',
     feel_parent_help: 'Add, hide or reorder feelings and needs, with photos and voices.',
     hold_ms: 'Hold the finger before the picture speaks',
@@ -2463,7 +2528,8 @@ const I18N = {
     pic_help: "Large: the picture fills almost the whole cell, the written word gets smaller.",
     bar_help: "Automatic: compact on phones, large on tablets. Compact: leaves more room for pictures. Large: easier-to-read sentence and bigger buttons.",
     core_help: "Yes, no, stop, help… always stay visible, in the same place. Automatic: at the bottom on phones, on the side on tablets.",
-    haptics_help: "A light vibration confirms each tap. Some devices, like iPhones and many tablets, do not vibrate.",
+    haptics_help: "A vibration confirms each tap. It works in the installed app and on most Android phones. On iPhone in the browser: a light click, from iOS 18. Most tablets have no vibration motor: nothing happens there.",
+    haptics_test: "Test the vibration", haptics_sent: "Vibration sent. If you feel nothing, this device has no vibration motor.", haptics_is_off: "Vibration is set to “Off”.",
     folder_img: "Folder picture",
     folder_img_help: "Choose a pictogram, or a photo (for example a photo of the real restaurant or school).",
     folder_edit: "Edit this folder",
@@ -2853,19 +2919,19 @@ const STARTERS = [
 ];
 
 const CATS = [
-  { id: 'start', lvl: 2, fr: 'Je veux, je suis…', en: 'I want, I am…', ic: 'st_want' },
+  { id: 'start', lvl: 2, fr: 'Débuts de phrase', en: 'Sentence starters', ic: 'st_want' },
   { id: 'who', lvl: 4, fr: 'Il, elle, nous…', en: 'He, she, we…', ic: 'pr_il' },
-  { id: 'food', lvl: 1, fr: 'Manger, boire', en: 'Food, drinks', ic: 'pomme' },
-  { id: 'do', lvl: 1, fr: 'Faire', en: 'Actions', ic: 'aller' },
-  { id: 'play', lvl: 1, fr: 'Jouer', en: 'Play', ic: 'jouer' },
+  { id: 'food', lvl: 1, fr: 'Nourriture et boissons', en: 'Food and drinks', ic: 'pomme' },
+  { id: 'do', lvl: 1, fr: 'Actions', en: 'Actions', ic: 'aller' },
+  { id: 'play', lvl: 1, fr: 'Jeux et loisirs', en: 'Games and hobbies', ic: 'jouer' },
   { id: 'animals', lvl: 1, fr: 'Animaux', en: 'Animals', ic: 'chat' },
-  { id: 'things', lvl: 2, fr: 'Mes affaires', en: 'My things', ic: 'doudou' },
+  { id: 'things', lvl: 2, fr: 'Objets et vêtements', en: 'Things and clothes', ic: 'doudou' },
   { id: 'people', lvl: 1, fr: 'Personnes', en: 'People', ic: 'maman' },
   { id: 'places', lvl: 2, fr: 'Lieux', en: 'Places', ic: 'maison' },
-  { id: 'feel', lvl: 2, fr: 'Comment c’est ?', en: 'What is it like?', ic: 'content' },
+  { id: 'feel', lvl: 2, fr: 'Émotions et descriptions', en: 'Feelings and describing', ic: 'content' },
   { id: 'colors', lvl: 2, fr: 'Couleurs', en: 'Colors', ic: 'couleurs' },
-  { id: 'link', lvl: 4, fr: 'Hier, et, parce que…', en: 'Yesterday, and, because…', ic: 'lien' },
-  { id: 'talk', lvl: 2, fr: 'Bonjour, merci…', en: 'Hello, thanks…', ic: 'bonjour' },
+  { id: 'link', lvl: 4, fr: 'Temps et mots-liens', en: 'Time and linking words', ic: 'lien' },
+  { id: 'talk', lvl: 2, fr: 'Politesse et questions', en: 'Social and questions', ic: 'bonjour' },
   { id: 'saved', lvl: 2, fr: 'Mes phrases', en: 'My phrases', ic: 'etoile' },
   { id: 'mine', lvl: 1, fr: 'Mes mots', en: 'My words', ic: 'mesmots' }
 ];
@@ -3299,10 +3365,31 @@ const GRAMMAR = (() => {
   const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
   const join = (a, and) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' ' + and + ' ' + a[a.length - 1]);
   const data = (w, lang) => {
-    const base = lang === 'fr' ? w.fr : w.en;
+    let base = lang === 'fr' ? w.fr : w.en;
     if (!base) return null;
+    /* Action ajoutée par l'adulte : passé composé (« j'ai fait du vélo ») et passé anglais (« I rode my bike ») devinés */
+    if (w.k === 'verb') base = lang === 'fr' ? fillVerbFR(base) : fillVerbEN(base);
     return lang === 'en-GB' && base.gb ? Object.assign({}, base, base.gb) : base;
   };
+  const PP_IRR = { faire: 'fait', refaire: 'refait', prendre: 'pris', apprendre: 'appris', comprendre: 'compris', mettre: 'mis', voir: 'vu', revoir: 'revu', lire: 'lu', boire: 'bu', aller: 'allé', venir: 'venu', revenir: 'revenu', devenir: 'devenu', tenir: 'tenu', courir: 'couru', écrire: 'écrit', dire: 'dit', avoir: 'eu', être: 'été', pouvoir: 'pu', vouloir: 'voulu', savoir: 'su', devoir: 'dû', recevoir: 'reçu', ouvrir: 'ouvert', couvrir: 'couvert', découvrir: 'découvert', offrir: 'offert', souffrir: 'souffert', construire: 'construit', conduire: 'conduit', cuire: 'cuit', peindre: 'peint', éteindre: 'éteint', craindre: 'craint', joindre: 'joint', croire: 'cru', vivre: 'vécu', suivre: 'suivi', rire: 'ri', sourire: 'souri', mourir: 'mort', naître: 'né', asseoir: 'assis', battre: 'battu', coudre: 'cousu', plaire: 'plu', pleuvoir: 'plu', connaître: 'connu', reconnaître: 'reconnu', disparaître: 'disparu' };
+  const ETRE_V = /^(aller|venir|revenir|devenir|partir|repartir|sortir|arriver|entrer|rentrer|monter|descendre|tomber|rester|naître|mourir|retourner)$/;
+  function fillVerbFR(f) {
+    if (f.pp) return f;
+    let inf = String(f.inf || f.w || '').trim(), refl = f.refl;
+    if (/^s(e |['’])/i.test(inf)) { inf = inf.replace(/^s(e |['’])/i, ''); refl = 1; }
+    const sp = inf.split(' '), h = (sp[0] || '').toLowerCase();
+    /* Un complément d'objet juste après (« sortir le chien », « se brosser les dents ») : auxiliaire avoir, pas d'accord */
+    const cod = sp.length > 1 && /^(le|la|les|l'|l’|un|une|des|mon|ma|mes|ton|ta|tes|son|sa|ses|notre|nos|votre|vos|leur|leurs|ce|cet|cette|ces)$/i.test(sp[1].replace(/^(l['’]).*/i, '$1'));
+    return Object.assign({}, f, { inf, refl, inv: f.inv || (refl && cod) ? 1 : 0, pp: ppOf(h) + (sp.length > 1 ? ' ' + sp.slice(1).join(' ') : ''), etre: f.etre || (ETRE_V.test(h) && !cod ? 1 : 0) });
+  }
+  const PAST_IRR = { go: 'went', eat: 'ate', drink: 'drank', ride: 'rode', swim: 'swam', run: 'ran', make: 'made', take: 'took', see: 'saw', give: 'gave', have: 'had', get: 'got', do: 'did', read: 'read', write: 'wrote', sing: 'sang', sleep: 'slept', buy: 'bought', bring: 'brought', build: 'built', draw: 'drew', fly: 'flew', throw: 'threw', catch: 'caught', find: 'found', sit: 'sat', stand: 'stood', come: 'came', wear: 'wore', hold: 'held', feel: 'felt', hide: 'hid', break: 'broke', fall: 'fell', put: 'put', cut: 'cut', hit: 'hit', let: 'let', say: 'said', tell: 'told', think: 'thought', win: 'won', lose: 'lost', meet: 'met', leave: 'left', keep: 'kept', teach: 'taught', wake: 'woke', begin: 'began', drive: 'drove', blow: 'blew', grow: 'grew', know: 'knew', speak: 'spoke', choose: 'chose', forget: 'forgot', bite: 'bit', shake: 'shook', fight: 'fought', spend: 'spent', send: 'sent', lend: 'lent', hear: 'heard', pay: 'paid', lay: 'laid', sell: 'sold', shoot: 'shot', dig: 'dug', swing: 'swung', stick: 'stuck', bake: 'baked' };
+  const DOUBLE = /^(stop|hop|skip|clap|jog|drop|shop|hug|nap|tap|plan|chat|pat|rub|grab|tip|drip|slip|trip|step|kid|nod|pop|zip|wrap|knit|spot|fit)$/;
+  function fillVerbEN(e) {
+    if (e.past) return e;
+    const sp = String(e.v || e.w || '').trim().split(' '), h = (sp[0] || '').toLowerCase();
+    const p = PAST_IRR[h] || (/e$/.test(h) ? h + 'd' : /[^aeiou]y$/.test(h) ? h.slice(0, -1) + 'ied' : DOUBLE.test(h) ? h + h.slice(-1) + 'ed' : h + 'ed');
+    return Object.assign({}, e, { past: [p].concat(sp.slice(1)).join(' ') });
+  }
 
   /* ---------- Français ---------- */
   /* h aspiré : « le hamburger », « de hamster » (pas d'apostrophe) */
@@ -3357,6 +3444,8 @@ const GRAMMAR = (() => {
     },
     loc(f) {
       if (f.loc) return f.loc;
+      if (f.a === 'chez') return 'chez ' + f.w;
+      if (f.a === 'ville') return 'à ' + f.w;
       if (f.adv) return f.w;
       if (f.a === 'poss') return a2(FR.poss(f));
       if (f.pl) return 'aux ' + f.w;
@@ -3384,6 +3473,9 @@ const GRAMMAR = (() => {
     }
     f = FR.withAdj(f, item.adj && data(item.adj, 'fr'));
     if (k === 'place') {
+      /* Lieu ajouté : « chez Jacques », « à Paris » */
+      if (f.a === 'chez') return mode === 'gen' ? 'aller chez ' + f.w : mode === 'where' ? 'la maison ' + de(f.w) : mode === 'itis' ? 'chez ' + f.w : mode === 'am' ? FR.loc(f) : (mode === 'de' ? "d'aller " : 'aller ') + FR.loc(f);
+      if (f.a === 'ville') return mode === 'gen' || mode === 'where' || mode === 'itis' ? f.w : mode === 'am' ? FR.loc(f) : (mode === 'de' ? "d'aller " : 'aller ') + FR.loc(f);
       if (mode === 'gen') return f.like || (f.a === 'poss' ? FR.poss(f) : FR.def(f));
       if (mode === 'where' || mode === 'itis') return f.adv ? f.w : f.a === 'poss' ? FR.poss(f) : FR.def(f);
       if (mode === 'am') return FR.loc(f);
@@ -3404,7 +3496,7 @@ const GRAMMAR = (() => {
     return FR.direct(f);
   }
 
-  const ppAgree = (f, g) => (g === 'f' && !f.inv ? f.pf || (/[éi]$/.test(f.pp) ? f.pp + 'e' : f.pp) : f.pp);
+  const ppAgree = (f, g) => (g === 'f' && !f.inv ? f.pf || f.pp.replace(/^(\S+)/, (m) => (/[éi]$/.test(m) ? m + 'e' : m)) : f.pp);
   function pastFR(i, g) {
     const w = i.w, k = w.k, f = data(w, 'fr');
     if (k === 'verb') return f.refl ? 'je me suis ' + ppAgree(f, g) : f.etre ? 'je suis ' + ppAgree(f, g) : "j'ai " + f.pp;
@@ -3497,7 +3589,7 @@ const GRAMMAR = (() => {
       }
       return w;
     },
-    fixed(e, w) { return e.t === 'the' ? 'the ' + w : e.t === 'my' ? 'my ' + w : w; },
+    fixed(e, w) { return e.t === 'the' ? 'the ' + w : e.t === 'my' ? 'my ' + w : e.t === 'house' ? w + "'s house" : w; },
     go(e) { return e.go || (e.t === 'none' ? 'to ' + e.w : 'to ' + EN.fixed(e, e.w)); },
     at(e) { return e.at || (e.t === 'none' ? 'at ' + e.w : 'at ' + EN.fixed(e, e.w)); }
   };
@@ -3632,7 +3724,7 @@ const GRAMMAR = (() => {
     const stem = inf === 'être' ? 'ét' : f[3].replace(/ons$/, '');
     return stem + IMP_END[pr - 1];
   }
-  function ppOf(inf) { return /er$/.test(inf) ? inf.slice(0, -2) + 'é' : /ir$/.test(inf) ? inf.slice(0, -2) + 'i' : /re$/.test(inf) ? inf.slice(0, -2) + 'u' : inf; }
+  function ppOf(inf) { return PP_IRR[inf] || (/er$/.test(inf) ? inf.slice(0, -2) + 'é' : /oir$/.test(inf) ? inf.slice(0, -3) + 'u' : /ir$/.test(inf) ? inf.slice(0, -2) + 'i' : /re$/.test(inf) ? inf.slice(0, -2) + 'u' : inf); }
 
   let CX = { pr: 1, g: 'm', pl: false };
   const POSS_FR = { 1: ['mon', 'ma', 'mes'], 2: ['ton', 'ta', 'tes'], 3: ['son', 'sa', 'ses'], 4: ['notre', 'notre', 'nos'], 5: ['votre', 'votre', 'vos'], 6: ['leur', 'leur', 'leurs'] };
@@ -4672,7 +4764,7 @@ const UI = (n, cls = '') => `<svg class="ui ${cls}" viewBox="0 0 24 24" aria-hid
 
 
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.11.0';
+const APP_VERSION = '4.12.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -4951,7 +5043,36 @@ function toast(msg) {
   const el = $('#toast'); el.textContent = msg; el.classList.add('show');
   clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2000);
 }
-function buzz(ms) { if (S && P().haptics === false) return; if (navigator.vibrate) try { navigator.vibrate(ms || 12); } catch (e) { /* pas de vibreur */ } }
+/* Vibration au toucher.
+   - Appli installée (Android, iPhone) : le vibreur du téléphone (module Haptics).
+   - Navigateur Android : navigator.vibrate (au moins 35 ms, sinon beaucoup de téléphones ne vibrent pas).
+   - Safari sur iPhone (pas de navigator.vibrate) : petit « clic » du système à partir d'iOS 18.
+   Beaucoup de tablettes n'ont pas de vibreur : rien ne se passe, sans erreur. */
+const hapPlugin = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
+const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let iosSw = null;
+function iosTick() {
+  try {
+    if (!iosSw) {
+      iosSw = document.createElement('label'); iosSw.setAttribute('aria-hidden', 'true'); iosSw.className = 'ios-tick';
+      const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1; iosSw.appendChild(i); document.body.appendChild(iosSw);
+    }
+    iosSw.click();
+  } catch (e) { /* pas de retour tactile */ }
+}
+function buzz(ms) {
+  if (S && P().haptics === false) return;
+  const pat = Array.isArray(ms) ? ms : [Math.max(35, ms || 35)], h = hapPlugin();
+  try {
+    if (h) {
+      if (pat.length === 1) return void Promise.resolve(h.impact({ style: pat[0] >= 30 ? 'HEAVY' : 'MEDIUM' })).catch(() => {});
+      let at = 0; pat.forEach((d, i) => { if (i % 2 === 0) setTimeout(() => Promise.resolve(h.vibrate({ duration: d })).catch(() => {}), at); at += d; });
+      return;
+    }
+    if (navigator.vibrate) return void navigator.vibrate(pat.length === 1 ? pat[0] : pat.map((d) => Math.max(35, d)));
+    if (IS_IOS) iosTick();
+  } catch (e) { /* pas de vibreur */ }
+}
 const today = () => new Date().toISOString().slice(0, 10);
 function applyTheme() {
   const th = S ? S.theme || 'auto' : 'auto';
@@ -5089,7 +5210,7 @@ function cellHTML(id) {
 function folderHTML(f) {
   if (f === '__addf') return `<button class="cell add" data-act="addFolder" aria-label="${t('folder_new')}">${UI('plus')}<span class="lbl">${t('folder_add_short')}</span></button>`;
   const lit = folderLit(f.id), hid = P().catHidden[f.id];
-  return `<button class="cell folder c-${f.col}${lit ? '' : ' dim'}${hid ? ' ghost' : ''}${longW(f.name, 9) ? ' long' : ''}${U.spot === 'cat:' + f.id ? ' spot' : ''}" data-act="folder" data-id="${f.id}"><span class="pic">${picFor('cat:' + f.id, f.ic)}</span><span class="lbl">${esc(f.name)}</span>${hid ? `<span class="badge">${UI('eyeoff')}</span>` : ''}</button>`;
+  return `<button class="cell folder c-${f.col}${lit ? '' : ' dim'}${hid ? ' ghost' : ''}${longW(f.name, 9) ? ' long' : ''}${U.spot === 'cat:' + f.id ? ' spot' : ''}" data-act="folder" data-id="${f.id}"><span class="pic">${picFor('cat:' + f.id, f.ic)}</span><span class="lbl">${esc(f.name)}</span>${hid ? `<span class="badge">${UI('eyeoff')}</span>` : U.edit ? `<span class="badge ed">${UI('pen')}</span>` : ''}</button>`;
 }
 function viewTalk() {
   const p = P();
@@ -5118,7 +5239,7 @@ function viewTalk() {
   }
   if (U.cat !== 'home') {
     const c = folder(U.cat);
-    head = `<div class="board-head in-folder c-${c.col}"><button class="home-btn" data-act="folder" data-id="home">${UI('home')}<span>${t('home')}</span></button><h2 class="board-title"><span class="crumb-ic">${picFor('cat:' + c.id, c.ic)}</span><span>${esc(c.name)}</span></h2>${pgInfo}${p.search && !/pg-mini/.test(pgInfo) ? `<button class="round-btn" data-act="search" aria-label="${t('search')}">${UI('search')}</button>` : ''}</div>`;
+    head = `<div class="board-head in-folder c-${c.col}"><button class="home-btn" data-act="folder" data-id="home" aria-label="${t('home')}">${UI('home')}<span>${t('home')}</span></button><h2 class="board-title"><span class="crumb-ic">${picFor('cat:' + c.id, c.ic)}</span><span class="bt-n">${esc(c.name)}</span></h2>${U.edit ? `<button class="btn sm fold-ed" data-act="folderSheetHere" data-id="${c.id}">${UI('pen')}<span>${t('folder_edit')}</span></button>` : ''}${pgInfo}${p.search && !/pg-mini/.test(pgInfo) ? `<button class="round-btn" data-act="search" aria-label="${t('search')}">${UI('search')}</button>` : ''}</div>`;
   }
   const items = p.core.map(coreItem).filter(Boolean);
   const core = items.map((c) => `<button class="cell core c-${c.col}${longW(c.label, 7) ? ' long' : ''}" data-act="core" data-id="${esc(c.id)}"><span class="pic">${c.html}</span><span class="lbl">${esc(c.label)}</span></button>`).join('') +
@@ -5212,15 +5333,40 @@ function speakNow() {
   const bar = $('.bar'); if (bar) bar.classList.add('pulse');
 }
 function refreshTalk() { if (U.tab === 'talk') { $('#main').innerHTML = viewTalk(); fitBoard(); fitLabels(); } }
+/* Taille du mot et de l'image calculée d'après la taille réelle des cases (téléphone, tablette, 4 à 25 cases) :
+   « Grands mots » et « Grande image » se voient nettement sur tous les écrans */
+function sizeCells() {
+  const p = P(), big = p.picSize === 'big', large = p.lblSize === 'large';
+  $$('#main .grid:not(.home)').forEach((g) => {
+    const c = g.querySelector('.cell:not(.empty):not(.add)');
+    if (!c) return;
+    const r = c.getBoundingClientRect(), wide = g.classList.contains('g-wide');
+    /* case large : le mot est à côté de l'image, il a la place qui reste à droite */
+    let fs = wide ? Math.min(r.height * 0.2, (r.width - r.height) * 0.25, 40) : Math.min(r.width * 0.15, r.height * 0.13, 30);
+    fs = Math.max(11, fs) * (large ? 1.4 : 1) * (big ? 0.8 : 1);
+    g.classList.add('sized');
+    g.style.setProperty('--lfs', fs.toFixed(1) + 'px');
+  });
+  /* Accueil : tous les noms de dossiers à la même taille, d'après la largeur des cases (les plus longs passent sur 2 lignes) */
+  $$('#main .grid.home').forEach((g) => {
+    const c = g.querySelector('.cell.folder');
+    if (!c) return;
+    const r = c.getBoundingClientRect();
+    g.classList.add('sized');
+    g.style.setProperty('--hfs', Math.max(12, Math.min(r.width * 0.11, r.height * 0.18, 20)).toFixed(1) + 'px');
+  });
+}
 /* Un mot trop long pour sa case (« joyeusement », un mot ajouté par l'adulte…) : le texte rapetisse juste assez,
    au lieu d'être coupé. Valable pour tous les écrans et toutes les langues. */
 function fitLabels() {
+  if (S && S.profiles && S.profiles.length) sizeCells();
   const over = (e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2;
-  $$('#main .cell .lbl').forEach((e) => {
+  /* mots des cases et nom du dossier ouvert ; « important » pour passer devant les tailles fixes du téléphone à l'horizontale */
+  $$('#main .cell .lbl, #main .bt-n').forEach((e) => {
     if (e.style.fontSize) e.style.fontSize = '';
     if (!e.clientWidth || !over(e)) return;
     let fs = parseFloat(getComputedStyle(e).fontSize);
-    while (over(e) && fs > 9) { fs -= 0.5; e.style.fontSize = fs + 'px'; }
+    while (over(e) && fs > 9) { fs -= 0.5; e.style.setProperty('font-size', fs + 'px', 'important'); }
   });
 }
 /* Cases par page réellement affichées : celles choisies par l'adulte, réduites si l'écran est trop petit
@@ -5311,7 +5457,7 @@ function appearanceSheet() {
     ${apGroup('corePos', t('core_pos'), [['auto', t('opt_auto')], ['side', t('core_side')], ['bottom', t('core_bottom')]], t('core_help'))}
     ${apGroup('suggest', t('suggest_on'), [[true, t('sug_auto')], ['always', t('sug_always')], [false, t('off')]], t('suggest_help'))}
     ${apGroup('motion', t('motion'), [['auto', t('opt_auto')], ['calm', t('motion_calm')]], t('motion_help'))}
-    ${apGroup('haptics', t('haptics'), [[true, t('yes')], [false, t('off')]], t('haptics_help'))}
+    ${apGroup('haptics', t('haptics'), [[true, t('yes')], [false, t('off')]], t('haptics_help'))}<button class="btn ghost" data-act="buzzTest">${t('haptics_test')}</button>
   </div>`;
 }
 
@@ -5455,19 +5601,70 @@ function feelChanged() {
   render();
 }
 
-/* ---------- Respirer ---------- */
+/* ---------- Respirer : un cercle, une voix et un souffle à suivre ---------- */
+const BR_PACE = { lent: [['in', 4], ['hold', 2], ['out', 6]], court: [['in', 3], ['hold', 1], ['out', 4]] };
+const BR_TURNS = 5;
+let brAudio = null;
+/* Bruit de souffle fabriqué sur place (aucun fichier, marche hors ligne) : il monte quand on inspire, descend quand on souffle */
+function brSound(kind, secs) {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC || kind === 'hold') return;
+    if (!brAudio) {
+      const ctx = new AC(), len = ctx.sampleRate * 2, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+      let last = 0; for (let i = 0; i < len; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; }
+      brAudio = { ctx, buf };
+    }
+    const { ctx, buf } = brAudio, t0 = ctx.currentTime, up = kind === 'in';
+    if (ctx.state === 'suspended') ctx.resume();
+    const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    src.buffer = buf; src.loop = true; f.type = 'bandpass'; f.Q.value = 0.8;
+    f.frequency.setValueAtTime(up ? 500 : 1100, t0); f.frequency.linearRampToValueAtTime(up ? 1300 : 350, t0 + secs);
+    g.gain.setValueAtTime(0.0001, t0);
+    if (up) { g.gain.linearRampToValueAtTime(0.35, t0 + secs * 0.8); g.gain.linearRampToValueAtTime(0.0001, t0 + secs); }
+    else { g.gain.linearRampToValueAtTime(0.45, t0 + 0.4); g.gain.linearRampToValueAtTime(0.0001, t0 + secs); }
+    src.connect(f); f.connect(g); g.connect(ctx.destination); src.start(t0); src.stop(t0 + secs + 0.05);
+    U.brSrc = src;
+  } catch (e) { /* pas de son : le cercle et le compte suffisent */ }
+}
+function brStopSound() { try { if (U.brSrc) U.brSrc.stop(); } catch (e) { /* déjà arrêté */ } U.brSrc = null; }
+function breatheHTML() {
+  const p = P(), pace = BR_PACE[p.brPace] ? p.brPace : 'lent', snd = p.brSound !== false;
+  return `<div class="breathe" data-phase="in">
+    <button class="btn ghost b-stop" data-act="closeLayer">${t('stop_breathe')}</button>
+    <div class="b-stage"><div class="b-circle"></div><svg class="b-ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="b-track" cx="50" cy="50" r="47"/><circle class="b-prog" cx="50" cy="50" r="47" pathLength="100"/></svg><p class="b-count" id="bCount" aria-hidden="true"></p></div>
+    <p class="b-word" id="bWord" aria-live="polite">${t('in')}</p>
+    <div class="b-turns" id="bTurns" aria-hidden="true">${'<i></i>'.repeat(BR_TURNS)}</div>
+    <div class="b-done" hidden><p class="b-word">${t('breathe_done')}</p><div class="row"><button class="btn primary" data-act="breathe">${t('breathe_again')}</button><button class="btn" data-act="closeLayer">${t('close')}</button></div></div>
+    <div class="b-opts"><button class="chip${snd ? ' on' : ''}" data-act="brSnd" aria-pressed="${snd}">${UI('speak')}<span>${t('breathe_sound')}</span></button>
+      ${['lent', 'court'].map((k) => `<button class="chip${pace === k ? ' on' : ''}" data-act="brPace" data-v="${k}" aria-pressed="${pace === k}">${t('breathe_' + k)}</button>`).join('')}</div>
+  </div>`;
+}
 function openBreathe() {
-  openLayer('breathe', `<div class="breathe"><div class="b-circle"></div><p class="b-word" id="bWord">${t('in')}</p><p class="b-count" id="bCount"></p><button class="btn ghost" data-act="closeLayer">${t('stop_breathe')}</button></div>`);
-  let phase = 0, n = 0;
-  const steps = [['in', 4], ['hold', 2], ['out', 6]];
+  clearTimeout(U.breT); brStopSound();
+  if (U.layer === 'breathe') $('#layer .breathe').outerHTML = breatheHTML(); else openLayer('breathe', breatheHTML());
+  const p = P(), steps = BR_PACE[p.brPace] || BR_PACE.lent;
+  let phase = 0, n = 0, turn = 0;
   const tick = () => {
-    if (U.layer !== 'breathe') return;
-    const [k, d] = steps[phase], el = $('.breathe');
-    if (!el) return;
-    if (n === 0) { el.dataset.phase = k; $('#bWord').textContent = t(k); }
+    if (U.layer !== 'breathe') return brStopSound();
+    const el = $('.breathe'); if (!el) return;
+    const [k, d] = steps[phase];
+    if (n === 0) {
+      el.dataset.phase = k; el.style.setProperty('--bd', d + 's');
+      $('#bWord').textContent = t(k);
+      const pr = $('.b-prog', el); pr.style.transition = 'none'; pr.style.strokeDashoffset = '100'; void pr.getBoundingClientRect(); pr.style.transition = '';
+      if (P().brSound !== false) { say(t(k)); brSound(k, d); }
+    }
     $('#bCount').textContent = String(d - n);
+    $('.b-prog', el).style.strokeDashoffset = String(100 - (100 * (n + 1)) / d);
     n++;
-    if (n >= d) { n = 0; phase = (phase + 1) % steps.length; }
+    if (n >= d) {
+      n = 0; phase = (phase + 1) % steps.length;
+      if (phase === 0) {
+        turn++; $$('#bTurns i').forEach((x, i) => x.classList.toggle('on', i < turn));
+        if (turn >= BR_TURNS) { U.breT = setTimeout(() => { if (U.layer !== 'breathe') return; el.dataset.phase = 'done'; $('.b-done', el).hidden = false; if (P().brSound !== false) say(t('breathe_done')); }, 1000); return; }
+      }
+    }
     U.breT = setTimeout(tick, 1000);
   };
   tick();
@@ -5869,7 +6066,7 @@ function wordSheet(id) {
       (core ? '' : `<label class="field"><span>${t('in_folder')}</span><select data-wcat="${esc(id)}">${wordFolders().map((f) => `<option value="${f.id}" ${effCat(w) === f.id ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select></label>
         <div class="row"><button class="btn" data-act="wMove" data-id="${esc(id)}" data-d="-1">${UI('prev')}<span>${t('move_before')}</span></button><button class="btn" data-act="wMove" data-id="${esc(id)}" data-d="1"><span>${t('move_after')}</span>${UI('next')}</button></div>`) +
       `<button class="btn" data-act="icOpen" data-k="${esc(id)}">${UI('grid')}<span>${t('change_picto')}</span></button>` +
-      (w ? pronField(labelRaw(w)) : '') +
+      (w && w.custom ? detEdit(w) : '') + (w ? pronField(labelRaw(w)) : '') +
       mediaButtons(id) + (w && w.custom ? `<button class="btn danger" data-act="eDelWord" data-id="${esc(id)}">${UI('trash')}<span>${t('delete')}</span></button>` : '');
   };
 }
@@ -6136,6 +6333,10 @@ const ACT = {
   addEmo: () => openSheet(bankSheet('emo')),
   addNeed: () => openSheet(bankSheet('need')),
   breathe: () => openBreathe(),
+  folderSheetHere: (el) => openSheet(folderSheet(el.dataset.id)),
+  brSnd: () => { const p = P(); p.brSound = p.brSound === false; save(); if (!p.brSound) { brStopSound(); stopSpeech(); } const b = $('[data-act=brSnd]'); if (b) { b.classList.toggle('on', p.brSound); b.setAttribute('aria-pressed', p.brSound); } },
+  brPace: (el) => { P().brPace = el.dataset.v; save(); openBreathe(); },
+  buzzTest: () => { if (P().haptics === false) return toast(t('haptics_is_off')); buzz(80); toast(t('haptics_sent')); },
   sayDay: () => sayDay(),
   dayItemSay: (el) => { const it = P().day.find((x) => x.id === el.dataset.id); if (it) { buzz(); say(actLabel(it.a) + (it.t ? ', ' + it.t.replace(':', (UIL() === 'fr' ? ' h ' : ':')).replace(/ h 00$/, ' h') : '')); } },
   dayDone: () => { const { p, items, cur } = dayState(); if (cur < 0) return; p.dayDone.ids.push(items[cur].id); save(); buzz(30); const nx = items[cur + 1]; sayOut(nx ? t('now') + ' : ' + actLabel(nx.a) + '.' : t('day_all_done'), 'day'); render(); },
@@ -7537,12 +7738,12 @@ const PVIEW = {
 const DET_FR = {
   noun: [['du', { g: 'm', a: 'part' }], ['de la', { g: 'f', a: 'part' }], ['des', { g: 'm', a: 'part', pl: 1 }], ['un', { g: 'm', a: 'ind' }], ['une', { g: 'f', a: 'ind' }], ['le', { g: 'm', a: 'def' }], ['la', { g: 'f', a: 'def' }], ['les', { g: 'm', a: 'def', pl: 1 }], ['mon', { g: 'm', a: 'poss' }], ['ma', { g: 'f', a: 'poss' }], ['mes', { g: 'm', a: 'poss', pl: 1 }]],
   person: [['prénom', { g: 'f', a: 'name' }], ['mon', { g: 'm', a: 'poss' }], ['ma', { g: 'f', a: 'poss' }], ['le', { g: 'm', a: 'def' }], ['la', { g: 'f', a: 'def' }]],
-  place: [['le', { g: 'm', a: 'def' }], ['la', { g: 'f', a: 'def' }], ['les', { g: 'm', a: 'def', pl: 1 }], ['mon', { g: 'm', a: 'poss' }], ['ma', { g: 'f', a: 'poss' }]]
+  place: [['le', { g: 'm', a: 'def' }], ['la', { g: 'f', a: 'def' }], ['les', { g: 'm', a: 'def', pl: 1 }], ['mon', { g: 'm', a: 'poss' }], ['ma', { g: 'f', a: 'poss' }], ['chez…', { g: 'm', a: 'chez' }], ['à (ville)', { g: 'm', a: 'ville' }]]
 };
 const DET_EN = {
   noun: [['some', { t: 'mass' }], ['a / an', { t: 'count' }], ['the', { t: 'the' }], ['my', { t: 'my' }]],
   person: [['name', { t: 'name' }], ['my', { t: 'my' }], ['the', { t: 'the' }]],
-  place: [['the', { t: 'the' }], ['my', { t: 'my' }], ['—', { t: 'none' }]]
+  place: [['the', { t: 'the' }], ['my', { t: 'my' }], ['—', { t: 'none' }], ["…'s house", { t: 'house' }]]
 };
 const CAT_KIND = { food: 'food', do: 'verb', play: 'verb', things: 'thing', animals: 'animal', people: 'person', places: 'place', feel: 'feel', colors: 'feel', who: 'person', link: 'social', talk: 'social', mine: 'thing' };
 const KINDS = ['thing', 'food', 'animal', 'verb', 'person', 'place', 'feel', 'social'];
@@ -7551,7 +7752,7 @@ function wordForm() {
   const fl = wordFolders(), cat = fl.find((f) => f.id === U.pcat) ? U.pcat : fl[0].id, k = U.wkind || CAT_KIND[cat] || 'thing', fr = LANG() === 'fr';
   const detBlock = (grp) => { const dets = (fr ? DET_FR : DET_EN)[grp]; return `<div class="field det-${grp}" ${detGroup(k) === grp ? '' : 'hidden'}><span>${t('how_say')}</span>${seg('det_' + grp, 0, dets.map((d, i) => [i, d[0]]))}</div>`; };
   return `<form class="card form" data-form="word"><h3>${t('add_word')}</h3>
-    <label class="field"><span>${t('word_label')}</span><input name="w" required maxlength="40" autocomplete="off" data-wprev></label>
+    <label class="field"><span>${t('word_label')}</span><input name="w" required maxlength="40" autocomplete="off" autocapitalize="none" data-wprev></label>
     <label class="field"><span>${t('pron_l')}</span><input name="say" maxlength="60" autocomplete="off" placeholder="${t('pron_ph')}"><small>${t('pron_field_help')}</small></label>
     <label class="field"><span>${t('category')}</span><select name="cat" data-wcatsel>${fl.map((f) => `<option value="${f.id}" ${f.id === cat ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select></label>
     <div class="field"><span>${t('word_kind')}</span>${seg('k', k, KINDS.map((x) => [x, t('kind_' + x)]))}<small>${t('word_kind_help')}</small></div>
@@ -7573,9 +7774,23 @@ function wordPreview(form) {
     box.innerHTML = lbl ? (sug.length ? pictoGrid(sug, 'icChoose', '', form.ic.value) : `<p class="muted">${t('picto_none')}</p>`) : `<p class="muted">${t('picto_type')}</p>`;
   }
   const el = $('#wPrev', form); if (!el) return;
+  /* Lieu écrit avec une majuscule (« Jacques », « Mamie ») : « chez… » proposé d'office, l'adulte peut changer */
+  const lbl0 = form.w.value.trim(), kk = (form.querySelector('input[name=k]:checked') || {}).value;
+  if (kk === 'place' && LANG() === 'fr' && !form.dataset.detManual) {
+    const i = /^\p{Lu}/u.test(lbl0) ? DET_FR.place.findIndex((d) => d[1].a === 'chez') : 0, r = form.querySelector(`input[name=det_place][value="${i}"]`);
+    if (r && !r.checked) { r.checked = true; $$('label', r.closest('.seg')).forEach((l) => l.classList.toggle('on', l.contains(r))); }
+  }
   const w = buildCustom(form); if (!w) { el.textContent = ''; return; }
-  const st = w.k === 'person' ? 'where' : 'want';
-  el.textContent = t('example') + ' ' + GRAMMAR.compose([{ t: 'st', id: st }, { t: 'w', w }], LANG(), { g: P().g });
+  el.textContent = t('example') + ' ' + exampleSay(w);
+}
+const exampleSay = (w) => GRAMMAR.compose([{ t: 'st', id: w.k === 'person' ? 'where' : w.k === 'place' ? 'go' : 'want' }, { t: 'w', w }], LANG(), { g: P().g });
+/* Mot ajouté : changer après coup la façon de le dire (le, la, chez…, prénom…) */
+const DET_KEYS = ['g', 'a', 'pl', 't'];
+function detEdit(w) {
+  const grp = detGroup(w.k), lang = w.fr ? 'fr' : 'en', d = w[lang];
+  if (!grp || !d) return '';
+  const dets = (lang === 'fr' ? DET_FR : DET_EN)[grp], cur = dets.findIndex(([, o]) => DET_KEYS.every((k) => (o[k] || 0) === (d[k] || 0)));
+  return `<div class="field"><span>${t('how_say')}</span><div class="seg wrap">${dets.map(([l], i) => `<label class="${i === cur ? 'on' : ''}"><input type="radio" name="wdet" value="${i}" data-wdet="${esc(w.id)}" ${i === cur ? 'checked' : ''}>${esc(l)}</label>`).join('')}</div><small id="wdPrev">${esc(t('example') + ' ' + exampleSay(w))}</small></div>`;
 }
 function buildCustom(form) {
   const fd = new FormData(form), lbl = String(fd.get('w') || '').trim(), cat = fd.get('cat'), k = fd.get('k') || CAT_KIND[cat] || 'thing', fr = LANG() === 'fr';
@@ -7869,7 +8084,15 @@ document.addEventListener('change', async (e) => {
   }
   if (el.name === 'avatar' && el.files && el.files[0]) { const prev = el.closest('.row').querySelector('.ava'); if (prev) prev.innerHTML = `<img src="${URL.createObjectURL(el.files[0])}" alt="">`; }
   const sg = el.closest('.seg'); if (sg && el.type === 'radio') $$('label', sg).forEach((l) => l.classList.toggle('on', l.contains(el)));
+  if (el.dataset.wdet !== undefined) {
+    const w = word(el.dataset.wdet); if (!w || !w.custom) return;
+    const lang = w.fr ? 'fr' : 'en', o = (lang === 'fr' ? DET_FR : DET_EN)[detGroup(w.k)][+el.value][1];
+    w[lang] = Object.assign(Object.fromEntries(Object.entries(w[lang]).filter(([k]) => !DET_KEYS.includes(k))), o); save();
+    const pv = $('#wdPrev'); if (pv) pv.textContent = t('example') + ' ' + exampleSay(w);
+    return;
+  }
   if (el.form && el.form.dataset.form === 'word') {
+    if (/^det_/.test(el.name)) el.form.dataset.detManual = 1;
     if (el.name === 'k') ['noun', 'person', 'place'].forEach((g) => { const b = $('.det-' + g, el.form); if (b) b.hidden = detGroup(el.value) !== g; });
     if (el.dataset.wcatsel !== undefined) { const kk = CAT_KIND[el.value]; if (kk) { const r = el.form.querySelector(`input[name=k][value="${kk}"]`); if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); } } }
     wordPreview(el.form);

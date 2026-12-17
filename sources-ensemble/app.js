@@ -1,5 +1,5 @@
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.11.0';
+const APP_VERSION = '4.12.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -278,7 +278,36 @@ function toast(msg) {
   const el = $('#toast'); el.textContent = msg; el.classList.add('show');
   clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2000);
 }
-function buzz(ms) { if (S && P().haptics === false) return; if (navigator.vibrate) try { navigator.vibrate(ms || 12); } catch (e) { /* pas de vibreur */ } }
+/* Vibration au toucher.
+   - Appli installée (Android, iPhone) : le vibreur du téléphone (module Haptics).
+   - Navigateur Android : navigator.vibrate (au moins 35 ms, sinon beaucoup de téléphones ne vibrent pas).
+   - Safari sur iPhone (pas de navigator.vibrate) : petit « clic » du système à partir d'iOS 18.
+   Beaucoup de tablettes n'ont pas de vibreur : rien ne se passe, sans erreur. */
+const hapPlugin = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
+const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let iosSw = null;
+function iosTick() {
+  try {
+    if (!iosSw) {
+      iosSw = document.createElement('label'); iosSw.setAttribute('aria-hidden', 'true'); iosSw.className = 'ios-tick';
+      const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1; iosSw.appendChild(i); document.body.appendChild(iosSw);
+    }
+    iosSw.click();
+  } catch (e) { /* pas de retour tactile */ }
+}
+function buzz(ms) {
+  if (S && P().haptics === false) return;
+  const pat = Array.isArray(ms) ? ms : [Math.max(35, ms || 35)], h = hapPlugin();
+  try {
+    if (h) {
+      if (pat.length === 1) return void Promise.resolve(h.impact({ style: pat[0] >= 30 ? 'HEAVY' : 'MEDIUM' })).catch(() => {});
+      let at = 0; pat.forEach((d, i) => { if (i % 2 === 0) setTimeout(() => Promise.resolve(h.vibrate({ duration: d })).catch(() => {}), at); at += d; });
+      return;
+    }
+    if (navigator.vibrate) return void navigator.vibrate(pat.length === 1 ? pat[0] : pat.map((d) => Math.max(35, d)));
+    if (IS_IOS) iosTick();
+  } catch (e) { /* pas de vibreur */ }
+}
 const today = () => new Date().toISOString().slice(0, 10);
 function applyTheme() {
   const th = S ? S.theme || 'auto' : 'auto';
@@ -416,7 +445,7 @@ function cellHTML(id) {
 function folderHTML(f) {
   if (f === '__addf') return `<button class="cell add" data-act="addFolder" aria-label="${t('folder_new')}">${UI('plus')}<span class="lbl">${t('folder_add_short')}</span></button>`;
   const lit = folderLit(f.id), hid = P().catHidden[f.id];
-  return `<button class="cell folder c-${f.col}${lit ? '' : ' dim'}${hid ? ' ghost' : ''}${longW(f.name, 9) ? ' long' : ''}${U.spot === 'cat:' + f.id ? ' spot' : ''}" data-act="folder" data-id="${f.id}"><span class="pic">${picFor('cat:' + f.id, f.ic)}</span><span class="lbl">${esc(f.name)}</span>${hid ? `<span class="badge">${UI('eyeoff')}</span>` : ''}</button>`;
+  return `<button class="cell folder c-${f.col}${lit ? '' : ' dim'}${hid ? ' ghost' : ''}${longW(f.name, 9) ? ' long' : ''}${U.spot === 'cat:' + f.id ? ' spot' : ''}" data-act="folder" data-id="${f.id}"><span class="pic">${picFor('cat:' + f.id, f.ic)}</span><span class="lbl">${esc(f.name)}</span>${hid ? `<span class="badge">${UI('eyeoff')}</span>` : U.edit ? `<span class="badge ed">${UI('pen')}</span>` : ''}</button>`;
 }
 function viewTalk() {
   const p = P();
@@ -445,7 +474,7 @@ function viewTalk() {
   }
   if (U.cat !== 'home') {
     const c = folder(U.cat);
-    head = `<div class="board-head in-folder c-${c.col}"><button class="home-btn" data-act="folder" data-id="home">${UI('home')}<span>${t('home')}</span></button><h2 class="board-title"><span class="crumb-ic">${picFor('cat:' + c.id, c.ic)}</span><span>${esc(c.name)}</span></h2>${pgInfo}${p.search && !/pg-mini/.test(pgInfo) ? `<button class="round-btn" data-act="search" aria-label="${t('search')}">${UI('search')}</button>` : ''}</div>`;
+    head = `<div class="board-head in-folder c-${c.col}"><button class="home-btn" data-act="folder" data-id="home" aria-label="${t('home')}">${UI('home')}<span>${t('home')}</span></button><h2 class="board-title"><span class="crumb-ic">${picFor('cat:' + c.id, c.ic)}</span><span class="bt-n">${esc(c.name)}</span></h2>${U.edit ? `<button class="btn sm fold-ed" data-act="folderSheetHere" data-id="${c.id}">${UI('pen')}<span>${t('folder_edit')}</span></button>` : ''}${pgInfo}${p.search && !/pg-mini/.test(pgInfo) ? `<button class="round-btn" data-act="search" aria-label="${t('search')}">${UI('search')}</button>` : ''}</div>`;
   }
   const items = p.core.map(coreItem).filter(Boolean);
   const core = items.map((c) => `<button class="cell core c-${c.col}${longW(c.label, 7) ? ' long' : ''}" data-act="core" data-id="${esc(c.id)}"><span class="pic">${c.html}</span><span class="lbl">${esc(c.label)}</span></button>`).join('') +
@@ -539,15 +568,40 @@ function speakNow() {
   const bar = $('.bar'); if (bar) bar.classList.add('pulse');
 }
 function refreshTalk() { if (U.tab === 'talk') { $('#main').innerHTML = viewTalk(); fitBoard(); fitLabels(); } }
+/* Taille du mot et de l'image calculée d'après la taille réelle des cases (téléphone, tablette, 4 à 25 cases) :
+   « Grands mots » et « Grande image » se voient nettement sur tous les écrans */
+function sizeCells() {
+  const p = P(), big = p.picSize === 'big', large = p.lblSize === 'large';
+  $$('#main .grid:not(.home)').forEach((g) => {
+    const c = g.querySelector('.cell:not(.empty):not(.add)');
+    if (!c) return;
+    const r = c.getBoundingClientRect(), wide = g.classList.contains('g-wide');
+    /* case large : le mot est à côté de l'image, il a la place qui reste à droite */
+    let fs = wide ? Math.min(r.height * 0.2, (r.width - r.height) * 0.25, 40) : Math.min(r.width * 0.15, r.height * 0.13, 30);
+    fs = Math.max(11, fs) * (large ? 1.4 : 1) * (big ? 0.8 : 1);
+    g.classList.add('sized');
+    g.style.setProperty('--lfs', fs.toFixed(1) + 'px');
+  });
+  /* Accueil : tous les noms de dossiers à la même taille, d'après la largeur des cases (les plus longs passent sur 2 lignes) */
+  $$('#main .grid.home').forEach((g) => {
+    const c = g.querySelector('.cell.folder');
+    if (!c) return;
+    const r = c.getBoundingClientRect();
+    g.classList.add('sized');
+    g.style.setProperty('--hfs', Math.max(12, Math.min(r.width * 0.11, r.height * 0.18, 20)).toFixed(1) + 'px');
+  });
+}
 /* Un mot trop long pour sa case (« joyeusement », un mot ajouté par l'adulte…) : le texte rapetisse juste assez,
    au lieu d'être coupé. Valable pour tous les écrans et toutes les langues. */
 function fitLabels() {
+  if (S && S.profiles && S.profiles.length) sizeCells();
   const over = (e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2;
-  $$('#main .cell .lbl').forEach((e) => {
+  /* mots des cases et nom du dossier ouvert ; « important » pour passer devant les tailles fixes du téléphone à l'horizontale */
+  $$('#main .cell .lbl, #main .bt-n').forEach((e) => {
     if (e.style.fontSize) e.style.fontSize = '';
     if (!e.clientWidth || !over(e)) return;
     let fs = parseFloat(getComputedStyle(e).fontSize);
-    while (over(e) && fs > 9) { fs -= 0.5; e.style.fontSize = fs + 'px'; }
+    while (over(e) && fs > 9) { fs -= 0.5; e.style.setProperty('font-size', fs + 'px', 'important'); }
   });
 }
 /* Cases par page réellement affichées : celles choisies par l'adulte, réduites si l'écran est trop petit
@@ -638,7 +692,7 @@ function appearanceSheet() {
     ${apGroup('corePos', t('core_pos'), [['auto', t('opt_auto')], ['side', t('core_side')], ['bottom', t('core_bottom')]], t('core_help'))}
     ${apGroup('suggest', t('suggest_on'), [[true, t('sug_auto')], ['always', t('sug_always')], [false, t('off')]], t('suggest_help'))}
     ${apGroup('motion', t('motion'), [['auto', t('opt_auto')], ['calm', t('motion_calm')]], t('motion_help'))}
-    ${apGroup('haptics', t('haptics'), [[true, t('yes')], [false, t('off')]], t('haptics_help'))}
+    ${apGroup('haptics', t('haptics'), [[true, t('yes')], [false, t('off')]], t('haptics_help'))}<button class="btn ghost" data-act="buzzTest">${t('haptics_test')}</button>
   </div>`;
 }
 
@@ -782,19 +836,70 @@ function feelChanged() {
   render();
 }
 
-/* ---------- Respirer ---------- */
+/* ---------- Respirer : un cercle, une voix et un souffle à suivre ---------- */
+const BR_PACE = { lent: [['in', 4], ['hold', 2], ['out', 6]], court: [['in', 3], ['hold', 1], ['out', 4]] };
+const BR_TURNS = 5;
+let brAudio = null;
+/* Bruit de souffle fabriqué sur place (aucun fichier, marche hors ligne) : il monte quand on inspire, descend quand on souffle */
+function brSound(kind, secs) {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC || kind === 'hold') return;
+    if (!brAudio) {
+      const ctx = new AC(), len = ctx.sampleRate * 2, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+      let last = 0; for (let i = 0; i < len; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; }
+      brAudio = { ctx, buf };
+    }
+    const { ctx, buf } = brAudio, t0 = ctx.currentTime, up = kind === 'in';
+    if (ctx.state === 'suspended') ctx.resume();
+    const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    src.buffer = buf; src.loop = true; f.type = 'bandpass'; f.Q.value = 0.8;
+    f.frequency.setValueAtTime(up ? 500 : 1100, t0); f.frequency.linearRampToValueAtTime(up ? 1300 : 350, t0 + secs);
+    g.gain.setValueAtTime(0.0001, t0);
+    if (up) { g.gain.linearRampToValueAtTime(0.35, t0 + secs * 0.8); g.gain.linearRampToValueAtTime(0.0001, t0 + secs); }
+    else { g.gain.linearRampToValueAtTime(0.45, t0 + 0.4); g.gain.linearRampToValueAtTime(0.0001, t0 + secs); }
+    src.connect(f); f.connect(g); g.connect(ctx.destination); src.start(t0); src.stop(t0 + secs + 0.05);
+    U.brSrc = src;
+  } catch (e) { /* pas de son : le cercle et le compte suffisent */ }
+}
+function brStopSound() { try { if (U.brSrc) U.brSrc.stop(); } catch (e) { /* déjà arrêté */ } U.brSrc = null; }
+function breatheHTML() {
+  const p = P(), pace = BR_PACE[p.brPace] ? p.brPace : 'lent', snd = p.brSound !== false;
+  return `<div class="breathe" data-phase="in">
+    <button class="btn ghost b-stop" data-act="closeLayer">${t('stop_breathe')}</button>
+    <div class="b-stage"><div class="b-circle"></div><svg class="b-ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="b-track" cx="50" cy="50" r="47"/><circle class="b-prog" cx="50" cy="50" r="47" pathLength="100"/></svg><p class="b-count" id="bCount" aria-hidden="true"></p></div>
+    <p class="b-word" id="bWord" aria-live="polite">${t('in')}</p>
+    <div class="b-turns" id="bTurns" aria-hidden="true">${'<i></i>'.repeat(BR_TURNS)}</div>
+    <div class="b-done" hidden><p class="b-word">${t('breathe_done')}</p><div class="row"><button class="btn primary" data-act="breathe">${t('breathe_again')}</button><button class="btn" data-act="closeLayer">${t('close')}</button></div></div>
+    <div class="b-opts"><button class="chip${snd ? ' on' : ''}" data-act="brSnd" aria-pressed="${snd}">${UI('speak')}<span>${t('breathe_sound')}</span></button>
+      ${['lent', 'court'].map((k) => `<button class="chip${pace === k ? ' on' : ''}" data-act="brPace" data-v="${k}" aria-pressed="${pace === k}">${t('breathe_' + k)}</button>`).join('')}</div>
+  </div>`;
+}
 function openBreathe() {
-  openLayer('breathe', `<div class="breathe"><div class="b-circle"></div><p class="b-word" id="bWord">${t('in')}</p><p class="b-count" id="bCount"></p><button class="btn ghost" data-act="closeLayer">${t('stop_breathe')}</button></div>`);
-  let phase = 0, n = 0;
-  const steps = [['in', 4], ['hold', 2], ['out', 6]];
+  clearTimeout(U.breT); brStopSound();
+  if (U.layer === 'breathe') $('#layer .breathe').outerHTML = breatheHTML(); else openLayer('breathe', breatheHTML());
+  const p = P(), steps = BR_PACE[p.brPace] || BR_PACE.lent;
+  let phase = 0, n = 0, turn = 0;
   const tick = () => {
-    if (U.layer !== 'breathe') return;
-    const [k, d] = steps[phase], el = $('.breathe');
-    if (!el) return;
-    if (n === 0) { el.dataset.phase = k; $('#bWord').textContent = t(k); }
+    if (U.layer !== 'breathe') return brStopSound();
+    const el = $('.breathe'); if (!el) return;
+    const [k, d] = steps[phase];
+    if (n === 0) {
+      el.dataset.phase = k; el.style.setProperty('--bd', d + 's');
+      $('#bWord').textContent = t(k);
+      const pr = $('.b-prog', el); pr.style.transition = 'none'; pr.style.strokeDashoffset = '100'; void pr.getBoundingClientRect(); pr.style.transition = '';
+      if (P().brSound !== false) { say(t(k)); brSound(k, d); }
+    }
     $('#bCount').textContent = String(d - n);
+    $('.b-prog', el).style.strokeDashoffset = String(100 - (100 * (n + 1)) / d);
     n++;
-    if (n >= d) { n = 0; phase = (phase + 1) % steps.length; }
+    if (n >= d) {
+      n = 0; phase = (phase + 1) % steps.length;
+      if (phase === 0) {
+        turn++; $$('#bTurns i').forEach((x, i) => x.classList.toggle('on', i < turn));
+        if (turn >= BR_TURNS) { U.breT = setTimeout(() => { if (U.layer !== 'breathe') return; el.dataset.phase = 'done'; $('.b-done', el).hidden = false; if (P().brSound !== false) say(t('breathe_done')); }, 1000); return; }
+      }
+    }
     U.breT = setTimeout(tick, 1000);
   };
   tick();
@@ -1196,7 +1301,7 @@ function wordSheet(id) {
       (core ? '' : `<label class="field"><span>${t('in_folder')}</span><select data-wcat="${esc(id)}">${wordFolders().map((f) => `<option value="${f.id}" ${effCat(w) === f.id ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select></label>
         <div class="row"><button class="btn" data-act="wMove" data-id="${esc(id)}" data-d="-1">${UI('prev')}<span>${t('move_before')}</span></button><button class="btn" data-act="wMove" data-id="${esc(id)}" data-d="1"><span>${t('move_after')}</span>${UI('next')}</button></div>`) +
       `<button class="btn" data-act="icOpen" data-k="${esc(id)}">${UI('grid')}<span>${t('change_picto')}</span></button>` +
-      (w ? pronField(labelRaw(w)) : '') +
+      (w && w.custom ? detEdit(w) : '') + (w ? pronField(labelRaw(w)) : '') +
       mediaButtons(id) + (w && w.custom ? `<button class="btn danger" data-act="eDelWord" data-id="${esc(id)}">${UI('trash')}<span>${t('delete')}</span></button>` : '');
   };
 }
@@ -1463,6 +1568,10 @@ const ACT = {
   addEmo: () => openSheet(bankSheet('emo')),
   addNeed: () => openSheet(bankSheet('need')),
   breathe: () => openBreathe(),
+  folderSheetHere: (el) => openSheet(folderSheet(el.dataset.id)),
+  brSnd: () => { const p = P(); p.brSound = p.brSound === false; save(); if (!p.brSound) { brStopSound(); stopSpeech(); } const b = $('[data-act=brSnd]'); if (b) { b.classList.toggle('on', p.brSound); b.setAttribute('aria-pressed', p.brSound); } },
+  brPace: (el) => { P().brPace = el.dataset.v; save(); openBreathe(); },
+  buzzTest: () => { if (P().haptics === false) return toast(t('haptics_is_off')); buzz(80); toast(t('haptics_sent')); },
   sayDay: () => sayDay(),
   dayItemSay: (el) => { const it = P().day.find((x) => x.id === el.dataset.id); if (it) { buzz(); say(actLabel(it.a) + (it.t ? ', ' + it.t.replace(':', (UIL() === 'fr' ? ' h ' : ':')).replace(/ h 00$/, ' h') : '')); } },
   dayDone: () => { const { p, items, cur } = dayState(); if (cur < 0) return; p.dayDone.ids.push(items[cur].id); save(); buzz(30); const nx = items[cur + 1]; sayOut(nx ? t('now') + ' : ' + actLabel(nx.a) + '.' : t('day_all_done'), 'day'); render(); },

@@ -241,6 +241,26 @@ const subjCases = [
   ['en-US', 'hier fille jouer ballon parc', 'Yesterday, the girl played with the ball at the park.']
 ];
 subjCases.forEach(([lang, src, want]) => { const got = G.compose(tok(src), lang, { g: 'f', subj: true }); if (got === want) ok++; else console.log('ÉCHEC', lang, src, '→', JSON.stringify(got), 'attendu', JSON.stringify(want)); });
-const total = cases.length + extra.length + subjCases.length;
+/* Mots ajoutés par l'adulte (4.12) : lieux « chez… » et « à (ville) », passé des actions ajoutées */
+const U = (k, lang, d) => ({ id: 'u_t', custom: 1, k, [lang === 'fr' ? 'fr' : 'en']: d });
+const ust = (st, w) => [{ t: 'st', id: st }, { t: 'w', w }];
+const customCases = [
+  [ust('go', U('place', 'fr', { w: 'Jacques', g: 'm', a: 'chez' })), 'fr', 'm', 'Je vais chez Jacques.'],
+  [ust('did', U('place', 'fr', { w: 'Jacques', g: 'm', a: 'chez' })), 'fr', 'f', 'Je suis allée chez Jacques.'],
+  [ust('want', U('place', 'fr', { w: 'Alice', g: 'm', a: 'chez' })), 'fr', 'm', 'Je veux aller chez Alice.'],
+  [ust('where', U('place', 'fr', { w: 'Alice', g: 'm', a: 'chez' })), 'fr', 'm', "Où est la maison d'Alice ?"],
+  [ust('go', U('place', 'fr', { w: 'Paris', g: 'm', a: 'ville' })), 'fr', 'm', 'Je vais à Paris.'],
+  [ust('like', U('place', 'fr', { w: 'Paris', g: 'm', a: 'ville' })), 'fr', 'm', "J'aime Paris."],
+  [ust('go', U('place', 'en-US', { w: 'Jack', t: 'house' })), 'en-US', 'm', "I'm going to Jack's house."],
+  [ust('did', U('verb', 'fr', { inf: 'faire du vélo', w: 'faire du vélo' })), 'fr', 'm', "J'ai fait du vélo."],
+  [ust('did', U('verb', 'fr', { inf: 'aller au parc', w: 'aller au parc' })), 'fr', 'f', 'Je suis allée au parc.'],
+  [ust('did', U('verb', 'fr', { inf: 'sortir le chien', w: 'sortir le chien' })), 'fr', 'm', "J'ai sorti le chien."],
+  [ust('did', U('verb', 'fr', { inf: 'se brosser les dents', w: 'se brosser les dents' })), 'fr', 'f', 'Je me suis brossé les dents.'],
+  [ust('did', U('verb', 'fr', { inf: 'se lever', w: 'se lever' })), 'fr', 'f', 'Je me suis levée.'],
+  [ust('did', U('verb', 'en-US', { v: 'ride my bike', w: 'ride my bike' })), 'en-US', 'm', 'I rode my bike.'],
+  [ust('did', U('verb', 'en-US', { v: 'carry my bag', w: 'carry my bag' })), 'en-US', 'm', 'I carried my bag.']
+];
+customCases.forEach(([toks, lang, g, want]) => { const got = G.compose(toks, lang, { g }); if (got === want) ok++; else console.log('ÉCHEC', lang, JSON.stringify(toks[1].w), '→', JSON.stringify(got), 'attendu', JSON.stringify(want)); });
+const total = cases.length + extra.length + subjCases.length + customCases.length;
 console.log(ok + '/' + total + ' phrases correctes');
 process.exit(ok === total ? 0 : 1);

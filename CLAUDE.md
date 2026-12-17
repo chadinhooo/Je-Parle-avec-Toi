@@ -24,6 +24,12 @@
   Voix › Prononciation (McDo → Mac Do), image ou photo d'un dossier depuis Mots › « Modifier ce dossier ».
 - 4.11.0 (branche) : données de l'appli installée copiées aussi dans le stockage natif (Preferences) ; mots trop longs
   rapetissés au lieu d'être coupés ; cartes d'« Apprendre » pleine largeur.
+- 4.12.0 (branche, retours du test du 15/12) : dossiers renommés (Débuts de phrase, Nourriture et boissons, Actions,
+  Jeux et loisirs, Objets et vêtements, Émotions et descriptions, Temps et mots-liens, Politesse et questions) ;
+  lieux ajoutés « chez… » / « à (ville) » (+ « Comment le dit-on ? » modifiable dans la fiche du mot) ; passé des actions
+  ajoutées ; taille du mot et de l'image calculée d'après la case (sizeCells) ; photos toujours dans leur cadre ;
+  vibration (module Haptics dans l'appli, clic iOS 18 dans Safari, bouton « Tester ») ; Respirer guidé (voix, souffle,
+  anneau, rythme, 5 respirations) ; crayon sur les dossiers et « Modifier ce dossier » en mode modification.
 - Tests : `node tests/tout.js` (tout le projet) ; GitHub les lance à chaque envoi (onglet Actions). GitHub fabrique aussi
   l'APK de test : Releases › « Appli Android de test » (clé de test fixe dans app-mobile/android/app/).
   iOS : projet dans app-mobile/ios ; GitHub (Mac) construit pour le simulateur et fait des captures iPhone/iPad

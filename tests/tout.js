@@ -23,6 +23,7 @@ const TESTS = [
   ['t_maint.js', [], 'Mémoire pleine, données abîmées'],
   ['t_levels.js', [path.join(SORTIE, 'etapes')], 'Les 5 étapes d’Apprendre'],
   ['t_labels.js', [], 'Aucun mot coupé dans les cases'],
+  ['t412.js', [], 'Retours du 15/12 : noms des dossiers, chez Jacques, tailles, photos, vibration, respiration, image des dossiers'],
   ['audit_ui.js', [], 'Tailles des boutons et débordements'],
   ['a11y.js', [], 'Contraste des textes'],
   ['monkey.js', ['390', '844', '400', '41', 'fr'], 'Appuis au hasard (téléphone)'],

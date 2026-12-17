@@ -22,19 +22,19 @@ const STARTERS = [
 ];
 
 const CATS = [
-  { id: 'start', lvl: 2, fr: 'Je veux, je suis…', en: 'I want, I am…', ic: 'st_want' },
+  { id: 'start', lvl: 2, fr: 'Débuts de phrase', en: 'Sentence starters', ic: 'st_want' },
   { id: 'who', lvl: 4, fr: 'Il, elle, nous…', en: 'He, she, we…', ic: 'pr_il' },
-  { id: 'food', lvl: 1, fr: 'Manger, boire', en: 'Food, drinks', ic: 'pomme' },
-  { id: 'do', lvl: 1, fr: 'Faire', en: 'Actions', ic: 'aller' },
-  { id: 'play', lvl: 1, fr: 'Jouer', en: 'Play', ic: 'jouer' },
+  { id: 'food', lvl: 1, fr: 'Nourriture et boissons', en: 'Food and drinks', ic: 'pomme' },
+  { id: 'do', lvl: 1, fr: 'Actions', en: 'Actions', ic: 'aller' },
+  { id: 'play', lvl: 1, fr: 'Jeux et loisirs', en: 'Games and hobbies', ic: 'jouer' },
   { id: 'animals', lvl: 1, fr: 'Animaux', en: 'Animals', ic: 'chat' },
-  { id: 'things', lvl: 2, fr: 'Mes affaires', en: 'My things', ic: 'doudou' },
+  { id: 'things', lvl: 2, fr: 'Objets et vêtements', en: 'Things and clothes', ic: 'doudou' },
   { id: 'people', lvl: 1, fr: 'Personnes', en: 'People', ic: 'maman' },
   { id: 'places', lvl: 2, fr: 'Lieux', en: 'Places', ic: 'maison' },
-  { id: 'feel', lvl: 2, fr: 'Comment c’est ?', en: 'What is it like?', ic: 'content' },
+  { id: 'feel', lvl: 2, fr: 'Émotions et descriptions', en: 'Feelings and describing', ic: 'content' },
   { id: 'colors', lvl: 2, fr: 'Couleurs', en: 'Colors', ic: 'couleurs' },
-  { id: 'link', lvl: 4, fr: 'Hier, et, parce que…', en: 'Yesterday, and, because…', ic: 'lien' },
-  { id: 'talk', lvl: 2, fr: 'Bonjour, merci…', en: 'Hello, thanks…', ic: 'bonjour' },
+  { id: 'link', lvl: 4, fr: 'Temps et mots-liens', en: 'Time and linking words', ic: 'lien' },
+  { id: 'talk', lvl: 2, fr: 'Politesse et questions', en: 'Social and questions', ic: 'bonjour' },
   { id: 'saved', lvl: 2, fr: 'Mes phrases', en: 'My phrases', ic: 'etoile' },
   { id: 'mine', lvl: 1, fr: 'Mes mots', en: 'My words', ic: 'mesmots' }
 ];

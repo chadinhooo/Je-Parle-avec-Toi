@@ -1559,3 +1559,65 @@ body[data-core="bottom"] .core .lbl, body[data-core="bottom"] .core.long .lbl { 
 .pron-add .field { flex: 1 1 140px; }
 .fold-card { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .fold-card .grow { display: flex; flex-direction: column; min-width: 0; }
+
+/* ==================== 4.12 : tailles qui se voient, photos qui restent dans leur case ==================== */
+/* Mot : taille calculée d'après la case (voir sizeCells) */
+#main .grid.sized .cell:not(.add) .lbl { font-size: var(--lfs); line-height: 1.12; }
+/* Image : « Normale » laisse une marge autour, « Grande » remplit toute la place */
+#main .grid.sized .cell .pic > svg, #main .grid.sized .cell .pic > img { max-height: 86%; max-width: 86%; }
+body[data-pic="big"] #main .grid.sized .cell .pic > svg, body[data-pic="big"] #main .grid.sized .cell .pic > img { max-height: 100%; max-width: 100%; }
+#main .grid.sized.g-wide .cell .pic { height: 84%; }
+body[data-pic="big"] #main .grid.sized.g-wide .cell .pic { height: 100%; }
+body[data-pic="big"] #main .grid.sized .cell:not(.folder) { padding: 3px; gap: 2px; }
+/* Une photo ne dépasse jamais de sa case, quel que soit l'écran */
+.pic { overflow: hidden; }
+.pic > img { display: block; max-width: 100%; max-height: 100%; object-fit: cover; }
+.emos .emo .pic img, .needs .cell .pic img { height: 100%; width: auto; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
+.breathe-btn .pic img, .pic.big img, .ask-tile .pic img, .ask-q .pic img, .res-card .pic img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
+/* Bandeau du dossier sur téléphone : maison seule (sans le mot), nom du dossier sur 2 lignes au plus */
+.bt-n { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: break-word; }
+@media (max-width: 480px) {
+  .in-folder .home-btn { padding: 0; width: 48px; justify-content: center; }
+  .in-folder .home-btn span { display: none; }
+  .in-folder .board-title { font-size: 17px; gap: 8px; }
+}
+.ios-tick { position: fixed; left: -9999px; top: 0; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+/* Respirer : cercle qui grandit, anneau qui se remplit (visible même quand les animations sont réduites), voix et souffle */
+.breathe { gap: 14px; }
+.breathe > .b-stop { position: absolute; top: calc(env(safe-area-inset-top) + 12px); right: calc(env(safe-area-inset-right) + 16px); }
+.b-stage { position: relative; width: min(62vmin, 360px); aspect-ratio: 1; display: grid; place-items: center; }
+.b-stage .b-circle { position: absolute; inset: 4%; width: auto; transition-duration: var(--bd, 4s); transition-timing-function: ease-in-out; }
+.breathe[data-phase="out"] .b-circle { transition-duration: var(--bd, 6s); }
+.breathe[data-phase="done"] .b-circle { transform: scale(.75); }
+.b-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.b-ring circle { fill: none; stroke-width: 3; }
+.b-track { stroke: var(--line); }
+.b-prog { stroke: #2457C5; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 1s linear; }
+.breathe[data-phase="out"] .b-prog { stroke: #1F7A36; }
+.breathe[data-phase="hold"] .b-prog { stroke: #6A3DB3; }
+.b-count { position: relative; margin: 0; font-weight: 800; font-size: clamp(40px, 11vmin, 64px); color: #10213A; }
+.breathe[data-phase="done"] .b-count, .breathe[data-phase="done"] > .b-word, .breathe[data-phase="done"] .b-turns { visibility: hidden; }
+.b-turns { display: flex; gap: 8px; }
+.b-turns i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--ink-2); }
+.b-turns i.on { background: var(--ink); border-color: var(--ink); }
+.b-done { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.b-done[hidden] { display: none; }
+.b-opts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.b-opts .chip { min-height: 48px; display: inline-flex; align-items: center; gap: 6px; }
+.b-opts .chip .ui { width: 20px; height: 20px; }
+@media (max-height: 560px) and (orientation: landscape) { .b-stage { width: min(48vmin, 260px); } .breathe { gap: 6px; } }
+/* Mode modification : un crayon sur chaque dossier, et « Modifier ce dossier » dans le bandeau */
+.cell .badge.ed { background: var(--focus); color: var(--on-accent); }
+.fold-ed { flex: none; min-height: 44px; white-space: nowrap; }
+@media (max-width: 600px) { .fold-ed span { display: none; } .fold-ed { width: 44px; padding: 0; justify-content: center; } }
+/* Photo d'un dossier dans son bandeau, photo dans la phrase, dans Apprendre : toujours dans son cadre */
+img { max-width: 100%; }
+.crumb-ic, .tok, .cb-a, .cb-col { overflow: hidden; }
+.crumb-ic { display: grid; place-items: center; flex: none; }
+.crumb-ic > img, .crumb-ic > svg, .tok > img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+.cb-a > img, .cb-col > img { display: block; height: 100%; width: auto; max-width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
+/* Accueil : noms des dossiers à la même taille (voir sizeCells) */
+#main .grid.home.sized .cell.folder .lbl, #main .grid.home.sized .cell.folder.long .lbl { font-size: var(--hfs); line-height: 1.1; -webkit-line-clamp: 3; }
+.seg.wrap { flex-wrap: wrap; border-radius: 18px; }
+/* Petit téléphone en mode modification : le crayon remplace l'image du dossier dans le bandeau, le nom garde sa place */
+@media (max-width: 600px) { body.editing .in-folder .board-title .crumb-ic { display: none; } }

@@ -9,10 +9,31 @@ const GRAMMAR = (() => {
   const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
   const join = (a, and) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' ' + and + ' ' + a[a.length - 1]);
   const data = (w, lang) => {
-    const base = lang === 'fr' ? w.fr : w.en;
+    let base = lang === 'fr' ? w.fr : w.en;
     if (!base) return null;
+    /* Action ajoutée par l'adulte : passé composé (« j'ai fait du vélo ») et passé anglais (« I rode my bike ») devinés */
+    if (w.k === 'verb') base = lang === 'fr' ? fillVerbFR(base) : fillVerbEN(base);
     return lang === 'en-GB' && base.gb ? Object.assign({}, base, base.gb) : base;
   };
+  const PP_IRR = { faire: 'fait', refaire: 'refait', prendre: 'pris', apprendre: 'appris', comprendre: 'compris', mettre: 'mis', voir: 'vu', revoir: 'revu', lire: 'lu', boire: 'bu', aller: 'allé', venir: 'venu', revenir: 'revenu', devenir: 'devenu', tenir: 'tenu', courir: 'couru', écrire: 'écrit', dire: 'dit', avoir: 'eu', être: 'été', pouvoir: 'pu', vouloir: 'voulu', savoir: 'su', devoir: 'dû', recevoir: 'reçu', ouvrir: 'ouvert', couvrir: 'couvert', découvrir: 'découvert', offrir: 'offert', souffrir: 'souffert', construire: 'construit', conduire: 'conduit', cuire: 'cuit', peindre: 'peint', éteindre: 'éteint', craindre: 'craint', joindre: 'joint', croire: 'cru', vivre: 'vécu', suivre: 'suivi', rire: 'ri', sourire: 'souri', mourir: 'mort', naître: 'né', asseoir: 'assis', battre: 'battu', coudre: 'cousu', plaire: 'plu', pleuvoir: 'plu', connaître: 'connu', reconnaître: 'reconnu', disparaître: 'disparu' };
+  const ETRE_V = /^(aller|venir|revenir|devenir|partir|repartir|sortir|arriver|entrer|rentrer|monter|descendre|tomber|rester|naître|mourir|retourner)$/;
+  function fillVerbFR(f) {
+    if (f.pp) return f;
+    let inf = String(f.inf || f.w || '').trim(), refl = f.refl;
+    if (/^s(e |['’])/i.test(inf)) { inf = inf.replace(/^s(e |['’])/i, ''); refl = 1; }
+    const sp = inf.split(' '), h = (sp[0] || '').toLowerCase();
+    /* Un complément d'objet juste après (« sortir le chien », « se brosser les dents ») : auxiliaire avoir, pas d'accord */
+    const cod = sp.length > 1 && /^(le|la|les|l'|l’|un|une|des|mon|ma|mes|ton|ta|tes|son|sa|ses|notre|nos|votre|vos|leur|leurs|ce|cet|cette|ces)$/i.test(sp[1].replace(/^(l['’]).*/i, '$1'));
+    return Object.assign({}, f, { inf, refl, inv: f.inv || (refl && cod) ? 1 : 0, pp: ppOf(h) + (sp.length > 1 ? ' ' + sp.slice(1).join(' ') : ''), etre: f.etre || (ETRE_V.test(h) && !cod ? 1 : 0) });
+  }
+  const PAST_IRR = { go: 'went', eat: 'ate', drink: 'drank', ride: 'rode', swim: 'swam', run: 'ran', make: 'made', take: 'took', see: 'saw', give: 'gave', have: 'had', get: 'got', do: 'did', read: 'read', write: 'wrote', sing: 'sang', sleep: 'slept', buy: 'bought', bring: 'brought', build: 'built', draw: 'drew', fly: 'flew', throw: 'threw', catch: 'caught', find: 'found', sit: 'sat', stand: 'stood', come: 'came', wear: 'wore', hold: 'held', feel: 'felt', hide: 'hid', break: 'broke', fall: 'fell', put: 'put', cut: 'cut', hit: 'hit', let: 'let', say: 'said', tell: 'told', think: 'thought', win: 'won', lose: 'lost', meet: 'met', leave: 'left', keep: 'kept', teach: 'taught', wake: 'woke', begin: 'began', drive: 'drove', blow: 'blew', grow: 'grew', know: 'knew', speak: 'spoke', choose: 'chose', forget: 'forgot', bite: 'bit', shake: 'shook', fight: 'fought', spend: 'spent', send: 'sent', lend: 'lent', hear: 'heard', pay: 'paid', lay: 'laid', sell: 'sold', shoot: 'shot', dig: 'dug', swing: 'swung', stick: 'stuck', bake: 'baked' };
+  const DOUBLE = /^(stop|hop|skip|clap|jog|drop|shop|hug|nap|tap|plan|chat|pat|rub|grab|tip|drip|slip|trip|step|kid|nod|pop|zip|wrap|knit|spot|fit)$/;
+  function fillVerbEN(e) {
+    if (e.past) return e;
+    const sp = String(e.v || e.w || '').trim().split(' '), h = (sp[0] || '').toLowerCase();
+    const p = PAST_IRR[h] || (/e$/.test(h) ? h + 'd' : /[^aeiou]y$/.test(h) ? h.slice(0, -1) + 'ied' : DOUBLE.test(h) ? h + h.slice(-1) + 'ed' : h + 'ed');
+    return Object.assign({}, e, { past: [p].concat(sp.slice(1)).join(' ') });
+  }
 
   /* ---------- Français ---------- */
   /* h aspiré : « le hamburger », « de hamster » (pas d'apostrophe) */
@@ -67,6 +88,8 @@ const GRAMMAR = (() => {
     },
     loc(f) {
       if (f.loc) return f.loc;
+      if (f.a === 'chez') return 'chez ' + f.w;
+      if (f.a === 'ville') return 'à ' + f.w;
       if (f.adv) return f.w;
       if (f.a === 'poss') return a2(FR.poss(f));
       if (f.pl) return 'aux ' + f.w;
@@ -94,6 +117,9 @@ const GRAMMAR = (() => {
     }
     f = FR.withAdj(f, item.adj && data(item.adj, 'fr'));
     if (k === 'place') {
+      /* Lieu ajouté : « chez Jacques », « à Paris » */
+      if (f.a === 'chez') return mode === 'gen' ? 'aller chez ' + f.w : mode === 'where' ? 'la maison ' + de(f.w) : mode === 'itis' ? 'chez ' + f.w : mode === 'am' ? FR.loc(f) : (mode === 'de' ? "d'aller " : 'aller ') + FR.loc(f);
+      if (f.a === 'ville') return mode === 'gen' || mode === 'where' || mode === 'itis' ? f.w : mode === 'am' ? FR.loc(f) : (mode === 'de' ? "d'aller " : 'aller ') + FR.loc(f);
       if (mode === 'gen') return f.like || (f.a === 'poss' ? FR.poss(f) : FR.def(f));
       if (mode === 'where' || mode === 'itis') return f.adv ? f.w : f.a === 'poss' ? FR.poss(f) : FR.def(f);
       if (mode === 'am') return FR.loc(f);
@@ -114,7 +140,7 @@ const GRAMMAR = (() => {
     return FR.direct(f);
   }
 
-  const ppAgree = (f, g) => (g === 'f' && !f.inv ? f.pf || (/[éi]$/.test(f.pp) ? f.pp + 'e' : f.pp) : f.pp);
+  const ppAgree = (f, g) => (g === 'f' && !f.inv ? f.pf || f.pp.replace(/^(\S+)/, (m) => (/[éi]$/.test(m) ? m + 'e' : m)) : f.pp);
   function pastFR(i, g) {
     const w = i.w, k = w.k, f = data(w, 'fr');
     if (k === 'verb') return f.refl ? 'je me suis ' + ppAgree(f, g) : f.etre ? 'je suis ' + ppAgree(f, g) : "j'ai " + f.pp;
@@ -207,7 +233,7 @@ const GRAMMAR = (() => {
       }
       return w;
     },
-    fixed(e, w) { return e.t === 'the' ? 'the ' + w : e.t === 'my' ? 'my ' + w : w; },
+    fixed(e, w) { return e.t === 'the' ? 'the ' + w : e.t === 'my' ? 'my ' + w : e.t === 'house' ? w + "'s house" : w; },
     go(e) { return e.go || (e.t === 'none' ? 'to ' + e.w : 'to ' + EN.fixed(e, e.w)); },
     at(e) { return e.at || (e.t === 'none' ? 'at ' + e.w : 'at ' + EN.fixed(e, e.w)); }
   };
@@ -342,7 +368,7 @@ const GRAMMAR = (() => {
     const stem = inf === 'être' ? 'ét' : f[3].replace(/ons$/, '');
     return stem + IMP_END[pr - 1];
   }
-  function ppOf(inf) { return /er$/.test(inf) ? inf.slice(0, -2) + 'é' : /ir$/.test(inf) ? inf.slice(0, -2) + 'i' : /re$/.test(inf) ? inf.slice(0, -2) + 'u' : inf; }
+  function ppOf(inf) { return PP_IRR[inf] || (/er$/.test(inf) ? inf.slice(0, -2) + 'é' : /oir$/.test(inf) ? inf.slice(0, -3) + 'u' : /ir$/.test(inf) ? inf.slice(0, -2) + 'i' : /re$/.test(inf) ? inf.slice(0, -2) + 'u' : inf); }
 
   let CX = { pr: 1, g: 'm', pl: false };
   const POSS_FR = { 1: ['mon', 'ma', 'mes'], 2: ['ton', 'ta', 'tes'], 3: ['son', 'sa', 'ses'], 4: ['notre', 'notre', 'nos'], 5: ['votre', 'votre', 'vos'], 6: ['leur', 'leur', 'leurs'] };
