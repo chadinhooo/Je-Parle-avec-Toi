@@ -1,5 +1,5 @@
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.14.0';
+const APP_VERSION = '4.15.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -624,14 +624,15 @@ function fitLabels() {
 }
 /* Cases par page réellement affichées : celles choisies par l'adulte, réduites si l'écran est trop petit
    pour que chaque image reste lisible (au moins 52 px de haut). Les places restent fixes sur un même écran. */
-function gridSide() { const s = Math.round(Math.sqrt(P().grid)); return Math.max(2, Math.min(s, U.fit || s)); }
+/* Pendant l'Apparence, l'écran est plus petit : on montre le nombre de cases choisi, sans le réduire */
+function gridSide() { const s = Math.round(Math.sqrt(P().grid)); return apHold() ? s : Math.max(2, Math.min(s, U.fit || s)); }
 function fitBoard() {
   const view = U.tab === 'learn' ? viewLearn : viewTalk, sel = U.tab === 'learn' ? '#main .l-board > .grid:not(.home)' : '#main .board-main > .grid:not(.home)';
   for (let k = 0; k < 4; k++) {
     const g = $(sel), c = g && g.querySelector('.cell');
     if (!c) return;
     const r = c.getBoundingClientRect(), side = gridSide();
-    if ((r.height >= 62 && r.width >= 60) || side <= 2) {
+    if ((r.height >= 62 && r.width >= 60) || side <= 2 || apHold()) {
       /* Case plus large que haute : l'image à côté du mot, pour qu'elle reste grande */
       g.classList.toggle('g-wide', r.width / Math.max(1, r.height) > 1.55);
       return;
@@ -689,30 +690,50 @@ function suggestHTML() {
   return `<div class="sug" aria-label="${t('for_you')}"><span class="sug-l">${UI('starf')}<span>${t(st ? 'often' : 'for_you')}</span></span><div class="sug-row">${ids.map((id) => { const w = word(id); return `<button class="sug-it c-${colOf(w)}" data-act="word" data-id="${id}"><span class="pic">${pic(w)}</span><span class="lbl">${esc(label(w))}</span></button>`; }).join('')}</div></div>`;
 }
 
-/* Apparence : réglages visuels appliqués en direct, derrière la fenêtre */
-function apGroup(k, title, opts, help) {
-  const v = k === 'theme' ? S.theme || 'auto' : P()[k];
-  return `<div class="ap-g"><span class="ap-t">${title}</span><div class="ap-opts">${opts.map(([val, l, prev]) => `<button class="ap-o${String(v) === String(val) ? ' on' : ''}" data-act="apSet" data-k="${k}" data-v="${val}" aria-pressed="${String(v) === String(val)}">${prev || ''}<span>${l}</span></button>`).join('')}</div>${help ? `<small class="muted">${help}</small>` : ''}</div>`;
-}
-function appearanceSheet() {
+/* Apparence : un réglage à la fois, dans un panneau en bas (à droite sur téléphone à l'horizontale).
+   L'écran de la personne rétrécit juste à côté du panneau et change en direct : on voit le vrai résultat. */
+const AP_KEYS = ['theme', 'amb', 'colorMode', 'grid', 'picSize', 'lblSize', 'sentMode', 'barSize', 'corePos', 'suggest', 'motion', 'haptics'];
+function apDef(k) {
   const amb = (a) => `<span class="amb-prev" data-amb="${a}"><i class="c-orange"></i><i class="c-green"></i><i class="c-yellow"></i></span>`;
   const cm = (m) => `<span class="amb-prev cm" data-cm="${m}"><i class="c-orange"></i><i class="c-green"></i></span>`;
+  return {
+    grid: [t('grid'), [[4, '4'], [9, '9'], [16, '16'], [25, '25']], t('grid_help')],
+    picSize: [t('pic_size'), [['normal', t('pic_normal')], ['big', t('pic_big')]], t('pic_help')],
+    lblSize: [t('lbl_size'), [['normal', t('lbl_normal')], ['large', t('lbl_large')], ['off', t('lbl_off')]], t('lbl_help')],
+    colorMode: [t('color_mode'), [['full', t('cm_full'), cm('full')], ['edge', t('cm_edge'), cm('edge')], ['neutral', t('cm_neutral'), cm('neutral')]], t('color_mode_help')],
+    amb: [t('amb'), [['douce', t('amb_douce'), amb('douce')], ['calme', t('amb_calme'), amb('calme')], ['contraste', t('amb_contraste'), amb('contraste')], ['vive', t('amb_vive'), amb('vive')]], t('amb_help')],
+    theme: [t('theme_ap'), [['auto', t('th_auto')], ['light', t('th_light')], ['dark', t('th_dark')]], t('theme_help')],
+    sentMode: [t('sent_mode'), [['both', t('sent_both')], ['pics', t('sent_pics')], ['text', t('sent_text')]], t('sent_help')],
+    barSize: [t('bar_size'), [['auto', t('opt_auto')], ['compact', t('bar_compact')], ['large', t('bar_large')]], t('bar_help')],
+    corePos: [t('core_pos'), [['auto', t('opt_auto')], ['side', t('core_side')], ['bottom', t('core_bottom')]], t('core_help')],
+    suggest: [t('suggest_on'), [[true, t('sug_auto')], ['always', t('sug_always')], [false, t('off')]], t('suggest_help')],
+    motion: [t('motion'), [['auto', t('opt_auto')], ['calm', t('motion_calm')]], t('motion_help')],
+    haptics: [t('haptics'), [[true, t('yes')], [false, t('off')]], t('haptics_help')]
+  }[k];
+}
+function apGroup(k, opts, help, extra) {
+  const v = k === 'theme' ? S.theme || 'auto' : P()[k];
+  return `<div class="ap-g"><div class="ap-opts">${opts.map(([val, l, prev]) => `<button class="ap-o${String(v) === String(val) ? ' on' : ''}" data-act="apSet" data-k="${k}" data-v="${val}" aria-pressed="${String(v) === String(val)}">${prev || ''}<span>${l}</span></button>`).join('')}${extra || ''}</div>${help ? `<small class="muted">${help}</small>` : ''}</div>`;
+}
+function appearanceSheet() {
+  const k = AP_KEYS.includes(U.apK) ? U.apK : AP_KEYS[0], [, opts, help] = apDef(k);
   return `<div class="ap"><div class="sheet-head"><span class="pic sm t-ic">${UI('eye')}</span><h2 class="grow">${t('appearance')}</h2><button class="ib" data-act="closeLayer" aria-label="${t('close')}">${UI('clear')}</button></div>
-    <p class="muted">${t('ap_help')}</p>
-    ${apGroup('theme', t('theme_ap'), [['auto', t('th_auto')], ['light', t('th_light')], ['dark', t('th_dark')]], t('theme_help'))}
-    ${apGroup('amb', t('amb'), [['douce', t('amb_douce'), amb('douce')], ['calme', t('amb_calme'), amb('calme')], ['contraste', t('amb_contraste'), amb('contraste')], ['vive', t('amb_vive'), amb('vive')]], t('amb_help'))}
-    ${apGroup('colorMode', t('color_mode'), [['full', t('cm_full'), cm('full')], ['edge', t('cm_edge'), cm('edge')], ['neutral', t('cm_neutral'), cm('neutral')]], t('color_mode_help'))}
-    ${apGroup('grid', t('grid'), [[4, '4'], [9, '9'], [16, '16'], [25, '25']], t('grid_help'))}
-    ${apGroup('picSize', t('pic_size'), [['normal', t('pic_normal')], ['big', t('pic_big')]], t('pic_help'))}
-    ${apGroup('lblSize', t('lbl_size'), [['normal', t('lbl_normal')], ['large', t('lbl_large')], ['off', t('lbl_off')]], t('lbl_help'))}
-    ${apGroup('sentMode', t('sent_mode'), [['both', t('sent_both')], ['pics', t('sent_pics')], ['text', t('sent_text')]], t('sent_help'))}
-    ${apGroup('barSize', t('bar_size'), [['auto', t('opt_auto')], ['compact', t('bar_compact')], ['large', t('bar_large')]], t('bar_help'))}
-    ${apGroup('corePos', t('core_pos'), [['auto', t('opt_auto')], ['side', t('core_side')], ['bottom', t('core_bottom')]], t('core_help'))}
-    ${apGroup('suggest', t('suggest_on'), [[true, t('sug_auto')], ['always', t('sug_always')], [false, t('off')]], t('suggest_help'))}
-    ${apGroup('motion', t('motion'), [['auto', t('opt_auto')], ['calm', t('motion_calm')]], t('motion_help'))}
-    ${apGroup('haptics', t('haptics'), [[true, t('yes')], [false, t('off')]], t('haptics_help'))}<button class="btn ghost" data-act="buzzTest">${t('haptics_test')}</button>
+    <div class="ap-keys" role="tablist" aria-label="${t('appearance')}">${AP_KEYS.map((x) => `<button role="tab" class="ap-k${x === k ? ' on' : ''}" aria-selected="${x === k}" data-act="apPick" data-k="${x}">${apDef(x)[0]}</button>`).join('')}</div>
+    ${apGroup(k, opts, help, k === 'haptics' ? `<button class="ap-o" data-act="buzzTest"><span>${t('haptics_test')}</span></button>` : '')}
   </div>`;
 }
+/* Redessine le panneau sans perdre la position de la rangée des réglages */
+function apRefresh() {
+  const r = $('.ap-keys'), sl = r ? r.scrollLeft : 0;
+  refreshSheet();
+  const n = $('.ap-keys'); if (!n) return;
+  n.scrollLeft = sl;
+  const on = $('.ap-k.on', n);
+  if (on && (on.offsetLeft < n.scrollLeft || on.offsetLeft + on.offsetWidth > n.scrollLeft + n.clientWidth)) n.scrollLeft = on.offsetLeft - 12;
+}
+const apOpen = () => document.body.classList.contains('ap-open');
+/* Panneau en bas : l'écran a perdu de la hauteur, on garde le nombre de cases choisi (le vrai écran a la place) */
+const apHold = () => apOpen() && matchMedia('(orientation: portrait)').matches;
 
 /* Animation : l'image touchée rejoint la phrase (désactivée si l'appareil demande moins de mouvement) */
 const calm = () => (!!S && P().motion === 'calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1271,6 +1292,7 @@ function writeInsert(w, frag) {
 /* ---------- Fenêtres (calques, feuilles) et retour système ---------- */
 function openLayer(name, html) {
   const was = U.layer;
+  if (apOpen() && !html.includes('<div class="ap">')) { document.body.classList.remove('ap-open'); U.fit = null; }
   U.layer = name;
   $('#layer').innerHTML = `<div class="layer-in l-${name}">${html}</div>`;
   $('#layer').hidden = false;
@@ -1290,10 +1312,13 @@ function closeLayer(fromPop) {
   U.layer = null; U.sheet = null;
   $('#layer').innerHTML = ''; $('#layer').hidden = true;
   document.body.classList.remove('has-layer');
+  if (apOpen()) { document.body.classList.remove('ap-open'); U.fit = null; }
   if (fromPop !== true) history.back();
   render();
 }
 window.addEventListener('popstate', () => { if (U.layer) closeLayer(true); });
+/* Apparence : toucher l'écran au-dessus du panneau le ferme */
+document.addEventListener('click', (e) => { if (apOpen() && U.layer === 'sheet' && e.target.classList && e.target.classList.contains('l-sheet')) closeLayer(); });
 
 /* ---------- Modification sur place (adulte) ---------- */
 const MOVE = (arr, id, d) => { const i = arr.indexOf(id), j = i + d; if (i < 0 || j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; };
@@ -1546,12 +1571,13 @@ const ACT = {
   word: (el) => { if (U.edit) return openSheet(wordSheet(el.dataset.id)); const f = flyFrom(el); tapWord(el.dataset.id); flyTo(f); },
   starter: (el) => { if (U.edit) return openSheet(starterSheet(el.dataset.id)); const f = flyFrom(el); tapStarter(el.dataset.id); flyTo(f); },
   core: (el) => (U.edit ? openSheet(coreSheet(el.dataset.id)) : tapCore(el.dataset.id)),
-  appearance: () => { U.cat = U.cat || 'home'; openSheet(appearanceSheet); },
+  appearance: () => { U.cat = U.cat || 'home'; document.body.classList.add('ap-open'); U.fit = null; render(); openSheet(appearanceSheet); },
+  apPick: (el) => { U.apK = el.dataset.k; apRefresh(); },
   apSet: (el) => {
     const p = P(), k = el.dataset.k, raw = el.dataset.v;
-    if (k === 'theme') { S.theme = raw; save(); applyTheme(); render(); refreshSheet(); return; }
+    if (k === 'theme') { S.theme = raw; save(); applyTheme(); render(); apRefresh(); return; }
     p[k] = raw === 'true' ? true : raw === 'false' ? false : k === 'grid' ? +raw : raw;
-    save(); render(); refreshSheet();
+    U.fit = null; save(); render(); apRefresh();
   },
   speak: () => { if (U.flash) return say(U.flash); speakNow(); },
   back: () => { U.flash = ''; U.done = false; U.toks.pop(); refreshTalk(); },

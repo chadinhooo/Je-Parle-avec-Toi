@@ -18,7 +18,7 @@
   Projet mobile Capacitor dans `app-mobile/`.
 
 ## Où on en est (décembre 2026)
-- En ligne (main, 17/12/2026) : 4.12.0, qui contient tout ce qui suit. 4.10.0 (retours du test tablette) : ambiance « Calme » lisible en sombre,
+- En ligne (main, 18/12/2026) : 4.14.0. Rappel des versions : 4.10.0 (retours du test tablette) : ambiance « Calme » lisible en sombre,
   « Vive » plus contrastée, texte d'aide sous chaque réglage d'Apparence, « Clair ou sombre » dans Apparence,
   13 nouveaux pictogrammes (burger, restaurant, cinéma, hôpital…), « mcdo » trouvé par la recherche,
   Voix › Prononciation (McDo → Mac Do), image ou photo d'un dossier depuis Mots › « Modifier ce dossier ».
@@ -42,6 +42,10 @@
   Moteur litFR/litEN dans grammar.js (compose bascule si help ≠ full ou si un petit mot est dans la phrase).
   Dossier « Petits mots » (cat small, 34 mots FR / 24 EN, champ only = langue) visible seulement si l'aide n'est pas complète ;
   tuiles écrites (PICTO.txt). Tests : 50 phrases dans test_grammar (313/313), t414 dans le navigateur.
+- 4.15.0 (branche, retours du 18/12 sur iPhone) : textes d'aide des réglages raccourcis (FR/EN, plus de mention d'iOS).
+  Apparence = aperçu en direct : un réglage à la fois (rangée de pastilles AP_KEYS, U.apK), body.ap-open rétrécit l'écran ;
+  panneau en bas en vertical (barre du haut et onglets masqués, même nombre de cases que le vrai écran, apHold),
+  à droite en horizontal (même hauteur, la grille se réduit comme en vrai). Toucher l'écran ou Retour ferme. Test t415.
 - Tests : `node tests/tout.js` (tout le projet) ; GitHub les lance à chaque envoi (onglet Actions). GitHub fabrique aussi
   l'APK de test : Releases › « Appli Android de test » (clé de test fixe dans app-mobile/android/app/).
   iOS : projet dans app-mobile/ios ; GitHub (Mac) construit pour le simulateur et fait des captures iPhone/iPad

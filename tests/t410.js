@@ -27,10 +27,14 @@ async function start(b, vp, cs, lang = 'fr') {
   /* 2. Apparence : un texte d'aide sous chaque réglage, clair/sombre dans le panneau */
   let { p, errs } = await start(b, { width: 390, height: 844 }, 'light');
   await p.evaluate(() => openSheet(appearanceSheet)); await p.waitForTimeout(200);
-  const groups = await p.evaluate(() => [...document.querySelectorAll('.ap-g')].map((g) => [g.querySelector('.ap-t').textContent, !!g.querySelector('small')]));
-  ok(groups.every((g) => g[1]), 'Apparence : chaque réglage a son texte d’aide (' + groups.length + ' réglages)', groups.filter((g) => !g[1]).map((g) => g[0]));
+  const keys = await p.evaluate(() => [...document.querySelectorAll('[data-act=apPick]')].map((b) => [b.dataset.k, b.textContent]));
+  const groups = [];
+  for (const [k, title] of keys) { await p.click(`[data-act=apPick][data-k=${k}]`); await p.waitForTimeout(60); groups.push([title, await p.evaluate(() => { const s = document.querySelector('.ap-g small'); return s ? s.textContent.trim() : ''; })]); }
+  ok(groups.length === 12 && groups.every((g) => g[1]), 'Apparence : chaque réglage a son texte d’aide (' + groups.length + ' réglages)', groups.filter((g) => !g[1]).map((g) => g[0]));
   ok(groups[0][0] === 'Clair ou sombre' && groups[1][0] === 'Ambiance de l’écran', 'Apparence : « Clair ou sombre » puis « Ambiance de l’écran »', groups.slice(0, 3).map((g) => g[0]));
-  ok((await p.evaluate(() => [...document.querySelectorAll('.ap-g')][1].innerText)).includes('Normale\nCalme\nFort contraste\nVive'.split('\n')[0]), 'ambiances : Normale, Calme, Fort contraste, Vive');
+  await p.click('[data-act=apPick][data-k=amb]'); await p.waitForTimeout(60);
+  ok((await p.evaluate(() => document.querySelector('.ap-g').innerText)).includes('Fort contraste'), 'ambiances : Normale, Calme, Fort contraste, Vive');
+  await p.click('[data-act=apPick][data-k=theme]'); await p.waitForTimeout(60);
   await p.click('[data-act=apSet][data-k=theme][data-v=dark]'); await p.waitForTimeout(150);
   ok(await p.evaluate(() => S.theme === 'dark' && document.documentElement.dataset.theme === 'dark'), 'choisir « Sombre » dans le panneau change l’écran', await p.evaluate(() => [S.theme, document.documentElement.dataset.theme]));
   await p.evaluate(() => closeLayer());

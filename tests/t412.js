@@ -115,7 +115,7 @@ const PHOTO_OUT = () => [...document.querySelectorAll('#main img, #layer img')].
   ok(v.length >= 1 && (Array.isArray(v[0]) ? v[0][0] : v[0]) >= 35, 'Android (navigateur) : un appui fait vibrer au moins 35 ms', v);
   await p.evaluate(() => { window.__vib = []; P().haptics = false; save(); }); await p.click('#main .grid .cell[data-id=lait]'); await p.waitForTimeout(80);
   ok((await p.evaluate(() => window.__vib.length)) === 0, 'vibration réglée sur « Non » : rien');
-  await p.evaluate(() => { P().haptics = true; save(); openSheet(appearanceSheet); }); await p.waitForTimeout(120);
+  await p.evaluate(() => { P().haptics = true; save(); U.apK = 'haptics'; openSheet(appearanceSheet); }); await p.waitForTimeout(120);
   await p.click('[data-act=buzzTest]'); await p.waitForTimeout(80);
   ok((await p.evaluate(() => window.__vib.length)) === 1 && /Vibration envoyée/.test(await p.textContent('#toast')), 'Apparence › « Tester la vibration » vibre et explique', await p.textContent('#toast'));
   await p.context().close();

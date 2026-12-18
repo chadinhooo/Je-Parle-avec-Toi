@@ -46,7 +46,7 @@ const toast = (p) => p.evaluate(() => document.getElementById('toast').textConte
   ok(await p.evaluate(() => document.querySelector('input[name=pinOff][value="0"]').checked), 'réglage sur « Oui » par défaut');
   await p.click('label:has(input[name=pinOff][value="1"])'); await p.waitForTimeout(200);
   txt = await p.evaluate(() => document.querySelector('.p-body').innerText);
-  ok((await p.evaluate(() => S.pinOff === true && JSON.parse(localStorage.getItem(STORE) || '{}').pinOff !== false)) && /Aucun code n’est demandé/.test(txt), 'réglage sur « Non » : enregistré, l’aide prévient que tout le monde peut entrer', txt.match(/Maintenez[^\n]*/)?.[0]);
+  ok((await p.evaluate(() => S.pinOff === true && JSON.parse(localStorage.getItem(STORE) || '{}').pinOff !== false)) && /Sans code, tout le monde peut entrer/.test(txt), 'réglage sur « Non » : enregistré, l’aide prévient que tout le monde peut entrer', txt.match(/Maintenez[^\n]*/)?.[0]);
   await p.evaluate(() => closeLayer()); await p.waitForTimeout(150);
   await p.click('#who'); await p.waitForTimeout(250);
   ok((await layer(p)) !== 'parent', 'sans code : un appui court ne suffit toujours pas');

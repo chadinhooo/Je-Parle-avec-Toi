@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wJ9gyIVVs5dU1eECpnLc7z7Vj7jEuqcUPXbz5afXSNc=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-HtmyEXGOUoFlynhQAFhRPuEFfWmF7gFLSjx7H0F+YdY=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F2F3F5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F1114" media="(prefers-color-scheme: dark)">
@@ -1094,13 +1094,32 @@ body[data-amb="vive"] .c-pink { --vv: #B02D62; } body[data-amb="vive"] .c-purple
 body[data-amb="vive"] .c-yellow { --vv: #F2C200; --vink: #16181D; }
 body[data-amb="vive"] .grid .cell:not(.empty):not(.add), body[data-amb="vive"] .core, body[data-amb="vive"] .sug-it { background: var(--vv, var(--edge)); color: var(--vink, #FFF); box-shadow: var(--shadow); }
 body[data-amb="vive"] .grid .cell .pic svg, body[data-amb="vive"] .core .pic svg, body[data-amb="vive"] .sug-it .pic svg { background: #FFF; padding: 4%; border-radius: 14px; }
-/* Panneau Apparence : bas d'écran, l'aperçu reste visible */
-.sheet-card:has(.ap) { max-height: 58vh; }
-.ap { display: flex; flex-direction: column; gap: 14px; }
+/* Apparence : l'écran de la personne rétrécit et change en direct ; panneau en bas (vertical) ou à droite (horizontal) */
+:root { --aph: min(276px, 44vh); --aph: min(276px, 44dvh); --apw: min(360px, 40vw); }
+body.ap-open #app { height: calc(100vh - var(--aph)); height: calc(100dvh - var(--aph)); }
+.l-sheet:has(.ap) { background: transparent; align-items: flex-end; }
+.l-sheet:has(.ap) .sheet-card { height: var(--aph); max-height: none; gap: 10px; padding-top: 12px; border-radius: 22px 22px 0 0; box-shadow: 0 -8px 28px rgba(0, 0, 0, .22); }
+.ap { display: flex; flex-direction: column; gap: 10px; }
+.ap .sheet-head h2 { font-size: 18px; }
+.ap-keys { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px; margin: 0 -4px; scroll-behavior: smooth; }
+.ap-keys::-webkit-scrollbar { display: none; }
+.ap-k { flex: none; min-height: 48px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; box-shadow: var(--shadow); white-space: nowrap; }
+.ap-k.on { background: var(--ink); color: var(--bg); }
+@media (orientation: portrait) { body.ap-open .top, body.ap-open .tabs { display: none; } body.ap-open .main { padding-top: calc(env(safe-area-inset-top) + 8px); } }
+@media (orientation: landscape) {
+  body.ap-open #app { height: 100vh; height: 100dvh; width: calc(100vw - var(--apw)); }
+  .l-sheet:has(.ap) { justify-content: flex-end; align-items: stretch; padding: 0; }
+  .l-sheet:has(.ap) .sheet-card { width: var(--apw); max-width: none; height: 100%; border-radius: 22px 0 0 22px; box-shadow: -8px 0 28px rgba(0, 0, 0, .22); }
+  .ap-keys { flex-wrap: wrap; overflow: visible; }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .ap-keys { flex-wrap: nowrap; overflow-x: auto; }
+  body.ap-open .top, body.ap-open .tabs { display: none; }
+}
 .ap-g { display: flex; flex-direction: column; gap: 6px; }
 .ap-t { font-weight: 700; }
 .ap-opts { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
-.ap-o { flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 76px; min-height: 48px; padding: 8px 12px; border: 0; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); color: var(--ink); font-weight: 700; font-size: 14px; }
+.ap-o { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-width: 76px; min-height: 48px; padding: 8px 12px; border: 0; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); color: var(--ink); font-weight: 700; font-size: 14px; }
 .ap-o.on { box-shadow: 0 0 0 3px var(--focus); }
 .amb-prev { display: flex; gap: 4px; padding: 6px; border-radius: 10px; background: #ECEEF2; }
 .amb-prev i { width: 18px; height: 22px; border-radius: 6px; background: var(--tint); box-shadow: inset 0 0 0 2px var(--edge); }
@@ -1690,35 +1709,35 @@ const I18N = {
     add_person: 'Ajouter une personne', edit_person: 'Modifier {n}', first_name: 'Prénom', grammar_g: 'Pour accorder les phrases', girl: 'Fille', boy: 'Garçon',
     grammar_help: '« Je suis contente » ou « Je suis content ».', who: "Qui utilise l'appli ?", child: 'Enfant', adult: 'Adulte',
     level: 'Étape de langage',
-    level_help: 'Le niveau règle le nombre de débuts de phrase. On peut le changer à tout moment.',
-    grid: 'Cases par page', tabs_shown: 'Onglets visibles', tabs_help: 'Changer de niveau coche les onglets conseillés pour ce niveau. Vous pouvez ensuite en ajouter ou en retirer, et même tous les afficher. « Questions » sert à l’adulte pour interroger l’enfant.', th_food: 'À manger', th_animal: 'Les animaux', th_person: 'Les gens', th_clothes: 'Les habits', th_thing: 'Les objets',
+    level_help: 'Règle les mots et les exercices. Aucun mot appris ne disparaît.',
+    grid: 'Cases par page', tabs_shown: 'Onglets visibles', tabs_help: 'Le niveau coche les onglets conseillés. Vous pouvez tout changer.', th_food: 'À manger', th_animal: 'Les animaux', th_person: 'Les gens', th_clothes: 'Les habits', th_thing: 'Les objets',
     auto: 'Phrase complète en un appui (« eau » dit « Je veux de l’eau »)', speak_words: 'Dire chaque mot touché', color: 'Couleur',
     save: 'Enregistrer', saved: 'Enregistré', delete_person: 'Supprimer cette personne', delete_confirm: 'Supprimer {n} et ses réglages ?',
     cells: 'cases', in_use: 'en cours', use: 'Utiliser', edit: 'Modifier', now_using: "L'appli est maintenant à {n}.",
-    my_words: 'Mes mots', words_help: 'Masquez un mot sans déplacer les autres, ajoutez une photo ou enregistrez la voix d’un proche.',
+    my_words: 'Mes mots', words_help: 'Masquez un mot, ajoutez une photo ou la voix d’un proche.',
     show_word: 'Afficher le mot', hide_word: 'Masquer le mot (sa place reste vide)', photo: 'Photo', photo_del: 'Enlever la photo', record: 'Enregistrer la voix',
     play: 'Écouter', voice_del: 'Effacer la voix', delete: 'Supprimer', no_words: 'Aucun mot ici pour l’instant.', add_word: 'Ajouter un mot',
     word_label: 'Le mot', word_verb: 'L’action (ex. : faire du vélo)', word_phrase: 'La phrase', category: 'Rubrique', how_say: 'Comment le dit-on ?', example: 'Exemple :',
     photo_opt: 'Photo (facultatif)', add_word_help: 'Le mot se place à la fin de sa rubrique et dans « Mes mots ».', word_added: 'Mot ajouté', delete_word: 'Supprimer ce mot ?',
     photo_saved: 'Photo enregistrée', photo_bad: 'Cette photo ne peut pas être lue.', no_rec: 'Cet appareil ne peut pas enregistrer.',
-    mic_why: 'Le micro sert seulement à enregistrer ce mot, avec la voix d’un proche. Rien ne quitte le téléphone. Continuer ?', rec_saved: 'Voix enregistrée',
+    mic_why: 'Le micro sert à enregistrer ce mot. Rien ne quitte le téléphone. Continuer ?', rec_saved: 'Voix enregistrée',
     day_help: 'Préparez la journée : l’enfant voit « Maintenant » et « Après ».', time: 'Heure', up: 'Monter', down: 'Descendre',
     choose_activity: 'Choisir une activité', add_activity: 'Ajouter une activité', day_model: 'Journée type', day_model_confirm: 'Remplacer par la journée type ?',
     voice: 'Voix', voice_auto: 'Automatique', no_voice: 'Aucune voix installée pour cette langue sur cet appareil.', rate: 'Vitesse', pitch: 'Hauteur',
     try_voice: 'Essayer', voice_sample: 'Bonjour, je suis la voix de {n}.', loved_voice: 'La voix d’un proche',
-    loved_voice_help: 'Dans « Mots », touchez le micro à côté d’un mot pour l’enregistrer avec votre voix.', go_words: 'Aller aux mots',
+    loved_voice_help: 'Dans Mots, touchez le micro d’un mot pour l’enregistrer.', go_words: 'Aller aux mots',
     report_help: 'Les 7 derniers jours de {n}. Tout reste sur ce téléphone.', st_said: 'phrases', st_feel: 'émotions', st_pain: 'douleurs',
     top_said: 'Ce qui revient le plus', emotions: 'Émotions', pains: 'Douleurs', when: 'Quand', where: 'Où', how_much: 'Intensité', nothing_yet: 'Rien pour l’instant.',
     print: 'Imprimer le bilan', clear_history: 'Effacer l’historique', clear_confirm: 'Effacer tout l’historique de cette personne ?',
     change_pin: 'Changer le code parent', pin_old: 'Code actuel', pin_new: 'Nouveau code (4 chiffres)', pin_again: 'Le même code, encore une fois',
     pin_wrong: 'Code actuel incorrect', pin_mismatch: 'Les deux codes ne sont pas identiques (4 chiffres).', pin_changed: 'Code changé',
-    how_open: 'Ouvrir l’espace parents', hold_help: 'Maintenez le doigt 2 secondes sur le prénom, en haut à gauche, puis tapez le code. L’enfant ne voit aucun réglage.',
-    hold_help_nopin: 'Maintenez le doigt 2 secondes sur le prénom, en haut à gauche. Aucun code n’est demandé : toute personne qui fait ce geste peut changer les réglages.',
-    pin_forgot: 'Code oublié ?', pin_gate: 'Pour vérifier qu’un adulte est là, écrivez ce nombre en chiffres : {n}', pin_gate_l: 'Le nombre en chiffres', pin_gate_bad: 'Ce n’est pas le bon nombre.', pin_reset: 'Choisissez un nouveau code. Rien d’autre n’est effacé.', pin_first: 'Créez d’abord un code ci-dessous.', pin_create: 'Créer un code', onb_nopin: 'Continuer sans code', onb_nopin_help: 'Sans code, il suffit de maintenir le doigt 2 secondes sur le prénom pour ouvrir les réglages. Vous pourrez en ajouter un dans Sécurité.',
-    pin_ask: 'Demander le code pour ouvrir l’espace parents', pin_ask_help: 'Avec le code, personne ne change les réglages par erreur ou par curiosité. Sans code, il suffit de maintenir le doigt 2 secondes sur le prénom.',
+    how_open: 'Ouvrir l’espace parents', hold_help: 'Maintenez le prénom 2 secondes, puis tapez le code.',
+    hold_help_nopin: 'Maintenez le prénom 2 secondes. Sans code, tout le monde peut entrer.',
+    pin_forgot: 'Code oublié ?', pin_gate: 'Pour vérifier qu’un adulte est là, écrivez ce nombre en chiffres : {n}', pin_gate_l: 'Le nombre en chiffres', pin_gate_bad: 'Ce n’est pas le bon nombre.', pin_reset: 'Choisissez un nouveau code. Rien d’autre n’est effacé.', pin_first: 'Créez d’abord un code ci-dessous.', pin_create: 'Créer un code', onb_nopin: 'Continuer sans code', onb_nopin_help: 'Vous pourrez en ajouter un plus tard, dans Sécurité.',
+    pin_ask: 'Demander le code pour ouvrir l’espace parents', pin_ask_help: 'Le code évite de changer les réglages par erreur ou par curiosité.',
     lang_of: 'Langue de {n}', lang_help: 'Change la voix, les mots et la grammaire.', theme: 'Affichage', th_auto: 'Automatique', th_light: 'Clair', th_dark: 'Sombre',
-    export: 'Exporter une sauvegarde', export_help: 'Un fichier avec les personnes, les mots, les photos et les voix. Gardez-le en lieu sûr.',
-    export_help_app: 'Un fichier avec les personnes, les mots, les photos et les voix. Le téléphone vous propose où le garder : Drive, Fichiers, e-mail…',
+    export: 'Exporter une sauvegarde', export_help: 'Personnes, mots, photos et voix dans un fichier. Gardez-le en lieu sûr.',
+    export_help_app: 'Personnes, mots, photos et voix dans un fichier, à ranger où vous voulez : Drive, Fichiers, e-mail…',
     export_fail: 'La sauvegarde n’a pas pu être créée. Réessayez.', bk_last: 'Dernière sauvegarde : {d}', bk_never: 'Aucune sauvegarde pour l’instant.', bk_due: 'À faire',
     import: 'Restaurer une sauvegarde', import_help: 'Remplace tout ce qui est sur ce téléphone par le contenu du fichier.',
     import_confirm: 'Remplacer toutes les données de ce téléphone ?', imported: 'Sauvegarde restaurée', import_bad: 'Ce fichier n’est pas une sauvegarde de l’appli.', exported: 'Sauvegarde créée',
@@ -1731,7 +1750,7 @@ const I18N = {
     welcome: 'Bienvenue', welcome_sub: 'Une voix pour dire ce qu’on veut, ce qu’on ressent et où on a mal.', start: 'Commencer', continue: 'Continuer',
     onb_who: 'Pour qui ?', onb_pin: 'Le code parent (facultatif)', onb_pin_help: 'Il protège les réglages. Il ne s’affiche jamais à l’écran.', lets_go: 'C’est parti', ready: 'Tout est prêt pour {n}.',
     access: 'Accès (difficultés motrices)',
-    access_help: 'Pour éviter les appuis accidentels : il faut garder le doigt un instant, ou les appuis trop rapprochés sont ignorés.',
+    access_help: 'Pour éviter les appuis par erreur.',
     activity_added: 'Activité ajoutée',
     add_emotion: 'Ajouter une émotion',
     add_need: 'Ajouter un besoin',
@@ -1743,11 +1762,11 @@ const I18N = {
     auto_home: 'Revenir à l\'accueil après avoir parlé',
     back: 'Retour',
     change_activity: 'Changer d\'activité',
-    core_locked: 'Les mots essentiels restent toujours visibles. Vous pouvez leur donner une photo ou votre voix.',
+    core_locked: 'Les mots essentiels restent visibles. Vous pouvez changer leur photo ou leur voix.',
     create_emotion: 'Créer une émotion',
     create_need: 'Créer un besoin',
-    day_edit_help: 'Touchez une activité pour changer l\'heure, les jours, la photo ou l\'ordre.',
-    day_parent_help: 'La journée se modifie directement sur son écran, comme l’enfant la voit.',
+    day_edit_help: 'Touchez une activité pour la modifier.',
+    day_parent_help: 'La journée se modifie sur son écran.',
     days_short: 'Lun,Mar,Mer,Jeu,Ven,Sam,Dim',
     done: 'Terminé',
     edit_hint: 'Adulte : maintenez pour modifier',
@@ -1755,7 +1774,7 @@ const I18N = {
     edit_on_screen: 'Modifier sur l\'écran',
     edit_tip: 'Touchez un mot ou un dossier pour changer son image, son nom ou sa place.',
     emo_ph: 'Ex. : Je suis fatiguée de l’école',
-    feel_parent_help: 'Ajoutez, masquez ou réordonnez les émotions et les besoins, avec photos et voix.',
+    feel_parent_help: 'Ajoutez, masquez ou déplacez les émotions et les besoins.',
     hold_ms: 'Garder le doigt avant que l\'image parle',
     home: 'Accueil',
     move_after: 'Après',
@@ -1807,7 +1826,7 @@ const I18N = {
     ask_q_ph: "Votre question (facultatif), ex. : Tu veux aller où ?",
     ask_save: "Enregistrer la question",
     ask_save_later: "Garder pour plus tard",
-    ask_save_help: "Une question gardée apparaît sur l'écran Questions, prête à être posée. Sans image, elle se répond par oui ou non.",
+    ask_save_help: 'Elle reste dans Questions. Sans image : réponse oui ou non.',
     ask_need: "Écrivez une question ou choisissez au moins une image.",
     ask_saved: "Question enregistrée",
     avatar: "Photo de profil",
@@ -1816,7 +1835,7 @@ const I18N = {
     cm_full: "Couleur",
     cm_edge: "Contour",
     cm_neutral: "Blanches",
-    color_mode_help: "Couleur : chaque case prend la couleur de sa famille de mots (personnes en jaune, actions en vert, choses en orange…). Contour : seul le bord est coloré. Blanches : aucune couleur de famille, seules les images sont en couleur.",
+    color_mode_help: 'La couleur montre la famille du mot (actions en vert…).',
     folder_new: "Nouveau dossier",
     folder_open: "Ouvrir le dossier",
     folder_name: "Nom du dossier",
@@ -1826,7 +1845,7 @@ const I18N = {
     folder_hide: "Masquer le dossier",
     folder_show: "Afficher le dossier",
     folder_made: "Dossier « {n} » créé",
-    folder_help: "Ensuite, rangez-y des mots : touchez un mot en mode modification et choisissez ce dossier, ou ajoutez-en de nouveaux.",
+    folder_help: 'Ensuite, rangez-y des mots en mode modification.',
     in_folder: "Dossier",
     moved_to: "Rangé dans « {f} »",
     word_kind: "Type de mot",
@@ -1878,7 +1897,7 @@ const I18N = {
     ask_last: "Dernières réponses",
     ask_need_img: "Ajoutez au moins une image de réponse.",
     pick_ok: "Valider ({c})",
-    starter_locked: "Les débuts de phrase gardent leur place. Vous pouvez changer leur image, leur photo ou enregistrer votre voix.",
+    starter_locked: 'Les débuts de phrase gardent leur place. Vous pouvez changer leur image ou leur voix.',
     side_r: "droit",
     side_l: "gauche",
     day_title: "Ma journée",
@@ -1897,22 +1916,22 @@ const I18N = {
     lbl_normal: "Normaux",
     lbl_large: "Grands",
     lbl_off: "Cachés",
-    lbl_help: "Normaux ou Grands : taille du mot écrit sous chaque image. Cachés : seules les images restent (les noms des dossiers restent écrits).",
+    lbl_help: 'Le mot écrit sous chaque image.',
     hello_m: "Bonjour {n}",
     hello_a: "Bon après-midi {n}",
     hello_e: "Bonsoir {n}",
     for_you: "Pour toi",
     often: "Souvent",
     appearance: "Apparence",
-    ap_help: "Chaque choix s’applique tout de suite : l’écran derrière cette fenêtre montre le résultat.",
+    ap_help: 'Touchez un réglage : l’écran au-dessus change tout de suite.',
     ap_open: "Régler l’apparence (aperçu en direct)",
-    ap_link_help: "Couleurs, taille des images, phrase, mots essentiels : réglés sur l’écran lui-même, en voyant le résultat.",
+    ap_link_help: 'Se règle sur l’écran de la personne, en voyant le résultat.',
     amb: "Ambiance de l’écran",
     amb_douce: "Normale",
     amb_calme: "Calme",
     amb_contraste: "Fort contraste",
     amb_vive: "Vive",
-    amb_help: "Normale : réglage conseillé pour commencer. Calme : couleurs pâles et peu d’ombres, pour une personne vite gênée par trop de couleurs. Fort contraste : fond noir et contours épais, pour une personne qui voit mal. Vive : cases entièrement colorées, pour bien distinguer les familles de mots.",
+    amb_help: 'Calme : moins de couleurs. Fort contraste : pour mieux voir.',
     pic_size: "Taille des images",
     pic_normal: "Normale",
     pic_big: "Grande",
@@ -1920,31 +1939,31 @@ const I18N = {
     sent_both: "Images et texte",
     sent_pics: "Images seules",
     sent_text: "Texte seul",
-    sent_help: "Images et texte : la phrase montre les images et les mots. Images seules : pour une personne qui ne lit pas encore, les images sont plus grandes. Texte seul : pour une personne qui lit, la phrase prend moins de place.",
+    sent_help: 'Ce que montre la barre de phrase.',
     suggest_on: "Rangée « Pour toi »",
-    suggest_help: "Cette rangée propose les mots les plus utilisés à cette heure-ci ou après « Je veux », « Je suis »… Grand écran : seulement sur tablette et ordinateur. Toujours : aussi sur téléphone. Non : jamais. La grille, elle, ne bouge jamais.",
+    suggest_help: 'Les mots les plus utilisés, au-dessus de la grille.',
     yes: "Oui", no: "Non",
     motion: "Animations",
     motion_calm: "Réduites",
-    motion_help: "Automatique : suit le réglage de l’appareil. Réduites : rien ne bouge à l’écran, conseillé si les mouvements gênent.",
+    motion_help: 'Réduites : rien ne bouge à l’écran.',
     haptics: "Petite vibration au toucher",
     theme_ap: "Clair ou sombre",
-    theme_help: "Automatique : suit le réglage du téléphone ou de la tablette. Sombre : fond foncé, plus reposant le soir. Vaut pour toutes les personnes de cet appareil.",
-    grid_help: "Moins de cases : images plus grandes, plus faciles à toucher. Plus de cases : plus de mots sur la même page.",
-    pic_help: "Grande : l’image remplit presque toute la case, le mot écrit devient plus petit.",
-    bar_help: "Automatique : compacte sur téléphone, grande sur tablette. Compacte : laisse plus de place aux images. Grande : phrase plus lisible et boutons plus gros.",
-    core_help: "Oui, non, stop, aide… restent toujours visibles, à la même place. Automatique : en bas sur téléphone, sur le côté sur tablette.",
-    haptics_help: "Une vibration confirme chaque appui. Elle marche dans l’appli installée et sur la plupart des téléphones Android. Sur iPhone dans le navigateur : un léger clic, à partir d’iOS 18. La plupart des tablettes n’ont pas de vibreur : là, rien ne se passe.",
+    theme_help: 'Pour toutes les personnes de cet appareil.',
+    grid_help: 'Moins de cases : des images plus grandes.',
+    pic_help: 'Grande : l’image remplit la case.',
+    bar_help: 'La taille de la barre de phrase.',
+    core_help: 'Oui, non, stop, aide… toujours visibles.',
+    haptics_help: 'Une petite vibration à chaque appui, si l’appareil le permet.',
     haptics_test: "Tester la vibration", haptics_sent: "Vibration envoyée. Si tu ne sens rien, cet appareil n’a pas de vibreur.", haptics_is_off: "La vibration est réglée sur « Non ».",
     folder_img: "Image du dossier",
-    folder_img_help: "Choisissez un pictogramme, ou une photo (par exemple la photo du vrai restaurant ou de la vraie école).",
+    folder_img_help: 'Un pictogramme ou une photo (la vraie école, par exemple).',
     folder_edit: "Modifier ce dossier",
     folder_edit_help: "Image, nom, couleur, place sur l’écran.",
     pron: "Prononciation",
-    pron_help: "Si la voix dit mal un mot (un prénom, « McDo »…), écrivez-le comme il se prononce. Le mot reste écrit normalement à l’écran. Touchez ▶ pour écouter.",
+    pron_help: 'Si la voix dit mal un mot, écrivez-le comme il se prononce.',
     pron_l: "Prononciation (facultatif)",
     pron_ph: "Ex. : Mac Do",
-    pron_field_help: "Seulement si la voix dit mal ce mot : écrivez-le comme il se prononce. Le mot reste écrit normalement.",
+    pron_field_help: 'Si la voix dit mal ce mot, écrivez-le comme il se prononce.',
     pron_w: "Mot écrit",
     pron_say: "Se prononce",
     pron_add: "Ajouter",
@@ -1957,17 +1976,17 @@ const I18N = {
     lvl3: "Phrases simples",
     lvl4: "Enrichir ses phrases",
     lvl5: "Raconter en autonomie",
-    lvl_desc_1: "4 grandes cases, un appui dit une phrase entière. Apprendre : montrer l’image entendue, relier un mot à son image, trouver un mot dans son tableau. {n} mots.",
-    lvl_desc_2: "9 cases, deux appuis (« Je veux » + « eau »). Apprendre : qui fait quoi, relier une action à son objet, ranger dans des paniers, consignes à 2 éléments. {n} mots.",
-    lvl_desc_3: "16 cases, phrases de 3 mots. Apprendre : remettre les mots dans l’ordre, choisir il ou elle, choisir le bon verbe, phrase guidée. {n} mots.",
-    lvl_desc_4: "16 cases, il/elle/nous, hier/demain, et/parce que. Apprendre : enrichir une phrase avec les détails d’une image, choisir le mot qui a du sens, relier deux idées, transformer. {n} mots.",
-    lvl_desc_5: "25 cases, tout le vocabulaire. Apprendre : décrire une image librement, corriger une phrase, raconter une histoire, dire autrement. {n} mots.",
+    lvl_desc_1: '4 grandes cases. Un appui dit une phrase. {n} mots.',
+    lvl_desc_2: '9 cases. Deux appuis : « Je veux » + « eau ». {n} mots.',
+    lvl_desc_3: '16 cases. Des phrases de 3 mots. {n} mots.',
+    lvl_desc_4: '16 cases. Il, elle, hier, demain, parce que. {n} mots.',
+    lvl_desc_5: '25 cases. Tout le vocabulaire. {n} mots.',
     lvl_goal_1: "Reconnaître des images et des mots du quotidien : objets, animaux, couleurs, personnes, actions simples.",
     lvl_goal_2: "Comprendre les liens entre les mots : qui fait quoi, avec quoi, dans quelle catégorie.",
     lvl_goal_3: "Construire de vraies phrases dans le bon ordre : qui + fait quoi + quoi (« Le garçon mange une pomme »).",
     lvl_goal_4: "Préciser ses phrases : comment, où, quand, et relier deux idées (« Le petit garçon mange une pomme rouge dans la cuisine »).",
     lvl_goal_5: "Décrire, raconter, corriger et reformuler seul, avec des phrases longues et reliées.",
-    level_help: "L’étape règle les mots montrés dans Parler et les exercices d’Apprendre. Les mots déjà connus ne disparaissent jamais en montant d’étape.",
+    level_help: 'Règle les mots et les exercices. Aucun mot appris ne disparaît.',
     l_title: "On apprend, {n} ?",
     l_step: "Étape {n} · {s}",
     l_today: "{n} séances aujourd’hui",
@@ -2077,7 +2096,7 @@ const I18N = {
     ls_auto: "Auto",
     ls_always: "Toujours",
     ls_never: "Jamais",
-    ls_text_help: "Auto : écrit à partir de l’étape 3. Sans le mot écrit, l’enfant travaille l’écoute.",
+    ls_text_help: 'Auto : écrit à partir de l’étape 3.',
     ls_sound: "Petit son quand c’est réussi",
     ls_focus: "Mots à travailler en priorité",
     ls_focus_help: "Ces mots reviennent plus souvent dans les exercices (30 au plus).",
@@ -2273,12 +2292,12 @@ const I18N = {
     cd_say2: "Reformule une phrase",
     ls_lvl: "Étape des activités",
     ls_lvl_auto: "Comme l’étape de langage ({n})",
-    ls_lvl_help: "Un enfant peut avoir beaucoup de mots mais du mal à faire des phrases (ou l’inverse) : l’étape des activités se règle à part du vocabulaire de Parler.",
+    ls_lvl_help: 'Se règle à part du vocabulaire de Parler.',
     help_title: 'Aide pour faire la phrase', help_full: 'Complète', help_some: 'Un peu', help_none: 'Mot à mot',
-    help_desc_full: 'L’appli construit la phrase : « C’est » + « content » dit « Ça me rend content ». Conseillé aux niveaux 1 à 3.',
-    help_desc_some: 'L’appli ajoute seulement le petit mot devant un nom (« une pomme », « au parc ») et accorde. Elle n’ajoute aucun verbe : « C’est » + « content » dit « C’est content ». Conseillé au niveau 4.',
-    help_desc_none: 'L’enfant choisit chaque mot, même « le », « ça », « me » (dossier « Petits mots ») : « ça » + « me » + « rendre » + « content » dit « Ça me rend content ». L’appli conjugue et accorde seulement. Conseillé au niveau 5.',
-    help_more: 'Changer de niveau choisit l’aide conseillée. Pour un adulte, l’aide reste complète sauf si vous la changez.'
+    help_desc_full: 'L’appli construit la phrase : « C’est » + « content » → « Ça me rend content ».',
+    help_desc_some: 'L’appli ajoute « le, une, au… » devant les noms, jamais de verbe.',
+    help_desc_none: 'L’enfant choisit chaque mot (dossier « Petits mots ») ; l’appli accorde.',
+    help_more: 'Le niveau choisit l’aide conseillée (adulte : complète).'
   },
   en: {
     tab_talk: 'Talk', tab_body: 'Body', tab_feel: 'Feelings', tab_day: 'My day', tab_together: 'Together', tab_write: 'Write',
@@ -2304,35 +2323,35 @@ const I18N = {
     add_person: 'Add a person', edit_person: 'Edit {n}', first_name: 'First name', grammar_g: 'For French grammar', girl: 'Girl', boy: 'Boy',
     grammar_help: 'Used for agreement in French sentences.', who: 'Who uses the app?', child: 'Child', adult: 'Adult',
     level: 'Language stage',
-    level_help: 'The level sets how many sentence starters are shown. You can change it any time.',
-    grid: 'Cells per page', tabs_shown: 'Visible tabs', tabs_help: 'Changing the level ticks the tabs suggested for that level. You can then add or remove any of them, or even show them all. "Questions" lets the adult ask the child.', th_food: 'Food', th_animal: 'Animals', th_person: 'People', th_clothes: 'Clothes', th_thing: 'Things',
+    level_help: 'Sets the words and activities. No learned word disappears.',
+    grid: 'Cells per page', tabs_shown: 'Visible tabs', tabs_help: 'The level ticks the suggested tabs. You can change them all.', th_food: 'Food', th_animal: 'Animals', th_person: 'People', th_clothes: 'Clothes', th_thing: 'Things',
     auto: 'Full sentence in one tap ("water" says "I want some water")', speak_words: 'Speak each word tapped', color: 'Colour',
     save: 'Save', saved: 'Saved', delete_person: 'Delete this person', delete_confirm: 'Delete {n} and their settings?',
     cells: 'cells', in_use: 'in use', use: 'Use', edit: 'Edit', now_using: 'The app is now set for {n}.',
-    my_words: 'My words', words_help: 'Hide a word without moving the others, add a photo or record a loved one’s voice.',
+    my_words: 'My words', words_help: 'Hide a word, add a photo or a loved one’s voice.',
     show_word: 'Show the word', hide_word: 'Hide the word (its place stays empty)', photo: 'Photo', photo_del: 'Remove photo', record: 'Record voice',
     play: 'Play', voice_del: 'Delete voice', delete: 'Delete', no_words: 'No words here yet.', add_word: 'Add a word',
     word_label: 'The word', word_verb: 'The action (e.g. ride my bike)', word_phrase: 'The phrase', category: 'Section', how_say: 'How do you say it?', example: 'Example:',
     photo_opt: 'Photo (optional)', add_word_help: 'The word goes at the end of its section and in "My words".', word_added: 'Word added', delete_word: 'Delete this word?',
     photo_saved: 'Photo saved', photo_bad: 'This photo cannot be read.', no_rec: 'This device cannot record.',
-    mic_why: 'The microphone is only used to record this word with a loved one’s voice. Nothing leaves the phone. Continue?', rec_saved: 'Voice saved',
+    mic_why: 'The microphone records this word. Nothing leaves the phone. Continue?', rec_saved: 'Voice saved',
     day_help: 'Plan the day: the child sees "Now" and "Next".', time: 'Time', up: 'Move up', down: 'Move down',
     choose_activity: 'Choose an activity', add_activity: 'Add an activity', day_model: 'Typical day', day_model_confirm: 'Replace with the typical day?',
     voice: 'Voice', voice_auto: 'Automatic', no_voice: 'No voice installed for this language on this device.', rate: 'Speed', pitch: 'Pitch',
     try_voice: 'Try it', voice_sample: 'Hello, I am {n}’s voice.', loved_voice: 'A loved one’s voice',
-    loved_voice_help: 'In "Words", tap the microphone next to a word to record it in your own voice.', go_words: 'Go to words',
+    loved_voice_help: 'In Words, tap a word’s microphone to record it.', go_words: 'Go to words',
     report_help: '{n}’s last 7 days. Everything stays on this phone.', st_said: 'sentences', st_feel: 'feelings', st_pain: 'pains',
     top_said: 'Said most often', emotions: 'Feelings', pains: 'Pain', when: 'When', where: 'Where', how_much: 'How much', nothing_yet: 'Nothing yet.',
     print: 'Print report', clear_history: 'Clear history', clear_confirm: 'Clear all history for this person?',
     change_pin: 'Change the parent code', pin_old: 'Current code', pin_new: 'New code (4 digits)', pin_again: 'Same code again',
     pin_wrong: 'Current code is wrong', pin_mismatch: 'The two codes do not match (4 digits).', pin_changed: 'Code changed',
-    how_open: 'Opening the parent area', hold_help: 'Press and hold the name at the top left for 2 seconds, then type the code. The child never sees any settings.',
-    hold_help_nopin: 'Press and hold the name at the top left for 2 seconds. No code is asked: anyone who does this can change the settings.',
-    pin_forgot: 'Forgot the code?', pin_gate: 'To check an adult is here, type this number in digits: {n}', pin_gate_l: 'The number in digits', pin_gate_bad: 'That is not the right number.', pin_reset: 'Choose a new code. Nothing else is erased.', pin_first: 'Create a code below first.', pin_create: 'Create a code', onb_nopin: 'Continue without a code', onb_nopin_help: 'Without a code, holding the name for 2 seconds opens the settings. You can add one later in Security.',
-    pin_ask: 'Ask for the code to open the parent area', pin_ask_help: 'With the code, nobody changes the settings by accident or out of curiosity. Without it, holding the name for 2 seconds is enough.',
+    how_open: 'Opening the parent area', hold_help: 'Hold the name for 2 seconds, then type the code.',
+    hold_help_nopin: 'Hold the name for 2 seconds. Without a code, anyone can get in.',
+    pin_forgot: 'Forgot the code?', pin_gate: 'To check an adult is here, type this number in digits: {n}', pin_gate_l: 'The number in digits', pin_gate_bad: 'That is not the right number.', pin_reset: 'Choose a new code. Nothing else is erased.', pin_first: 'Create a code below first.', pin_create: 'Create a code', onb_nopin: 'Continue without a code', onb_nopin_help: 'You can add one later, in Security.',
+    pin_ask: 'Ask for the code to open the parent area', pin_ask_help: 'The code stops settings being changed by mistake or out of curiosity.',
     lang_of: '{n}’s language', lang_help: 'Changes the voice, the words and the grammar.', theme: 'Display', th_auto: 'Automatic', th_light: 'Light', th_dark: 'Dark',
-    export: 'Export a backup', export_help: 'A file with people, words, photos and voices. Keep it somewhere safe.',
-    export_help_app: 'A file with people, words, photos and voices. Your phone lets you choose where to keep it: Drive, Files, email…',
+    export: 'Export a backup', export_help: 'People, words, photos and voices in one file. Keep it somewhere safe.',
+    export_help_app: 'People, words, photos and voices in one file, to keep where you like: Drive, Files, email…',
     export_fail: 'The backup could not be created. Try again.', bk_last: 'Last backup: {d}', bk_never: 'No backup yet.', bk_due: 'To do',
     import: 'Restore a backup', import_help: 'Replaces everything on this phone with the file’s content.',
     import_confirm: 'Replace all data on this phone?', imported: 'Backup restored', import_bad: 'This file is not a backup from this app.', exported: 'Backup created',
@@ -2345,7 +2364,7 @@ const I18N = {
     welcome: 'Welcome', welcome_sub: 'A voice to say what you want, how you feel and where it hurts.', start: 'Start', continue: 'Continue',
     onb_who: 'Who is it for?', onb_pin: 'Parent code (optional)', onb_pin_help: 'It protects the settings. It is never shown on screen.', lets_go: "Let's go", ready: 'All set for {n}.',
     access: 'Access (motor difficulties)',
-    access_help: 'To avoid accidental taps: the finger must stay a moment, or taps that are too close together are ignored.',
+    access_help: 'To avoid taps by mistake.',
     activity_added: 'Activity added',
     add_emotion: 'Add a feeling',
     add_need: 'Add a need',
@@ -2357,11 +2376,11 @@ const I18N = {
     auto_home: 'Go back home after speaking',
     back: 'Back',
     change_activity: 'Change activity',
-    core_locked: 'Core words always stay visible. You can give them a photo or your voice.',
+    core_locked: 'Core words always stay visible. You can change their photo or voice.',
     create_emotion: 'Create a feeling',
     create_need: 'Create a need',
-    day_edit_help: 'Tap an activity to change its time, days, photo or order.',
-    day_parent_help: 'The day is edited right on its screen, the way the child sees it.',
+    day_edit_help: 'Tap an activity to change it.',
+    day_parent_help: 'The day is edited on its own screen.',
     days_short: 'Mon,Tue,Wed,Thu,Fri,Sat,Sun',
     done: 'Done',
     edit_hint: 'Adult: press and hold to edit',
@@ -2369,7 +2388,7 @@ const I18N = {
     edit_on_screen: 'Edit on screen',
     edit_tip: 'Tap a word or a folder to change its picture, name or place.',
     emo_ph: 'E.g. I am tired of school',
-    feel_parent_help: 'Add, hide or reorder feelings and needs, with photos and voices.',
+    feel_parent_help: 'Add, hide or move feelings and needs.',
     hold_ms: 'Hold the finger before the picture speaks',
     home: 'Home',
     move_after: 'Later',
@@ -2421,7 +2440,7 @@ const I18N = {
     ask_q_ph: "Your question (optional), e.g. Where do you want to go?",
     ask_save: "Save the question",
     ask_save_later: "Keep for later",
-    ask_save_help: "A saved question appears on the Questions screen, ready to ask. Without pictures, it is answered yes or no.",
+    ask_save_help: 'It stays in Questions. Without pictures: yes or no.',
     ask_need: "Type a question or choose at least one picture.",
     ask_saved: "Question saved",
     avatar: "Profile photo",
@@ -2430,7 +2449,7 @@ const I18N = {
     cm_full: "Colour",
     cm_edge: "Outline",
     cm_neutral: "White",
-    color_mode_help: "Colour: each cell takes the colour of its word family (people in yellow, actions in green, things in orange…). Outline: only the border is coloured. White: no family colour, only the pictures are in colour.",
+    color_mode_help: 'The colour shows the word family (actions in green…).',
     folder_new: "New folder",
     folder_open: "Open folder",
     folder_name: "Folder name",
@@ -2440,7 +2459,7 @@ const I18N = {
     folder_hide: "Hide folder",
     folder_show: "Show folder",
     folder_made: "Folder \"{n}\" created",
-    folder_help: "Then put words in it: tap a word in edit mode and choose this folder, or add new words.",
+    folder_help: 'Then put words in it in edit mode.',
     in_folder: "Folder",
     moved_to: "Moved to \"{f}\"",
     word_kind: "Kind of word",
@@ -2492,7 +2511,7 @@ const I18N = {
     ask_last: "Latest answers",
     ask_need_img: "Add at least one answer picture.",
     pick_ok: "Done ({c})",
-    starter_locked: "Sentence starters keep their place. You can change their picture, photo or record your voice.",
+    starter_locked: 'Sentence starters keep their place. You can change their picture or voice.',
     side_r: "right",
     side_l: "left",
     day_title: "My day",
@@ -2511,22 +2530,22 @@ const I18N = {
     lbl_normal: "Normal",
     lbl_large: "Large",
     lbl_off: "Hidden",
-    lbl_help: "Normal or Large: size of the word written under each picture. Hidden: only the pictures stay (folder names stay written).",
+    lbl_help: 'The word written under each picture.',
     hello_m: "Good morning {n}",
     hello_a: "Good afternoon {n}",
     hello_e: "Good evening {n}",
     for_you: "For you",
     often: "Often",
     appearance: "Appearance",
-    ap_help: "Each choice applies right away: the screen behind this window shows the result.",
+    ap_help: 'Tap a setting: the screen above changes right away.',
     ap_open: "Adjust appearance (live preview)",
-    ap_link_help: "Colours, picture size, sentence, core words: set on the screen itself, seeing the result.",
+    ap_link_help: 'Set on the person’s own screen, seeing the result.',
     amb: "Screen style",
     amb_douce: "Normal",
     amb_calme: "Calm",
     amb_contraste: "High contrast",
     amb_vive: "Bright",
-    amb_help: "Normal: the recommended setting to start with. Calm: pale colours and few shadows, for someone easily bothered by lots of colour. High contrast: black background and thick borders, for someone with low vision. Bright: fully coloured cells, to tell word families apart easily.",
+    amb_help: 'Calm: fewer colours. High contrast: easier to see.',
     pic_size: "Picture size",
     pic_normal: "Normal",
     pic_big: "Big",
@@ -2534,31 +2553,31 @@ const I18N = {
     sent_both: "Pictures and text",
     sent_pics: "Pictures only",
     sent_text: "Text only",
-    sent_help: "Pictures and text: the sentence shows pictures and words. Pictures only: for someone who cannot read yet, the pictures are bigger. Text only: for someone who reads, the sentence takes less space.",
+    sent_help: 'What the sentence bar shows.',
     suggest_on: "\"For you\" row",
-    suggest_help: "This row offers the words used most at this time of day, or after \"I want\", \"I'm\"… Large screens: only on tablets and computers. Always: on phones too. Off: never. The grid itself never moves.",
+    suggest_help: 'The most used words, above the grid.',
     yes: "Yes", no: "No",
     motion: "Animations",
     motion_calm: "Reduced",
-    motion_help: "Automatic: follows the device setting. Reduced: nothing moves on screen, best if movement is bothersome.",
+    motion_help: 'Reduced: nothing moves on screen.',
     haptics: "Small vibration on tap",
     theme_ap: "Light or dark",
-    theme_help: "Automatic: follows the phone or tablet setting. Dark: dark background, more restful in the evening. Applies to everyone on this device.",
-    grid_help: "Fewer cells: bigger pictures, easier to tap. More cells: more words on the same page.",
-    pic_help: "Large: the picture fills almost the whole cell, the written word gets smaller.",
-    bar_help: "Automatic: compact on phones, large on tablets. Compact: leaves more room for pictures. Large: easier-to-read sentence and bigger buttons.",
-    core_help: "Yes, no, stop, help… always stay visible, in the same place. Automatic: at the bottom on phones, on the side on tablets.",
-    haptics_help: "A vibration confirms each tap. It works in the installed app and on most Android phones. On iPhone in the browser: a light click, from iOS 18. Most tablets have no vibration motor: nothing happens there.",
+    theme_help: 'For everyone on this device.',
+    grid_help: 'Fewer cells: bigger pictures.',
+    pic_help: 'Large: the picture fills the cell.',
+    bar_help: 'The size of the sentence bar.',
+    core_help: 'Yes, no, stop, help… always visible.',
+    haptics_help: 'A small vibration on each tap, if the device can.',
     haptics_test: "Test the vibration", haptics_sent: "Vibration sent. If you feel nothing, this device has no vibration motor.", haptics_is_off: "Vibration is set to “Off”.",
     folder_img: "Folder picture",
-    folder_img_help: "Choose a pictogram, or a photo (for example a photo of the real restaurant or school).",
+    folder_img_help: 'A pictogram or a photo (the real school, for example).',
     folder_edit: "Edit this folder",
     folder_edit_help: "Picture, name, colour, place on screen.",
     pron: "Pronunciation",
-    pron_help: "If the voice says a word wrong (a name, a brand…), type it the way it sounds. The word stays written normally on screen. Tap ▶ to listen.",
+    pron_help: 'If the voice says a word wrong, type it the way it sounds.',
     pron_l: "Pronunciation (optional)",
     pron_ph: "e.g. Shiv-awn",
-    pron_field_help: "Only if the voice says this word wrong: type it the way it sounds. The word stays written normally.",
+    pron_field_help: 'If the voice says this word wrong, type it the way it sounds.',
     pron_w: "Written word",
     pron_say: "Sounds like",
     pron_add: "Add",
@@ -2571,17 +2590,17 @@ const I18N = {
     lvl3: "Simple sentences",
     lvl4: "Richer sentences",
     lvl5: "Tell on your own",
-    lvl_desc_1: "4 big cells, one tap says a whole sentence. Learn: show the picture you hear, match a word to its picture, find a word on the board. {n} words.",
-    lvl_desc_2: "9 cells, two taps (\"I want\" + \"water\"). Learn: who does what, match an action to its object, sort into baskets, 2-part instructions. {n} words.",
-    lvl_desc_3: "16 cells, 3-word sentences. Learn: put words in order, choose he or she, choose the right verb, guided sentence. {n} words.",
-    lvl_desc_4: "16 cells, he/she/we, yesterday/tomorrow, and/because. Learn: add details from a picture, choose the word that makes sense, link two ideas, transform. {n} words.",
-    lvl_desc_5: "25 cells, the whole vocabulary. Learn: describe a picture freely, correct a sentence, tell a story, say it another way. {n} words.",
+    lvl_desc_1: '4 big cells. One tap says a sentence. {n} words.',
+    lvl_desc_2: '9 cells. Two taps: "I want" + "water". {n} words.',
+    lvl_desc_3: '16 cells. 3-word sentences. {n} words.',
+    lvl_desc_4: '16 cells. He, she, yesterday, tomorrow, because. {n} words.',
+    lvl_desc_5: '25 cells. The whole vocabulary. {n} words.',
     lvl_goal_1: "Recognize everyday pictures and words: things, animals, colors, people, simple actions.",
     lvl_goal_2: "Understand how words relate: who does what, with what, in which category.",
     lvl_goal_3: "Build real sentences in the right order: who + does what + what (\"The boy is eating an apple\").",
     lvl_goal_4: "Add detail: how, where, when, and link two ideas (\"The little boy is eating a red apple in the kitchen\").",
     lvl_goal_5: "Describe, tell, correct and rephrase independently, with long linked sentences.",
-    level_help: "The stage sets the words shown in Talk and the Learn activities. Words already known never disappear when moving up.",
+    level_help: 'Sets the words and activities. No learned word disappears.',
     l_title: "Ready to learn, {n}?",
     l_step: "Stage {n} · {s}",
     l_today: "{n} sessions today",
@@ -2691,7 +2710,7 @@ const I18N = {
     ls_auto: "Auto",
     ls_always: "Always",
     ls_never: "Never",
-    ls_text_help: "Auto: written from stage 3. Without the written word, the child practices listening.",
+    ls_text_help: 'Auto: written from stage 3.',
     ls_sound: "Soft sound on success",
     ls_focus: "Focus words",
     ls_focus_help: "These words come back more often in activities (30 at most).",
@@ -2887,12 +2906,12 @@ const I18N = {
     cd_say2: "Rephrases a sentence",
     ls_lvl: "Activity stage",
     ls_lvl_auto: "Same as the language stage ({n})",
-    ls_lvl_help: "A child may have many words but find sentences hard (or the opposite): the activity stage is set apart from the Talk vocabulary.",
+    ls_lvl_help: 'Set apart from the Talk vocabulary.',
     help_title: 'Sentence help', help_full: 'Full', help_some: 'Some', help_none: 'Word by word',
-    help_desc_full: 'The app builds the sentence: "It’s" + "happy" says "It makes me happy". Suggested for levels 1 to 3.',
-    help_desc_some: 'The app only adds the little word before a noun ("an apple", "to the park") and fixes the forms. It adds no verb: "It’s" + "happy" says "It’s happy". Suggested for level 4.',
-    help_desc_none: 'The child picks every word, even "the", "it", "me" (folder "Little words"): "it" + "make" + "me" + "happy" says "It makes me happy". The app only conjugates and fixes the forms. Suggested for level 5.',
-    help_more: 'Changing the level picks the suggested help. For an adult, help stays full unless you change it.'
+    help_desc_full: 'The app builds the sentence: "It’s" + "happy" → "It makes me happy".',
+    help_desc_some: 'The app adds "the, a, to…" before nouns, never a verb.',
+    help_desc_none: 'The child picks every word ("Little words" folder); the app fixes the forms.',
+    help_more: 'The level picks the suggested help (adult: full).'
   }
 };
 
@@ -5146,7 +5165,7 @@ const UI = (n, cls = '') => `<svg class="ui ${cls}" viewBox="0 0 24 24" aria-hid
 
 
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.14.0';
+const APP_VERSION = '4.15.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -5771,14 +5790,15 @@ function fitLabels() {
 }
 /* Cases par page réellement affichées : celles choisies par l'adulte, réduites si l'écran est trop petit
    pour que chaque image reste lisible (au moins 52 px de haut). Les places restent fixes sur un même écran. */
-function gridSide() { const s = Math.round(Math.sqrt(P().grid)); return Math.max(2, Math.min(s, U.fit || s)); }
+/* Pendant l'Apparence, l'écran est plus petit : on montre le nombre de cases choisi, sans le réduire */
+function gridSide() { const s = Math.round(Math.sqrt(P().grid)); return apHold() ? s : Math.max(2, Math.min(s, U.fit || s)); }
 function fitBoard() {
   const view = U.tab === 'learn' ? viewLearn : viewTalk, sel = U.tab === 'learn' ? '#main .l-board > .grid:not(.home)' : '#main .board-main > .grid:not(.home)';
   for (let k = 0; k < 4; k++) {
     const g = $(sel), c = g && g.querySelector('.cell');
     if (!c) return;
     const r = c.getBoundingClientRect(), side = gridSide();
-    if ((r.height >= 62 && r.width >= 60) || side <= 2) {
+    if ((r.height >= 62 && r.width >= 60) || side <= 2 || apHold()) {
       /* Case plus large que haute : l'image à côté du mot, pour qu'elle reste grande */
       g.classList.toggle('g-wide', r.width / Math.max(1, r.height) > 1.55);
       return;
@@ -5836,30 +5856,50 @@ function suggestHTML() {
   return `<div class="sug" aria-label="${t('for_you')}"><span class="sug-l">${UI('starf')}<span>${t(st ? 'often' : 'for_you')}</span></span><div class="sug-row">${ids.map((id) => { const w = word(id); return `<button class="sug-it c-${colOf(w)}" data-act="word" data-id="${id}"><span class="pic">${pic(w)}</span><span class="lbl">${esc(label(w))}</span></button>`; }).join('')}</div></div>`;
 }
 
-/* Apparence : réglages visuels appliqués en direct, derrière la fenêtre */
-function apGroup(k, title, opts, help) {
-  const v = k === 'theme' ? S.theme || 'auto' : P()[k];
-  return `<div class="ap-g"><span class="ap-t">${title}</span><div class="ap-opts">${opts.map(([val, l, prev]) => `<button class="ap-o${String(v) === String(val) ? ' on' : ''}" data-act="apSet" data-k="${k}" data-v="${val}" aria-pressed="${String(v) === String(val)}">${prev || ''}<span>${l}</span></button>`).join('')}</div>${help ? `<small class="muted">${help}</small>` : ''}</div>`;
-}
-function appearanceSheet() {
+/* Apparence : un réglage à la fois, dans un panneau en bas (à droite sur téléphone à l'horizontale).
+   L'écran de la personne rétrécit juste à côté du panneau et change en direct : on voit le vrai résultat. */
+const AP_KEYS = ['theme', 'amb', 'colorMode', 'grid', 'picSize', 'lblSize', 'sentMode', 'barSize', 'corePos', 'suggest', 'motion', 'haptics'];
+function apDef(k) {
   const amb = (a) => `<span class="amb-prev" data-amb="${a}"><i class="c-orange"></i><i class="c-green"></i><i class="c-yellow"></i></span>`;
   const cm = (m) => `<span class="amb-prev cm" data-cm="${m}"><i class="c-orange"></i><i class="c-green"></i></span>`;
+  return {
+    grid: [t('grid'), [[4, '4'], [9, '9'], [16, '16'], [25, '25']], t('grid_help')],
+    picSize: [t('pic_size'), [['normal', t('pic_normal')], ['big', t('pic_big')]], t('pic_help')],
+    lblSize: [t('lbl_size'), [['normal', t('lbl_normal')], ['large', t('lbl_large')], ['off', t('lbl_off')]], t('lbl_help')],
+    colorMode: [t('color_mode'), [['full', t('cm_full'), cm('full')], ['edge', t('cm_edge'), cm('edge')], ['neutral', t('cm_neutral'), cm('neutral')]], t('color_mode_help')],
+    amb: [t('amb'), [['douce', t('amb_douce'), amb('douce')], ['calme', t('amb_calme'), amb('calme')], ['contraste', t('amb_contraste'), amb('contraste')], ['vive', t('amb_vive'), amb('vive')]], t('amb_help')],
+    theme: [t('theme_ap'), [['auto', t('th_auto')], ['light', t('th_light')], ['dark', t('th_dark')]], t('theme_help')],
+    sentMode: [t('sent_mode'), [['both', t('sent_both')], ['pics', t('sent_pics')], ['text', t('sent_text')]], t('sent_help')],
+    barSize: [t('bar_size'), [['auto', t('opt_auto')], ['compact', t('bar_compact')], ['large', t('bar_large')]], t('bar_help')],
+    corePos: [t('core_pos'), [['auto', t('opt_auto')], ['side', t('core_side')], ['bottom', t('core_bottom')]], t('core_help')],
+    suggest: [t('suggest_on'), [[true, t('sug_auto')], ['always', t('sug_always')], [false, t('off')]], t('suggest_help')],
+    motion: [t('motion'), [['auto', t('opt_auto')], ['calm', t('motion_calm')]], t('motion_help')],
+    haptics: [t('haptics'), [[true, t('yes')], [false, t('off')]], t('haptics_help')]
+  }[k];
+}
+function apGroup(k, opts, help, extra) {
+  const v = k === 'theme' ? S.theme || 'auto' : P()[k];
+  return `<div class="ap-g"><div class="ap-opts">${opts.map(([val, l, prev]) => `<button class="ap-o${String(v) === String(val) ? ' on' : ''}" data-act="apSet" data-k="${k}" data-v="${val}" aria-pressed="${String(v) === String(val)}">${prev || ''}<span>${l}</span></button>`).join('')}${extra || ''}</div>${help ? `<small class="muted">${help}</small>` : ''}</div>`;
+}
+function appearanceSheet() {
+  const k = AP_KEYS.includes(U.apK) ? U.apK : AP_KEYS[0], [, opts, help] = apDef(k);
   return `<div class="ap"><div class="sheet-head"><span class="pic sm t-ic">${UI('eye')}</span><h2 class="grow">${t('appearance')}</h2><button class="ib" data-act="closeLayer" aria-label="${t('close')}">${UI('clear')}</button></div>
-    <p class="muted">${t('ap_help')}</p>
-    ${apGroup('theme', t('theme_ap'), [['auto', t('th_auto')], ['light', t('th_light')], ['dark', t('th_dark')]], t('theme_help'))}
-    ${apGroup('amb', t('amb'), [['douce', t('amb_douce'), amb('douce')], ['calme', t('amb_calme'), amb('calme')], ['contraste', t('amb_contraste'), amb('contraste')], ['vive', t('amb_vive'), amb('vive')]], t('amb_help'))}
-    ${apGroup('colorMode', t('color_mode'), [['full', t('cm_full'), cm('full')], ['edge', t('cm_edge'), cm('edge')], ['neutral', t('cm_neutral'), cm('neutral')]], t('color_mode_help'))}
-    ${apGroup('grid', t('grid'), [[4, '4'], [9, '9'], [16, '16'], [25, '25']], t('grid_help'))}
-    ${apGroup('picSize', t('pic_size'), [['normal', t('pic_normal')], ['big', t('pic_big')]], t('pic_help'))}
-    ${apGroup('lblSize', t('lbl_size'), [['normal', t('lbl_normal')], ['large', t('lbl_large')], ['off', t('lbl_off')]], t('lbl_help'))}
-    ${apGroup('sentMode', t('sent_mode'), [['both', t('sent_both')], ['pics', t('sent_pics')], ['text', t('sent_text')]], t('sent_help'))}
-    ${apGroup('barSize', t('bar_size'), [['auto', t('opt_auto')], ['compact', t('bar_compact')], ['large', t('bar_large')]], t('bar_help'))}
-    ${apGroup('corePos', t('core_pos'), [['auto', t('opt_auto')], ['side', t('core_side')], ['bottom', t('core_bottom')]], t('core_help'))}
-    ${apGroup('suggest', t('suggest_on'), [[true, t('sug_auto')], ['always', t('sug_always')], [false, t('off')]], t('suggest_help'))}
-    ${apGroup('motion', t('motion'), [['auto', t('opt_auto')], ['calm', t('motion_calm')]], t('motion_help'))}
-    ${apGroup('haptics', t('haptics'), [[true, t('yes')], [false, t('off')]], t('haptics_help'))}<button class="btn ghost" data-act="buzzTest">${t('haptics_test')}</button>
+    <div class="ap-keys" role="tablist" aria-label="${t('appearance')}">${AP_KEYS.map((x) => `<button role="tab" class="ap-k${x === k ? ' on' : ''}" aria-selected="${x === k}" data-act="apPick" data-k="${x}">${apDef(x)[0]}</button>`).join('')}</div>
+    ${apGroup(k, opts, help, k === 'haptics' ? `<button class="ap-o" data-act="buzzTest"><span>${t('haptics_test')}</span></button>` : '')}
   </div>`;
 }
+/* Redessine le panneau sans perdre la position de la rangée des réglages */
+function apRefresh() {
+  const r = $('.ap-keys'), sl = r ? r.scrollLeft : 0;
+  refreshSheet();
+  const n = $('.ap-keys'); if (!n) return;
+  n.scrollLeft = sl;
+  const on = $('.ap-k.on', n);
+  if (on && (on.offsetLeft < n.scrollLeft || on.offsetLeft + on.offsetWidth > n.scrollLeft + n.clientWidth)) n.scrollLeft = on.offsetLeft - 12;
+}
+const apOpen = () => document.body.classList.contains('ap-open');
+/* Panneau en bas : l'écran a perdu de la hauteur, on garde le nombre de cases choisi (le vrai écran a la place) */
+const apHold = () => apOpen() && matchMedia('(orientation: portrait)').matches;
 
 /* Animation : l'image touchée rejoint la phrase (désactivée si l'appareil demande moins de mouvement) */
 const calm = () => (!!S && P().motion === 'calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -6418,6 +6458,7 @@ function writeInsert(w, frag) {
 /* ---------- Fenêtres (calques, feuilles) et retour système ---------- */
 function openLayer(name, html) {
   const was = U.layer;
+  if (apOpen() && !html.includes('<div class="ap">')) { document.body.classList.remove('ap-open'); U.fit = null; }
   U.layer = name;
   $('#layer').innerHTML = `<div class="layer-in l-${name}">${html}</div>`;
   $('#layer').hidden = false;
@@ -6437,10 +6478,13 @@ function closeLayer(fromPop) {
   U.layer = null; U.sheet = null;
   $('#layer').innerHTML = ''; $('#layer').hidden = true;
   document.body.classList.remove('has-layer');
+  if (apOpen()) { document.body.classList.remove('ap-open'); U.fit = null; }
   if (fromPop !== true) history.back();
   render();
 }
 window.addEventListener('popstate', () => { if (U.layer) closeLayer(true); });
+/* Apparence : toucher l'écran au-dessus du panneau le ferme */
+document.addEventListener('click', (e) => { if (apOpen() && U.layer === 'sheet' && e.target.classList && e.target.classList.contains('l-sheet')) closeLayer(); });
 
 /* ---------- Modification sur place (adulte) ---------- */
 const MOVE = (arr, id, d) => { const i = arr.indexOf(id), j = i + d; if (i < 0 || j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; };
@@ -6693,12 +6737,13 @@ const ACT = {
   word: (el) => { if (U.edit) return openSheet(wordSheet(el.dataset.id)); const f = flyFrom(el); tapWord(el.dataset.id); flyTo(f); },
   starter: (el) => { if (U.edit) return openSheet(starterSheet(el.dataset.id)); const f = flyFrom(el); tapStarter(el.dataset.id); flyTo(f); },
   core: (el) => (U.edit ? openSheet(coreSheet(el.dataset.id)) : tapCore(el.dataset.id)),
-  appearance: () => { U.cat = U.cat || 'home'; openSheet(appearanceSheet); },
+  appearance: () => { U.cat = U.cat || 'home'; document.body.classList.add('ap-open'); U.fit = null; render(); openSheet(appearanceSheet); },
+  apPick: (el) => { U.apK = el.dataset.k; apRefresh(); },
   apSet: (el) => {
     const p = P(), k = el.dataset.k, raw = el.dataset.v;
-    if (k === 'theme') { S.theme = raw; save(); applyTheme(); render(); refreshSheet(); return; }
+    if (k === 'theme') { S.theme = raw; save(); applyTheme(); render(); apRefresh(); return; }
     p[k] = raw === 'true' ? true : raw === 'false' ? false : k === 'grid' ? +raw : raw;
-    save(); render(); refreshSheet();
+    U.fit = null; save(); render(); apRefresh();
   },
   speak: () => { if (U.flash) return say(U.flash); speakNow(); },
   back: () => { U.flash = ''; U.done = false; U.toks.pop(); refreshTalk(); },
