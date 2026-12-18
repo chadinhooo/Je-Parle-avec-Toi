@@ -61,7 +61,17 @@
   retour à « Je parle » seulement après un ajout (U.listenBack remis à zéro en fermant), textes raccourcis.
   Aussi en 4.17 : même petit mot deux fois de suite grisé (« pas pas ») ; couleur seule = nom (« Bleu. », niveau 4 « Je veux le bleu »).
   Tests répétés : t_fuzz_grammar (phrases au hasard, 3 graines fixes dans tout.js), t_fuzz_ui (enfant simulé, 5 profils),
-  tests/repete.js [tours] = nouvelles graines au hasard à chaque tour (phrases, enfant simulé, appuis au hasard, parcours 4.14-4.17).
+  tests/repete.js [tours] = nouvelles graines au hasard à chaque tour (phrases, enfant simulé, appuis au hasard, parcours 4.14-4.18).
+- 4.18.0 (branche, retour du 18/12 sur vrai téléphone : « le micro ne s'arrête pas, même en quittant l'appli, et comprend mal ») :
+  micro de « Je parle » : une phrase puis arrêt tout seul (fin de phrase, 1,5 s de silence, 8 s sans voix, 20 s maximum ; MIC dans app.js),
+  arrêt en quittant l'appli (visibilitychange, pagehide, pause de Capacitor) ou en fermant la fenêtre (micOff, micDone, micAway) ;
+  toute la phrase est prise (avant : seulement le 1er morceau), texte écrit en direct, 5 versions et on garde la mieux comprise (listenBest).
+  Même arrêt pour le micro de Questions. Pas d'internet → message (listen_net). Comprend plus : futur, imparfait, conditionnel
+  (GRAMMAR.forms, futStem), passé anglais en -ed, petits mots passés (mon/ton, avec, il faut, have to…), synonymes LSYN (dodo, au lit,
+  jouets, ce soir, daddy…), « on va manger » sans « aller », « ou » (choix) ≠ « où ». Mesure sur ~40 phrases de parent : mots non compris
+  39 → 13 (FR), 41 → 12 (EN) ; le reste = mots sans image dans l'appli (porte, bus, verre…), à ajouter avec +.
+  Test t418 (faux micro simulé + 400 phrases au hasard par langue, graine variable dans repete.js). Toujours pas testé avec un vrai micro ;
+  le module micro de l'appli installée (@capacitor-community/speech-recognition) n'est pas installé : à revoir et tester quand il le sera.
 - Tests : `node tests/tout.js` (tout le projet) ; GitHub les lance à chaque envoi (onglet Actions). GitHub fabrique aussi
   l'APK de test : Releases › « Appli Android de test » (clé de test fixe dans app-mobile/android/app/).
   iOS : projet dans app-mobile/ios ; GitHub (Mac) construit pour le simulateur et fait des captures iPhone/iPad

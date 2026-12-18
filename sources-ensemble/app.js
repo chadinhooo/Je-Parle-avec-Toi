@@ -1,5 +1,5 @@
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.17.0';
+const APP_VERSION = '4.18.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -861,36 +861,110 @@ function showWhere(id) {
    Chaque mot entendu est cherché dans le vocabulaire (formes conjuguées, féminin, pluriel, synonymes) ;
    les petits mots (le, de, est…) sont passés ; un mot inconnu s'affiche écrit, et l'adulte peut l'ajouter. */
 const LSKIP = {
-  fr: "le la les l un une des du de d au aux a c ca ce cet cette ces y en ne n qu que me m te t se s est suis es sommes etes sont ai as avons avez ont ete etait chez",
-  en: 'the a an some of to is am are was were be been being do does did it its that this let s re ll ve m d'
+  fr: 'le la les l un une des du de d au aux a c ca ce cet cette ces y en ne n qu que me m te t se s est suis es sommes etes sont ai as avons avez ont ete chez ' +
+    'etais etait etions etiez etaient serai seras sera serons serez seront serais serait avais avait avions aviez avaient aurai auras aura aurons aurez auront aurais aurait ' +
+    'faut faudra fallait mon ma mes ton ta tes son sa ses notre nos votre vos leur leurs moi toi lui eux avec dans sur sous pour par vers sans tres trop aussi bien ici ' +
+    'tout toute tous toutes deja vraiment beaucoup juste abord quelque heure euh hum ben bah hein donc voila oh ah cheri cherie loulou',
+  en: 'the a an some of to is am are was were be been being do does did it its that this these those let s re ll ve m d ' +
+    'will would shall my your his her our their me him us them with in on at for by from into about just very too really all here there ' +
+    'or first time anywhere somewhere um uh oh well sweetie honey sweetheart darling buddy gotta'
 };
+/* Groupes de mots qu'on ne montre pas (« il faut », « mon cœur », « have to ») */
+const LSKIPN = {
+  fr: ['mon coeur', 'ma puce', 'mon ange', 'quelque part', 'il y a', 'il y avait', 'il y aura', 'il faut', 'il fallait', 'il faudra', 'il ne faut', 'il ne fallait', 'il ne faudra', 'il est l heure', 'il est temps'],
+  en: ['have to', 'has to', 'had to', 'got to', 'need to', 'it s time to', 'time for']
+};
+/* Façons courantes de parler à un enfant, pour « Je parle, l'appli montre » seulement (pas la recherche) */
+const LSYN = {
+  maman: ['mere', 'mommy', 'mummy', 'mom', 'mum', 'mama', 'mother'], papa: ['pere', 'daddy', 'dad', 'father'],
+  coucher: ['au lit', 'le lit', 'mon lit', 'ton lit', 'son lit', 'aller au lit', 'bed', 'bedtime', 'go to bed'], dormir: ['dodo', 'faire dodo', 'sieste', 'faire la sieste', 'nap'],
+  jouer: ['jouet', 'jouets', 'jeu', 'jeux', 'toy', 'toys', 'game', 'games'], calin: ['hug', 'hugs', 'calins'], bisou: ['bisous', 'bise', 'kiss', 'kisses'],
+  aujourdhui: ['ce soir', 'ce matin', 'cet apres midi', 'cette apres midi', 'tonight', 'this morning', 'this afternoon', 'this evening'],
+  apres: ['bientot', 'tout a l heure', 'plus tard', 'tout de suite apres', 'soon', 'later', 'afterwards', 'next'], maintenant: ['tout de suite', 'right now', 'right away'],
+  manger: ['repas', 'dejeuner', 'diner', 'petit dejeuner', 'a table', 'lunch', 'dinner', 'breakfast', 'meal'], gouter: ['quatre heures'],
+  toilettes: ['faire pipi', 'pee', 'poo', 'potty', 'loo'], bain: ['douche', 'shower', 'bath time', 'bathtime'], magasin: ['faire les courses', 'go shopping'],
+  chaussures: ['baskets', 'sneakers', 'trainers'], manteau: ['blouson', 'veste', 'jacket'], ecole: ['nursery', 'daycare', 'kindergarten', 'preschool'],
+  maison: ['chez nous', 'house'], parc: ['square'], colere: ['fache', 'fachee', 'mad'], peur: ['afraid', 'frightened'], fatigue: ['sleepy'], malade: ['ill', 'unwell'],
+  beau: ['joli', 'jolie', 'pretty', 'lovely'], gentil: ['sage', 'nice', 'good boy', 'good girl'], grand: ['gros', 'grosse', 'large'], petit: ['small', 'tiny'],
+  vite: ['depeche toi', 'depeche', 'quick', 'quickly', 'hurry', 'hurry up'], calme: ['calmement', 'calm down'], regard: ['watch'], regarder: ['watch tv', 'watching tv'],
+  parler: ['dire', 'raconter', 'say', 'tell'], ranger: ['tidy', 'clean up', 'pick up'], telephoner: ['appeler', 'call'], asseoir: ['assis', 'assise', 'sit', 'sit down'],
+  lever: ['debout', 'stand up'], maitresse: ['maitre', 'prof', 'professeur', 'instit'], chien: ['toutou', 'chiot', 'doggy', 'puppy'], chat: ['minou', 'chaton', 'kitty', 'kitten'],
+  aller: ['gonna'], promener: ['balade', 'se promener', 'faire une balade'], content: ['heureux', 'heureuse', 'glad'], bon: ['delicieux', 'yummy', 'tasty'], doudou: ['peluche'],
+};
+/* Autres façons de dire les mots essentiels (« bobo » → J'ai mal, « done » → Fini) */
+const CSYN = { mal: ['mal', 'bobo', 'douleur', 'hurt', 'hurts', 'pain', 'sore', 'ouch'], fini: ['fini', 'finie', 'termine', 'terminee', 'done', 'finished', 'all done'], encore: ['again', 'more'], aide: ['au secours'] };
 const recog = () => window.SpeechRecognition || window.webkitSpeechRecognition;
 const recogPlugin = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SpeechRecognition;
 const canListen = () => !!(recog() || recogPlugin());
 function listenIndex() {
   const p = P(), key = [LANG(), p.id, p.custom.map((w) => w.id + ':' + label(w)).join('|'), Object.keys(p.hidden).filter((k) => p.hidden[k]).join('|')].join('#');
-  if (U.lidx && U.lidx.k === key) return U.lidx.m;
-  const m = new Map(), add = (f, id) => { const k = normS(f || ''); if (k && !m.has(k)) m.set(k, id); };
-  const ok = (w) => w.cat !== 'emo' && wordOk(w) && !p.hidden[w.id], ws = p.custom.concat(WORDS).filter((w) => ok(w) && w.cat !== 'small');
-  ws.forEach((w) => { add(label(w), w.id); GRAMMAR.forms(w, LANG()).forEach((f) => add(f, w.id)); });
-  /* Petits mots : seulement la négation et les verbes (vouloir, faire…), après le vocabulaire */
-  WORDS.filter((w) => ok(w) && w.cat === 'small').forEach((w) => { const d = data(w); if (d.r === 'neg' || d.r === 'dont' || d.inf || d.v) [label(w)].concat(GRAMMAR.forms(Object.assign({}, w, { k: 'verb' }), LANG())).forEach((f) => add(f, w.id)); });
+  if (U.lidx && U.lidx.k === key) return U.lidx;
+  /* m : formes telles quelles ; m2 : les mêmes sans les petits mots (« wash my hands » → « wash hands »), pour « wash your hands » */
+  const L = LANG(), skip = new Set(LSKIP[UIL()].split(' ')), m = new Map(), m2 = new Map();
+  const add = (f, id) => {
+    const k = normS(f || ''); if (!k) return;
+    if (!m.has(k)) m.set(k, id);
+    const c = k.split(' ').filter((x) => !skip.has(x)).join(' ');
+    if (c && c !== k && !m2.has(c)) m2.set(c, id);
+  };
+  const ok = (w) => wordOk(w) && !p.hidden[w.id], ws = p.custom.concat(WORDS).filter((w) => ok(w) && w.cat !== 'small' && w.cat !== 'emo');
+  const base = (w) => { const d = data(w) || {}; return [label(w), d.w, d.inf, d.v, d.p, d.m, d.av]; };
+  LSKIPN[UIL()].forEach((f) => add(f, '-'));
+  /* Ordre de priorité : noms des mots, puis autres façons de les dire, puis formes conjuguées (« au lit » = se coucher, « il lit » = lire) */
+  ws.forEach((w) => base(w).forEach((f) => add(f, w.id)));
   CORE.forEach((c) => add(c[UIL()].w, 'core:' + c.id));
-  ws.forEach((w) => (WSYN[w.id] || []).forEach((f) => add(f, w.id)));
-  U.lidx = { k: key, m };
-  return m;
+  ws.forEach((w) => (WSYN[w.id] || []).concat(LSYN[w.id] || []).forEach((f) => add(f, w.id)));
+  Object.keys(CSYN).forEach((id) => CSYN[id].forEach((f) => add(f, 'core:' + id)));
+  ws.forEach((w) => GRAMMAR.forms(w, L).forEach((f) => add(f, w.id)));
+  /* Ressentis de la banque (fier, déçu…) : ils ont une image, on les montre aussi */
+  WORDS.filter((w) => ok(w) && w.cat === 'emo').forEach((w) => base(w).concat(GRAMMAR.forms(w, L)).forEach((f) => add(f, w.id)));
+  /* Petits mots : seulement la négation et les verbes (vouloir, faire…), après le vocabulaire */
+  WORDS.filter((w) => ok(w) && w.cat === 'small').forEach((w) => {
+    const d = data(w);
+    if (w.id === 'sm_pas') (UIL() === 'fr' ? ['plus', 'jamais'] : ['never', 'can t', 'cannot', 'won t', 'isn t', 'aren t', 'wasn t']).forEach((f) => add(f, w.id));
+    if (d.r === 'dont') ['didn t', 'doesn t'].forEach((f) => add(f, w.id));
+    if (d.r === 'neg' || d.r === 'dont' || d.inf || d.v) [label(w)].concat(GRAMMAR.forms(Object.assign({}, w, { k: 'verb' }), L)).forEach((f) => add(f, w.id));
+  });
+  U.lidx = { k: key, m, m2, skip };
+  return U.lidx;
+}
+/* Verbe « aller » du futur proche (« on va manger ») : pas un déplacement, on ne le montre pas devant un autre verbe */
+const LGO = new Set(['va', 'vais', 'vas', 'vont', 'going', 'gonna']);
+function listenInf(x) {
+  const w = x && x.id && word(x.id), d = w && data(w);
+  if (!d || !(w.k === 'verb' || d.inf || d.v)) return false;
+  const inf = normS(d.inf || d.v || '');
+  return x.f === inf || inf.startsWith(x.f + ' ') || (/^(se|s|me|m|te|t)\s/.test(x.f) && inf === x.f.replace(/^\S+\s/, ''));
 }
 function listenParse(text) {
-  const m = listenIndex(), skip = new Set(LSKIP[UIL()].split(' '));
-  const orig = String(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean), toks = orig.map(normS), out = [];
-  const find = (k, one) => m.get(k) || (one && k.length > 3 ? ['s', 'x', 'e', 'es'].map((e) => k.endsWith(e) && m.get(k.slice(0, -e.length))).find(Boolean) : null);
+  const { m, m2, skip } = listenIndex(), fr = UIL() === 'fr';
+  const orig = String(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean), out = [];
+  const toks = orig.map(normS).map((k) => (fr ? k : { wanna: 'want', gonna: 'going' }[k] || k));
+  const one = (k) => m.get(k) || m2.get(k) || (k.length > 3 ? ['s', 'x', 'e', 'es'].map((e) => k.endsWith(e) && m.get(k.slice(0, -e.length))).find(Boolean) : null);
   for (let i = 0; i < toks.length;) {
-    let hit = null, n = Math.min(4, toks.length - i);
-    for (; n >= 1; n--) { if (n === 1 && skip.has(toks[i])) break; hit = find(toks.slice(i, i + n).join(' '), n === 1); if (hit) break; }
-    if (hit) { if (!out.length || out[out.length - 1].id !== hit) out.push({ id: hit }); i += n; }
-    else { if (!skip.has(toks[i])) out.push({ unk: orig[i].toLowerCase() }); i++; }
+    let hit = null, used = 0;
+    /* 1. groupe de mots tel quel (« au lit », « s'il te plaît ») */
+    for (let n = Math.min(4, toks.length - i); n >= 2 && !hit; n--) { hit = m.get(toks.slice(i, i + n).join(' ')); used = n; }
+    /* 2. groupe sans les petits mots (« brosse-toi les dents » → « brosse dents ») */
+    if (!hit && !skip.has(toks[i])) {
+      const at = []; for (let j = i; j < toks.length && j < i + 7 && at.length < 4; j++) if (!skip.has(toks[j])) at.push(j);
+      for (let n = at.length; n >= 2 && !hit; n--) { hit = m2.get(at.slice(0, n).map((j) => toks[j]).join(' ')); used = at[n - 1] - i + 1; }
+    }
+    /* 3. un seul mot (« ou » sans accent = le choix, pas la question « où ») */
+    if (!hit && !skip.has(toks[i]) && !(fr && orig[i].toLowerCase() === 'ou')) { hit = one(toks[i]); used = 1; }
+    if (hit) { if (hit !== '-' && (!out.length || out[out.length - 1].id !== hit)) out.push({ id: hit, f: toks.slice(i, i + used).join(' ') }); i += used; }
+    else { if (!skip.has(toks[i]) && !(fr && toks[i] === 'ou')) out.push({ unk: orig[i].toLowerCase() }); i++; }
   }
-  return out;
+  return out.filter((x, k) => !(x.id === 'aller' && LGO.has(x.f) && listenInf(out[k + 1])));
+}
+/* Parmi ce que le micro a pu entendre, garder la phrase dont l'appli connaît le plus de mots */
+function listenBest(alts) {
+  let best = '', sc = -1e9;
+  alts.map((a) => String(a || '').trim()).filter(Boolean).forEach((a, i) => {
+    const r = listenParse(a), s = r.filter((x) => !x.unk).length * 2 - r.filter((x) => x.unk).length - i * 0.1;
+    if (s > sc) { sc = s; best = a; }
+  });
+  return best;
 }
 function listenTile(x) {
   if (x.unk) return `<button class="cell lt unk c-neutral" data-act="listenAdd" data-w="${esc(x.unk)}" aria-label="${esc(t('listen_add', { w: x.unk }))}"><span class="pic">${PICTO.txt(x.unk)}</span><span class="lbl">${esc(x.unk)}</span><span class="badge">${UI('plus')}</span></button>`;
@@ -908,24 +982,67 @@ function listenSheet() {
     <div class="row"><button class="btn primary" data-act="listenSay">${UI('speak')}<span>${t('speak')}</span></button></div>
     ${res.some((x) => x.unk) ? `<small class="muted">${t('listen_unk')}</small>` : ''}` : ''}</div>`;
 }
-function listenShow(text) { U.listen.text = String(text || '').trim(); U.listen.on = false; refreshSheet(); }
+function listenShow(text) { micOff(); U.listen.text = String(text || '').trim(); U.listen.on = false; refreshSheet(); }
+/* Micro : une phrase, puis il s'arrête tout seul (fin de la phrase, silence, durée maximum).
+   Il s'arrête aussi quand on ferme la fenêtre ou qu'on quitte l'appli (voir micAway). */
+const MIC = { pause: 1500, quiet: 8000, max: 20000 };
+function micOff() {
+  clearTimeout(U.recT1); clearTimeout(U.recT2); U.recT1 = U.recT2 = null;
+  const r = U.rec; U.rec = null;
+  if (r) { r.onresult = r.onerror = r.onend = null; try { r.abort(); } catch (e) { /* déjà arrêté */ } }
+  if (U.recPl) { U.recPl = false; const pl = recogPlugin(); try { pl.stop().catch(() => {}); } catch (e) { /* déjà arrêté */ } }
+  if (U.listening) { U.listening = false; const m = $('.mic'); if (m) m.classList.remove('on'); }
+}
+/* Fin de l'écoute : on coupe le micro et on montre ce qui a été entendu */
+function micDone(err) {
+  const L = U.listen;
+  micOff();
+  if (!L || !L.on) return;
+  L.on = false;
+  if (L.heard) return listenShow(L.heard);
+  refreshSheet();
+  toast(t(err === 'not-allowed' || err === 'service-not-allowed' ? 'listen_deny' : err === 'network' ? 'listen_net' : 'listen_err'));
+}
+function micAway() { if (U.rec || U.recPl || U.listening) { micOff(); if (U.listen && U.listen.on) { U.listen.on = false; refreshSheet(); } } }
+document.addEventListener('visibilitychange', () => { if (document.hidden) micAway(); });
+addEventListener('pagehide', micAway);
+document.addEventListener('pause', micAway); /* appli installée (Capacitor) mise en arrière-plan */
 function listenStart() {
   const L = U.listen, lang = ttsLang(LANG()), pl = recogPlugin();
-  if (L.on) { if (U.rec) U.rec.stop(); else if (pl) pl.stop().catch(() => {}); L.on = false; return refreshSheet(); }
-  L.on = true; refreshSheet();
+  if (L.on) return micDone();
+  micOff();
+  L.on = true; L.heard = ''; refreshSheet();
+  const id = (U.recId = (U.recId || 0) + 1);
+  U.recT2 = setTimeout(() => micDone(), MIC.max);
   if (pl) {
+    U.recPl = true;
     Promise.resolve().then(() => pl.requestPermissions && pl.requestPermissions())
-      .then(() => pl.start({ language: lang, maxResults: 1, partialResults: false, popup: false }))
-      .then((r) => listenShow((r && r.matches && r.matches[0]) || ''), () => { L.on = false; refreshSheet(); toast(t('listen_err')); });
+      .then(() => pl.start({ language: lang, maxResults: 5, partialResults: false, popup: false }))
+      .then((r) => { if (id !== U.recId || !L.on) return; U.recPl = false; L.heard = listenBest((r && r.matches) || []); micDone(); },
+        () => { if (id === U.recId && L.on) { U.recPl = false; micDone('err'); } });
     return;
   }
   const R = recog(), rec = new R();
-  rec.lang = lang; rec.interimResults = false; rec.maxAlternatives = 1;
-  rec.onresult = (e) => listenShow(e.results[0][0].transcript);
-  rec.onerror = (e) => { L.on = false; refreshSheet(); toast(t(e.error === 'not-allowed' ? 'listen_deny' : 'listen_err')); };
-  rec.onend = () => { U.rec = null; if (L.on) { L.on = false; refreshSheet(); } };
+  rec.lang = lang; rec.continuous = false; rec.interimResults = true; rec.maxAlternatives = 5;
+  rec.onresult = (e) => {
+    /* toute la phrase (tous les morceaux), la meilleure version de chaque morceau ; affichée pendant qu'on parle */
+    let txt = '', fin = true;
+    for (let i = 0; i < e.results.length; i++) {
+      const r = e.results[i], alts = []; for (let j = 0; j < r.length; j++) alts.push(r[j].transcript);
+      fin = fin && r.isFinal;
+      txt += ' ' + (r.isFinal ? listenBest(alts) : String(alts[0] || '').trim());
+    }
+    L.heard = txt.trim();
+    const inp = $('#listenIn'); if (inp) inp.value = L.heard;
+    clearTimeout(U.recT1);
+    if (fin && L.heard) return micDone();
+    U.recT1 = setTimeout(() => micDone(), MIC.pause);
+  };
+  rec.onerror = (e) => micDone(e.error);
+  rec.onend = () => micDone();
   U.rec = rec;
-  try { rec.start(); } catch (e) { L.on = false; refreshSheet(); }
+  U.recT1 = setTimeout(() => micDone(), MIC.quiet);
+  try { rec.start(); } catch (e) { micDone('err'); }
 }
 function listenAdd(w) {
   const go = () => {
@@ -1363,14 +1480,16 @@ function askGoNow() {
 }
 function listen() {
   if (!SR) return;
-  if (U.listening && U.rec) { U.rec.stop(); return; }
+  if (U.listening && U.rec) return micOff();
+  micOff();
   const r = new SR();
-  r.lang = P().lang; r.interimResults = false; r.maxAlternatives = 1;
-  r.onresult = (e) => askText(e.results[0][0].transcript);
-  r.onerror = (e) => { if (e.error === 'not-allowed') toast(t('mic_denied')); };
-  r.onend = () => { U.listening = false; U.rec = null; const m = $('.mic'); if (m) m.classList.remove('on'); };
-  U.rec = r; U.listening = true;
-  try { r.start(); $('.mic').classList.add('on'); } catch (e) { U.listening = false; }
+  r.lang = ttsLang(LANG()); r.continuous = false; r.interimResults = false; r.maxAlternatives = 1;
+  /* une question, puis le micro s'arrête (même s'il ne le fait pas tout seul, comme sur certains iPhone) */
+  r.onresult = (e) => { const txt = Array.from(e.results).map((x) => x[0].transcript).join(' ').trim(); micOff(); askText(txt); };
+  r.onerror = (e) => { micOff(); if (e.error === 'not-allowed') toast(t('mic_denied')); };
+  r.onend = () => micOff();
+  U.rec = r; U.listening = true; U.recT2 = setTimeout(micOff, MIC.max);
+  try { r.start(); $('.mic').classList.add('on'); } catch (e) { micOff(); }
 }
 function askText(txt) {
   const res = parseQuestion(txt);
@@ -1446,7 +1565,7 @@ function closeLayer(fromPop) {
   U.listenBack = false;
   clearTimeout(U.breT); clearTimeout(U.timerT);
   if (U.recorder && U.recorder.state === 'recording') U.recorder.stop();
-  if (U.rec) { try { U.rec.abort(); } catch (e) { /* déjà arrêté */ } U.rec = null; }
+  micOff(); if (U.listen) U.listen.on = false;
   U.layer = null; U.sheet = null;
   $('#layer').innerHTML = ''; $('#layer').hidden = true;
   document.body.classList.remove('has-layer');

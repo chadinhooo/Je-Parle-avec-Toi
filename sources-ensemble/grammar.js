@@ -387,8 +387,9 @@ const GRAMMAR = (() => {
   function conjFR(inf, pr, tense) {
     const f = presFR(inf);
     if (tense !== 'imp') return f[pr - 1];
-    const stem = inf === 'être' ? 'ét' : f[3].replace(/ons$/, '');
-    return stem + IMP_END[pr - 1];
+    const stem = inf === 'être' ? 'ét' : f[3].replace(/ons$/, ''), e = IMP_END[pr - 1];
+    /* « mangions », « commencions » (pas « mangeions ») */
+    return (/^i/.test(e) ? stem.replace(/ge$/, 'g').replace(/ç$/, 'c') : stem) + e;
   }
   function ppOf(inf) { return PP_IRR[inf] || (/er$/.test(inf) ? inf.slice(0, -2) + 'é' : /oir$/.test(inf) ? inf.slice(0, -3) + 'u' : /ir$/.test(inf) ? inf.slice(0, -2) + 'i' : /re$/.test(inf) ? inf.slice(0, -2) + 'u' : inf); }
 
@@ -1117,13 +1118,29 @@ const GRAMMAR = (() => {
   function agree(w, g) { const d = w.fr; if (d && d.se) return 'Je ' + d.se; if (d && d.av) return d.av; return d && d.m && !d.inv && g === 'f' ? adjFR(d, 'f') : d && (d.m || d.av); }
 
   /* Formes d'un mot qu'on peut entendre dans une phrase (« va » → aller, « mangé », « goes ») : sert à « Je parle, l'appli montre » */
+  /* Futur : radical (« ir » pour aller, « mangera ») ; sert aussi au conditionnel (« voudrais ») */
+  const FUT_IRR = { 'être': 'ser', 'avoir': 'aur', 'aller': 'ir', 'faire': 'fer', 'pouvoir': 'pourr', 'vouloir': 'voudr', 'venir': 'viendr', 'voir': 'verr',
+    'savoir': 'saur', 'courir': 'courr', 'asseoir': 'assiér', 'envoyer': 'enverr', 'tenir': 'tiendr', 'devoir': 'devr', 'falloir': 'faudr', 'pleuvoir': 'pleuvr', 'mourir': 'mourr' };
+  function futStem(inf) {
+    if (FUT_IRR[inf]) return FUT_IRR[inf];
+    if (/yer$/.test(inf)) return inf.slice(0, -3) + 'ier';
+    if (/er$/.test(inf)) return inf.slice(0, -2).replace(/e([^aeiouyéèê])$/, 'è$1') + 'er';
+    if (/oir$/.test(inf)) return inf.slice(0, -3) + 'r';
+    return /re$/.test(inf) ? inf.slice(0, -1) : inf;
+  }
+  function edEN(h) { return /e$/.test(h) ? h + 'd' : /[^aeiou]y$/.test(h) ? h.slice(0, -1) + 'ied' : /^[^aeiou]*[aeiou][^aeiouwxy]$/.test(h) ? h + h.slice(-1) + 'ed' : h + 'ed'; }
   function forms(w, lang) {
-    const d = data(w, lang) || {}, out = [d.w, d.inf, d.v, d.p, d.m, d.av, d.past];
+    const d = data(w, lang) || {}, out = [d.w, d.inf, d.v, d.p, d.m, d.av, d.past, d.pp];
     if (w.k === 'verb' && lang === 'fr' && d.inf) {
-      const sp = d.inf.split(' '), h = sp[0], rest = sp.slice(1).join(' ');
-      presFR(h).concat([ppOf(h), ppOf(h) + 'e', ppOf(h) + 's', ppOf(h) + 'es']).forEach((f) => out.push(rest ? f + ' ' + rest : f));
+      const sp = d.inf.split(' '), h = sp[0], rest = sp.slice(1).join(' '), pp = ppOf(h), fs = futStem(h);
+      /* présent, imparfait, futur, conditionnel, participe passé (« bus » n'est pas un pluriel de « bu ») */
+      const all = presFR(h).concat([1, 2, 3, 4, 5, 6].map((n) => conjFR(h, n, 'imp')), ['ai', 'as', 'a', 'ons', 'ez', 'ont', 'ais', 'ait', 'ions', 'iez', 'aient'].map((e) => fs + e), [pp, pp + 'e'], pp.length > 2 ? [pp + 's', pp + 'es'] : []);
+      all.forEach((f) => out.push(rest ? f + ' ' + rest : f));
     }
-    if (w.k === 'verb' && lang !== 'fr' && d.v) { const h = d.v.split(' ')[0]; out.push(h + (/(s|sh|ch|x|o)$/.test(h) ? 'es' : 's'), ing(h)); }
+    if (w.k === 'verb' && lang !== 'fr' && d.v) {
+      const sp = d.v.split(' '), h = sp[0], rest = sp.slice(1).join(' ');
+      [h + (/(s|sh|ch|x|o)$/.test(h) ? 'es' : 's'), ing(h), edEN(h)].forEach((f) => out.push(f, rest ? f + ' ' + rest : ''));
+    }
     if (lang === 'fr' && w.fr && w.fr.m) out.push(agree(w, 'f'));
     return out.filter(Boolean);
   }
