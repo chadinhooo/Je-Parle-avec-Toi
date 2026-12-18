@@ -1,5 +1,5 @@
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.14.0';
+const APP_VERSION = '4.15.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -47,7 +47,7 @@ function fillProfile(p) {
     speakWords: true, tabs: ['talk', 'body', 'feel', 'day', 'ask'], voice: '', rate: 1, pitch: 1, hidden: {}, custom: [], media: {}, favs: [], color: COLORS[0],
     day: DEFAULT_DAY.map(([a, t]) => ({ id: uid('d'), a, t })), dayDone: { d: '', ids: [] },
     emos: EMOTIONS.slice(), emoCustom: [], needs: NEEDS_DEFAULT.slice(), needCustom: [],
-    holdMs: 0, repeatMs: 0, autoHome: true, painScale: 3, search: true, colorMode: 'full', icons: {}, askSaved: [], askHidden: {},
+    holdMs: 0, repeatMs: 0, autoHome: true, painScale: 3, search: true, listen: true, colorMode: 'full', icons: {}, askSaved: [], askHidden: {},
     pron: {}, corePos: 'auto', haptics: true, motion: 'auto', barSize: 'auto', lblSize: 'normal', amb: 'douce', picSize: 'normal', sentMode: 'both', suggest: true, usage: {}, folders: [], catHidden: {}, catName: {}, homeOrder: null, catOverride: {}, order: {}, core: CORE.map((c) => c.id), coreCustom: [], coreSay: {}, timer: {}
   };
   Object.keys(d).forEach((k) => { if (p[k] === undefined) p[k] = d[k]; });
@@ -471,7 +471,7 @@ function viewTalk() {
   if (U.cat === 'home') {
     const cats = homeCats().concat(U.edit ? ['__addf'] : []), side = cats.length <= 4 ? 2 : 3, rows = Math.ceil(cats.length / side);
     const hr = new Date().getHours(), hi = hr < 12 ? 'hello_m' : hr < 18 ? 'hello_a' : 'hello_e';
-    head = `<div class="board-head home-head"><h2 class="hello"><span class="hello-ic">${PICTO(hr >= 19 || hr < 6 ? 'dodo' : hr < 12 ? 'reveil' : 'dehors')}</span><span>${t(hi, { n: esc(p.name) })}</span></h2>${p.search ? `<button class="search-pill" data-act="search" aria-label="${t('search')}">${UI('search')}<span>${t('search')}</span></button>` : ''}</div>`;
+    head = `<div class="board-head home-head"><h2 class="hello"><span class="hello-ic">${PICTO(hr >= 19 || hr < 6 ? 'dodo' : hr < 12 ? 'reveil' : 'dehors')}</span><span>${t(hi, { n: esc(p.name) })}</span></h2>${p.search ? `<button class="search-pill" data-act="search" aria-label="${t('search')}">${UI('search')}<span>${t('search')}</span></button>` : ''}${p.listen ? `<button class="round-btn" data-act="hear" aria-label="${t('hear')}">${UI('mic')}</button>` : ''}</div>`;
     body = `<div class="grid home g${side}${cats.length > 9 ? ' many' : ''}" style="--n:${side};--rows:${rows}">${cats.map(folderHTML).join('')}</div>`;
   } else {
     const c = folder(U.cat);
@@ -780,6 +780,86 @@ function showWhere(id) {
 }
 
 /* ---------- Corps : douleur (où, combien, comment, depuis quand) et symptômes ---------- */
+/* ---------- Je parle, l'appli montre : l'adulte dit une phrase, l'appli l'affiche en pictogrammes ----------
+   Chaque mot entendu est cherché dans le vocabulaire (formes conjuguées, féminin, pluriel, synonymes) ;
+   les petits mots (le, de, est…) sont passés ; un mot inconnu s'affiche écrit, et l'adulte peut l'ajouter. */
+const LSKIP = {
+  fr: "le la les l un une des du de d au aux a c ca ce cet cette ces y en ne n qu que me m te t se s est suis es sommes etes sont ai as avons avez ont ete etait chez",
+  en: 'the a an some of to is am are was were be been being do does did it its that this let s re ll ve m d'
+};
+const recog = () => window.SpeechRecognition || window.webkitSpeechRecognition;
+const recogPlugin = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SpeechRecognition;
+const canListen = () => !!(recog() || recogPlugin());
+function listenIndex() {
+  const p = P(), key = LANG() + p.id + p.custom.length;
+  if (U.lidx && U.lidx.k === key) return U.lidx.m;
+  const m = new Map(), add = (f, id) => { const k = normS(f || ''); if (k && !m.has(k)) m.set(k, id); };
+  const ok = (w) => w.cat !== 'emo' && wordOk(w) && !p.hidden[w.id], ws = p.custom.concat(WORDS).filter((w) => ok(w) && w.cat !== 'small');
+  ws.forEach((w) => { add(label(w), w.id); GRAMMAR.forms(w, LANG()).forEach((f) => add(f, w.id)); });
+  /* Petits mots : seulement la négation et les verbes (vouloir, faire…), après le vocabulaire */
+  WORDS.filter((w) => ok(w) && w.cat === 'small').forEach((w) => { const d = data(w); if (d.r === 'neg' || d.r === 'dont' || d.inf || d.v) [label(w)].concat(GRAMMAR.forms(Object.assign({}, w, { k: 'verb' }), LANG())).forEach((f) => add(f, w.id)); });
+  CORE.forEach((c) => add(c[UIL()].w, 'core:' + c.id));
+  ws.forEach((w) => (WSYN[w.id] || []).forEach((f) => add(f, w.id)));
+  U.lidx = { k: key, m };
+  return m;
+}
+function listenParse(text) {
+  const m = listenIndex(), skip = new Set(LSKIP[UIL()].split(' '));
+  const orig = String(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean), toks = orig.map(normS), out = [];
+  const find = (k, one) => m.get(k) || (one && k.length > 3 ? ['s', 'x', 'e', 'es'].map((e) => k.endsWith(e) && m.get(k.slice(0, -e.length))).find(Boolean) : null);
+  for (let i = 0; i < toks.length;) {
+    let hit = null, n = Math.min(4, toks.length - i);
+    for (; n >= 1; n--) { if (n === 1 && skip.has(toks[i])) break; hit = find(toks.slice(i, i + n).join(' '), n === 1); if (hit) break; }
+    if (hit) { if (!out.length || out[out.length - 1].id !== hit) out.push({ id: hit }); i += n; }
+    else { if (!skip.has(toks[i])) out.push({ unk: orig[i].toLowerCase() }); i++; }
+  }
+  return out;
+}
+function listenTile(x) {
+  if (x.unk) return `<button class="cell lt unk c-neutral" data-act="listenAdd" data-w="${esc(x.unk)}" aria-label="${esc(t('listen_add', { w: x.unk }))}"><span class="pic">${PICTO.txt(x.unk)}</span><span class="lbl">${esc(x.unk)}</span><span class="badge">${UI('plus')}</span></button>`;
+  if (x.id.startsWith('core:')) { const c = CORE.find((y) => 'core:' + y.id === x.id); return `<div class="cell lt c-${c.col}"><span class="pic">${picFor(x.id, c.id)}</span><span class="lbl">${esc(c[UIL()].w)}</span></div>`; }
+  const w = word(x.id);
+  return w ? `<div class="cell lt c-${colOf(w)}"><span class="pic">${pic(w)}</span><span class="lbl">${esc(label(w))}</span></div>` : '';
+}
+function listenSheet() {
+  const L = U.listen || (U.listen = { text: '', on: false }), res = L.text ? listenParse(L.text) : [];
+  const mic = canListen() ? `<button class="btn primary big listen-mic${L.on ? ' on' : ''}" data-act="listenMic">${UI('mic')}<span>${t(L.on ? 'listen_on' : 'listen_tap')}</span></button>` : `<p class="muted">${t('listen_nomic')}</p>`;
+  return `<div class="sheet-in"><div class="sheet-head"><h2>${t('hear')}</h2><button class="ib" data-act="closeLayer" aria-label="${t('close')}">${UI('clear')}</button></div>
+    <p class="muted">${t('listen_help')}</p>${mic}
+    <form class="row" data-form="listen"><input id="listenIn" name="q" class="big-input" autocomplete="off" placeholder="${t('listen_ph')}" aria-label="${t('listen_ph')}" value="${esc(L.text)}"><button class="btn" type="submit">${t('listen_show')}</button></form>
+    ${res.length ? `<div class="lrow" aria-live="polite">${res.map(listenTile).join('')}</div>
+    <div class="row"><button class="btn primary" data-act="listenSay">${UI('speak')}<span>${t('speak')}</span></button></div>
+    ${res.some((x) => x.unk) ? `<small class="muted">${t('listen_unk')}</small>` : ''}` : ''}</div>`;
+}
+function listenShow(text) { U.listen.text = String(text || '').trim(); U.listen.on = false; refreshSheet(); }
+function listenStart() {
+  const L = U.listen, lang = ttsLang(LANG()), pl = recogPlugin();
+  if (L.on) { if (U.rec) U.rec.stop(); else if (pl) pl.stop().catch(() => {}); L.on = false; return refreshSheet(); }
+  L.on = true; refreshSheet();
+  if (pl) {
+    Promise.resolve().then(() => pl.requestPermissions && pl.requestPermissions())
+      .then(() => pl.start({ language: lang, maxResults: 1, partialResults: false, popup: false }))
+      .then((r) => listenShow((r && r.matches && r.matches[0]) || ''), () => { L.on = false; refreshSheet(); toast(t('listen_err')); });
+    return;
+  }
+  const R = recog(), rec = new R();
+  rec.lang = lang; rec.interimResults = false; rec.maxAlternatives = 1;
+  rec.onresult = (e) => listenShow(e.results[0][0].transcript);
+  rec.onerror = (e) => { L.on = false; refreshSheet(); toast(t(e.error === 'not-allowed' ? 'listen_deny' : 'listen_err')); };
+  rec.onend = () => { U.rec = null; if (L.on) { L.on = false; refreshSheet(); } };
+  U.rec = rec;
+  try { rec.start(); } catch (e) { L.on = false; refreshSheet(); }
+}
+function listenAdd(w) {
+  const go = () => {
+    U.listenBack = true; U.editWord = 'new'; U.pcat = 'mine';
+    openSheet(() => wordForm());
+    const i = $('.sheet-card input[name=w]'); if (i) { i.value = w; i.dispatchEvent(new Event('input', { bubbles: true })); }
+  };
+  if (Date.now() < U.unlockUntil || S.pinOff || !S.pin) return go();
+  /* Ajouter un mot est réservé à l'adulte : le code est demandé par-dessus la fiche */
+  U.pinThen = go; pinBuf = ''; openLayer('pin', pinPad(t('parents'), t('pin_enter')));
+}
 function painText() { return GRAMMAR.pain(Object.assign({ ten: P().painScale === 10 }, U.pain), LANG()); }
 function viewBody() {
   const p = P(), ten = p.painScale === 10, sides = [['front', t('front')], ['back', t('back_side')], ['face', t('face')]];
@@ -1287,6 +1367,7 @@ function closeLayer(fromPop) {
   if (!U.layer) return;
   clearTimeout(U.breT); clearTimeout(U.timerT);
   if (U.recorder && U.recorder.state === 'recording') U.recorder.stop();
+  if (U.rec) { try { U.rec.abort(); } catch (e) { /* déjà arrêté */ } U.rec = null; }
   U.layer = null; U.sheet = null;
   $('#layer').innerHTML = ''; $('#layer').hidden = true;
   document.body.classList.remove('has-layer');
@@ -1456,7 +1537,7 @@ const WSYN = {
   poulet: ['nuggets', 'nugget'], doudou: ['peluche', 'nounours', 'teddy'], magasin: ['supermarché', 'courses', 'shopping'], parc: ['aire de jeux', 'playground'],
   docteur: ['médecin', 'doctor'], bonbon: ['sucette', 'sucreries'], gateau: ['gâteau anniversaire', 'cake'], telephone: ['portable', 'smartphone', 'phone'],
   ecole: ['classe', 'crèche', 'maternelle', 'school'], copain: ['ami', 'pote'], copine: ['amie'], mamie: ['grand-mère', 'mémé', 'grandma'], papi: ['grand-père', 'pépé', 'grandpa'],
-  cubes: ['lego', 'duplo', 'construction'], musique: ['chanson', 'chansons'], toilettes: ['wc', 'pipi', 'caca', 'pot'], voiture: ['auto'], velo: ['bicyclette'],
+  cubes: ['lego', 'duplo', 'construction'], apres: ['puis', 'ensuite', 'after'], musique: ['chanson', 'chansons'], toilettes: ['wc', 'pipi', 'caca', 'pot'], voiture: ['auto'], velo: ['bicyclette'],
 };
 function pictoIndex() {
   if (PIDX) return PIDX;
@@ -1560,6 +1641,10 @@ const ACT = {
   fav: (el) => { const f = P().favs, x = el.dataset.x, i = f.indexOf(x); if (i >= 0) f.splice(i, 1); else f.push(x); save(); refreshTalk(); },
   search: () => { U.find = ''; openSheet(searchSheet); setTimeout(() => { const i = $('#findIn'); if (i) i.focus(); }, 50); },
   findPick: (el) => showWhere(el.dataset.id),
+  hear: () => { U.listen = { text: '', on: false }; openSheet(listenSheet); },
+  listenMic: () => listenStart(),
+  listenSay: () => { if (U.listen && U.listen.text) say(U.listen.text); },
+  listenAdd: (el) => listenAdd(el.dataset.w),
   addWord: () => { U.pcat = U.cat; U.editWord = 'new'; openSheet(() => wordForm()); },
   bseg: (el) => { U.bodySeg = el.dataset.seg; render(); },
   side: (el) => { U.side = el.dataset.side; render(); },
@@ -1697,6 +1782,7 @@ document.addEventListener('submit', (e) => {
   if (!f) return;
   e.preventDefault();
   if (f === 'ask') { U.ask.q = e.target.q.value.trim(); return askGoNow(); }
+  if (f === 'listen') return listenShow(e.target.q.value);
   if (window.PFORM && PFORM[f]) PFORM[f](e.target);
 });
 

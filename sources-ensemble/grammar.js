@@ -1079,7 +1079,18 @@ const GRAMMAR = (() => {
   /* Libellé d'un ressenti accordé au genre de la personne (« fatiguée ») */
   function agree(w, g) { const d = w.fr; if (d && d.se) return 'Je ' + d.se; if (d && d.av) return d.av; return d && d.m && !d.inv && g === 'f' ? adjFR(d, 'f') : d && (d.m || d.av); }
 
-  return { compose, pain, feeling, labelOf, data, vocName, clauses, agree };
+  /* Formes d'un mot qu'on peut entendre dans une phrase (« va » → aller, « mangé », « goes ») : sert à « Je parle, l'appli montre » */
+  function forms(w, lang) {
+    const d = data(w, lang) || {}, out = [d.w, d.inf, d.v, d.p, d.m, d.av, d.past];
+    if (w.k === 'verb' && lang === 'fr' && d.inf) {
+      const sp = d.inf.split(' '), h = sp[0], rest = sp.slice(1).join(' ');
+      presFR(h).concat([ppOf(h), ppOf(h) + 'e', ppOf(h) + 's', ppOf(h) + 'es']).forEach((f) => out.push(rest ? f + ' ' + rest : f));
+    }
+    if (w.k === 'verb' && lang !== 'fr' && d.v) { const h = d.v.split(' ')[0]; out.push(h + (/(s|sh|ch|x|o)$/.test(h) ? 'es' : 's'), ing(h)); }
+    if (lang === 'fr' && w.fr && w.fr.m) out.push(agree(w, 'f'));
+    return out.filter(Boolean);
+  }
+  return { compose, pain, feeling, labelOf, data, vocName, clauses, agree, forms };
 })();
 
 if (typeof module !== 'undefined') module.exports = GRAMMAR;

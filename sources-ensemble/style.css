@@ -1636,3 +1636,12 @@ img { max-width: 100%; }
 .seg.wrap { flex-wrap: wrap; border-radius: 18px; }
 /* Petit téléphone en mode modification : le crayon remplace l'image du dossier dans le bandeau, le nom garde sa place */
 @media (max-width: 600px) { body.editing .in-folder .board-title .crumb-ic { display: none; } }
+
+/* Je parle, l'appli montre */
+.lrow { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 10px; }
+.lrow .cell.lt { width: 96px; height: 112px; flex: none; }
+.lrow .cell.unk { border-style: dashed; }
+.listen-mic { width: 100%; margin: 10px 0; gap: 10px; }
+.listen-mic .ui { width: 28px; height: 28px; }
+.listen-mic.on { animation: spot 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .listen-mic.on { animation: none; } }

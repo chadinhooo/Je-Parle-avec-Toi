@@ -42,6 +42,11 @@
   Moteur litFR/litEN dans grammar.js (compose bascule si help ≠ full ou si un petit mot est dans la phrase).
   Dossier « Petits mots » (cat small, 34 mots FR / 24 EN, champ only = langue) visible seulement si l'aide n'est pas complète ;
   tuiles écrites (PICTO.txt). Tests : 50 phrases dans test_grammar (313/313), t414 dans le navigateur.
+- 4.15.0 (branche, 18/12) : « Je parle, l'appli montre » : bouton micro à côté de Chercher (réglage par personne p.listen).
+  L'adulte parle ou écrit une phrase, elle s'affiche en pictogrammes (listenParse dans app.js, GRAMMAR.forms pour les formes
+  conjuguées) ; mot inconnu = case écrite avec +, ajout direct (code parent). Micro : reconnaissance vocale du navigateur
+  (Chrome, Android, Safari) ; dans l'appli installée il faudra le module @capacitor-community/speech-recognition (pas encore installé).
+  Micro jamais testé en vrai (seulement la phrase écrite, par script t415).
 - Tests : `node tests/tout.js` (tout le projet) ; GitHub les lance à chaque envoi (onglet Actions). GitHub fabrique aussi
   l'APK de test : Releases › « Appli Android de test » (clé de test fixe dans app-mobile/android/app/).
   iOS : projet dans app-mobile/ios ; GitHub (Mac) construit pour le simulateur et fait des captures iPhone/iPad

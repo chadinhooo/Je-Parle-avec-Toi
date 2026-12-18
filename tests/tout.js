@@ -26,6 +26,7 @@ const TESTS = [
   ['t412.js', [], 'Retours du 15/12 : noms des dossiers, chez Jacques, tailles, photos, vibration, respiration, image des dossiers'],
   ['t413.js', [], 'Phrases qui ont du sens (C\'est + ressenti, couleurs, y aller), 7 onglets possibles, onglets selon le niveau'],
   ['t414.js', [], 'Aide à la phrase selon le niveau : complète, un peu, mot à mot (Petits mots)'],
+  ['t415.js', [], 'Je parle, l’appli montre : phrase de l’adulte en images, mot inconnu ajouté'],
   ['audit_ui.js', [], 'Tailles des boutons et débordements'],
   ['a11y.js', [], 'Contraste des textes'],
   ['monkey.js', ['390', '844', '400', '41', 'fr'], 'Appuis au hasard (téléphone)'],
