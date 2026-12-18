@@ -301,6 +301,23 @@ senseCases.forEach(([lang, g, src, want]) => { const got = G.compose(tok(src), l
    'some' (niveau 4) : elle ajoute en plus le petit mot devant un nom, jamais de verbe. ».x » = petit mot sm_x. */
 const tk = (s) => tok(s.split(' ').map((x) => (x[0] === '.' ? 'sm_' + x.slice(1) : x)).join(' '));
 const litCases = [
+  /* 4.16 : « ne » sans verbe n'est pas dit (jamais « N'eau ») ; « pas » après le verbe ou l'auxiliaire */
+  ['fr', 'm', 'none', '.ne eau', 'Eau.'],
+  ['fr', 'm', 'none', 'je .ne manger .pas', 'Je ne mange pas.'],
+  ['fr', 'm', 'none', 'hier je .ne manger .pas', "Hier, je n'ai pas mangé."],
+  ['fr', 'm', 'none', 'demain je .ne manger .pas', 'Demain, je ne vais pas manger.'],
+  ['fr', 'm', 'none', 'hier je .ne .sentir .pas content', 'Hier, je ne me suis pas senti content.'],
+  ['fr', 'f', 'none', 'hier .ca .ne .me .rendre .pas content', "Hier, ça ne m'a pas rendu contente."],
+  ['fr', 'm', 'none', 'hier je .ne .etre .pas content', "Hier, je n'ai pas été content."],
+  ['fr', 'm', 'none', 'je .vouloir .ne manger .pas', 'Je veux ne pas manger.'],
+  ['fr', 'm', 'none', 'je .ne .pas .vouloir manger', 'Je ne veux pas manger.'],
+  ['fr', 'm', 'none', 'je .ne .vouloir .pas .de eau', "Je ne veux pas d'eau."],
+  ['fr', 'm', 'some', 'je .ne .vouloir eau', "Je ne veux pas d'eau."],
+  ['fr', 'm', 'some', 'je .ne .aimer .pas chocolat', "Je n'aime pas le chocolat."],
+  ['fr', 'm', 'some', '@dislike chocolat', "Je n'aime pas le chocolat."],
+  ['fr', 'm', 'none', 'je habiller', "Je m'habille."],
+  ['en', 'm', 'none', 'je .dont .vouloir eau', "I don't want water."],
+  ['en', 'm', 'none', 'hier je .dont manger', "Yesterday, I didn't eat."],
   ['fr', 'f', 'none', '@itis content', "C'est content."],
   ['fr', 'f', 'none', '.ca .me .rendre content', 'Ça me rend contente.'],
   ['fr', 'm', 'none', '.ca .me .rendre content', 'Ça me rend content.'],

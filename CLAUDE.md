@@ -46,6 +46,12 @@
   Apparence = aperçu en direct : un réglage à la fois (rangée de pastilles AP_KEYS, U.apK), body.ap-open rétrécit l'écran ;
   panneau en bas en vertical (barre du haut et onglets masqués, même nombre de cases que le vrai écran, apHold),
   à droite en horizontal (même hauteur, la grille se réduit comme en vrai). Toucher l'écran ou Retour ferme. Test t415.
+- 4.16.0 (branche, retour du 18/12 : « ne » + « eau » donnait « N'eau ») : mot à mot logique (nextRule dans app.js).
+  Après « ne » : verbes, me/te ou pas ; après « ne » + verbe : « pas » seul ; « don't » → verbe ; après le/un/mon… : nom
+  ou description ; pas deux prépositions à la suite. Mots impossibles grisés à leur place (.nope, aria-disabled), appui = secousse.
+  Étape guidée (nextStep) : après « ne » + verbe, « Petits mots » s'ouvre avec « pas » en évidence. Grammaire : « pas » après
+  l'auxiliaire (je n'ai pas mangé, je ne vais pas manger), « ne pas » + infinitif, « ne » sans verbe non dit, je/me/te/se
+  élidés seulement devant un verbe ; niveau 4 : « je n'aime pas le chocolat ». Tests : test_grammar (329/329), t416.
 - Tests : `node tests/tout.js` (tout le projet) ; GitHub les lance à chaque envoi (onglet Actions). GitHub fabrique aussi
   l'APK de test : Releases › « Appli Android de test » (clé de test fixe dans app-mobile/android/app/).
   iOS : projet dans app-mobile/ios ; GitHub (Mac) construit pour le simulateur et fait des captures iPhone/iPad

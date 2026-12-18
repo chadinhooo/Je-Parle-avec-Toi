@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-HtmyEXGOUoFlynhQAFhRPuEFfWmF7gFLSjx7H0F+YdY=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-zwAsQti9ZkwbVK47yk1FoJ2aJ6DwPZqiBffY3mxPuu0=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F2F3F5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F1114" media="(prefers-color-scheme: dark)">
@@ -1672,6 +1672,13 @@ img { max-width: 100%; }
 .seg.wrap { flex-wrap: wrap; border-radius: 18px; }
 /* Petit téléphone en mode modification : le crayon remplace l'image du dossier dans le bandeau, le nom garde sa place */
 @media (max-width: 600px) { body.editing .in-folder .board-title .crumb-ic { display: none; } }
+
+/* ---------- v4.16 : mot à mot logique ---------- */
+/* Mot qui ne peut pas suivre (« eau » après « ne ») : grisé, sa place ne change pas ; un appui le fait juste trembler */
+.cell.nope, .sug-it.nope { opacity: .22; filter: grayscale(1); }
+.nope-hit { animation: nope .32s ease-in-out; }
+@keyframes nope { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@media (prefers-reduced-motion: reduce) { .nope-hit { animation: none; } }
 </style>
 </head>
 <body>
@@ -4104,14 +4111,26 @@ const GRAMMAR = (() => {
     const T = tokens.map((t) => (t.t === 'st' ? { st: t.id } : t.t === 'more' ? { more: 1 } : { w: t.w, d: data(t.w, 'fr') || {} }));
     const out = [], me = { pr: 1, g: g0 || 'm', pl: false };
     let cand = null, subj = null, fin = false, lastInf = false, tense = 'pres', agr = null, q = false, end = '', ctx = null, neg = false;
+    /* « ne … pas » : neU = « ne » qui attend son verbe, neP = « ne pas » dit avant le verbe, neV = verbe qui attend « pas » */
+    let neU = null, neP = null, neV = null;
     const push = (x, o) => { const u = Object.assign({ x }, o || {}); out.push(u); return u; };
     const last = () => out[out.length - 1];
+    /* « pas » juste après le verbe conjugué ou l'auxiliaire : je ne mange pas, je n'ai pas mangé, je ne vais pas manger,
+       je ne me suis pas senti ; devant un infinitif : ne pas manger */
+    const placePas = (v) => {
+      if (v.inf) { v.ne.x += ' pas'; return; }
+      const p = v.u.x.split(' '), at = /^(me|te|se|nous|vous)$/.test(p[0]) && p.length > 1 ? 1 : 0;
+      p.splice(at + 1, 0, 'pas'); v.u.x = p.join(' ');
+    };
     const setCX = (s) => { CX = { pr: (s && s.pr) || 1, g: (s && s.g) || g0 || 'm', pl: !!(s && s.pl) }; };
     const sgOf = (d) => ({ pr: d.pr, g: d.g || (d.pr === 1 ? g0 || 'm' : 'm'), pl: d.pr >= 4 });
     const conjV = (v, t) => vpFR(v, t === 'past' ? 'past' : t === 'fut' && v.head !== 'aller' ? 'fut' : '');
     try {
       T.forEach((t, i) => {
         const nx = nextW(T, i);
+        /* « ne » + verbe sans « pas » derrière : la négation se termine avant le mot suivant */
+        if (neV && !(t.w && t.w.id === 'sm_pas')) { placePas(neV); neV = null; neg = true; }
+        if (neP && !(t.w && (t.w.k === 'verb' || t.d.r === 'clit'))) neP = null;
         if (t.more) { push('encore'); return; }
         if (t.st) {
           const id = t.st, past = tense === 'past';
@@ -4144,11 +4163,15 @@ const GRAMMAR = (() => {
           if (finite) {
             subj = cand; fin = true; lastInf = false;
             const u = push(conjV(v, tense), { v: 1 });
+            if (neP) { neP.pas.x = ''; neV = { u }; neP = null; }
+            else if (neU) { neV = { u }; neU = null; }
             if (d.inf === 'être' && w.cat === 'small') u.alt = conjV(verbFR(AVOIR), tense);
             agr = d.cop === 1 ? { g: cand.g, pl: cand.pl } : d.cop === 2 && L && L.clit ? (L.x === 'me' ? { g: g0 || 'm', pl: false } : { g: 'm', pl: false }) : null;
           } else {
             lastInf = true;
-            push(infFR(v), { v: 1 });
+            const u = push(infFR(v), { v: 1 });
+            if (neU) { neV = { u, inf: true, ne: neU }; neU = null; }
+            neP = null;
             agr = d.cop === 2 && L && L.clit ? (L.x === 'me' ? { g: g0 || 'm', pl: false } : { g: 'm', pl: false }) : d.cop === 1 ? (subj ? { g: subj.g, pl: subj.pl } : null) : agr;
           }
           ctx = d.gen ? 'gen' : d.cop === 1 ? 'am' : w.cat === 'small' ? 'obj' : { verb: w };
@@ -4165,9 +4188,9 @@ const GRAMMAR = (() => {
             const f = Object.assign({}, d), L = last(), P0 = L && L.prep;
             if (ctx === 'de' || P0 === 'de') x = f.a === 'part' ? (f.pl ? plurW(f) : f.w) : FR.direct(f);
             else if (P0) x = ['avec', 'pour'].includes(P0) && k !== 'place' ? FR.direct(f) : FR.def(f);
-            else if (neg) x = FR.neg(f);
             else if (ctx === 'gen') x = FR.generic(f);
             else if (ctx === 'go' || ctx === 'am') x = k === 'place' ? FR.loc(f) : FR.direct(f);
+            else if (neg) x = FR.neg(f);
             else if (ctx === 'where') x = FR.def(f);
             else if (ctx && ctx.verb) { setCX(subj || me); x = compFR({ w }, ctx.verb, neg); }
             else x = k === 'place' ? FR.def(f) : FR.direct(f);
@@ -4216,14 +4239,31 @@ const GRAMMAR = (() => {
           if (d.r === 'det') { push(d.w, { det: d }); return; }
           if (d.r === 'prep') { push(d.w, { prep: d.w }); return; }
           if (d.r === 'clit') { push(d.w, { clit: 1 }); return; }
-          if (d.r === 'neg') { push(d.w); if (d.w === 'pas') neg = true; return; }
+          if (d.r === 'neg' && d.w === 'ne') {
+            /* « ne » n'a de sens que devant un verbe (ou me, te, pas) : sinon il n'est pas dit (jamais « n'eau ») */
+            const n1 = T[i + 1];
+            if (n1 && !(n1.w && (n1.w.k === 'verb' || n1.d.r === 'clit' || n1.w.id === 'sm_pas'))) return;
+            neU = push('ne'); return;
+          }
+          if (d.r === 'neg') {
+            if (neV) { placePas(neV); neV = null; neg = true; return; }
+            const u = push(d.w); neg = true;
+            if (neU) { neP = { pas: u }; neU = null; }
+            return;
+          }
           push(d.w);
           return;
         }
         push(d.w || d.p || '');
       });
     } finally { CX = { pr: 1, g: 'm', pl: false }; }
-    const s = tidyFR(out.map((u) => u.x).filter(Boolean).join(' '));
+    /* je, me, te, se ne s'élident que devant un verbe (j'aime, m'aide) : jamais « j'eau » */
+    out.forEach((u, j) => {
+      if (!/^(je|me|te|se)$/.test(u.x)) return;
+      const n = out.slice(j + 1).find((x) => x.x);
+      if (n && !n.v && !/^(y|en|ne)\b/.test(n.x)) u.x += '\u2060';
+    });
+    const s = tidyFR(out.map((u) => u.x).filter(Boolean).join(' ')).replace(/\u2060/g, '');
     if (!s) return '';
     return cap(s) + (q ? ' ?' : end ? ' ' + end : '.');
   }
@@ -4324,6 +4364,7 @@ const GRAMMAR = (() => {
       if (k === 'small') {
         if (d.r === 'det') { push(d.w, { det: d }); return; }
         if (d.r === 'prep') { push(d.w, { prep: d.w }); return; }
+        if (d.r === 'dont' && T[i + 1] && !(T[i + 1].w && T[i + 1].w.k === 'verb')) return;
         if (d.r === 'dont') { const s = !fin && cand ? cand : subj || me; push(tense === 'past' ? "didn't" : s.pr === 3 ? "doesn't" : "don't"); if (!fin && cand) { fin = true; subj = cand; } toNext = false; ctx = 'neg'; return; }
         if (d.r === 'neg') { push(d.w); ctx = 'neg'; return; }
         push(d.w);
@@ -5165,7 +5206,7 @@ const UI = (n, cls = '') => `<svg class="ui ${cls}" viewBox="0 0 24 24" aria-hid
 
 
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.15.0';
+const APP_VERSION = '4.16.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -5587,7 +5628,55 @@ function compat(st, w) {
     default: return k !== 'feel';
   }
 }
+/* Mot à mot : seuls les mots qui peuvent suivre restent actifs, en tenant compte de la suite de la phrase.
+   « ne » attend un verbe (ou me, te, pas) ; « ne » + verbe attend « pas » ; « don't » attend un verbe ;
+   après le, la, un, mon… un nom ou une description ; jamais deux petits mots de lieu à la suite (« à de »).
+   Les autres mots sont grisés et ne s'ajoutent pas. step : l'étape suivante à montrer. */
+const NOUNISH = ['food', 'drink', 'thing', 'body', 'animal', 'person', 'place'];
+function nextRule() {
+  if (U.done || U.edit || !U.toks.length) return null;
+  const T = U.toks, n = T.length;
+  const sm = (x) => (x && x.t === 'w' && x.w.cat === 'small' ? data(x.w) : null);
+  const isNe = (x) => { const d = sm(x); return !!d && d.r === 'neg' && d.w === 'ne'; };
+  const isPas = (x) => !!x && x.t === 'w' && x.w.id === 'sm_pas';
+  const clit = (w) => w.cat === 'small' && data(w).r === 'clit';
+  const verb = (w) => w.k === 'verb';
+  let j = -1;
+  for (let i = n - 1; i >= 0; i--) if (isNe(T[i])) { j = i; break; }
+  if (j >= 0) {
+    const after = T.slice(j + 1), vi = after.findIndex((x) => x.t === 'w' && verb(x.w));
+    const pasBefore = after.slice(0, vi < 0 ? after.length : vi).some(isPas), hasClit = after.some((x) => x.t === 'w' && clit(x.w));
+    if (vi < 0 && after.every((x) => x.t === 'w' && (clit(x.w) || isPas(x)))) return { ok: (w) => verb(w) || (clit(w) && !hasClit) || (w.id === 'sm_pas' && !after.length), step: 'verb' };
+    if (vi >= 0 && vi === after.length - 1 && !pasBefore) return { ok: (w) => w.id === 'sm_pas', step: 'pas' };
+  }
+  const d = sm(T[n - 1]);
+  if (!d) return null;
+  if (d.r === 'dont') return { ok: verb, step: 'verb' };
+  if (d.r === 'det') return { ok: (w) => NOUNISH.includes(w.k) || w.k === 'feel' || (verb(w) && d.d === 'def' && LANG().startsWith('fr')) };
+  if (d.r === 'prep') return { ok: (w) => !(w.cat === 'small' && data(w).r === 'prep') };
+  return null;
+}
+const blocked = (w) => { const R = nextRule(); return !!R && !!w && !R.ok(w); };
+/* Appui sur un mot grisé : petite secousse, rien n'est ajouté */
+function nope(id) {
+  buzz([18, 40, 18]);
+  const el = document.querySelector(`#main [data-id="${CSS.escape(id)}"]`);
+  if (el) { el.classList.remove('nope-hit'); void el.offsetWidth; el.classList.add('nope-hit'); }
+}
+/* L'étape suivante : après « ne » + verbe, « Petits mots » s'ouvre et « pas » est mis en avant */
+function nextStep() {
+  const R = nextRule();
+  if (!R || !R.step) return;
+  if (R.step === 'pas') {
+    const ids = catIds('small'), n = gridSide() * gridSide();
+    U.cat = 'small'; U.page.small = Math.max(0, Math.floor(ids.indexOf('sm_pas') / n)); U.spot = 'sm_pas';
+    return;
+  }
+  if (U.cat === 'home' || !catIds(U.cat).some((x) => { const w = word(x); return w && R.ok(w); })) { U.cat = 'small'; U.page.small = 0; }
+}
 function folderLit(cat) {
+  const R = nextRule();
+  if (R) return cat === 'saved' || (cat !== 'start' && catIds(cat).some((id) => { const w = word(id); return w && R.ok(w); }));
   const st = curStarter();
   if (!st || U.done || cat === 'start' || cat === 'saved') return true;
   return catIds(cat).some((id) => compat(st, word(id)));
@@ -5617,14 +5706,15 @@ function cellHTML(id) {
   if (id === '__add') return `<button class="cell add" data-act="addWord">${UI('plus')}<span class="lbl">${t('add_word')}</span></button>`;
   if (id.startsWith('st:')) {
     const s = STARTERS.find((x) => 'st:' + x.id === id);
-    return `<button class="cell c-${s.col}${longW(s[UIL()]) ? ' long' : ''}" data-act="starter" data-id="${s.id}"><span class="pic">${picFor('st:' + s.id, 'st_' + s.id)}</span><span class="lbl">${esc(s[UIL()])}</span></button>`;
+    const no = !!nextRule();
+    return `<button class="cell c-${s.col}${no ? ' dim nope' : ''}${longW(s[UIL()]) ? ' long' : ''}"${no ? ' aria-disabled="true"' : ''} data-act="starter" data-id="${s.id}"><span class="pic">${picFor('st:' + s.id, 'st_' + s.id)}</span><span class="lbl">${esc(s[UIL()])}</span></button>`;
   }
   const w = word(id);
   if (!w) return '<div class="cell empty"></div>';
   const L = label(w), hid = p.hidden[id];
   if (hid && !U.edit) return '<div class="cell empty"></div>';
-  const dim = !U.done && !U.edit && !compat(curStarter(), w);
-  return `<button class="cell c-${colOf(w)}${dim ? ' dim' : ''}${hid ? ' ghost' : ''}${longW(L) ? ' long' : ''}${U.spot === id ? ' spot' : ''}" data-act="word" data-id="${esc(id)}"><span class="pic">${pic(w)}</span><span class="lbl">${esc(L)}</span>${hid ? `<span class="badge">${UI('eyeoff')}</span>` : ''}</button>`;
+  const no = blocked(w), dim = no || (!U.done && !U.edit && !compat(curStarter(), w));
+  return `<button class="cell c-${colOf(w)}${dim ? ' dim' : ''}${no ? ' nope' : ''}${hid ? ' ghost' : ''}${longW(L) ? ' long' : ''}${U.spot === id ? ' spot' : ''}"${no ? ' aria-disabled="true"' : ''} data-act="word" data-id="${esc(id)}"><span class="pic">${pic(w)}</span><span class="lbl">${esc(L)}</span>${hid ? `<span class="badge">${UI('eyeoff')}</span>` : ''}</button>`;
 }
 function folderHTML(f) {
   if (f === '__addf') return `<button class="cell add" data-act="addFolder" aria-label="${t('folder_new')}">${UI('plus')}<span class="lbl">${t('folder_add_short')}</span></button>`;
@@ -5689,6 +5779,7 @@ function learn(id) {
 function tapWord(id) {
   const w = word(id), p = P();
   if (!w) return;
+  if (blocked(w)) return nope(id);
   learn(id);
   if (U.done) { U.toks = []; U.done = false; }
   U.flash = ''; U.spot = null;
@@ -5699,9 +5790,11 @@ function tapWord(id) {
   const fullAuto = p.auto && p.help === 'full' && !['person', 'pron', 'conj', 'time'].includes(w.k) && ((only && !st) || (st && U.toks[U.toks.length - 2].t === 'st'));
   if (fullAuto) speakNow();
   else if (p.speakWords) say(wordSpeech(w), { audio: media(id).voice });
+  nextStep();
   refreshTalk();
 }
 function tapStarter(id) {
+  if (nextRule()) return nope(id);
   if (U.done) { U.toks = []; U.done = false; }
   U.flash = ''; U.spot = null;
   U.toks.push({ t: 'st', id });
@@ -5853,7 +5946,7 @@ function suggestHTML() {
   if (U.cat !== 'home' && !(last && last.t === 'st')) return '';
   const ids = suggestions(6);
   if (!ids.length) return '';
-  return `<div class="sug" aria-label="${t('for_you')}"><span class="sug-l">${UI('starf')}<span>${t(st ? 'often' : 'for_you')}</span></span><div class="sug-row">${ids.map((id) => { const w = word(id); return `<button class="sug-it c-${colOf(w)}" data-act="word" data-id="${id}"><span class="pic">${pic(w)}</span><span class="lbl">${esc(label(w))}</span></button>`; }).join('')}</div></div>`;
+  return `<div class="sug" aria-label="${t('for_you')}"><span class="sug-l">${UI('starf')}<span>${t(st ? 'often' : 'for_you')}</span></span><div class="sug-row">${ids.map((id) => { const w = word(id), no = blocked(w); return `<button class="sug-it c-${colOf(w)}${no ? ' dim nope' : ''}"${no ? ' aria-disabled="true"' : ''} data-act="word" data-id="${id}"><span class="pic">${pic(w)}</span><span class="lbl">${esc(label(w))}</span></button>`; }).join('')}</div></div>`;
 }
 
 /* Apparence : un réglage à la fois, dans un panneau en bas (à droite sur téléphone à l'horizontale).

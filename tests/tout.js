@@ -27,6 +27,7 @@ const TESTS = [
   ['t413.js', [], 'Phrases qui ont du sens (C\'est + ressenti, couleurs, y aller), 7 onglets possibles, onglets selon le niveau'],
   ['t414.js', [], 'Aide à la phrase selon le niveau : complète, un peu, mot à mot (Petits mots)'],
   ['t415.js', [], 'Réglages : textes courts, Apparence en aperçu direct (téléphone, tablette, ordinateur)'],
+  ['t416.js', [], 'Mot à mot logique : « ne » → verbe → « pas », mots impossibles grisés, étape guidée'],
   ['audit_ui.js', [], 'Tailles des boutons et débordements'],
   ['a11y.js', [], 'Contraste des textes'],
   ['monkey.js', ['390', '844', '400', '41', 'fr'], 'Appuis au hasard (téléphone)'],

@@ -1655,3 +1655,10 @@ img { max-width: 100%; }
 .seg.wrap { flex-wrap: wrap; border-radius: 18px; }
 /* Petit téléphone en mode modification : le crayon remplace l'image du dossier dans le bandeau, le nom garde sa place */
 @media (max-width: 600px) { body.editing .in-folder .board-title .crumb-ic { display: none; } }
+
+/* ---------- v4.16 : mot à mot logique ---------- */
+/* Mot qui ne peut pas suivre (« eau » après « ne ») : grisé, sa place ne change pas ; un appui le fait juste trembler */
+.cell.nope, .sug-it.nope { opacity: .22; filter: grayscale(1); }
+.nope-hit { animation: nope .32s ease-in-out; }
+@keyframes nope { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@media (prefers-reduced-motion: reduce) { .nope-hit { animation: none; } }

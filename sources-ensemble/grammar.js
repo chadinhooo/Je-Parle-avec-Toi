@@ -661,14 +661,26 @@ const GRAMMAR = (() => {
     const T = tokens.map((t) => (t.t === 'st' ? { st: t.id } : t.t === 'more' ? { more: 1 } : { w: t.w, d: data(t.w, 'fr') || {} }));
     const out = [], me = { pr: 1, g: g0 || 'm', pl: false };
     let cand = null, subj = null, fin = false, lastInf = false, tense = 'pres', agr = null, q = false, end = '', ctx = null, neg = false;
+    /* « ne … pas » : neU = « ne » qui attend son verbe, neP = « ne pas » dit avant le verbe, neV = verbe qui attend « pas » */
+    let neU = null, neP = null, neV = null;
     const push = (x, o) => { const u = Object.assign({ x }, o || {}); out.push(u); return u; };
     const last = () => out[out.length - 1];
+    /* « pas » juste après le verbe conjugué ou l'auxiliaire : je ne mange pas, je n'ai pas mangé, je ne vais pas manger,
+       je ne me suis pas senti ; devant un infinitif : ne pas manger */
+    const placePas = (v) => {
+      if (v.inf) { v.ne.x += ' pas'; return; }
+      const p = v.u.x.split(' '), at = /^(me|te|se|nous|vous)$/.test(p[0]) && p.length > 1 ? 1 : 0;
+      p.splice(at + 1, 0, 'pas'); v.u.x = p.join(' ');
+    };
     const setCX = (s) => { CX = { pr: (s && s.pr) || 1, g: (s && s.g) || g0 || 'm', pl: !!(s && s.pl) }; };
     const sgOf = (d) => ({ pr: d.pr, g: d.g || (d.pr === 1 ? g0 || 'm' : 'm'), pl: d.pr >= 4 });
     const conjV = (v, t) => vpFR(v, t === 'past' ? 'past' : t === 'fut' && v.head !== 'aller' ? 'fut' : '');
     try {
       T.forEach((t, i) => {
         const nx = nextW(T, i);
+        /* « ne » + verbe sans « pas » derrière : la négation se termine avant le mot suivant */
+        if (neV && !(t.w && t.w.id === 'sm_pas')) { placePas(neV); neV = null; neg = true; }
+        if (neP && !(t.w && (t.w.k === 'verb' || t.d.r === 'clit'))) neP = null;
         if (t.more) { push('encore'); return; }
         if (t.st) {
           const id = t.st, past = tense === 'past';
@@ -701,11 +713,15 @@ const GRAMMAR = (() => {
           if (finite) {
             subj = cand; fin = true; lastInf = false;
             const u = push(conjV(v, tense), { v: 1 });
+            if (neP) { neP.pas.x = ''; neV = { u }; neP = null; }
+            else if (neU) { neV = { u }; neU = null; }
             if (d.inf === 'être' && w.cat === 'small') u.alt = conjV(verbFR(AVOIR), tense);
             agr = d.cop === 1 ? { g: cand.g, pl: cand.pl } : d.cop === 2 && L && L.clit ? (L.x === 'me' ? { g: g0 || 'm', pl: false } : { g: 'm', pl: false }) : null;
           } else {
             lastInf = true;
-            push(infFR(v), { v: 1 });
+            const u = push(infFR(v), { v: 1 });
+            if (neU) { neV = { u, inf: true, ne: neU }; neU = null; }
+            neP = null;
             agr = d.cop === 2 && L && L.clit ? (L.x === 'me' ? { g: g0 || 'm', pl: false } : { g: 'm', pl: false }) : d.cop === 1 ? (subj ? { g: subj.g, pl: subj.pl } : null) : agr;
           }
           ctx = d.gen ? 'gen' : d.cop === 1 ? 'am' : w.cat === 'small' ? 'obj' : { verb: w };
@@ -722,9 +738,9 @@ const GRAMMAR = (() => {
             const f = Object.assign({}, d), L = last(), P0 = L && L.prep;
             if (ctx === 'de' || P0 === 'de') x = f.a === 'part' ? (f.pl ? plurW(f) : f.w) : FR.direct(f);
             else if (P0) x = ['avec', 'pour'].includes(P0) && k !== 'place' ? FR.direct(f) : FR.def(f);
-            else if (neg) x = FR.neg(f);
             else if (ctx === 'gen') x = FR.generic(f);
             else if (ctx === 'go' || ctx === 'am') x = k === 'place' ? FR.loc(f) : FR.direct(f);
+            else if (neg) x = FR.neg(f);
             else if (ctx === 'where') x = FR.def(f);
             else if (ctx && ctx.verb) { setCX(subj || me); x = compFR({ w }, ctx.verb, neg); }
             else x = k === 'place' ? FR.def(f) : FR.direct(f);
@@ -773,14 +789,31 @@ const GRAMMAR = (() => {
           if (d.r === 'det') { push(d.w, { det: d }); return; }
           if (d.r === 'prep') { push(d.w, { prep: d.w }); return; }
           if (d.r === 'clit') { push(d.w, { clit: 1 }); return; }
-          if (d.r === 'neg') { push(d.w); if (d.w === 'pas') neg = true; return; }
+          if (d.r === 'neg' && d.w === 'ne') {
+            /* « ne » n'a de sens que devant un verbe (ou me, te, pas) : sinon il n'est pas dit (jamais « n'eau ») */
+            const n1 = T[i + 1];
+            if (n1 && !(n1.w && (n1.w.k === 'verb' || n1.d.r === 'clit' || n1.w.id === 'sm_pas'))) return;
+            neU = push('ne'); return;
+          }
+          if (d.r === 'neg') {
+            if (neV) { placePas(neV); neV = null; neg = true; return; }
+            const u = push(d.w); neg = true;
+            if (neU) { neP = { pas: u }; neU = null; }
+            return;
+          }
           push(d.w);
           return;
         }
         push(d.w || d.p || '');
       });
     } finally { CX = { pr: 1, g: 'm', pl: false }; }
-    const s = tidyFR(out.map((u) => u.x).filter(Boolean).join(' '));
+    /* je, me, te, se ne s'élident que devant un verbe (j'aime, m'aide) : jamais « j'eau » */
+    out.forEach((u, j) => {
+      if (!/^(je|me|te|se)$/.test(u.x)) return;
+      const n = out.slice(j + 1).find((x) => x.x);
+      if (n && !n.v && !/^(y|en|ne)\b/.test(n.x)) u.x += '\u2060';
+    });
+    const s = tidyFR(out.map((u) => u.x).filter(Boolean).join(' ')).replace(/\u2060/g, '');
     if (!s) return '';
     return cap(s) + (q ? ' ?' : end ? ' ' + end : '.');
   }
@@ -881,6 +914,7 @@ const GRAMMAR = (() => {
       if (k === 'small') {
         if (d.r === 'det') { push(d.w, { det: d }); return; }
         if (d.r === 'prep') { push(d.w, { prep: d.w }); return; }
+        if (d.r === 'dont' && T[i + 1] && !(T[i + 1].w && T[i + 1].w.k === 'verb')) return;
         if (d.r === 'dont') { const s = !fin && cand ? cand : subj || me; push(tense === 'past' ? "didn't" : s.pr === 3 ? "doesn't" : "don't"); if (!fin && cand) { fin = true; subj = cand; } toNext = false; ctx = 'neg'; return; }
         if (d.r === 'neg') { push(d.w); ctx = 'neg'; return; }
         push(d.w);
