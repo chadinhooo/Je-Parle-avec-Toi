@@ -765,8 +765,11 @@ const GRAMMAR = (() => {
             while (j >= 0 && out[j].adj) j--;
             if (j >= 0 && out[j].n && j < out.length) a = out[j].n;
           }
-          a = a || agr || (subj ? { g: subj.g, pl: subj.pl } : { g: me.g, pl: false });
-          push(adjFR(d, a.g, a.pl), { adj: 1, bef: !!(d.before && nx && isNounish(nx)) });
+          /* Couleur seule (sans nom, sans « être ») : c'est un nom, « le bleu » ; au niveau 4, l'appli met « le » */
+          const col = isColor(w) && !a && !agr;
+          a = a || agr || (col ? { g: 'm', pl: false } : subj ? { g: subj.g, pl: subj.pl } : { g: me.g, pl: false });
+          const x = adjFR(d, a.g, a.pl);
+          push(col && some && !(L && (L.det || L.prep)) && ['obj', 'gen', 'where'].includes(ctx) ? 'le ' + x : x, { adj: 1, bef: !!(d.before && nx && isNounish(nx)) });
           return;
         }
         if (k === 'social' || k === 'q') {
@@ -777,7 +780,7 @@ const GRAMMAR = (() => {
           push(out.length && !/^.[A-Z]/.test(p) ? p.charAt(0).toLowerCase() + p.slice(1) : p);
           return;
         }
-        if (k === 'time') { push(d.w + (!out.length && T.length > 1 ? ',' : '')); tense = d.tense === 'now' ? 'pres' : d.tense || 'pres'; return; }
+        if (k === 'time') { push(d.w + (!out.length && i < T.length - 1 ? ',' : '')); tense = d.tense === 'now' ? 'pres' : d.tense || 'pres'; return; }
         if (k === 'conj') {
           push(d.w);
           if (w.id === 'et') { if (!lastInf && subj) { fin = false; cand = subj; } }
@@ -813,7 +816,7 @@ const GRAMMAR = (() => {
       const n = out.slice(j + 1).find((x) => x.x);
       if (n && !n.v && !/^(y|en|ne)\b/.test(n.x)) u.x += '\u2060';
     });
-    const s = tidyFR(out.map((u) => u.x).filter(Boolean).join(' ')).replace(/\u2060/g, '');
+    const s = tidyFR(out.map((u) => u.x).filter(Boolean).join(' ')).replace(/\u2060/g, '').replace(/,$/, '');
     if (!s) return '';
     return cap(s) + (q ? ' ?' : end ? ' ' + end : '.');
   }
@@ -903,7 +906,7 @@ const GRAMMAR = (() => {
         push(out.length && !/^I\b/.test(p) && !/^.[A-Z]/.test(p) ? p.charAt(0).toLowerCase() + p.slice(1) : p);
         return;
       }
-      if (k === 'time') { push(d.w + (!out.length && T.length > 1 ? ',' : '')); tense = d.tense === 'now' ? 'pres' : d.tense || 'pres'; return; }
+      if (k === 'time') { push(d.w + (!out.length && i < T.length - 1 ? ',' : '')); tense = d.tense === 'now' ? 'pres' : d.tense || 'pres'; return; }
       if (k === 'conj') {
         push(d.w);
         if (w.id === 'et') { if (!lastInf && subj) { fin = false; cand = subj; } }
@@ -922,7 +925,7 @@ const GRAMMAR = (() => {
       }
       push(d.w || d.p || '');
     });
-    const s = tidyEN(out.map((u) => u.x).filter(Boolean).join(' '), some);
+    const s = tidyEN(out.map((u) => u.x).filter(Boolean).join(' '), some).replace(/,$/, '');
     if (!s) return '';
     return cap(s) + (q ? '?' : end || '.');
   }
@@ -1113,7 +1116,18 @@ const GRAMMAR = (() => {
   /* Libellé d'un ressenti accordé au genre de la personne (« fatiguée ») */
   function agree(w, g) { const d = w.fr; if (d && d.se) return 'Je ' + d.se; if (d && d.av) return d.av; return d && d.m && !d.inv && g === 'f' ? adjFR(d, 'f') : d && (d.m || d.av); }
 
-  return { compose, pain, feeling, labelOf, data, vocName, clauses, agree };
+  /* Formes d'un mot qu'on peut entendre dans une phrase (« va » → aller, « mangé », « goes ») : sert à « Je parle, l'appli montre » */
+  function forms(w, lang) {
+    const d = data(w, lang) || {}, out = [d.w, d.inf, d.v, d.p, d.m, d.av, d.past];
+    if (w.k === 'verb' && lang === 'fr' && d.inf) {
+      const sp = d.inf.split(' '), h = sp[0], rest = sp.slice(1).join(' ');
+      presFR(h).concat([ppOf(h), ppOf(h) + 'e', ppOf(h) + 's', ppOf(h) + 'es']).forEach((f) => out.push(rest ? f + ' ' + rest : f));
+    }
+    if (w.k === 'verb' && lang !== 'fr' && d.v) { const h = d.v.split(' ')[0]; out.push(h + (/(s|sh|ch|x|o)$/.test(h) ? 'es' : 's'), ing(h)); }
+    if (lang === 'fr' && w.fr && w.fr.m) out.push(agree(w, 'f'));
+    return out.filter(Boolean);
+  }
+  return { compose, pain, feeling, labelOf, data, vocName, clauses, agree, forms };
 })();
 
 if (typeof module !== 'undefined') module.exports = GRAMMAR;

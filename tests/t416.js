@@ -55,7 +55,7 @@ const touch = async (p, id) => { await show(p, id); await p.click(`#main .grid .
   await p.screenshot({ path: OUT + 't416-etape-pas.png' });
   await p.click('#main .grid .cell[data-id="sm_pas"]'); await p.waitForTimeout(150);
   ok(await sent(p) === 'Je ne mange pas.', '« Je ne mange pas. »', await sent(p));
-  ok(await p.evaluate(() => !document.querySelector('#main .cell.nope')), 'après « pas » : plus rien de grisé');
+  ok(await p.evaluate(() => [...document.querySelectorAll('#main .cell.nope')].map((c) => c.dataset.id).join() === 'sm_pas'), 'après « pas » : seul « pas » reste grisé (pas deux fois de suite)', await p.evaluate(() => [...document.querySelectorAll('#main .cell.nope')].map((c) => c.dataset.id)));
 
   /* 3. La suite de la phrase compte : « ne veux pas de eau » → « Je ne veux pas d'eau. » */
   await p.evaluate(() => { U.toks = []; U.done = false; refreshTalk(); });

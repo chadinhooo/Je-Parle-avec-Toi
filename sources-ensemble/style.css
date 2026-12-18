@@ -1662,3 +1662,17 @@ img { max-width: 100%; }
 .nope-hit { animation: nope .32s ease-in-out; }
 @keyframes nope { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 @media (prefers-reduced-motion: reduce) { .nope-hit { animation: none; } }
+
+/* Je parle, l'appli montre */
+.lrow { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 10px; }
+.lrow .cell.lt { width: 96px; height: 112px; flex: none; }
+.lrow .cell.unk { border-style: dashed; }
+/* Phrase écrite et « Montrer » sur la même ligne ; une case reconnue se touche pour entendre le mot */
+[data-form=listen] { flex-wrap: nowrap; }
+[data-form=listen] .big-input { flex: 1; min-width: 0; width: auto; }
+[data-form=listen] .btn { flex: none; min-height: 56px; }
+.lrow button.cell.lt { font: inherit; color: inherit; cursor: pointer; }
+.listen-mic { width: 100%; margin: 10px 0; gap: 10px; }
+.listen-mic .ui { width: 28px; height: 28px; }
+.listen-mic.on { animation: spot 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .listen-mic.on { animation: none; } }

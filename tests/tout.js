@@ -28,6 +28,8 @@ const TESTS = [
   ['t414.js', [], 'Aide à la phrase selon le niveau : complète, un peu, mot à mot (Petits mots)'],
   ['t415.js', [], 'Réglages : textes courts, Apparence en aperçu direct (téléphone, tablette, ordinateur)'],
   ['t416.js', [], 'Mot à mot logique : « ne » → verbe → « pas », mots impossibles grisés, étape guidée'],
+  ['t417.js', [], 'Je parle, l’appli montre : phrase de l’adulte en images, mot inconnu ajouté'],
+  ['t_fuzz_ui.js', ['7', '14'], 'Enfant simulé : phrases au hasard, mots grisés jamais ajoutés, jamais bloqué (5 profils)'],
   ['audit_ui.js', [], 'Tailles des boutons et débordements'],
   ['a11y.js', [], 'Contraste des textes'],
   ['monkey.js', ['390', '844', '400', '41', 'fr'], 'Appuis au hasard (téléphone)'],
@@ -62,6 +64,13 @@ serveur.listen(8765, async () => {
   const gr = (g.stdout || '') + (g.stderr || ''), gOk = g.status === 0 && /(\d+)\/\1 phrases correctes/.test(gr);
   console.log((gOk ? 'OK    ' : 'ÉCHEC ') + 'Grammaire : ' + (gr.trim().split('\n').pop() || ''));
   if (!gOk) { ko++; console.log(gr); }
+  /* Phrases au hasard : 3 graines fixes (même résultat à chaque fois) */
+  for (const sd of ['1', '2', '3']) {
+    const z = spawnSync(process.execPath, [path.join(__dirname, 't_fuzz_grammar.js'), sd, '2000'], { encoding: 'utf8' });
+    const zr = (z.stdout || '') + (z.stderr || ''), zOk = z.status === 0 && !/^ÉCHEC/m.test(zr);
+    console.log((zOk ? 'OK    ' : 'ÉCHEC ') + 'Phrases au hasard : ' + (zr.trim().split('\n').pop() || '').replace(/^\S+\s+/, ''));
+    if (!zOk) { ko++; console.log(zr.split('\n').slice(0, 15).map((l) => '      ' + l).join('\n')); }
+  }
   for (const [f, args, nom] of TESTS) {
     const t0 = Date.now();
     const { code, out } = await new Promise((ok) => {

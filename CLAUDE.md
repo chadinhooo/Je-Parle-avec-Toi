@@ -18,7 +18,7 @@
   Projet mobile Capacitor dans `app-mobile/`.
 
 ## Où on en est (décembre 2026)
-- En ligne (main, 18/12/2026) : 4.14.0. Rappel des versions : 4.10.0 (retours du test tablette) : ambiance « Calme » lisible en sombre,
+- En ligne (main, 18/12/2026) : 4.17.0 (contient 4.15, 4.16 et 4.17). Rappel des versions : 4.10.0 (retours du test tablette) : ambiance « Calme » lisible en sombre,
   « Vive » plus contrastée, texte d'aide sous chaque réglage d'Apparence, « Clair ou sombre » dans Apparence,
   13 nouveaux pictogrammes (burger, restaurant, cinéma, hôpital…), « mcdo » trouvé par la recherche,
   Voix › Prononciation (McDo → Mac Do), image ou photo d'un dossier depuis Mots › « Modifier ce dossier ».
@@ -52,6 +52,16 @@
   Étape guidée (nextStep) : après « ne » + verbe, « Petits mots » s'ouvre avec « pas » en évidence. Grammaire : « pas » après
   l'auxiliaire (je n'ai pas mangé, je ne vais pas manger), « ne pas » + infinitif, « ne » sans verbe non dit, je/me/te/se
   élidés seulement devant un verbe ; niveau 4 : « je n'aime pas le chocolat ». Tests : test_grammar (329/329), t416.
+- 4.17.0 (branche, 18/12, fusion d'une autre session, d'abord numérotée 4.15.0) : « Je parle, l'appli montre » : bouton micro à côté de Chercher (réglage par personne p.listen).
+  L'adulte parle ou écrit une phrase, elle s'affiche en pictogrammes (listenParse dans app.js, GRAMMAR.forms pour les formes
+  conjuguées) ; mot inconnu = case écrite avec +, ajout direct (code parent). Micro : reconnaissance vocale du navigateur
+  (Chrome, Android, Safari) ; dans l'appli installée il faudra le module @capacitor-community/speech-recognition (pas encore installé).
+  Micro jamais testé en vrai (seulement la phrase écrite, par script t417).
+  Revue à la fusion : cases reconnues qui disent le mot au toucher, index des mots refait si un mot est renommé ou masqué,
+  retour à « Je parle » seulement après un ajout (U.listenBack remis à zéro en fermant), textes raccourcis.
+  Aussi en 4.17 : même petit mot deux fois de suite grisé (« pas pas ») ; couleur seule = nom (« Bleu. », niveau 4 « Je veux le bleu »).
+  Tests répétés : t_fuzz_grammar (phrases au hasard, 3 graines fixes dans tout.js), t_fuzz_ui (enfant simulé, 5 profils),
+  tests/repete.js [tours] = nouvelles graines au hasard à chaque tour (phrases, enfant simulé, appuis au hasard, parcours 4.14-4.17).
 - Tests : `node tests/tout.js` (tout le projet) ; GitHub les lance à chaque envoi (onglet Actions). GitHub fabrique aussi
   l'APK de test : Releases › « Appli Android de test » (clé de test fixe dans app-mobile/android/app/).
   iOS : projet dans app-mobile/ios ; GitHub (Mac) construit pour le simulateur et fait des captures iPhone/iPad

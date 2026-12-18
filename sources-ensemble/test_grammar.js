@@ -318,6 +318,17 @@ const litCases = [
   ['fr', 'm', 'none', 'je habiller', "Je m'habille."],
   ['en', 'm', 'none', 'je .dont .vouloir eau', "I don't want water."],
   ['en', 'm', 'none', 'hier je .dont manger', "Yesterday, I didn't eat."],
+  /* Trouvé par les phrases au hasard : jamais « Maintenant,. » */
+  ['fr', 'm', 'some', '.ne maintenant', 'Maintenant.'],
+  ['en', 'm', 'none', '.dont maintenant', 'Now.'],
+  ['fr', 'm', 'none', 'maintenant je manger', 'Maintenant, je mange.'],
+  /* Couleur seule = nom (« bleu »), au niveau 4 « le bleu » ; après un nom ou « être », elle s'accorde */
+  ['fr', 'f', 'none', 'bleu', 'Bleu.'],
+  ['fr', 'f', 'none', '@want bleu', 'Je veux bleu.'],
+  ['fr', 'f', 'some', '@want bleu', 'Je veux le bleu.'],
+  ['fr', 'f', 'some', '@like vert', "J'aime le vert."],
+  ['fr', 'f', 'none', '@want .la voiture bleu', 'Je veux la voiture bleue.'],
+  ['fr', 'f', 'none', 'je .etre bleu', 'Je suis bleue.'],
   ['fr', 'f', 'none', '@itis content', "C'est content."],
   ['fr', 'f', 'none', '.ca .me .rendre content', 'Ça me rend contente.'],
   ['fr', 'm', 'none', '.ca .me .rendre content', 'Ça me rend content.'],
