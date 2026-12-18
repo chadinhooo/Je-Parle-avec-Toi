@@ -18,7 +18,7 @@
   Projet mobile Capacitor dans `app-mobile/`.
 
 ## Où on en est (décembre 2026)
-- En ligne (main, 18/12/2026) : 4.18.0 (contient 4.15 à 4.18). Rappel des versions : 4.10.0 (retours du test tablette) : ambiance « Calme » lisible en sombre,
+- En ligne (main, 18/12/2026) : 4.19.0 (contient 4.15 à 4.19). Rappel des versions : 4.10.0 (retours du test tablette) : ambiance « Calme » lisible en sombre,
   « Vive » plus contrastée, texte d'aide sous chaque réglage d'Apparence, « Clair ou sombre » dans Apparence,
   13 nouveaux pictogrammes (burger, restaurant, cinéma, hôpital…), « mcdo » trouvé par la recherche,
   Voix › Prononciation (McDo → Mac Do), image ou photo d'un dossier depuis Mots › « Modifier ce dossier ».
@@ -72,6 +72,13 @@
   39 → 13 (FR), 41 → 12 (EN) ; le reste = mots sans image dans l'appli (porte, bus, verre…), à ajouter avec +.
   Test t418 (faux micro simulé + 400 phrases au hasard par langue, graine variable dans repete.js). Toujours pas testé avec un vrai micro ;
   le module micro de l'appli installée (@capacitor-community/speech-recognition) n'est pas installé : à revoir et tester quand il le sera.
+- 4.19.0 (retour du 18/12 : « la 1re phrase marche, mais on n'arrive pas à en refaire une ») : cause probable = micro coupé brutalement
+  (abort) et rallumé avant d'être vraiment éteint, ou voix de l'appli qui gêne le micro (iPhone). Maintenant : arrêt doux (micRelease :
+  stop, attendre « end », abort au bout de 0,9 s), nouveau micro seulement quand l'ancien est éteint (micReady, U.recOld), voix coupée
+  avant d'écouter, un nouvel essai automatique si le micro ne démarre pas (micGo : quickFail, retry), message « Le micro ne répond pas »
+  (listen_stuck) ; le code de l'erreur s'affiche dans le message (ex. « (audio-capture) ») pour comprendre sur son téléphone.
+  Même chose pour le micro de Questions. Test t418 : faux micro réaliste (lent à s'éteindre, occupé, rate son démarrage, bloqué),
+  4 phrases de suite, 2 questions de suite. Cause exacte non vérifiée sur un vrai téléphone.
 - Tests : `node tests/tout.js` (tout le projet) ; GitHub les lance à chaque envoi (onglet Actions). GitHub fabrique aussi
   l'APK de test : Releases › « Appli Android de test » (clé de test fixe dans app-mobile/android/app/).
   iOS : projet dans app-mobile/ios ; GitHub (Mac) construit pour le simulateur et fait des captures iPhone/iPad

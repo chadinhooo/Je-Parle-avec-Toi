@@ -1,5 +1,5 @@
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.18.0';
+const APP_VERSION = '4.19.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -984,12 +984,27 @@ function listenSheet() {
 }
 function listenShow(text) { micOff(); U.listen.text = String(text || '').trim(); U.listen.on = false; refreshSheet(); }
 /* Micro : une phrase, puis il s'arrête tout seul (fin de la phrase, silence, durée maximum).
-   Il s'arrête aussi quand on ferme la fenêtre ou qu'on quitte l'appli (voir micAway). */
-const MIC = { pause: 1500, quiet: 8000, max: 20000 };
+   Il s'arrête aussi quand on ferme la fenêtre ou qu'on quitte l'appli (voir micAway).
+   Pour pouvoir refaire une phrase : on l'arrête doucement (stop), on attend qu'il soit vraiment éteint (« end ») avant
+   d'en rallumer un, on coupe la voix de l'appli avant d'écouter, et s'il ne démarre pas on réessaie une fois. */
+/* attentes courtes (moins d'une seconde) : le téléphone garde le lien avec l'appui sur le bouton */
+const MIC = { pause: 1500, quiet: 8000, max: 20000, wait: 900, quick: 2000 };
+const MIC_HARD = ['not-allowed', 'service-not-allowed', 'network', 'language-not-supported'];
+/* Éteindre un micro : stop, puis abort s'il n'a pas fini au bout de MIC.wait ; U.recOld tant qu'il n'est pas éteint */
+function micRelease(r) {
+  r.onresult = r.onerror = r.onstart = r.onaudiostart = null;
+  U.recOld = r;
+  const done = () => { clearTimeout(tm); r.onend = null; if (U.recOld === r) U.recOld = null; };
+  const tm = setTimeout(() => { try { r.abort(); } catch (e) { /* déjà arrêté */ } done(); }, MIC.wait);
+  r.onend = done;
+  try { r.stop(); } catch (e) { done(); }
+}
+/* Lancer fn quand l'ancien micro est bien éteint (au plus MIC.wait) */
+function micReady(fn) { if (U.recOld) { U.recT3 = setTimeout(() => micReady(fn), 60); return; } fn(); }
 function micOff() {
-  clearTimeout(U.recT1); clearTimeout(U.recT2); U.recT1 = U.recT2 = null;
+  clearTimeout(U.recT1); clearTimeout(U.recT2); clearTimeout(U.recT3); clearTimeout(U.recT4); U.recT1 = U.recT2 = U.recT3 = U.recT4 = null;
   const r = U.rec; U.rec = null;
-  if (r) { r.onresult = r.onerror = r.onend = null; try { r.abort(); } catch (e) { /* déjà arrêté */ } }
+  if (r) micRelease(r);
   if (U.recPl) { U.recPl = false; const pl = recogPlugin(); try { pl.stop().catch(() => {}); } catch (e) { /* déjà arrêté */ } }
   if (U.listening) { U.listening = false; const m = $('.mic'); if (m) m.classList.remove('on'); }
 }
@@ -1001,9 +1016,11 @@ function micDone(err) {
   L.on = false;
   if (L.heard) return listenShow(L.heard);
   refreshSheet();
-  toast(t(err === 'not-allowed' || err === 'service-not-allowed' ? 'listen_deny' : err === 'network' ? 'listen_net' : 'listen_err'));
+  const k = err === 'not-allowed' || err === 'service-not-allowed' ? 'listen_deny' : err === 'network' ? 'listen_net' : err === 'stuck' ? 'listen_stuck' : 'listen_err';
+  /* le code de l'erreur (audio-capture…) aide à comprendre ce qui se passe sur un téléphone précis */
+  toast(t(k) + (k === 'listen_err' && err && err !== 'no-speech' ? ' (' + err + ')' : ''));
 }
-function micAway() { if (U.rec || U.recPl || U.listening) { micOff(); if (U.listen && U.listen.on) { U.listen.on = false; refreshSheet(); } } }
+function micAway() { if (U.rec || U.recPl || U.listening || (U.listen && U.listen.on)) { micOff(); if (U.listen && U.listen.on) { U.listen.on = false; refreshSheet(); } } }
 document.addEventListener('visibilitychange', () => { if (document.hidden) micAway(); });
 addEventListener('pagehide', micAway);
 document.addEventListener('pause', micAway); /* appli installée (Capacitor) mise en arrière-plan */
@@ -1011,7 +1028,10 @@ function listenStart() {
   const L = U.listen, lang = ttsLang(LANG()), pl = recogPlugin();
   if (L.on) return micDone();
   micOff();
-  L.on = true; L.heard = ''; refreshSheet();
+  /* la voix de l'appli et le micro ne vont pas ensemble (iPhone) : on coupe la voix, et on laisse un court temps si elle parlait */
+  const talking = 'speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending);
+  stopSpeech();
+  L.on = true; L.heard = ''; L.tries = 0; refreshSheet();
   const id = (U.recId = (U.recId || 0) + 1);
   U.recT2 = setTimeout(() => micDone(), MIC.max);
   if (pl) {
@@ -1022,9 +1042,22 @@ function listenStart() {
         () => { if (id === U.recId && L.on) { U.recPl = false; micDone('err'); } });
     return;
   }
-  const R = recog(), rec = new R();
-  rec.lang = lang; rec.continuous = false; rec.interimResults = true; rec.maxAlternatives = 5;
+  if (talking) U.recT3 = setTimeout(() => micReady(micGo), 250); else micReady(micGo);
+}
+function micGo() {
+  const L = U.listen;
+  if (!L || !L.on) return;
+  const R = recog(), rec = new R(), t0 = Date.now();
+  let started = false, alive = false, err = '';
+  /* le micro n'a pas vraiment démarré (aucun son, fini tout de suite) : on réessaie une fois avec un micro neuf */
+  const quickFail = () => !alive && !L.heard && Date.now() - t0 < MIC.quick;
+  const retry = () => { L.tries++; if (U.rec === rec) U.rec = null; micRelease(rec); clearTimeout(U.recT1); U.recT4 = null; micReady(micGo); };
+  const failed = (e) => { if (L.tries < 1 && !MIC_HARD.includes(e)) return retry(); micDone(e || 'stuck'); };
+  rec.lang = ttsLang(LANG()); rec.continuous = false; rec.interimResults = true; rec.maxAlternatives = 5;
+  rec.onstart = () => { started = true; };
+  rec.onaudiostart = () => { started = alive = true; };
   rec.onresult = (e) => {
+    alive = true;
     /* toute la phrase (tous les morceaux), la meilleure version de chaque morceau ; affichée pendant qu'on parle */
     let txt = '', fin = true;
     for (let i = 0; i < e.results.length; i++) {
@@ -1038,11 +1071,13 @@ function listenStart() {
     if (fin && L.heard) return micDone();
     U.recT1 = setTimeout(() => micDone(), MIC.pause);
   };
-  rec.onerror = (e) => micDone(e.error);
-  rec.onend = () => micDone();
+  rec.onerror = (e) => { err = e.error || 'err'; if (MIC_HARD.includes(err)) return micDone(err); if (quickFail()) failed(err); };
+  rec.onend = () => { if (U.rec !== rec) return; if (quickFail()) return failed(err); micDone(err); };
   U.rec = rec;
-  U.recT1 = setTimeout(() => micDone(), MIC.quiet);
-  try { rec.start(); } catch (e) { micDone('err'); }
+  clearTimeout(U.recT1); U.recT1 = setTimeout(() => micDone(), MIC.quiet);
+  /* s'il ne donne aucun signe de vie, il est bloqué : on réessaie */
+  clearTimeout(U.recT4); U.recT4 = setTimeout(() => { if (U.rec === rec && !started && !alive) failed('stuck'); }, MIC.quick + 500);
+  try { rec.start(); } catch (e) { failed('start'); }
 }
 function listenAdd(w) {
   const go = () => {
@@ -1480,16 +1515,21 @@ function askGoNow() {
 }
 function listen() {
   if (!SR) return;
-  if (U.listening && U.rec) return micOff();
-  micOff();
+  if (U.listening) return micOff();
+  micOff(); stopSpeech();
+  U.listening = true; const m = $('.mic'); if (m) m.classList.add('on');
+  micReady(listenAsk);
+}
+function listenAsk() {
+  if (!U.listening) return;
   const r = new SR();
   r.lang = ttsLang(LANG()); r.continuous = false; r.interimResults = false; r.maxAlternatives = 1;
   /* une question, puis le micro s'arrête (même s'il ne le fait pas tout seul, comme sur certains iPhone) */
   r.onresult = (e) => { const txt = Array.from(e.results).map((x) => x[0].transcript).join(' ').trim(); micOff(); askText(txt); };
   r.onerror = (e) => { micOff(); if (e.error === 'not-allowed') toast(t('mic_denied')); };
   r.onend = () => micOff();
-  U.rec = r; U.listening = true; U.recT2 = setTimeout(micOff, MIC.max);
-  try { r.start(); $('.mic').classList.add('on'); } catch (e) { micOff(); }
+  U.rec = r; U.recT2 = setTimeout(micOff, MIC.max);
+  try { r.start(); } catch (e) { micOff(); }
 }
 function askText(txt) {
   const res = parseQuestion(txt);
