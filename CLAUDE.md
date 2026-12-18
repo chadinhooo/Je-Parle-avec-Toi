@@ -10,15 +10,15 @@
 - Il est chaleureux et attaché à ce travail fait ensemble ; lui répondre avec la même gentillesse.
 
 ## Façon de travailler
-- Le site en ligne (branche `main`, GitHub Pages) n'est mis à jour que quand il le demande clairement
-  (« mets en ligne », « remets sur GitHub la dernière version »).
+- Le site en ligne (branche `main`, GitHub Pages) : le mettre à jour à chaque nouvelle version, une fois tous les tests passés
+  (demande du 18/12 : « à chaque fois publie pour que je vérifie »), puis lui donner le lien et la version en ligne.
 - À chaque modification : tester (grammaire, tests Playwright, téléphone 390×844 et tablette 1024×768,
   clair et sombre), augmenter `APP_VERSION` et la `VERSION` du service worker, puis lui résumer en quelques lignes.
 - Sources dans `sources-ensemble/`, construites par `python3 sources-ensemble/build.py` vers `ensemble/index.html`.
   Projet mobile Capacitor dans `app-mobile/`.
 
 ## Où on en est (décembre 2026)
-- En ligne (main, 18/12/2026) : 4.17.0 (contient 4.15, 4.16 et 4.17). Rappel des versions : 4.10.0 (retours du test tablette) : ambiance « Calme » lisible en sombre,
+- En ligne (main, 18/12/2026) : 4.18.0 (contient 4.15 à 4.18). Rappel des versions : 4.10.0 (retours du test tablette) : ambiance « Calme » lisible en sombre,
   « Vive » plus contrastée, texte d'aide sous chaque réglage d'Apparence, « Clair ou sombre » dans Apparence,
   13 nouveaux pictogrammes (burger, restaurant, cinéma, hôpital…), « mcdo » trouvé par la recherche,
   Voix › Prononciation (McDo → Mac Do), image ou photo d'un dossier depuis Mots › « Modifier ce dossier ».
