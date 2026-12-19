@@ -32,6 +32,7 @@ const TESTS = [
   ['t418.js', [], 'Micro : s’arrête tout seul et en quittant l’appli, meilleure version, plus de phrases comprises (FR, EN)'],
   ['t420.js', [], 'Micro sur iPhone : nouvelle dictée = page rechargée, « Je parle » rouvert, phrase de l’enfant gardée'],
   ['t421.js', [], 'Ajouter un mot : type, rubrique, le / la, chez…, prénom remplis tout seuls (FR et EN)'],
+  ['t422.js', [], 'Audit lot 1 : Apparence depuis la fiche enfant, fenêtres et bouton Retour, dossier masqué, mot ou dossier supprimé'],
   ['t_fuzz_ui.js', ['7', '14'], 'Enfant simulé : phrases au hasard, mots grisés jamais ajoutés, jamais bloqué (5 profils)'],
   ['audit_ui.js', [], 'Tailles des boutons et débordements'],
   ['a11y.js', [], 'Contraste des textes'],

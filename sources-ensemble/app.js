@@ -723,7 +723,7 @@ const SUG_ST = {
 };
 function suggestions(n) {
   const p = P(), u = p.usage || {}, h = new Date().getHours(), st = U.done ? null : curStarter();
-  const usable = (id) => { const w = word(id); return w && w.cat !== 'emo' && wordOk(w) && (w.cat !== 'small' || smallOn()) && !p.hidden[id] && ((w.lvl || 2) <= p.lvl || (p.catOverride || {})[id]) && (!st || compat(st, w)) && w.k !== 'social' && w.k !== 'q'; };
+  const usable = (id) => { const w = word(id); return w && w.cat !== 'emo' && wordOk(w) && (w.cat !== 'small' || smallOn()) && !p.hidden[id] && !p.catHidden[effCat(w)] && ((w.lvl || 2) <= p.lvl || (p.catOverride || {})[id]) && (!st || compat(st, w)) && w.k !== 'social' && w.k !== 'q'; };
   const score = {};
   const add = (id, s2) => { if (usable(id)) score[id] = (score[id] || 0) + s2; };
   Object.keys(u).forEach((id) => {
@@ -822,13 +822,13 @@ function searchSheet() {
     <div class="find-res" id="findRes">${findResults(U.find || '')}</div></div>`;
 }
 const normS = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]+/g, ' ').trim();
-function findWords(q) {
+function findWords(q, adult) {
   q = normS(q);
   if (!q) return [];
   const out = [];
   STARTERS.filter((s) => s.lvl <= P().lvl).forEach((s) => { if (normS(s[UIL()]).includes(q)) out.push({ id: 'st:' + s.id, cat: 'start', score: normS(s[UIL()]).startsWith(q) ? 0 : 1 }); });
   WORDS.concat(P().custom).forEach((w) => {
-    if (w.cat === 'emo' || P().hidden[w.id] || (w.lvl || 2) > P().lvl || !folder(effCat(w)) || !wordOk(w) || (w.cat === 'small' && !smallOn())) return;
+    if (w.cat === 'emo' || P().hidden[w.id] || (w.lvl || 2) > P().lvl || !folder(effCat(w)) || !wordOk(w) || (w.cat === 'small' && !smallOn()) || (!adult && !U.edit && P().catHidden[effCat(w)])) return;
     const d = GRAMMAR.data(w, LANG()) || {}, forms = [label(w), d.p, d.inf, d.v].concat(WSYN[w.id] || []).filter(Boolean).map(normS);
     const hit = forms.findIndex((f) => f.includes(q));
     if (hit >= 0) out.push({ id: w.id, cat: effCat(w), score: forms[hit] === q ? -1 : forms[hit].startsWith(q) ? 0 : 1 });
@@ -1501,7 +1501,7 @@ function recentQA() {
 function viewAsk() {
   const A = U.ask, name = esc(P().name);
   if (A.step === 'pick') {
-    const ids = A.find ? findWords(A.find).filter((r) => !r.id.startsWith('st:')).map((r) => r.id) : catIds(A.pcat, true).filter((i) => !P().hidden[i]);
+    const ids = A.find ? findWords(A.find, true).filter((r) => !r.id.startsWith('st:')).map((r) => r.id) : catIds(A.pcat, true).filter((i) => !P().hidden[i]);
     return `<div class="ask pick">
       <div class="ask-bar"><button class="btn ghost" data-act="pickDone">${UI('left')}<span>${t('back')}</span></button><b class="grow">${t('pick_title', { n: name })}</b></div>
       <input class="big-input" id="pickFind" type="search" autocomplete="off" placeholder="${t('search_ph')}" value="${esc(A.find || '')}" aria-label="${t('search_ph')}">
@@ -1639,6 +1639,17 @@ function writeInsert(w, frag) {
   ta.value = v + w + ' '; ta.dispatchEvent(new Event('input')); ta.focus();
 }
 
+/* Un mot ou un dossier supprimé : on le retire de la phrase en cours et des listes du profil */
+function purgeWords(ids) {
+  const p = P(), gone = (id) => ids.includes(id);
+  U.toks = U.toks.filter((x) => !(x.t === 'w' && x.w && gone(x.w.id)));
+  p.core = (p.core || []).filter((x) => !(x.startsWith('w:') && gone(x.slice(2))));
+  Object.keys(p.order || {}).forEach((k) => { if (Array.isArray(p.order[k])) p.order[k] = p.order[k].filter((x) => !gone(x)); });
+  Object.keys(p.catOverride || {}).forEach((k) => { if (gone(k)) delete p.catOverride[k]; });
+  if (p.hidden) ids.forEach((id) => { delete p.hidden[id]; });
+  if (p.usage) ids.forEach((id) => { delete p.usage[id]; });
+  if (U.flash) U.flash = '';
+}
 /* ---------- Fenêtres (calques, feuilles) et retour système ---------- */
 function openLayer(name, html) {
   const was = U.layer;
@@ -1647,7 +1658,8 @@ function openLayer(name, html) {
   $('#layer').innerHTML = `<div class="layer-in l-${name}">${html}</div>`;
   $('#layer').hidden = false;
   document.body.classList.add('has-layer');
-  if (!was && !U.noPush) history.pushState({ layer: name }, '');
+  if (U.backPending) { U.backPending = false; history.replaceState({ layer: name }, ''); }
+  else if (!was && !U.noPush) history.pushState({ layer: name }, '');
   U.noPush = false;
 }
 function openSheet(fn) {
@@ -1662,14 +1674,18 @@ function closeLayer(fromPop) {
   clearTimeout(U.breT); clearTimeout(U.timerT);
   if (U.recorder && U.recorder.state === 'recording') U.recorder.stop();
   micOff(); if (U.listen) U.listen.on = false;
+  if (U.layer === 'pin') U.pinThen = null;
   U.layer = null; U.sheet = null;
   $('#layer').innerHTML = ''; $('#layer').hidden = true;
   document.body.classList.remove('has-layer');
   if (apOpen()) { document.body.classList.remove('ap-open'); U.fit = null; }
-  if (fromPop !== true) history.back();
+  if (fromPop !== true) {
+    U.backPending = true;
+    setTimeout(() => { if (!U.backPending) return; U.backPending = false; U.popSkip = (U.popSkip || 0) + 1; clearTimeout(U.popSkipT); U.popSkipT = setTimeout(() => { U.popSkip = 0; }, 1000); history.back(); }, 0);
+  }
   render();
 }
-window.addEventListener('popstate', () => { if (U.layer) closeLayer(true); });
+window.addEventListener('popstate', () => { if (U.popSkip > 0) { U.popSkip--; return; } if (U.layer) closeLayer(true); });
 /* Apparence : toucher l'écran au-dessus du panneau le ferme */
 document.addEventListener('click', (e) => { if (apOpen() && U.layer === 'sheet' && e.target.classList && e.target.classList.contains('l-sheet')) closeLayer(); });
 
@@ -1780,7 +1796,7 @@ function corePickSheet(replace) {
   return () => {
     const have = P().core, q = U.coreFind || '';
     const base = CORE.map((c) => c.id).filter((x) => !have.includes(x));
-    const words = (q ? findWords(q).filter((r) => !r.id.startsWith('st:')).map((r) => r.id) : CORE_SUGGEST).map((i) => 'w:' + i).filter((x) => !have.includes(x) && word(x.slice(2)));
+    const words = (q ? findWords(q, true).filter((r) => !r.id.startsWith('st:')).map((r) => r.id) : CORE_SUGGEST).map((i) => 'w:' + i).filter((x) => !have.includes(x) && word(x.slice(2)));
     const btn = (id) => { const it = coreItem(id); return it ? `<button class="act" data-act="coreSet" data-id="${esc(id)}" data-r="${esc(replace || '')}"><span class="pic">${it.html}</span><span>${esc(it.label)}</span></button>` : ''; };
     return `<div class="sheet-head"><h2 class="grow">${t(replace ? 'core_replace' : 'core_add')}</h2><button class="ib" data-act="closeLayer" aria-label="${t('close')}">${UI('clear')}</button></div>
       ${base.length ? `<h3>${t('core_words')}</h3><div class="act-grid">${base.map(btn).join('')}</div>` : ''}
@@ -2031,7 +2047,10 @@ const ACT = {
   folderDel: async (el) => {
     const p = P(), id = el.dataset.id, n = p.custom.filter((c) => c.cat === id).length;
     if (!(await ask(t('folder_del_confirm', { n }), t('delete')))) return;
+    purgeWords(p.custom.filter((c) => c.cat === id).map((c) => c.id));
     p.custom = p.custom.filter((c) => c.cat !== id);
+    if (p.catHidden) delete p.catHidden[id];
+    if (p.order) delete p.order[id];
     Object.keys(p.catOverride).forEach((k) => { if (p.catOverride[k] === id) delete p.catOverride[k]; });
     p.folders = p.folders.filter((f) => f.id !== id);
     save(); closeLayer();

@@ -485,11 +485,11 @@ window.PACT = {
     U.sheet = daySheet(it.id); refreshSheet(); render();
   },
   dreset: async () => { if (!(await ask(t('day_model_confirm'), t('day_model')))) return; P().day = DEFAULT_DAY.map(([a, x]) => ({ id: uid('d'), a, t: x })); P().dayDone = { d: '', ids: [] }; save(); refreshAny(); },
-  goAppearance: (el) => { S.cur = el.dataset.id; save(); closeLayer(); U.tab = 'talk'; U.cat = 'home'; U.edit = true; render(); openSheet(appearanceSheet); },
+  goAppearance: (el) => { S.cur = el.dataset.id; save(); closeLayer(); U.tab = 'talk'; U.cat = 'home'; U.edit = true; document.body.classList.add('ap-open'); U.fit = null; render(); openSheet(appearanceSheet); },
   goEdit: (el) => { closeLayer(); U.tab = el.dataset.tab; U.edit = true; render(); toast(t('edit_tip')); },
   /* modification sur place */
   eHide: (el) => { const h = P().hidden; if (h[el.dataset.id]) delete h[el.dataset.id]; else h[el.dataset.id] = 1; save(); refreshAny(); },
-  eDelWord: async (el) => { if (!(await ask(t('delete_word'), t('delete')))) return; const p = P(); p.custom = p.custom.filter((c) => c.id !== el.dataset.id); save(); closeLayer(); },
+  eDelWord: async (el) => { if (!(await ask(t('delete_word'), t('delete')))) return; const p = P(); purgeWords([el.dataset.id]); p.custom = p.custom.filter((c) => c.id !== el.dataset.id); save(); closeLayer(); },
   eMove: (el) => { const arr = el.dataset.kind === 'emo' ? P().emos : P().needs; MOVE(arr, el.dataset.id, +el.dataset.d); save(); refreshAny(); },
   eRemove: (el) => { const p = P(), k = el.dataset.kind === 'emo' ? 'emos' : 'needs'; p[k] = p[k].filter((x) => x !== el.dataset.id); save(); closeLayer(); },
   eAdd: (el) => { const p = P(), k = el.dataset.kind === 'emo' ? 'emos' : 'needs'; if (!p[k].includes(el.dataset.id)) p[k].push(el.dataset.id); save(); refreshAny(); toast(t('added')); },
