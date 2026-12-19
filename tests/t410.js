@@ -49,7 +49,9 @@ async function start(b, vp, cs, lang = 'fr') {
   /* nouveau mot avec prononciation, via l'espace parents */
   await p.evaluate(() => { openParent(); U.psec = 'words'; U.pcat = 'places'; U.editWord = 'new'; renderParent(); }); await p.waitForTimeout(150);
   await p.fill('form[data-form=word] input[name=w]', 'Chez Mamou'); await p.fill('form[data-form=word] input[name=say]', 'Ché Mamou'); await p.click('form[data-form=word] button[type=submit]'); await p.waitForTimeout(300);
-  ok(await p.evaluate(() => P().pron['Chez Mamou'] === 'Ché Mamou' && P().custom.some((c) => c.fr && c.fr.w === 'Chez Mamou')), 'nouveau mot avec sa prononciation enregistrée');
+  /* depuis 4.21, « Chez Mamou » est compris : lieu « chez… », case « Mamou » */
+  ok(await p.evaluate(() => P().pron['Chez Mamou'] === 'Ché Mamou' && P().custom.some((c) => c.fr && c.fr.w === 'Mamou' && c.fr.a === 'chez')), 'nouveau mot avec sa prononciation enregistrée');
+  ok(await p.evaluate(() => pron(GRAMMAR.compose([{ t: 'st', id: 'go' }, { t: 'w', w: P().custom.find((c) => c.fr && c.fr.w === 'Mamou') }], 'fr', { g: 'm' }), 'fr')) === 'Je vais Ché Mamou.', 'phrase dite : « Je vais Ché Mamou. »');
   await p.evaluate(() => { U.psec = 'voice'; renderParent(); }); await p.waitForTimeout(150);
   ok((await p.evaluate(() => document.querySelectorAll('.pron-row').length)) === 1, 'Voix › Prononciation : la correction est listée');
   await p.fill('form[data-form=pron] input[name=w]', 'Yanis'); await p.fill('form[data-form=pron] input[name=say]', 'Ya-niss'); await p.click('form[data-form=pron] button[type=submit]'); await p.waitForTimeout(200);

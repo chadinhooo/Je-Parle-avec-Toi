@@ -31,6 +31,7 @@ const TESTS = [
   ['t417.js', [], 'Je parle, l’appli montre : phrase de l’adulte en images, mot inconnu ajouté'],
   ['t418.js', [], 'Micro : s’arrête tout seul et en quittant l’appli, meilleure version, plus de phrases comprises (FR, EN)'],
   ['t420.js', [], 'Micro sur iPhone : nouvelle dictée = page rechargée, « Je parle » rouvert, phrase de l’enfant gardée'],
+  ['t421.js', [], 'Ajouter un mot : type, rubrique, le / la, chez…, prénom remplis tout seuls (FR et EN)'],
   ['t_fuzz_ui.js', ['7', '14'], 'Enfant simulé : phrases au hasard, mots grisés jamais ajoutés, jamais bloqué (5 profils)'],
   ['audit_ui.js', [], 'Tailles des boutons et débordements'],
   ['a11y.js', [], 'Contraste des textes'],
@@ -66,6 +67,11 @@ serveur.listen(8765, async () => {
   const gr = (g.stdout || '') + (g.stderr || ''), gOk = g.status === 0 && /(\d+)\/\1 phrases correctes/.test(gr);
   console.log((gOk ? 'OK    ' : 'ÉCHEC ') + 'Grammaire : ' + (gr.trim().split('\n').pop() || ''));
   if (!gOk) { ko++; console.log(gr); }
+  /* Mot ajouté : type, genre et façon de le dire devinés tout seuls */
+  const q = spawnSync(process.execPath, [path.join(RACINE, 'sources-ensemble/test_guess.js')], { encoding: 'utf8' });
+  const qr = (q.stdout || '') + (q.stderr || ''), qOk = q.status === 0 && !/ÉCHEC/.test(qr);
+  console.log((qOk ? 'OK    ' : 'ÉCHEC ') + 'Mot ajouté deviné : ' + (qr.trim().split('\n').pop() || ''));
+  if (!qOk) { ko++; console.log(qr); }
   /* Phrases au hasard : 3 graines fixes (même résultat à chaque fois) */
   for (const sd of ['1', '2', '3']) {
     const z = spawnSync(process.execPath, [path.join(__dirname, 't_fuzz_grammar.js'), sd, '2000'], { encoding: 'utf8' });

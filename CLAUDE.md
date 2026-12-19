@@ -88,6 +88,15 @@
   Journal du micro (micLog, MLOG, sessionStorage jpat-miclog, jamais envoyé) : « Détails techniques (dépannage) » replié en bas
   de « Je parle », avec téléphone, navigateur, version et événements ; lui demander une capture si le micro coince encore.
   Test t420 (faux micro qui reproduit le bug iPhone, appareils iPhone 13, iPad Mini, Pixel 7). Pas vérifié sur un vrai iPhone.
+- 4.21.0 (19/12, demande : « quand on ajoute un mot, détecte tout seul le lieu, le pronom… ») : la fiche « Ajouter un mot » se remplit
+  d'après le mot tapé (sources-ensemble/guess.js, GUESS.guess) : type, rubrique et façon de le dire (le/la/un/du/mon/mes, chez…, à (ville),
+  prénom). Mots de l'appli (« piscine » → Lieu, la ; message « existe déjà dans Lieux »), dictionnaire d'environ 1 200 mots courants en français et 1 100 en anglais,
+  puis règles : article tapé (« la piscine », « mes baskets » ; il est enlevé de la case), « chez Mamie », « à Paris », « au parc »,
+  majuscule = prénom (ou « chez… » dans Lieux), sigle = lieu (IME), villes et magasins (Carrefour, Walmart), « se… »/-er/-ir = action,
+  -é/-eux/-if/-able = description, « je… »/« bonne nuit »/« ? » = phrase toute faite ; sinon le type du dossier ouvert. Genre d'un nom inconnu
+  par sa fin (règles seules justes à 93 % sur 375 noms courants, 99 % avec dictionnaire). Un choix fait à la main (type, rubrique, le/la)
+  n'est plus changé ; un dossier créé par l'adulte est gardé. Personnes : « mes » et « les » ajoutés. Corrigé au passage : une description
+  ajoutée (FR) avait une case sans texte. Tests : sources-ensemble/test_guess.js (dans tout.js), t421 (navigateur, FR et EN).
 - Tests : `node tests/tout.js` (tout le projet) ; GitHub les lance à chaque envoi (onglet Actions). GitHub fabrique aussi
   l'APK de test : Releases › « Appli Android de test » (clé de test fixe dans app-mobile/android/app/).
   iOS : projet dans app-mobile/ios ; GitHub (Mac) construit pour le simulateur et fait des captures iPhone/iPad

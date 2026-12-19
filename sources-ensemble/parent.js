@@ -207,7 +207,7 @@ const PVIEW = {
 /* ---------- Mot ajouté par les parents ---------- */
 const DET_FR = {
   noun: [['du', { g: 'm', a: 'part' }], ['de la', { g: 'f', a: 'part' }], ['des', { g: 'm', a: 'part', pl: 1 }], ['un', { g: 'm', a: 'ind' }], ['une', { g: 'f', a: 'ind' }], ['le', { g: 'm', a: 'def' }], ['la', { g: 'f', a: 'def' }], ['les', { g: 'm', a: 'def', pl: 1 }], ['mon', { g: 'm', a: 'poss' }], ['ma', { g: 'f', a: 'poss' }], ['mes', { g: 'm', a: 'poss', pl: 1 }]],
-  person: [['prénom', { g: 'f', a: 'name' }], ['mon', { g: 'm', a: 'poss' }], ['ma', { g: 'f', a: 'poss' }], ['le', { g: 'm', a: 'def' }], ['la', { g: 'f', a: 'def' }]],
+  person: [['prénom', { g: 'f', a: 'name' }], ['mon', { g: 'm', a: 'poss' }], ['ma', { g: 'f', a: 'poss' }], ['le', { g: 'm', a: 'def' }], ['la', { g: 'f', a: 'def' }], ['mes', { g: 'm', a: 'poss', pl: 1 }], ['les', { g: 'm', a: 'def', pl: 1 }]],
   place: [['le', { g: 'm', a: 'def' }], ['la', { g: 'f', a: 'def' }], ['les', { g: 'm', a: 'def', pl: 1 }], ['mon', { g: 'm', a: 'poss' }], ['ma', { g: 'f', a: 'poss' }], ['chez…', { g: 'm', a: 'chez' }], ['à (ville)', { g: 'm', a: 'ville' }]]
 };
 const DET_EN = {
@@ -221,8 +221,8 @@ const detGroup = (k) => (k === 'person' ? 'person' : k === 'place' ? 'place' : [
 function wordForm() {
   const fl = wordFolders(), cat = fl.find((f) => f.id === U.pcat) ? U.pcat : fl[0].id, k = U.wkind || CAT_KIND[cat] || 'thing', fr = LANG() === 'fr';
   const detBlock = (grp) => { const dets = (fr ? DET_FR : DET_EN)[grp]; return `<div class="field det-${grp}" ${detGroup(k) === grp ? '' : 'hidden'}><span>${t('how_say')}</span>${seg('det_' + grp, 0, dets.map((d, i) => [i, d[0]]))}</div>`; };
-  return `<form class="card form" data-form="word"><h3>${t('add_word')}</h3>
-    <label class="field"><span>${t('word_label')}</span><input name="w" required maxlength="40" autocomplete="off" autocapitalize="none" data-wprev></label>
+  return `<form class="card form" data-form="word" data-cat0="${cat === U.pcat ? cat : 'mine'}"><h3>${t('add_word')}</h3>
+    <label class="field"><span>${t('word_label')}</span><input name="w" required maxlength="40" autocomplete="off" autocapitalize="none" data-wprev><small id="wGuess" class="muted" aria-live="polite"></small></label>
     <label class="field"><span>${t('pron_l')}</span><input name="say" maxlength="60" autocomplete="off" placeholder="${t('pron_ph')}"><small>${t('pron_field_help')}</small></label>
     <label class="field"><span>${t('category')}</span><select name="cat" data-wcatsel>${fl.map((f) => `<option value="${f.id}" ${f.id === cat ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select></label>
     <div class="field"><span>${t('word_kind')}</span>${seg('k', k, KINDS.map((x) => [x, t('kind_' + x)]))}<small>${t('word_kind_help')}</small></div>
@@ -252,20 +252,57 @@ function tickHelp(f) {
 function lvlHelp(l) { return t('lvl_desc_' + l, { n: wordsAtLevel(l) }); }
 /* Choix de l'étape : 5 cartes numérotées (même fonctionnement qu'un groupe de boutons radio) */
 const lvlPick = (v) => `<div class="seg lvl-pick">${LEVELS.map((l) => `<label class="${+v === l ? 'on' : ''}"><input type="radio" name="lvl" value="${l}" ${+v === l ? 'checked' : ''}><b>${l}</b><span>${t('lvl' + l)}</span></label>`).join('')}</div>`;
+/* Détection automatique (guess.js) : le type, la rubrique et « le / la » sont remplis d'après le mot tapé,
+   tant que l'adulte ne les a pas choisis lui-même. */
+const NOUN_FOLDERS = ['food', 'animals', 'things', 'places', 'people'];
+const guessCtx = (form) => { const c = form.dataset.catManual ? form.cat.value : form.dataset.cat0; return NOUN_FOLDERS.includes(c) ? CAT_KIND[c] : null; };
+const pickRadio = (form, name, v) => {
+  const r = form.querySelector(`input[name="${name}"][value="${v}"]`); if (!r) return false;
+  if (!r.checked) { r.checked = true; $$('label', r.closest('.seg')).forEach((l) => l.classList.toggle('on', l.contains(r))); }
+  return true;
+};
+function detIdx(grp, g) {
+  const fr = LANG() === 'fr', L = (fr ? DET_FR : DET_EN)[grp];
+  if (!fr) return L.findIndex(([, o]) => o.t === g.t);
+  const same = (o) => o.a === g.a && !!o.pl === !!g.pl;
+  let i = L.findIndex(([, o]) => same(o) && (g.pl || o.g === g.g));
+  if (i < 0) i = L.findIndex(([, o]) => same(o));
+  if (i < 0) i = L.findIndex(([, o]) => o.a === g.a);
+  return i;
+}
+function applyGuess(form) {
+  const raw = form.w.value.trim(), hint = $('#wGuess', form), g = raw ? GUESS.guess(raw, LANG(), guessCtx(form)) : null;
+  if (hint) hint.textContent = '';
+  if (!g) return null;
+  if (!form.dataset.kManual && pickRadio(form, 'k', g.k)) ['noun', 'person', 'place'].forEach((gp) => { const b = $('.det-' + gp, form); if (b) b.hidden = detGroup(g.k) !== gp; });
+  /* Rubrique : seulement depuis une rubrique de l'appli (un dossier créé par l'adulte est gardé) */
+  const c0 = form.dataset.cat0;
+  if (!form.dataset.catManual && CAT_KIND[c0]) {
+    const keep = c0 !== 'mine' && c0 !== 'who' && (CAT_KIND[c0] === g.k || (c0 === 'play' && ['verb', 'thing'].includes(g.k)));
+    const to = keep ? c0 : g.cat;
+    if (to && [...form.cat.options].some((o) => o.value === to)) form.cat.value = to;
+  }
+  const k = (form.querySelector('input[name=k]:checked') || {}).value, grp = detGroup(k);
+  if (grp && !form.dataset.detManual) {
+    let i = detIdx(grp, g);
+    /* Lieu écrit avec une majuscule (« Jacques ») : « chez… » / « …'s house » */
+    if (i < 0 && grp === 'place' && /^\p{Lu}/u.test(raw)) i = LANG() === 'fr' ? DET_FR.place.findIndex((d) => d[1].a === 'chez') : DET_EN.place.findIndex((d) => d[1].t === 'house');
+    if (i >= 0) pickRadio(form, 'det_' + grp, i);
+  }
+  if (hint) {
+    const kw = g.known && word(g.known), same = P().custom.find((w) => normS(label(w)) === normS(g.bare || raw));
+    hint.textContent = same ? t('guess_mine') : kw ? t('guess_known', { w: label(kw), f: folder(kw.cat) ? folder(kw.cat).name : '' }) : t('guess_auto');
+  }
+  return g;
+}
 function wordPreview(form) {
-  const box = $('#wIcSug', form);
+  const g = applyGuess(form), box = $('#wIcSug', form);
   if (box) {
-    const lbl = form.w.value.trim(), sug = suggestPictos(lbl);
+    const lbl = form.w.value.trim(), sug = suggestPictos((g && g.bare) || lbl);
     if (!form.dataset.icManual) form.ic.value = sug[0] || 'etoile';
     box.innerHTML = lbl ? (sug.length ? pictoGrid(sug, 'icChoose', '', form.ic.value) : `<p class="muted">${t('picto_none')}</p>`) : `<p class="muted">${t('picto_type')}</p>`;
   }
   const el = $('#wPrev', form); if (!el) return;
-  /* Lieu écrit avec une majuscule (« Jacques », « Mamie ») : « chez… » proposé d'office, l'adulte peut changer */
-  const lbl0 = form.w.value.trim(), kk = (form.querySelector('input[name=k]:checked') || {}).value;
-  if (kk === 'place' && LANG() === 'fr' && !form.dataset.detManual) {
-    const i = /^\p{Lu}/u.test(lbl0) ? DET_FR.place.findIndex((d) => d[1].a === 'chez') : 0, r = form.querySelector(`input[name=det_place][value="${i}"]`);
-    if (r && !r.checked) { r.checked = true; $$('label', r.closest('.seg')).forEach((l) => l.classList.toggle('on', l.contains(r))); }
-  }
   const w = buildCustom(form); if (!w) { el.textContent = ''; return; }
   el.textContent = t('example') + ' ' + exampleSay(w);
 }
@@ -278,15 +315,27 @@ function detEdit(w) {
   const dets = (lang === 'fr' ? DET_FR : DET_EN)[grp], cur = dets.findIndex(([, o]) => DET_KEYS.every((k) => (o[k] || 0) === (d[k] || 0)));
   return `<div class="field"><span>${t('how_say')}</span><div class="seg wrap">${dets.map(([l], i) => `<label class="${i === cur ? 'on' : ''}"><input type="radio" name="wdet" value="${i}" data-wdet="${esc(w.id)}" ${i === cur ? 'checked' : ''}>${esc(l)}</label>`).join('')}</div><small id="wdPrev">${esc(t('example') + ' ' + exampleSay(w))}</small></div>`;
 }
+const N_KIND = ['food', 'thing', 'animal', 'place', 'person'];
 function buildCustom(form) {
-  const fd = new FormData(form), lbl = String(fd.get('w') || '').trim(), cat = fd.get('cat'), k = fd.get('k') || CAT_KIND[cat] || 'thing', fr = LANG() === 'fr';
-  if (!lbl) return null;
+  const fd = new FormData(form), raw = String(fd.get('w') || '').trim(), cat = fd.get('cat'), k = fd.get('k') || CAT_KIND[cat] || 'thing', fr = LANG() === 'fr';
+  if (!raw) return null;
+  const g = GUESS.guess(raw, LANG(), guessCtx(form)) || {};
   const grp = detGroup(k), det = grp ? (fr ? DET_FR : DET_EN)[grp][+fd.get('det_' + grp) || 0][1] : {};
+  /* « la piscine » → piscine (le « la » est déjà dans la façon de le dire), « to swim » → swim */
+  let lbl = raw;
+  if (grp && g.bare && g.bare.trim()) lbl = g.bare.trim();
+  if (k === 'verb' && !fr && g.vbare) lbl = g.vbare.trim();
+  if ((det.a === 'name' || det.t === 'name') && lbl === lbl.toLowerCase()) lbl = lbl.charAt(0).toUpperCase() + lbl.slice(1);
   let d;
   if (k === 'verb') d = fr ? { inf: lbl, w: lbl } : { v: lbl, w: lbl };
-  else if (k === 'feel') d = fr ? { m: lbl } : { w: lbl };
+  else if (k === 'feel') d = fr ? { m: lbl, w: lbl } : { w: lbl };
   else if (k === 'social') d = { p: lbl, w: lbl };
-  else d = Object.assign({ w: lbl }, det);
+  else {
+    d = Object.assign({ w: lbl }, det);
+    /* « mes baskets » : « mes » ne dit pas le genre, on garde celui du mot (féminin) */
+    if (fr && det.pl && g.g && N_KIND.includes(g.k)) d.g = g.g;
+    if (!fr && g.pl && N_KIND.includes(g.k)) d.pl = 1;
+  }
   return { id: 'u_' + Date.now().toString(36), custom: 1, cat, k, ic: fd.get('ic') || 'etoile', [fr ? 'fr' : 'en']: d };
 }
 
@@ -582,8 +631,11 @@ document.addEventListener('change', async (e) => {
   }
   if (el.form && el.form.dataset.form === 'word') {
     if (/^det_/.test(el.name)) el.form.dataset.detManual = 1;
+    if (el.name === 'k') el.form.dataset.kManual = 1;
+    if (el.dataset.wcatsel !== undefined) el.form.dataset.catManual = 1;
     if (el.name === 'k') ['noun', 'person', 'place'].forEach((g) => { const b = $('.det-' + g, el.form); if (b) b.hidden = detGroup(el.value) !== g; });
-    if (el.dataset.wcatsel !== undefined) { const kk = CAT_KIND[el.value]; if (kk) { const r = el.form.querySelector(`input[name=k][value="${kk}"]`); if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); } } }
+    /* Rubrique choisie : le type de mot suit (sans compter comme un choix fait à la main) */
+    if (el.dataset.wcatsel !== undefined) { const kk = CAT_KIND[el.value]; if (kk && pickRadio(el.form, 'k', kk)) ['noun', 'person', 'place'].forEach((g) => { const b = $('.det-' + g, el.form); if (b) b.hidden = detGroup(kk) !== g; }); }
     wordPreview(el.form);
   }
   if (el.dataset.wcat !== undefined) {
@@ -600,6 +652,12 @@ document.addEventListener('change', async (e) => {
     if (f) f.name = v; else p.catName[id] = v;
     save(); return refreshAny();
   }
+});
+/* Toucher un choix déjà coché (type, « le / la ») compte aussi comme un choix fait à la main */
+document.addEventListener('click', (e) => {
+  const r = e.target; if (!r.matches || !r.matches('form[data-form=word] input[type=radio]')) return;
+  if (/^det_/.test(r.name)) r.form.dataset.detManual = 1;
+  if (r.name === 'k') r.form.dataset.kManual = 1;
 });
 document.addEventListener('input', (e) => {
   if (e.target.dataset.wprev !== undefined) wordPreview(e.target.form);

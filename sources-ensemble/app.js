@@ -1,5 +1,5 @@
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.20.0';
+const APP_VERSION = '4.21.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -135,7 +135,8 @@ function word(id) { return WMAP[id] || (id === 'aide' ? AIDE : P().custom.find((
 function data(w) { return GRAMMAR.data(w, LANG()) || {}; }
 function label(w) { return nb(labelRaw(w)); }
 function labelRaw(w) {
-  if (w.custom) return (w[LANG() === 'fr' ? 'fr' : 'en'] || {}).w || (w.fr && w.fr.w) || '';
+  /* Mot ajouté : son texte (une description enregistrée avant 4.21 n'avait que « m ») */
+  if (w.custom) { const d = w[LANG() === 'fr' ? 'fr' : 'en'] || w.fr || w.en || {}; return d.w || d.m || d.p || d.inf || d.v || ''; }
   if (w.k === 'feel' && LANG() === 'fr' && w.cat !== 'colors' && !w.fr.before && !w.fr.after) return GRAMMAR.agree(w, P().g);
   return GRAMMAR.labelOf(w, LANG());
 }

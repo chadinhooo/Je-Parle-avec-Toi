@@ -53,7 +53,7 @@ serveur.listen(8765, async () => {
       const sm = graine();
       r = await lance('monkey.js', [w, h, '250', sm, l]); note(echec(r.code, r.out), `Appuis au hasard ${w}×${h} ${l}, graine ${sm}`, r.out);
     }
-    for (const t of ['t414.js', 't415.js', 't416.js', 't417.js', 't420.js']) { r = await lance(t, []); note(echec(r.code, r.out), `Parcours ${t} (tour ${tour})`, r.out); }
+    for (const t of ['t414.js', 't415.js', 't416.js', 't417.js', 't420.js', 't421.js']) { r = await lance(t, []); note(echec(r.code, r.out), `Parcours ${t} (tour ${tour})`, r.out); }
     { const g = graine(); r = await lance('t418.js', [g]); note(echec(r.code, r.out), `Micro et phrases au hasard t418 (graine ${g}, tour ${tour})`, r.out); }
   }
   console.log(ko ? `\n${ko} échec(s) sur ${n} essais.` : `\nTous les essais répétés sont passés (${n} essais, ${TOURS} tours).`);
