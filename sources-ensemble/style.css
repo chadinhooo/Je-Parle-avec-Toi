@@ -1426,8 +1426,6 @@ body[data-core="bottom"] .core .lbl, body[data-core="bottom"] .core.long .lbl { 
 @media (max-width: 600px) and (max-height: 760px) and (orientation: portrait) {
   body:not(.core-1row)[data-core="auto"] .core-rail, body:not(.core-1row)[data-core="bottom"] .core-rail { grid-auto-rows: 52px; gap: 3px; padding: 3px; }
 }
-  body:not(.core-1row)[data-core="auto"] .core .lbl, body:not(.core-1row)[data-core="auto"] .core.long .lbl, body:not(.core-1row)[data-core="bottom"] .core .lbl, body:not(.core-1row)[data-core="bottom"] .core.long .lbl { font-size: clamp(8.5px, 19cqi, 13px); letter-spacing: -.3px; }
-}
 
 /* ---------- v4.3 : Apprendre, 5 étapes aux interactions différentes ---------- */
 .learn { --lv: var(--accent); --lv-t: var(--surface-2); }
@@ -1698,7 +1696,7 @@ img { max-width: 100%; }
 /* Corps : sur tablette, les puces « Comment ? / Depuis ? » passent à la ligne au lieu d'être coupées */
 @media (min-width: 700px) { .chips-line { flex-wrap: wrap; overflow-x: visible; } }
 /* mots essentiels : étiquettes d'au moins 12 px aussi sur téléphone à l'horizontale */
-@media (max-height: 560px) and (orientation: landscape) { body .core-rail .core .lbl, body .core-rail .core.long .lbl { font-size: 12px; } }
+@media (max-height: 560px) and (orientation: landscape) { body[data-core] .core-rail .core .lbl, body[data-core] .core-rail .core.long .lbl { font-size: 12px; } }
 .p-body .form .sticky-act { bottom: -32px; padding-bottom: 46px; }
 /* mots essentiels sur 1 rangée (repli quand la place manque) : réglages d'origine */
 @media (max-width: 600px) and (orientation: portrait) {

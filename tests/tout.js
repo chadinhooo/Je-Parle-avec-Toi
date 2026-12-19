@@ -33,6 +33,7 @@ const TESTS = [
   ['t420.js', [], 'Micro sur iPhone : nouvelle dictée = page rechargée, « Je parle » rouvert, phrase de l’enfant gardée'],
   ['t421.js', [], 'Ajouter un mot : type, rubrique, le / la, chez…, prénom remplis tout seuls (FR et EN)'],
   ['t422.js', [], 'Audit lot 1 : Apparence depuis la fiche enfant, fenêtres et bouton Retour, dossier masqué, mot ou dossier supprimé'],
+  ['t423.js', [], 'Audit lot 2 : mots essentiels sur 2 rangées, durée des messages, mot grisé, contrastes, onglets 12 px, barre Ajouter un mot collante, puces du Corps, champ Questions'],
   ['t_fuzz_ui.js', ['7', '14'], 'Enfant simulé : phrases au hasard, mots grisés jamais ajoutés, jamais bloqué (5 profils)'],
   ['audit_ui.js', [], 'Tailles des boutons et débordements'],
   ['a11y.js', [], 'Contraste des textes'],
