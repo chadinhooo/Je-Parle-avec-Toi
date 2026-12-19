@@ -4,7 +4,15 @@
 
 const BODYMAP = (() => {
   const SK = '#F5C9A4', HB = '#6B4A35', K = '#1F2329';
-  const z = (id, sel, shape, lr, slr) => `<g class="zone${sel === id && (!lr || !slr || lr === slr) ? ' on' : ''}" data-act="zone" data-zone="${id}"${lr ? ` data-lr="${lr}"` : ''} role="button" tabindex="0" aria-label="${id}${lr ? ' ' + lr : ''}">${shape}</g>`;
+  /* Nom lu par le lecteur d'écran : « bras droit », « right arm » */
+  const zlabel = (id, lr) => {
+    const b = typeof BODY !== 'undefined' && BODY[id], fr = LANG() === 'fr';
+    if (!b) return id;
+    const w = fr ? b.fr.w : b.en.w;
+    if (!lr) return w;
+    return fr ? w + ' ' + (lr === 'd' ? (b.fr.g === 'f' ? 'droite' : 'droit') : 'gauche') : (lr === 'd' ? 'right ' : 'left ') + w;
+  };
+  const z = (id, sel, shape, lr, slr) => `<g class="zone${sel === id && (!lr || !slr || lr === slr) ? ' on' : ''}" data-act="zone" data-zone="${id}"${lr ? ` data-lr="${lr}"` : ''} role="button" tabindex="0" aria-label="${zlabel(id, lr)}">${shape}</g>`;
   const wrap = (vb, inner) => `<svg viewBox="${vb}" class="bodymap" fill="${SK}" stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${inner}</svg>`;
   /* left = côté de l'écran à gauche : l'enfant de face → droit (d) ; de dos → gauche (g) */
   function limbs(sel, slr, front) {

@@ -370,7 +370,7 @@ function renderShell() {
   document.body.dataset.sent = p.sentMode || 'both';
   document.body.dataset.motion = p.motion || 'auto';
   $('#who').innerHTML = `${avatarHTML(p)}<span class="who-name">${esc(p.name)}</span><span class="hold-ring" aria-hidden="true"></span>`;
-  $('#who').setAttribute('aria-label', t('hold_hint'));
+  $('#who').setAttribute('aria-label', `${p.name ? p.name + '. ' : ''}${t('hold_hint')}. ${t('who_key')}`);
   const tabs = p.tabs.filter((x) => TABS.includes(x));
   if (!tabs.includes(U.tab)) U.tab = tabs[0] || 'talk';
   $('#tabs').innerHTML = tabs.map((x) => `<button class="tab${U.tab === x ? ' on' : ''}" data-act="tab" data-tab="${x}" aria-current="${U.tab === x ? 'page' : 'false'}"><span class="tab-ic">${UI(TAB_IC[x])}</span><span class="tab-l">${t('tab_' + x)}</span></button>`).join('');
@@ -500,9 +500,9 @@ function viewBar() {
     return `<span class="tok c-${colOf(x.w)}">${pic(x.w)}</span>`;
   }).join('');
   return `<div class="bar${U.done ? ' done' : ''}${txt ? '' : ' empty'}${U.talking ? ' talking' : ''}">
-    <button class="say" data-act="speak" aria-label="${t('speak')}"><span class="toks">${toks}</span><span class="sent" id="sent">${txt ? sentHTML(txt) : `<em>${t('bar_empty')}</em>`}</span></button>
+    <button class="say" data-act="speak" aria-label="${esc(t('speak') + ' : ' + (txt || t('bar_empty')))}"><span class="toks">${toks}</span><span class="sent" id="sent">${txt ? sentHTML(txt) : `<em>${t('bar_empty')}</em>`}</span></button>
     <div class="bar-side">
-      <button class="speak" data-act="speak" aria-label="${t('speak')}">${UI('speak')}</button>
+      <button class="speak" data-act="speak" aria-hidden="true" tabindex="-1">${UI('speak')}</button>
       <div class="bar-tools"><button class="tool" data-act="back" aria-label="${t('erase_last')}">${UI('back')}</button><button class="tool" data-act="clear" aria-label="${t('erase_all')}">${UI('clear')}</button></div>
     </div></div>`;
 }
@@ -561,7 +561,7 @@ function viewTalk() {
     (U.edit && items.length < 8 ? `<button class="cell core add" data-act="coreAdd" aria-label="${t('core_add')}">${UI('plus')}</button>` : '');
   const cn = items.length + (U.edit && items.length < 8 ? 1 : 0);
   const fc = U.cat !== 'home' ? folder(U.cat) : null;
-  return viewBar() + head + `<div class="board${fc ? ' in-folder c-' + fc.col : ''}"><div class="board-main">${suggestHTML()}${body}</div><aside class="core-rail" style="--cn:${cn};--cc:${cn <= 4 ? cn : Math.ceil(cn / 2)}" aria-label="${t('core_words')}">${core}</aside></div>`;
+  return `<button class="skip-link" data-act="skipCore">${t('skip_core')}</button>` + viewBar() + head + `<div class="board${fc ? ' in-folder c-' + fc.col : ''}"><div class="board-main">${suggestHTML()}${body}</div><aside class="core-rail" style="--cn:${cn};--cc:${cn <= 4 ? cn : Math.ceil(cn / 2)}" aria-label="${t('core_words')}">${core}</aside></div>`;
 }
 function recentSaid() {
   const pid = P().id, seen = new Set(), out = [];
@@ -1171,14 +1171,14 @@ function listenAdd(w) {
 function painText() { return GRAMMAR.pain(Object.assign({ ten: P().painScale === 10 }, U.pain), LANG()); }
 function viewBody() {
   const p = P(), ten = p.painScale === 10, sides = [['front', t('front')], ['back', t('back_side')], ['face', t('face')]];
-  const segs = `<div class="seg wide" role="tablist">${[['pain', t('pain')], ['sym', t('symptoms')]].map(([k, l]) => `<button class="${U.bodySeg === k ? 'on' : ''}" data-act="bseg" data-seg="${k}">${l}</button>`).join('')}</div>`;
+  const segs = `<div class="seg wide" role="group" aria-label="${t('pain')}">${[['pain', t('pain')], ['sym', t('symptoms')]].map(([k, l]) => `<button class="${U.bodySeg === k ? 'on' : ''}" aria-pressed="${U.bodySeg === k}" data-act="bseg" data-seg="${k}">${l}</button>`).join('')}</div>`;
   if (U.bodySeg === 'sym') {
     return segs + `<div class="syms">${SYMPTOMS.map((s) => `<button class="cell c-${s.id === 'docteur' || s.id === 'medicament' ? 'yellow' : 'red'}" data-act="symptom" data-id="${s.id}"><span class="pic">${picFor('sym:' + s.id, s.id)}</span><span class="lbl">${esc(tx(s.w))}</span></button>`).join('')}</div>`;
   }
   const lv = ten ? [0, 2, 4, 6, 8, 10].map((n) => [n, ['p0', 'p1', 'p2', 'p2', 'pain', 'pain'][n / 2], String(n)]) : [[1, 'p1', t('pain1')], [2, 'p2', t('pain2')], [3, 'pain', t('pain3')]];
   return segs + `<button class="said" data-act="sayPain">${UI('speak')}<span>${esc(U.pain.z ? painText() : t('where_hurt'))}</span></button>
   <div class="body-area">
-    <div class="seg" role="tablist">${sides.map(([k, l]) => `<button class="${U.side === k ? 'on' : ''}" data-act="side" data-side="${k}">${l}</button>`).join('')}</div>
+    <div class="seg" role="group" aria-label="${t('where_hurt')}">${sides.map(([k, l]) => `<button class="${U.side === k ? 'on' : ''}" aria-pressed="${U.side === k}" data-act="side" data-side="${k}">${l}</button>`).join('')}</div>
     <div class="body-svg">${BODYMAP(U.side, U.pain.z, U.pain.lr)}</div>
   </div>
   <div class="pain-ctl${U.pain.z ? '' : ' off'}">
@@ -1231,7 +1231,7 @@ function viewFeel() {
   } else {
     inner = `<div class="calm-start"><button class="breathe-btn" data-act="breathe"><span class="pic">${PICTO('respirer')}</span><span>${t('breathe_start')}</span></button><p class="muted">${t('breathe_hint')}</p></div>`;
   }
-  return `<div class="seg wide" role="tablist">${segs.map(([k, l]) => `<button class="${U.feelSeg === k ? 'on' : ''}" data-act="fseg" data-seg="${k}">${l}</button>`).join('')}</div>${inner}`;
+  return `<div class="seg wide" role="group" aria-label="${t('how_feel')}">${segs.map(([k, l]) => `<button class="${U.feelSeg === k ? 'on' : ''}" aria-pressed="${U.feelSeg === k}" data-act="fseg" data-seg="${k}">${l}</button>`).join('')}</div>${inner}`;
 }
 function feelChanged() {
   const it = emoItem(U.emo), txt = feelText();
@@ -1366,6 +1366,7 @@ function sayDay() {
 
 /* ---------- Minuteur réglable ---------- */
 const TCOLORS = ['#E5484D', '#F08A24', '#2E9447', '#3D7FE0', '#9A6AD6'];
+const TCOLNAME = { '#E5484D': 'red', '#F08A24': 'orange', '#2E9447': 'green', '#3D7FE0': 'blue', '#9A6AD6': 'purple' };
 function timerCfg() { const p = P(); p.timer = Object.assign({ min: 5, sec: 0, view: 'disk', color: TCOLORS[0], sound: 'chime', vib: true, warn: true, msg: '', next: '' }, p.timer || {}); if (!TCOLORS.includes(p.timer.color)) p.timer.color = TCOLORS[0]; return p.timer; }
 const fmtDur = (s) => (s >= 60 ? Math.floor(s / 60) + ' ' + t('min') + (s % 60 ? ' ' + (s % 60) + ' s' : '') : s + ' s');
 const segBtns = (act, val, opts) => `<div class="seg wide">${opts.map(([v, l]) => `<button class="${v === val ? 'on' : ''}" data-act="${act}" data-v="${v}">${l}</button>`).join('')}</div>`;
@@ -1378,7 +1379,7 @@ function timerSheet() {
     <div class="field"><span>${t('t_after')}</span><div class="t-next">${[''].concat(Object.keys(ACTIVITIES)).map((x) => `<button class="ic-b${c.next === x ? ' on' : ''}" data-act="tNext" data-a="${x}" aria-label="${x ? esc(actLabel(x)) : t('none')}">${x ? actPic(x) : `<span class="none">${t('none')}</span>`}</button>`).join('')}</div></div>
     <label class="field"><span>${t('t_msg')}</span><input class="big-input" data-tcfg="msg" value="${esc(c.msg)}" placeholder="${t('timer_end')}"></label>
     <div class="field"><span>${t('t_view')}</span>${segBtns('tView', c.view, [['disk', t('t_disk')], ['bar', t('t_bar')], ['sand', t('t_sand')]])}</div>
-    <div class="field"><span>${t('t_color')}</span><div class="swatches">${TCOLORS.map((col) => `<button class="sw-b${c.color === col ? ' on' : ''}" style="--c:${col}" data-act="tColor" data-c="${col}" aria-label="${col}"></button>`).join('')}</div></div>
+    <div class="field"><span>${t('t_color')}</span><div class="swatches">${TCOLORS.map((col) => `<button class="sw-b${c.color === col ? ' on' : ''}" style="--c:${col}" data-act="tColor" data-c="${col}" aria-label="${t('cl_' + TCOLNAME[col])}" aria-pressed="${c.color === col}"></button>`).join('')}</div></div>
     <div class="field"><span>${t('t_sound')}</span>${segBtns('tSound', c.sound, [['chime', t('t_chime')], ['bell', t('t_bell')], ['none', t('off')]])}</div>
     <div class="card tog-card">${togRow('warn', c.warn, t('t_warn'))}${togRow('vib', c.vib, t('t_vib'))}</div>
     <button class="btn primary big" data-act="tGo" ${tot ? '' : 'disabled'}>${UI('play')}<span>${t('t_start')}</span></button>`;
@@ -1679,13 +1680,31 @@ function purgeWords(ids) {
   if (U.flash) U.flash = '';
 }
 /* ---------- Fenêtres (calques, feuilles) et retour système ---------- */
+/* Accessibilité d'une fenêtre : rôle, nom, focus sur le conteneur (jamais sur un champ : pas de clavier tout seul) */
+function layerA11y(name) {
+  const root = $('#layer .sheet-card') || $('#layer .layer-in');
+  if (!root) return null;
+  root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.tabIndex = -1;
+  root.removeAttribute('aria-label'); root.removeAttribute('aria-labelledby');
+  const fixed = { pin: 'parents', parent: 'parents', timer: 'timer', breathe: 'breathe', show: 'show' }[name];
+  const h = !fixed && (root.querySelector('.ap') ? null : root.querySelector('h1, h2, h3'));
+  if (fixed) root.setAttribute('aria-label', t(fixed));
+  else if (root.querySelector('.ap')) root.setAttribute('aria-label', t('appearance'));
+  else if (h) { h.id = 'layerTitle'; root.setAttribute('aria-labelledby', 'layerTitle'); }
+  else root.setAttribute('aria-label', t('close'));
+  return root;
+}
 function openLayer(name, html) {
   const was = U.layer;
+  if (!was) U.opener = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
   if (apOpen() && !html.includes('<div class="ap">')) { document.body.classList.remove('ap-open'); U.fit = null; U.row1 = false; U.coreOk = false; document.body.classList.remove('core-1row'); }
   U.layer = name;
   $('#layer').innerHTML = `<div class="layer-in l-${name}">${html}</div>`;
   $('#layer').hidden = false;
   document.body.classList.add('has-layer');
+  $('#app').inert = true;
+  const root = layerA11y(name);
+  if (root && !was) root.focus({ preventScroll: true });
   if (U.backPending) { U.backPending = false; history.replaceState({ layer: name }, ''); }
   else if (!was && !U.noPush) history.pushState({ layer: name }, '');
   U.noPush = false;
@@ -1694,7 +1713,7 @@ function openSheet(fn) {
   U.sheet = fn;
   openLayer('sheet', `<div class="sheet-card" role="dialog" aria-modal="true">${fn()}</div>`);
 }
-function refreshSheet() { if (U.layer === 'sheet' && U.sheet) { $('.sheet-card').innerHTML = U.sheet(); } }
+function refreshSheet() { if (U.layer === 'sheet' && U.sheet) { $('.sheet-card').innerHTML = U.sheet(); layerA11y('sheet'); } }
 function refreshAny() { if (U.layer === 'parent') renderParent(); else if (U.layer === 'sheet') { refreshSheet(); render(); } else render(); }
 function closeLayer(fromPop) {
   if (!U.layer) return;
@@ -1705,6 +1724,7 @@ function closeLayer(fromPop) {
   if (U.layer === 'pin') U.pinThen = null;
   U.layer = null; U.sheet = null;
   $('#layer').innerHTML = ''; $('#layer').hidden = true;
+  $('#app').inert = false;
   document.body.classList.remove('has-layer');
   if (apOpen()) { document.body.classList.remove('ap-open'); U.fit = null; U.row1 = false; U.coreOk = false; document.body.classList.remove('core-1row'); }
   if (fromPop !== true) {
@@ -1712,6 +1732,8 @@ function closeLayer(fromPop) {
     setTimeout(() => { if (!U.backPending) return; U.backPending = false; U.popSkip = (U.popSkip || 0) + 1; clearTimeout(U.popSkipT); U.popSkipT = setTimeout(() => { U.popSkip = 0; }, 1000); history.back(); }, 0);
   }
   render();
+  const op = U.opener; U.opener = null;
+  if (op && op.isConnected && !op.closest('[inert]') && op.focus) op.focus({ preventScroll: true });
 }
 window.addEventListener('popstate', () => { if (U.popSkip > 0) { U.popSkip--; return; } if (U.layer) closeLayer(true); });
 /* Apparence : toucher l'écran au-dessus du panneau le ferme */
@@ -1846,7 +1868,7 @@ function folderSheet(id) {
       `<button class="btn primary" data-act="folderOpen" data-id="${id}">${UI('next')}<span>${t('folder_open')}</span></button>
       <div class="field"><span>${t('folder_img')}</span><div class="row"><button class="btn" data-act="icOpen" data-k="cat:${id}">${UI('grid')}<span>${t('change_picto')}</span></button>${photoBtn('cat:' + id)}</div><small>${t('folder_img_help')}</small></div>
       ${id === 'start' || id === 'saved' ? '' : `<label class="field"><span>${t('folder_name')}</span><input class="big-input" data-fname="${id}" value="${esc(f.name)}"></label>`}
-      ${f.custom ? `<div class="field"><span>${t('color')}</span><div class="swatches">${FCOLS.map((c) => `<button class="sw-b c-${c}${f.col === c ? ' on' : ''}" style="--c:var(--edge)" data-act="folderCol" data-id="${id}" data-c="${c}" aria-label="${c}"></button>`).join('')}</div></div>` : ''}
+      ${f.custom ? `<div class="field"><span>${t('color')}</span><div class="swatches">${FCOLS.map((c) => `<button class="sw-b c-${c}${f.col === c ? ' on' : ''}" style="--c:var(--edge)" data-act="folderCol" data-id="${id}" data-c="${c}" aria-label="${t('cl_' + c)}" aria-pressed="${f.col === c}"></button>`).join('')}</div></div>` : ''}
       <div class="row"><button class="btn" data-act="folderMove" data-id="${id}" data-d="-1" ${ord.indexOf(id) ? '' : 'disabled'}>${UI('prev')}<span>${t('move_before')}</span></button><button class="btn" data-act="folderMove" data-id="${id}" data-d="1" ${ord.indexOf(id) < ord.length - 1 ? '' : 'disabled'}><span>${t('move_after')}</span>${UI('next')}</button></div>
       ${f.custom ? `<button class="btn danger" data-act="folderDel" data-id="${id}">${UI('trash')}<span>${t('folder_del')}</span></button>` : `<button class="btn" data-act="folderHide" data-id="${id}">${UI(hid ? 'eye' : 'eyeoff')}<span>${t(hid ? 'folder_show' : 'folder_hide')}</span></button>`}`;
   };
@@ -1856,7 +1878,7 @@ function folderNewSheet() {
     <form class="card form" data-form="folderNew"><label class="field"><span>${t('folder_name')}</span><input name="name" required maxlength="24" autocomplete="off" data-fprev placeholder="${t('folder_ph')}"></label>
       <div class="field"><span>${t('picto')}</span><input type="hidden" name="ic" value="etoile"><div class="ic-grid" id="fIcSug"><p class="muted">${t('picto_type')}</p></div>
         <details><summary>${t('all_pictos')}</summary><div class="ic-grid">${pictoGrid(ALL_PICTOS(), 'icChoose')}</div></details></div>
-      <div class="field"><span>${t('color')}</span><input type="hidden" name="col" value="neutral"><div class="swatches">${FCOLS.map((c) => `<button type="button" class="sw-b c-${c}${c === 'neutral' ? ' on' : ''}" style="--c:var(--edge)" data-act="fColPick" data-c="${c}" aria-label="${c}"></button>`).join('')}</div></div>
+      <div class="field"><span>${t('color')}</span><input type="hidden" name="col" value="neutral"><div class="swatches">${FCOLS.map((c) => `<button type="button" class="sw-b c-${c}${c === 'neutral' ? ' on' : ''}" style="--c:var(--edge)" data-act="fColPick" data-c="${c}" aria-label="${t('cl_' + c)}" aria-pressed="${c === 'neutral'}"></button>`).join('')}</div></div>
       <button class="btn primary big" type="submit">${t('save')}</button><small class="muted">${t('folder_help')}</small></form>`;
 }
 function dayAddSheet() {
@@ -2071,6 +2093,7 @@ const ACT = {
   folderOpen: (el) => { closeLayer(); U.cat = el.dataset.id; render(); },
   folderMove: (el) => { const p = P(); p.homeOrder = homeOrderIds(); MOVE(p.homeOrder, el.dataset.id, +el.dataset.d); save(); refreshAny(); },
   folderHide: (el) => { const h = P().catHidden; if (h[el.dataset.id]) delete h[el.dataset.id]; else h[el.dataset.id] = 1; save(); refreshAny(); },
+  skipCore: () => { const b = $('.core-rail button'); if (b) b.focus(); },
   folderCol: (el) => { const f = P().folders.find((x) => x.id === el.dataset.id); f.col = el.dataset.c; save(); refreshAny(); },
   folderDel: async (el) => {
     const p = P(), id = el.dataset.id, n = p.custom.filter((c) => c.cat === id).length;
@@ -2083,7 +2106,7 @@ const ACT = {
     p.folders = p.folders.filter((f) => f.id !== id);
     save(); closeLayer();
   },
-  fColPick: (el) => { const f = el.closest('form'); f.col.value = el.dataset.c; $$('.sw-b', f).forEach((b) => b.classList.toggle('on', b === el)); },
+  fColPick: (el) => { const f = el.closest('form'); f.col.value = el.dataset.c; $$('.sw-b', f).forEach((b) => { b.classList.toggle('on', b === el); b.setAttribute('aria-pressed', b === el); }); },
   /* minuteur */
   tAdj: (el) => { const c = timerCfg(); let s2 = Math.max(0, Math.min(5940, c.min * 60 + c.sec + +el.dataset.s)); c.min = Math.floor(s2 / 60); c.sec = s2 % 60; save(); refreshSheet(); },
   tSet: (el) => { const c = timerCfg(), s2 = +el.dataset.s; c.min = Math.floor(s2 / 60); c.sec = s2 % 60; save(); refreshSheet(); },

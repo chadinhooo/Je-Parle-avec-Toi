@@ -1703,3 +1703,7 @@ img { max-width: 100%; }
   body.core-1row[data-core="auto"] .core-rail, body.core-1row[data-core="bottom"] .core-rail { margin: 0 -9px; gap: 3px; padding: 3px; }
   body.core-1row[data-core="auto"] .core .lbl, body.core-1row[data-core="auto"] .core.long .lbl, body.core-1row[data-core="bottom"] .core .lbl, body.core-1row[data-core="bottom"] .core.long .lbl { font-size: clamp(8.5px, 19cqi, 13px); letter-spacing: -.3px; }
 }
+
+/* Lien d'évitement : invisible tant qu'il n'a pas le focus clavier */
+.skip-link { position: absolute; left: -9999px; top: 0; min-height: 44px; padding: 10px 16px; white-space: nowrap; }
+.skip-link:focus { position: fixed; z-index: 50; top: calc(env(safe-area-inset-top) + 6px); left: 8px; background: #fff; color: #000; border: 3px solid var(--focus); border-radius: 12px; font-weight: 700; }
