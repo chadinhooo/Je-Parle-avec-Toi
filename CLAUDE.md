@@ -17,6 +17,29 @@
 - Sources dans `sources-ensemble/`, construites par `python3 sources-ensemble/build.py` vers `ensemble/index.html`.
   Projet mobile Capacitor dans `app-mobile/`.
 
+## Équipe d'agents (`.claude/agents/`)
+- chef-projet (opus) coordonne ; developpeur (sonnet) corrige et développe ; testeur-qualite (sonnet) teste et vérifie,
+  n'écrit que dans `tests/` ; designer-interface (haiku) et expert-accessibilite (sonnet) font des audits en lecture seule.
+- Par défaut, la session principale joue le chef de projet (moins coûteux) : elle choisit les agents et fait la synthèse.
+  Dans les sessions cloud, un agent ne peut pas en lancer un autre (profondeur 1) : appelé comme agent, chef-projet rend
+  un plan de délégation que la session principale exécute. Sur ordinateur, `claude --agent chef-projet` en fait le vrai chef.
+  Une petite demande précise se traite sans agent (tests toujours lancés) ; l'équipe sert aux audits et aux gros chantiers.
+- Ne lancer que les agents utiles, jamais les cinq par réflexe ; en parallèle seulement des analyses indépendantes ;
+  jamais deux agents qui modifient les mêmes fichiers. Une mission précise par agent, pas de travail en double.
+  Ne pas passer de paramètre `model` en appelant un agent (il remplacerait le modèle choisi dans son fichier).
+- Économie (abonnement Pro) : haiku pour les analyses simples, sonnet pour le technique, opus pour coordonner et trancher ;
+  rapports courts, pas d'analyse répétée ; au plus 2 allers-retours correction/vérification par lot ;
+  prévenir le propriétaire avant une tâche coûteuse (audit complet à 3 ou 4 agents, longue série de corrections).
+- Audit : comprendre → choisir les spécialistes → analyses (parallèles si indépendantes) → comparer → vérifier soi-même
+  et écarter les faux positifs → classer (Critique, Majeure, Modérée, Mineure) → plan d'action.
+  Aucune modification du code avant son accord pour un audit global.
+- Correction (après accord) : sauvegarde Git de l'état de départ → liste précise → le developpeur corrige par lots cohérents
+  → tests → le testeur vérifie de façon indépendante → le spécialiste concerné contrôle → présenter ce qui reste.
+  Rien n'est validé parce que le développeur dit que c'est fait : il faut une preuve (test lancé et résultat).
+- Les changements importants sont enregistrés avec Git (commit par la session principale, après vérification).
+  Opérations destructives (suppression de fichiers ou de données, `git reset --hard`, push forcé) : seulement avec son accord.
+- Captures pour les audits : `node tests/captures.js /tmp/captures` (serveur `python3 -m http.server 8765` lancé à la racine).
+
 ## Où on en est (décembre 2026)
 - En ligne (main, 19/12/2026) : 4.21.0 (contient 4.15 à 4.21). Rappel des versions : 4.10.0 (retours du test tablette) : ambiance « Calme » lisible en sombre,
   « Vive » plus contrastée, texte d'aide sous chaque réglage d'Apparence, « Clair ou sombre » dans Apparence,
