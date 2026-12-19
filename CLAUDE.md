@@ -18,7 +18,7 @@
   Projet mobile Capacitor dans `app-mobile/`.
 
 ## Où on en est (décembre 2026)
-- En ligne (main, 18/12/2026) : 4.19.0 (contient 4.15 à 4.19). Rappel des versions : 4.10.0 (retours du test tablette) : ambiance « Calme » lisible en sombre,
+- En ligne (main, 19/12/2026) : 4.20.0 (contient 4.15 à 4.20). Rappel des versions : 4.10.0 (retours du test tablette) : ambiance « Calme » lisible en sombre,
   « Vive » plus contrastée, texte d'aide sous chaque réglage d'Apparence, « Clair ou sombre » dans Apparence,
   13 nouveaux pictogrammes (burger, restaurant, cinéma, hôpital…), « mcdo » trouvé par la recherche,
   Voix › Prononciation (McDo → Mac Do), image ou photo d'un dossier depuis Mots › « Modifier ce dossier ».
@@ -79,6 +79,15 @@
   (listen_stuck) ; le code de l'erreur s'affiche dans le message (ex. « (audio-capture) ») pour comprendre sur son téléphone.
   Même chose pour le micro de Questions. Test t418 : faux micro réaliste (lent à s'éteindre, occupé, rate son démarrage, bloqué),
   4 phrases de suite, 2 questions de suite. Cause exacte non vérifiée sur un vrai téléphone.
+- 4.20.0 (19/12, retour : « la 1re fois le micro marche toujours, la 2e ça devient compliqué », toujours avec le site GitHub) :
+  bug connu de Safari sur iPhone/iPad (WebKit, rapporté par d'autres développeurs) : le 2e micro d'une même page s'allume
+  (start, audiostart) puis n'entend plus rien ; seul un rechargement de la page le répare. Donc sur iPhone/iPad (iosWeb), chaque
+  nouvelle dictée recharge la page (micReload, sessionStorage jpat-micgo) puis rouvre « Je parle » ou Questions et allume le micro
+  tout seul (micResume) ; si le téléphone exige un appui : « Micro prêt : appuyez et parlez » (listen_ready), sans erreur.
+  La phrase de l'enfant (U.toks), son dossier et sa page sont gardés. Android et ordinateur : pas de rechargement.
+  Journal du micro (micLog, MLOG, sessionStorage jpat-miclog, jamais envoyé) : « Détails techniques (dépannage) » replié en bas
+  de « Je parle », avec téléphone, navigateur, version et événements ; lui demander une capture si le micro coince encore.
+  Test t420 (faux micro qui reproduit le bug iPhone, appareils iPhone 13, iPad Mini, Pixel 7). Pas vérifié sur un vrai iPhone.
 - Tests : `node tests/tout.js` (tout le projet) ; GitHub les lance à chaque envoi (onglet Actions). GitHub fabrique aussi
   l'APK de test : Releases › « Appli Android de test » (clé de test fixe dans app-mobile/android/app/).
   iOS : projet dans app-mobile/ios ; GitHub (Mac) construit pour le simulateur et fait des captures iPhone/iPad

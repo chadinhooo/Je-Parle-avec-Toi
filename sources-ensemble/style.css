@@ -1675,4 +1675,7 @@ img { max-width: 100%; }
 .listen-mic { width: 100%; margin: 10px 0; gap: 10px; }
 .listen-mic .ui { width: 28px; height: 28px; }
 .listen-mic.on { animation: spot 1.2s ease-in-out infinite; }
+.mic-log { margin-top: 14px; color: var(--ink-2); }
+.mic-log summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; }
+.mic-log pre { white-space: pre-wrap; word-break: break-word; font-size: 13px; line-height: 1.4; margin: 0; padding: 10px; border-radius: 10px; background: var(--surface-2); color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .listen-mic.on { animation: none; } }

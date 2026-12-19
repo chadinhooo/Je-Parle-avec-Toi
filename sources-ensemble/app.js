@@ -1,5 +1,5 @@
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.19.0';
+const APP_VERSION = '4.20.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -980,7 +980,8 @@ function listenSheet() {
     <form class="row" data-form="listen"><input id="listenIn" name="q" class="big-input" autocomplete="off" placeholder="${t('listen_ph')}" aria-label="${t('listen_ph')}" value="${esc(L.text)}"><button class="btn" type="submit">${t('listen_show')}</button></form>
     ${res.length ? `<div class="lrow" aria-live="polite">${res.map(listenTile).join('')}</div>
     <div class="row"><button class="btn primary" data-act="listenSay">${UI('speak')}<span>${t('speak')}</span></button></div>
-    ${res.some((x) => x.unk) ? `<small class="muted">${t('listen_unk')}</small>` : ''}` : ''}</div>`;
+    ${res.some((x) => x.unk) ? `<small class="muted">${t('listen_unk')}</small>` : ''}` : ''}
+    ${MLOG.length ? `<details class="mic-log"><summary>${t('listen_log')}</summary><pre>${esc(micEnv() + '\n' + MLOG.slice(-25).join('\n'))}</pre></details>` : ''}</div>`;
 }
 function listenShow(text) { micOff(); U.listen.text = String(text || '').trim(); U.listen.on = false; refreshSheet(); }
 /* Micro : une phrase, puis il s'arrête tout seul (fin de la phrase, silence, durée maximum).
@@ -990,9 +991,50 @@ function listenShow(text) { micOff(); U.listen.text = String(text || '').trim();
 /* attentes courtes (moins d'une seconde) : le téléphone garde le lien avec l'appui sur le bouton */
 const MIC = { pause: 1500, quiet: 8000, max: 20000, wait: 900, quick: 2000 };
 const MIC_HARD = ['not-allowed', 'service-not-allowed', 'network', 'language-not-supported'];
+/* iPhone, iPad (Safari ou écran d'accueil) : à partir de la 2e dictée, le micro s'allume mais n'entend plus rien
+   (bug connu de Safari, que seul un rechargement de la page répare). Donc, sur iPhone, chaque nouvelle dictée
+   recharge la page et rouvre « Je parle » (ou Questions) avec le micro prêt (micReload, micResume). */
+const iosWeb = () => !isNative() && (/iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1));
+/* Journal du micro (ce que fait le téléphone, pour comprendre un problème) : gardé le temps de la visite, jamais envoyé */
+const MLOG = (() => { try { return JSON.parse(sessionStorage.getItem('jpat-miclog') || '[]'); } catch (e) { return []; } })();
+function micLog(ev) {
+  MLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ev);
+  while (MLOG.length > 40) MLOG.shift();
+  try { sessionStorage.setItem('jpat-miclog', JSON.stringify(MLOG)); } catch (e) { /* rien */ }
+}
+function micEnv() {
+  const ua = navigator.userAgent, os = (ua.match(/(iPhone OS|CPU OS|Android) [\d_.]+/) || [''])[0].replace(/_/g, '.');
+  const br = /CriOS/.test(ua) ? 'Chrome' : /FxiOS/.test(ua) ? 'Firefox' : /EdgiOS|Edg\//.test(ua) ? 'Edge' : /SamsungBrowser/.test(ua) ? 'Samsung' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : '?';
+  const home = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  return [os || navigator.platform, br, home ? 'écran d’accueil' : '', isNative() ? 'appli' : '', 'v' + APP_VERSION].filter(Boolean).join(' · ');
+}
+function micReload(kind) {
+  /* on garde aussi la phrase en cours de l'enfant et l'endroit où il était */
+  const toks = U.toks.map((x) => (x.w ? Object.assign({}, x, { w: null, wid: x.w.id }) : x));
+  try { sessionStorage.setItem('jpat-micgo', JSON.stringify({ kind, text: (U.listen && U.listen.text) || '', q: (U.ask && U.ask.q) || '', toks, done: U.done, cat: U.cat, page: U.page, tab: U.tab, at: Date.now() })); } catch (e) { return false; }
+  micLog('recharge la page (iPhone, iPad)');
+  micOff(); saveNow(); location.reload();
+  return true;
+}
+/* Après le rechargement : rouvrir là où on était, et allumer le micro tout de suite (sinon, il attend un appui) */
+function micResume() {
+  let g = null;
+  try { g = JSON.parse(sessionStorage.getItem('jpat-micgo') || 'null'); sessionStorage.removeItem('jpat-micgo'); } catch (e) { return; }
+  if (!g || Date.now() - g.at > 30000 || !S || !S.profiles || !S.profiles.length) return;
+  micLog('page rechargée');
+  U.toks = (g.toks || []).map((x) => (x.wid ? Object.assign({}, x, { w: word(x.wid), wid: undefined }) : x)).filter((x) => x.t !== 'w' || x.w);
+  U.done = !!g.done; U.cat = g.cat || 'home'; U.page = g.page || {}; U.tab = g.tab || 'talk';
+  render();
+  if (g.kind === 'ask') { U.tab = 'ask'; if (g.q) U.ask.q = g.q; render(); return listen(true); }
+  U.listen = { text: g.text || '', on: false };
+  /* la page rechargée est déjà sur l'étape « fenêtre ouverte » de l'historique : ne pas en ajouter une (bouton retour) */
+  U.noPush = !!(history.state && history.state.layer);
+  openSheet(listenSheet);
+  listenStart(true);
+}
 /* Éteindre un micro : stop, puis abort s'il n'a pas fini au bout de MIC.wait ; U.recOld tant qu'il n'est pas éteint */
 function micRelease(r) {
-  r.onresult = r.onerror = r.onstart = r.onaudiostart = null;
+  r.onresult = r.onerror = r.onstart = r.onaudiostart = r.onsoundstart = r.onspeechstart = null;
   U.recOld = r;
   const done = () => { clearTimeout(tm); r.onend = null; if (U.recOld === r) U.recOld = null; };
   const tm = setTimeout(() => { try { r.abort(); } catch (e) { /* déjà arrêté */ } done(); }, MIC.wait);
@@ -1014,8 +1056,10 @@ function micDone(err) {
   micOff();
   if (!L || !L.on) return;
   L.on = false;
+  micLog('fin' + (err ? ' (' + err + ')' : '') + (L.heard ? ' : « ' + L.heard.slice(0, 40) + ' »' : ''));
   if (L.heard) return listenShow(L.heard);
   refreshSheet();
+  if (L.auto && !L.alive) return toast(t('listen_ready'));
   const k = err === 'not-allowed' || err === 'service-not-allowed' ? 'listen_deny' : err === 'network' ? 'listen_net' : err === 'stuck' ? 'listen_stuck' : 'listen_err';
   /* le code de l'erreur (audio-capture…) aide à comprendre ce qui se passe sur un téléphone précis */
   toast(t(k) + (k === 'listen_err' && err && err !== 'no-speech' ? ' (' + err + ')' : ''));
@@ -1024,14 +1068,16 @@ function micAway() { if (U.rec || U.recPl || U.listening || (U.listen && U.liste
 document.addEventListener('visibilitychange', () => { if (document.hidden) micAway(); });
 addEventListener('pagehide', micAway);
 document.addEventListener('pause', micAway); /* appli installée (Capacitor) mise en arrière-plan */
-function listenStart() {
+function listenStart(auto) {
   const L = U.listen, lang = ttsLang(LANG()), pl = recogPlugin();
   if (L.on) return micDone();
+  if (!pl && !auto && U.micUsed && iosWeb() && micReload('hear')) return;
   micOff();
+  micLog(auto ? 'micro allumé tout seul' : 'appui sur le micro');
   /* la voix de l'appli et le micro ne vont pas ensemble (iPhone) : on coupe la voix, et on laisse un court temps si elle parlait */
   const talking = 'speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending);
   stopSpeech();
-  L.on = true; L.heard = ''; L.tries = 0; refreshSheet();
+  L.on = true; L.heard = ''; L.tries = 0; L.auto = !!auto; L.alive = false; L.logged = false; refreshSheet();
   const id = (U.recId = (U.recId || 0) + 1);
   U.recT2 = setTimeout(() => micDone(), MIC.max);
   if (pl) {
@@ -1052,12 +1098,16 @@ function micGo() {
   /* le micro n'a pas vraiment démarré (aucun son, fini tout de suite) : on réessaie une fois avec un micro neuf */
   const quickFail = () => !alive && !L.heard && Date.now() - t0 < MIC.quick;
   const retry = () => { L.tries++; if (U.rec === rec) U.rec = null; micRelease(rec); clearTimeout(U.recT1); U.recT4 = null; micReady(micGo); };
-  const failed = (e) => { if (L.tries < 1 && !MIC_HARD.includes(e)) return retry(); micDone(e || 'stuck'); };
+  const failed = (e) => { micLog('raté (' + (e || '?') + ')'); if (L.tries < 1 && !L.auto && !MIC_HARD.includes(e)) return retry(); micDone(e || 'stuck'); };
+  micLog('micro n° ' + ((U.micN = (U.micN || 0) + 1)) + (L.tries ? ' (nouvel essai)' : ''));
   rec.lang = ttsLang(LANG()); rec.continuous = false; rec.interimResults = true; rec.maxAlternatives = 5;
-  rec.onstart = () => { started = true; };
-  rec.onaudiostart = () => { started = alive = true; };
+  rec.onstart = () => { started = true; U.micUsed = true; micLog('start'); };
+  rec.onaudiostart = () => { started = alive = L.alive = true; U.micUsed = true; micLog('audiostart'); };
+  rec.onsoundstart = () => micLog('son');
+  rec.onspeechstart = () => micLog('voix');
   rec.onresult = (e) => {
-    alive = true;
+    alive = L.alive = true;
+    if (!L.logged) { L.logged = true; micLog('texte'); }
     /* toute la phrase (tous les morceaux), la meilleure version de chaque morceau ; affichée pendant qu'on parle */
     let txt = '', fin = true;
     for (let i = 0; i < e.results.length; i++) {
@@ -1071,8 +1121,8 @@ function micGo() {
     if (fin && L.heard) return micDone();
     U.recT1 = setTimeout(() => micDone(), MIC.pause);
   };
-  rec.onerror = (e) => { err = e.error || 'err'; if (MIC_HARD.includes(err)) return micDone(err); if (quickFail()) failed(err); };
-  rec.onend = () => { if (U.rec !== rec) return; if (quickFail()) return failed(err); micDone(err); };
+  rec.onerror = (e) => { err = e.error || 'err'; micLog('erreur ' + err); if (MIC_HARD.includes(err)) return micDone(err); if (quickFail()) failed(err); };
+  rec.onend = () => { if (U.rec !== rec) return; micLog('end'); if (quickFail()) return failed(err); micDone(err); };
   U.rec = rec;
   clearTimeout(U.recT1); U.recT1 = setTimeout(() => micDone(), MIC.quiet);
   /* s'il ne donne aucun signe de vie, il est bloqué : on réessaie */
@@ -1513,21 +1563,25 @@ function askGoNow() {
   A.step = 'answer';
   render();
 }
-function listen() {
+function listen(auto) {
   if (!SR) return;
   if (U.listening) return micOff();
+  if (!auto && U.micUsed && iosWeb() && micReload('ask')) return;
   micOff(); stopSpeech();
+  micLog('Questions : ' + (auto ? 'micro allumé tout seul' : 'appui sur le micro'));
   U.listening = true; const m = $('.mic'); if (m) m.classList.add('on');
-  micReady(listenAsk);
+  micReady(() => listenAsk(auto));
 }
-function listenAsk() {
+function listenAsk(auto) {
   if (!U.listening) return;
   const r = new SR();
   r.lang = ttsLang(LANG()); r.continuous = false; r.interimResults = false; r.maxAlternatives = 1;
   /* une question, puis le micro s'arrête (même s'il ne le fait pas tout seul, comme sur certains iPhone) */
-  r.onresult = (e) => { const txt = Array.from(e.results).map((x) => x[0].transcript).join(' ').trim(); micOff(); askText(txt); };
-  r.onerror = (e) => { micOff(); if (e.error === 'not-allowed') toast(t('mic_denied')); };
-  r.onend = () => micOff();
+  r.onstart = () => { U.micUsed = true; micLog('start'); };
+  r.onaudiostart = () => { U.micUsed = true; r.alive = true; micLog('audiostart'); };
+  r.onresult = (e) => { const txt = Array.from(e.results).map((x) => x[0].transcript).join(' ').trim(); micLog('texte : « ' + txt.slice(0, 40) + ' »'); micOff(); askText(txt); };
+  r.onerror = (e) => { micLog('erreur ' + e.error); micOff(); if (e.error === 'not-allowed' && !(auto && !r.alive)) toast(t('mic_denied')); else if (auto && !r.alive) toast(t('listen_ready')); };
+  r.onend = () => { micLog('end'); micOff(); };
   U.rec = r; U.recT2 = setTimeout(micOff, MIC.max);
   try { r.start(); } catch (e) { micOff(); }
 }
@@ -1592,7 +1646,8 @@ function openLayer(name, html) {
   $('#layer').innerHTML = `<div class="layer-in l-${name}">${html}</div>`;
   $('#layer').hidden = false;
   document.body.classList.add('has-layer');
-  if (!was) history.pushState({ layer: name }, '');
+  if (!was && !U.noPush) history.pushState({ layer: name }, '');
+  U.noPush = false;
 }
 function openSheet(fn) {
   U.sheet = fn;
@@ -2052,6 +2107,7 @@ function start() {
   render();
   loadMedia().then(() => { if (!U.layer) render(); });
   if (typeof cloudBoot === 'function') cloudBoot();
+  micResume();
 }
 // Appli native (Capacitor) : les fichiers sont déjà dans l'appli, pas de service worker.
 if ('serviceWorker' in navigator && !isNative() && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('service-worker.js').catch(() => {});

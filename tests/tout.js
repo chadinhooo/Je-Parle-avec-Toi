@@ -30,6 +30,7 @@ const TESTS = [
   ['t416.js', [], 'Mot à mot logique : « ne » → verbe → « pas », mots impossibles grisés, étape guidée'],
   ['t417.js', [], 'Je parle, l’appli montre : phrase de l’adulte en images, mot inconnu ajouté'],
   ['t418.js', [], 'Micro : s’arrête tout seul et en quittant l’appli, meilleure version, plus de phrases comprises (FR, EN)'],
+  ['t420.js', [], 'Micro sur iPhone : nouvelle dictée = page rechargée, « Je parle » rouvert, phrase de l’enfant gardée'],
   ['t_fuzz_ui.js', ['7', '14'], 'Enfant simulé : phrases au hasard, mots grisés jamais ajoutés, jamais bloqué (5 profils)'],
   ['audit_ui.js', [], 'Tailles des boutons et débordements'],
   ['a11y.js', [], 'Contraste des textes'],
