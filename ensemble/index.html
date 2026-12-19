@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gQYW6T/Rn3p1/QpDaFgZxk8z/RIoO3KSqVSI+QLaBOY=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-AfoSi4oBkbubaNvw9PwEc1qIh9ZLD6KNaMaBgsSC84I=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F2F3F5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F1114" media="(prefers-color-scheme: dark)">
@@ -1045,7 +1045,7 @@ body[data-bar="compact"] .bar .speak { width: 56px; height: 56px; }
 @media (max-width: 420px) { .home-head .search-pill span { display: none; } .home-head .search-pill { width: 52px; padding: 0; justify-content: center; } }
 /* Rangée « Pour toi » */
 .sug { display: flex; align-items: center; gap: 8px; min-height: 0; }
-.sug-l { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 46px; font-size: 11px; font-weight: 700; color: var(--ink-2); text-align: center; line-height: 1.1; }
+.sug-l { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 52px; font-size: 12px; font-weight: 700; color: var(--ink-2); text-align: center; line-height: 1.1; }
 .sug-l .ui { width: 20px; height: 20px; color: #E3A008; }
 .sug-row { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .sug-it { container-type: inline-size; display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 4px 8px 4px 4px; border: 0; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow), inset 0 0 0 2px var(--edge); color: var(--ink); font-weight: 700; text-align: left; }
@@ -1086,6 +1086,8 @@ body[data-amb="contraste"] { color-scheme: dark; --bg: #000; --surface: #000; --
 body[data-amb="contraste"] .cell, body[data-amb="contraste"] .sug-it { box-shadow: inset 0 0 0 4px var(--edge) !important; }
 body[data-amb="contraste"] .bar { box-shadow: inset 0 0 0 3px #FFF; }
 body[data-amb="contraste"] .cell .lbl { font-weight: 700; }
+body[data-amb="contraste"] .btn.danger { color: #FF8A8A; }
+body[data-amb="calme"] .pg-card.warn b { color: color-mix(in srgb, var(--o-e) 55%, var(--ink)); }
 body[data-amb="contraste"] .tabs, body[data-amb="contraste"] .top { background: #000; }
 /* Ambiance vive : cases pleines de couleur franche */
 /* Couleurs foncées fixes (clair et sombre) : texte blanc lisible (contraste 4,5:1 au moins) ; le jaune garde un texte foncé */
@@ -1330,7 +1332,7 @@ body.ap-open #app { height: calc(100vh - var(--aph)); height: calc(100dvh - var(
 .tabs { min-width: 0; }
 .tab { min-width: 0; }
 .tab-l { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@media (max-width: 420px) { .tabs { gap: 0; padding-left: 4px; padding-right: 4px; } .tab { padding: 2px 0; font-size: 10.5px; letter-spacing: -.1px; } }
+@media (max-width: 420px) { .tabs { gap: 0; padding-left: 4px; padding-right: 4px; } .tab { padding: 2px 0; font-size: 12px; letter-spacing: -.2px; } }
 .cell.add .lbl { font-size: 14px; }
 
 /* ---------- v4.0 : compte et synchronisation ---------- */
@@ -1367,6 +1369,7 @@ body.ap-open #app { height: calc(100vh - var(--aph)); height: calc(100dvh - var(
 .tabs.many .tab { padding-left: 0; padding-right: 0; }
 .tabs.many .tab-ic { width: min(56px, 100%); }
 .tabs.many .tab-l { text-overflow: clip; }
+@media (max-width: 420px) { .tabs.many .tab { letter-spacing: -.5px; } }
 /* Téléphone à l'horizontale avec 6 ou 7 onglets : deux colonnes d'onglets (chacun garde au moins 48 px),
    la photo et le crayon côte à côte au-dessus */
 @media (max-height: 560px) and (orientation: landscape) {
@@ -1433,8 +1436,14 @@ body[data-core="bottom"] .core .lbl, body[data-core="bottom"] .core.long .lbl { 
   body[data-core="auto"] .board { gap: 8px; }
 }
 @media (max-width: 600px) and (orientation: portrait) {
-  body[data-core="auto"] .core-rail, body[data-core="bottom"] .core-rail { margin: 0 -9px; gap: 3px; padding: 3px; }
-  body[data-core="auto"] .core .lbl, body[data-core="auto"] .core.long .lbl, body[data-core="bottom"] .core .lbl, body[data-core="bottom"] .core.long .lbl { font-size: clamp(8.5px, 19cqi, 13px); letter-spacing: -.3px; }
+  /* mots essentiels lisibles sur téléphone : 2 rangées de 4 (même ordre), étiquettes d'au moins 12 px, cases larges */
+  body:not(.core-1row)[data-core="auto"] .core-rail, body:not(.core-1row)[data-core="bottom"] .core-rail { margin: 0 -6px; gap: 4px; padding: 4px; grid-template-columns: repeat(var(--cc, 4), minmax(0, 1fr)) !important; grid-auto-rows: 56px; }
+  body:not(.core-1row)[data-core="auto"] .core .lbl, body:not(.core-1row)[data-core="auto"] .core.long .lbl, body:not(.core-1row)[data-core="bottom"] .core .lbl, body:not(.core-1row)[data-core="bottom"] .core.long .lbl { font-size: 12px; letter-spacing: -.2px; }
+}
+@media (max-width: 600px) and (max-height: 760px) and (orientation: portrait) {
+  body:not(.core-1row)[data-core="auto"] .core-rail, body:not(.core-1row)[data-core="bottom"] .core-rail { grid-auto-rows: 52px; gap: 3px; padding: 3px; }
+}
+  body:not(.core-1row)[data-core="auto"] .core .lbl, body:not(.core-1row)[data-core="auto"] .core.long .lbl, body:not(.core-1row)[data-core="bottom"] .core .lbl, body:not(.core-1row)[data-core="bottom"] .core.long .lbl { font-size: clamp(8.5px, 19cqi, 13px); letter-spacing: -.3px; }
 }
 
 /* ---------- v4.3 : Apprendre, 5 étapes aux interactions différentes ---------- */
@@ -1675,7 +1684,10 @@ img { max-width: 100%; }
 
 /* ---------- v4.16 : mot à mot logique ---------- */
 /* Mot qui ne peut pas suivre (« eau » après « ne ») : grisé, sa place ne change pas ; un appui le fait juste trembler */
-.cell.nope, .sug-it.nope { opacity: .22; filter: grayscale(1); }
+.cell.nope, .sug-it.nope { opacity: .4; filter: grayscale(1); border-style: dashed; outline: 2px dashed var(--ink-2); outline-offset: -5px; }
+.cell.nope.nope-flash, .sug-it.nope.nope-flash { outline: 4px solid var(--ink); outline-offset: -4px; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.toast.tap.show { pointer-events: auto; cursor: pointer; }
 .nope-hit { animation: nope .32s ease-in-out; }
 @keyframes nope { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 @media (prefers-reduced-motion: reduce) { .nope-hit { animation: none; } }
@@ -1696,6 +1708,20 @@ img { max-width: 100%; }
 .mic-log summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; }
 .mic-log pre { white-space: pre-wrap; word-break: break-word; font-size: 13px; line-height: 1.4; margin: 0; padding: 10px; border-radius: 10px; background: var(--surface-2); color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .listen-mic.on { animation: none; } }
+
+/* Fiche « Ajouter un mot » : Annuler / Enregistrer toujours visibles en bas */
+.form .sticky-act { position: sticky; bottom: 0; z-index: 2; margin: 0 -16px -16px; padding: 10px 16px 14px; background: var(--surface); border-top: 1.5px solid var(--line); border-radius: 0 0 18px 18px; }
+.sheet-card .form .sticky-act { bottom: calc(-22px - env(safe-area-inset-bottom)); padding-bottom: calc(36px + env(safe-area-inset-bottom)); }
+/* Corps : sur tablette, les puces « Comment ? / Depuis ? » passent à la ligne au lieu d'être coupées */
+@media (min-width: 700px) { .chips-line { flex-wrap: wrap; overflow-x: visible; } }
+/* mots essentiels : étiquettes d'au moins 12 px aussi sur téléphone à l'horizontale */
+@media (max-height: 560px) and (orientation: landscape) { body .core-rail .core .lbl, body .core-rail .core.long .lbl { font-size: 12px; } }
+.p-body .form .sticky-act { bottom: -32px; padding-bottom: 46px; }
+/* mots essentiels sur 1 rangée (repli quand la place manque) : réglages d'origine */
+@media (max-width: 600px) and (orientation: portrait) {
+  body.core-1row[data-core="auto"] .core-rail, body.core-1row[data-core="bottom"] .core-rail { margin: 0 -9px; gap: 3px; padding: 3px; }
+  body.core-1row[data-core="auto"] .core .lbl, body.core-1row[data-core="auto"] .core.long .lbl, body.core-1row[data-core="bottom"] .core .lbl, body.core-1row[data-core="bottom"] .core.long .lbl { font-size: clamp(8.5px, 19cqi, 13px); letter-spacing: -.3px; }
+}
 </style>
 </head>
 <body>
@@ -1705,6 +1731,7 @@ img { max-width: 100%; }
   <nav class="tabs" id="tabs" aria-label="Menu"></nav>
 </div>
 <div id="layer" hidden></div>
+<div class="sr-only" id="srlive" role="status" aria-live="polite"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="cloud-config.js"></script>
 <script>/* ---------- Textes de l'interface (aucun texte en dur ailleurs) ---------- */
@@ -1916,7 +1943,8 @@ const I18N = {
     t_pause: "Pause",
     t_resume: "Reprendre",
     t_one_min: "Encore une minute.",
-    ask_ph2: "Écrivez ou dites votre question…",
+    ask_ph2: "Écrivez ou dites la question",
+    nope_sr: "Ce mot ne va pas ici.",
     a_title: "Ce que {n} pourra répondre",
     a_yesno: "Oui / non",
     a_images: "Images",
@@ -2539,7 +2567,8 @@ const I18N = {
     t_pause: "Pause",
     t_resume: "Resume",
     t_one_min: "One more minute.",
-    ask_ph2: "Type or say your question…",
+    ask_ph2: "Type or say the question",
+    nope_sr: "This word doesn’t fit here.",
     a_title: "What {n} can answer",
     a_yesno: "Yes / no",
     a_images: "Pictures",
@@ -5609,7 +5638,7 @@ const prefsPlugin = () => window.Capacitor && window.Capacitor.Plugins && window
 function mirror(json) { const pf = prefsPlugin(); if (pf) Promise.resolve().then(() => pf.set({ key: STORE, value: json })).catch(() => {}); }
 function writeState() { const json = JSON.stringify(S); let ok = true; try { localStorage.setItem(STORE, json); } catch (e) { ok = false; } mirror(json); return ok; }
 let saveT;
-function save() { clearTimeout(saveT); saveT = setTimeout(() => { saveT = 0; if (!writeState()) toast(t('err_save')); if (typeof cloudDirty === 'function') cloudDirty(); }, 120); }
+function save() { clearTimeout(saveT); saveT = setTimeout(() => { saveT = 0; if (!writeState()) toast(t('err_save'), true); if (typeof cloudDirty === 'function') cloudDirty(); }, 120); }
 /* Fermeture de l'appli ou passage en arrière-plan : on enregistre tout de suite (sans attendre) */
 function saveNow() { if (!saveT || !S) return; clearTimeout(saveT); saveT = 0; writeState(); if (typeof cloudDirty === 'function') cloudDirty(); }
 addEventListener('pagehide', saveNow);
@@ -5817,9 +5846,12 @@ function sayOut(text, kind, extra) {
 
 /* ---------- Petits outils ---------- */
 let toastT;
-function toast(msg) {
-  const el = $('#toast'); el.textContent = msg; el.classList.add('show');
-  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2000);
+/* Durée selon la longueur (3,5 s à 7 s). Message important (erreur) : au moins 6 s, et un toucher le ferme. */
+function toast(msg, important) {
+  const el = $('#toast'); el.textContent = msg; el.classList.add('show'); el.classList.toggle('tap', !!important);
+  if (!el.dataset.tapInit) { el.dataset.tapInit = '1'; el.addEventListener('click', () => { clearTimeout(toastT); el.classList.remove('show'); }); }
+  const ms = Math.min(7000, Math.max(important ? 6000 : 3500, 1800 + String(msg).length * 60));
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), ms);
 }
 /* Vibration au toucher.
    - Appli installée (Android, iPhone) : le vibreur du téléphone (module Haptics).
@@ -5982,7 +6014,13 @@ const blocked = (w) => { const R = nextRule(); return !!R && !!w && !R.ok(w); };
 function nope(id) {
   buzz([18, 40, 18]);
   const el = document.querySelector(`#main [data-id="${CSS.escape(id)}"]`);
-  if (el) { el.classList.remove('nope-hit'); void el.offsetWidth; el.classList.add('nope-hit'); }
+  if (el) {
+    el.classList.remove('nope-hit'); void el.offsetWidth; el.classList.add('nope-hit');
+    /* même retour sans mouvement (animations réduites) : le contour s'épaissit un instant */
+    el.classList.add('nope-flash'); setTimeout(() => el.classList.remove('nope-flash'), 450);
+  }
+  /* annonce pour lecteur d'écran, rien d'affiché à l'enfant */
+  const sr = $('#srlive'); if (sr) { sr.textContent = ''; setTimeout(() => { sr.textContent = t('nope_sr'); }, 30); }
 }
 /* L'étape suivante : après « ne » + verbe, « Petits mots » s'ouvre et « pas » est mis en avant */
 function nextStep() {
@@ -6077,7 +6115,7 @@ function viewTalk() {
     (U.edit && items.length < 8 ? `<button class="cell core add" data-act="coreAdd" aria-label="${t('core_add')}">${UI('plus')}</button>` : '');
   const cn = items.length + (U.edit && items.length < 8 ? 1 : 0);
   const fc = U.cat !== 'home' ? folder(U.cat) : null;
-  return viewBar() + head + `<div class="board${fc ? ' in-folder c-' + fc.col : ''}"><div class="board-main">${suggestHTML()}${body}</div><aside class="core-rail" style="--cn:${cn}" aria-label="${t('core_words')}">${core}</aside></div>`;
+  return viewBar() + head + `<div class="board${fc ? ' in-folder c-' + fc.col : ''}"><div class="board-main">${suggestHTML()}${body}</div><aside class="core-rail" style="--cn:${cn};--cc:${cn <= 4 ? cn : Math.ceil(cn / 2)}" aria-label="${t('core_words')}">${core}</aside></div>`;
 }
 function recentSaid() {
   const pid = P().id, seen = new Set(), out = [];
@@ -6208,9 +6246,24 @@ function fitLabels() {
    pour que chaque image reste lisible (au moins 52 px de haut). Les places restent fixes sur un même écran. */
 /* Pendant l'Apparence, l'écran est plus petit : on montre le nombre de cases choisi, sans le réduire */
 function gridSide() { const s = Math.round(Math.sqrt(P().grid)); return apHold() ? s : Math.max(2, Math.min(s, U.fit || s)); }
+/* Mots essentiels sur 2 rangées (téléphone vertical) : possible seulement s'il y a la place */
+const core2rows = (rail) => rail && (parseInt(rail.style.getPropertyValue('--cn')) || 0) > 4 && matchMedia('(max-width: 600px) and (orientation: portrait)').matches && /auto|bottom/.test(document.body.dataset.core || '');
+/* La forme de la barre est choisie une seule fois (même forme à l'accueil et dans les dossiers) : on mesure une case
+   de dossier avec 2 rangées ; si elle est trop juste (marge pour la phrase et les suggestions), 1 rangée comme avant. */
+function coreForm() {
+  if (U.coreOk || apHold()) return;
+  U.coreOk = true;
+  if (U.row1 || !core2rows($('.core-rail'))) return;
+  const keep = U.cat, f = keep === 'home' ? homeCats().find((x) => x.id !== 'start') : null;
+  if (f) { U.cat = f.id; $('#main').innerHTML = viewTalk(); }
+  const c = $('#main .board-main > .grid:not(.home) .cell'), h = c ? c.getBoundingClientRect().height : 0;
+  if (h < 74) { U.row1 = true; document.body.classList.add('core-1row'); }
+  if (U.cat !== keep) { U.cat = keep; $('#main').innerHTML = viewTalk(); }
+}
 function fitBoard() {
+  if (U.tab === 'talk') coreForm();
   const view = U.tab === 'learn' ? viewLearn : viewTalk, sel = U.tab === 'learn' ? '#main .l-board > .grid:not(.home)' : '#main .board-main > .grid:not(.home)';
-  for (let k = 0; k < 4; k++) {
+  for (let k = 0; k < 5; k++) {
     const g = $(sel), c = g && g.querySelector('.cell');
     if (!c) return;
     const r = c.getBoundingClientRect(), side = gridSide();
@@ -6219,12 +6272,16 @@ function fitBoard() {
       g.classList.toggle('g-wide', r.width / Math.max(1, r.height) > 1.55);
       return;
     }
-    U.fit = side - 1;
+    /* mots essentiels sur 2 rangées : d'abord les remettre sur 1 rangée, la grille ne change qu'ensuite */
+    const rail = $('.core-rail');
+    if (!U.row1 && core2rows(rail)) {
+      U.row1 = true; document.body.classList.add('core-1row');
+    } else U.fit = side - 1;
     $('#main').innerHTML = view();
   }
 }
 let fitT;
-window.addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(() => { if (!S || U.layer) return; const had = U.fit; U.fit = null; if (U.tab === 'talk') { refreshTalk(); } else if (had) render(); }, 200); });
+window.addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(() => { if (!S || U.layer) return; const had = U.fit; U.fit = null; U.row1 = false; U.coreOk = false; document.body.classList.remove('core-1row'); if (U.tab === 'talk') { refreshTalk(); } else if (had) render(); }, 200); });
 function talking(on) { U.talking = on; const b = $('.bar'); if (b) b.classList.toggle('talking', on); }
 
 /* « Pour toi » : suggestions qui apprennent de l'enfant (heure de la journée, début de phrase) — la grille, elle, ne bouge jamais */
@@ -6585,10 +6642,10 @@ function micDone(err) {
   micLog('fin' + (err ? ' (' + err + ')' : '') + (L.heard ? ' : « ' + L.heard.slice(0, 40) + ' »' : ''));
   if (L.heard) return listenShow(L.heard);
   refreshSheet();
-  if (L.auto && !L.alive) return toast(t('listen_ready'));
+  if (L.auto && !L.alive) return toast(t('listen_ready'), true);
   const k = err === 'not-allowed' || err === 'service-not-allowed' ? 'listen_deny' : err === 'network' ? 'listen_net' : err === 'stuck' ? 'listen_stuck' : 'listen_err';
   /* le code de l'erreur (audio-capture…) aide à comprendre ce qui se passe sur un téléphone précis */
-  toast(t(k) + (k === 'listen_err' && err && err !== 'no-speech' ? ' (' + err + ')' : ''));
+  toast(t(k) + (k === 'listen_err' && err && err !== 'no-speech' ? ' (' + err + ')' : ''), true);
 }
 function micAway() { if (U.rec || U.recPl || U.listening || (U.listen && U.listen.on)) { micOff(); if (U.listen && U.listen.on) { U.listen.on = false; refreshSheet(); } } }
 document.addEventListener('visibilitychange', () => { if (document.hidden) micAway(); });
@@ -7106,7 +7163,7 @@ function listenAsk(auto) {
   r.onstart = () => { U.micUsed = true; micLog('start'); };
   r.onaudiostart = () => { U.micUsed = true; r.alive = true; micLog('audiostart'); };
   r.onresult = (e) => { const txt = Array.from(e.results).map((x) => x[0].transcript).join(' ').trim(); micLog('texte : « ' + txt.slice(0, 40) + ' »'); micOff(); askText(txt); };
-  r.onerror = (e) => { micLog('erreur ' + e.error); micOff(); if (e.error === 'not-allowed' && !(auto && !r.alive)) toast(t('mic_denied')); else if (auto && !r.alive) toast(t('listen_ready')); };
+  r.onerror = (e) => { micLog('erreur ' + e.error); micOff(); if (e.error === 'not-allowed' && !(auto && !r.alive)) toast(t('mic_denied'), true); else if (auto && !r.alive) toast(t('listen_ready'), true); };
   r.onend = () => { micLog('end'); micOff(); };
   U.rec = r; U.recT2 = setTimeout(micOff, MIC.max);
   try { r.start(); } catch (e) { micOff(); }
@@ -7178,7 +7235,7 @@ function purgeWords(ids) {
 /* ---------- Fenêtres (calques, feuilles) et retour système ---------- */
 function openLayer(name, html) {
   const was = U.layer;
-  if (apOpen() && !html.includes('<div class="ap">')) { document.body.classList.remove('ap-open'); U.fit = null; }
+  if (apOpen() && !html.includes('<div class="ap">')) { document.body.classList.remove('ap-open'); U.fit = null; U.row1 = false; U.coreOk = false; document.body.classList.remove('core-1row'); }
   U.layer = name;
   $('#layer').innerHTML = `<div class="layer-in l-${name}">${html}</div>`;
   $('#layer').hidden = false;
@@ -7203,7 +7260,7 @@ function closeLayer(fromPop) {
   U.layer = null; U.sheet = null;
   $('#layer').innerHTML = ''; $('#layer').hidden = true;
   document.body.classList.remove('has-layer');
-  if (apOpen()) { document.body.classList.remove('ap-open'); U.fit = null; }
+  if (apOpen()) { document.body.classList.remove('ap-open'); U.fit = null; U.row1 = false; U.coreOk = false; document.body.classList.remove('core-1row'); }
   if (fromPop !== true) {
     U.backPending = true;
     setTimeout(() => { if (!U.backPending) return; U.backPending = false; U.popSkip = (U.popSkip || 0) + 1; clearTimeout(U.popSkipT); U.popSkipT = setTimeout(() => { U.popSkip = 0; }, 1000); history.back(); }, 0);
@@ -7465,13 +7522,13 @@ const ACT = {
   word: (el) => { if (U.edit) return openSheet(wordSheet(el.dataset.id)); const f = flyFrom(el); tapWord(el.dataset.id); flyTo(f); },
   starter: (el) => { if (U.edit) return openSheet(starterSheet(el.dataset.id)); const f = flyFrom(el); tapStarter(el.dataset.id); flyTo(f); },
   core: (el) => (U.edit ? openSheet(coreSheet(el.dataset.id)) : tapCore(el.dataset.id)),
-  appearance: () => { U.cat = U.cat || 'home'; document.body.classList.add('ap-open'); U.fit = null; render(); openSheet(appearanceSheet); },
+  appearance: () => { U.cat = U.cat || 'home'; document.body.classList.add('ap-open'); U.fit = null; U.row1 = false; U.coreOk = false; document.body.classList.remove('core-1row'); render(); openSheet(appearanceSheet); },
   apPick: (el) => { U.apK = el.dataset.k; apRefresh(); },
   apSet: (el) => {
     const p = P(), k = el.dataset.k, raw = el.dataset.v;
     if (k === 'theme') { S.theme = raw; save(); applyTheme(); render(); apRefresh(); return; }
     p[k] = raw === 'true' ? true : raw === 'false' ? false : k === 'grid' ? +raw : raw;
-    U.fit = null; save(); render(); apRefresh();
+    U.fit = null; U.row1 = false; U.coreOk = false; document.body.classList.remove('core-1row'); save(); render(); apRefresh();
   },
   speak: () => { if (U.flash) return say(U.flash); speakNow(); },
   back: () => { U.flash = ''; U.done = false; U.toks.pop(); refreshTalk(); },
@@ -8944,8 +9001,8 @@ function wordForm() {
     <div class="field"><span>${t('picto')}</span><input type="hidden" name="ic" value="etoile"><div class="ic-grid" id="wIcSug"><p class="muted">${t('picto_type')}</p></div>
       <details><summary>${t('all_pictos')}</summary><div class="ic-grid">${pictoGrid(ALL_PICTOS(), 'icChoose')}</div></details></div>
     <label class="field"><span>${t('photo_opt')}</span><input type="file" accept="image/*" name="photo"><small>${t('photo_over')}</small></label>
-    <div class="row"><button type="button" class="btn ghost" data-act="${U.layer === 'sheet' ? 'closeLayer' : 'wcancel'}">${t('cancel')}</button><button class="btn primary" type="submit">${t('save')}</button></div>
-    <small class="muted">${t('add_word_help')}</small></form>`;
+    <small class="muted">${t('add_word_help')}</small>
+    <div class="row sticky-act"><button type="button" class="btn ghost" data-act="${U.layer === 'sheet' ? 'closeLayer' : 'wcancel'}">${t('cancel')}</button><button class="btn primary" type="submit">${t('save')}</button></div></form>`;
 }
 /* Fiche de la personne : le niveau (ou enfant/adulte) coche les onglets conseillés */
 function tickTabs(f) {
@@ -9080,7 +9137,7 @@ async function toggleRecord(id) {
   if (!navigator.mediaDevices || !window.MediaRecorder) return toast(t('no_rec'));
   if (!S.micOk && !(await ask(t('mic_why'), t('continue')))) return;
   let stream;
-  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { return toast(t('mic_denied')); }
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { return toast(t('mic_denied'), true); }
   S.micOk = 1; save();
   const rec = new MediaRecorder(stream), chunks = [];
   rec.ondataavailable = (e) => chunks.push(e.data);
@@ -9110,7 +9167,7 @@ async function exportAll() {
       const r = await C.Filesystem.writeFile({ path: name, data: json, directory: 'CACHE', encoding: 'utf8' });
       await C.Share.share({ title: name, files: [r.uri], dialogTitle: t('export') });
     } catch (e) {
-      if (!/cancel/i.test(String((e && e.message) || e))) toast(t('export_fail'));
+      if (!/cancel/i.test(String((e && e.message) || e))) toast(t('export_fail'), true);
       return;
     }
   } else {

@@ -230,8 +230,8 @@ function wordForm() {
     <div class="field"><span>${t('picto')}</span><input type="hidden" name="ic" value="etoile"><div class="ic-grid" id="wIcSug"><p class="muted">${t('picto_type')}</p></div>
       <details><summary>${t('all_pictos')}</summary><div class="ic-grid">${pictoGrid(ALL_PICTOS(), 'icChoose')}</div></details></div>
     <label class="field"><span>${t('photo_opt')}</span><input type="file" accept="image/*" name="photo"><small>${t('photo_over')}</small></label>
-    <div class="row"><button type="button" class="btn ghost" data-act="${U.layer === 'sheet' ? 'closeLayer' : 'wcancel'}">${t('cancel')}</button><button class="btn primary" type="submit">${t('save')}</button></div>
-    <small class="muted">${t('add_word_help')}</small></form>`;
+    <small class="muted">${t('add_word_help')}</small>
+    <div class="row sticky-act"><button type="button" class="btn ghost" data-act="${U.layer === 'sheet' ? 'closeLayer' : 'wcancel'}">${t('cancel')}</button><button class="btn primary" type="submit">${t('save')}</button></div></form>`;
 }
 /* Fiche de la personne : le niveau (ou enfant/adulte) coche les onglets conseillés */
 function tickTabs(f) {
@@ -366,7 +366,7 @@ async function toggleRecord(id) {
   if (!navigator.mediaDevices || !window.MediaRecorder) return toast(t('no_rec'));
   if (!S.micOk && !(await ask(t('mic_why'), t('continue')))) return;
   let stream;
-  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { return toast(t('mic_denied')); }
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { return toast(t('mic_denied'), true); }
   S.micOk = 1; save();
   const rec = new MediaRecorder(stream), chunks = [];
   rec.ondataavailable = (e) => chunks.push(e.data);
@@ -396,7 +396,7 @@ async function exportAll() {
       const r = await C.Filesystem.writeFile({ path: name, data: json, directory: 'CACHE', encoding: 'utf8' });
       await C.Share.share({ title: name, files: [r.uri], dialogTitle: t('export') });
     } catch (e) {
-      if (!/cancel/i.test(String((e && e.message) || e))) toast(t('export_fail'));
+      if (!/cancel/i.test(String((e && e.message) || e))) toast(t('export_fail'), true);
       return;
     }
   } else {

@@ -1028,7 +1028,7 @@ body[data-bar="compact"] .bar .speak { width: 56px; height: 56px; }
 @media (max-width: 420px) { .home-head .search-pill span { display: none; } .home-head .search-pill { width: 52px; padding: 0; justify-content: center; } }
 /* Rangée « Pour toi » */
 .sug { display: flex; align-items: center; gap: 8px; min-height: 0; }
-.sug-l { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 46px; font-size: 11px; font-weight: 700; color: var(--ink-2); text-align: center; line-height: 1.1; }
+.sug-l { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 52px; font-size: 12px; font-weight: 700; color: var(--ink-2); text-align: center; line-height: 1.1; }
 .sug-l .ui { width: 20px; height: 20px; color: #E3A008; }
 .sug-row { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .sug-it { container-type: inline-size; display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 4px 8px 4px 4px; border: 0; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow), inset 0 0 0 2px var(--edge); color: var(--ink); font-weight: 700; text-align: left; }
@@ -1069,6 +1069,8 @@ body[data-amb="contraste"] { color-scheme: dark; --bg: #000; --surface: #000; --
 body[data-amb="contraste"] .cell, body[data-amb="contraste"] .sug-it { box-shadow: inset 0 0 0 4px var(--edge) !important; }
 body[data-amb="contraste"] .bar { box-shadow: inset 0 0 0 3px #FFF; }
 body[data-amb="contraste"] .cell .lbl { font-weight: 700; }
+body[data-amb="contraste"] .btn.danger { color: #FF8A8A; }
+body[data-amb="calme"] .pg-card.warn b { color: color-mix(in srgb, var(--o-e) 55%, var(--ink)); }
 body[data-amb="contraste"] .tabs, body[data-amb="contraste"] .top { background: #000; }
 /* Ambiance vive : cases pleines de couleur franche */
 /* Couleurs foncées fixes (clair et sombre) : texte blanc lisible (contraste 4,5:1 au moins) ; le jaune garde un texte foncé */
@@ -1313,7 +1315,7 @@ body.ap-open #app { height: calc(100vh - var(--aph)); height: calc(100dvh - var(
 .tabs { min-width: 0; }
 .tab { min-width: 0; }
 .tab-l { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@media (max-width: 420px) { .tabs { gap: 0; padding-left: 4px; padding-right: 4px; } .tab { padding: 2px 0; font-size: 10.5px; letter-spacing: -.1px; } }
+@media (max-width: 420px) { .tabs { gap: 0; padding-left: 4px; padding-right: 4px; } .tab { padding: 2px 0; font-size: 12px; letter-spacing: -.2px; } }
 .cell.add .lbl { font-size: 14px; }
 
 /* ---------- v4.0 : compte et synchronisation ---------- */
@@ -1350,6 +1352,7 @@ body.ap-open #app { height: calc(100vh - var(--aph)); height: calc(100dvh - var(
 .tabs.many .tab { padding-left: 0; padding-right: 0; }
 .tabs.many .tab-ic { width: min(56px, 100%); }
 .tabs.many .tab-l { text-overflow: clip; }
+@media (max-width: 420px) { .tabs.many .tab { letter-spacing: -.5px; } }
 /* Téléphone à l'horizontale avec 6 ou 7 onglets : deux colonnes d'onglets (chacun garde au moins 48 px),
    la photo et le crayon côte à côte au-dessus */
 @media (max-height: 560px) and (orientation: landscape) {
@@ -1416,8 +1419,14 @@ body[data-core="bottom"] .core .lbl, body[data-core="bottom"] .core.long .lbl { 
   body[data-core="auto"] .board { gap: 8px; }
 }
 @media (max-width: 600px) and (orientation: portrait) {
-  body[data-core="auto"] .core-rail, body[data-core="bottom"] .core-rail { margin: 0 -9px; gap: 3px; padding: 3px; }
-  body[data-core="auto"] .core .lbl, body[data-core="auto"] .core.long .lbl, body[data-core="bottom"] .core .lbl, body[data-core="bottom"] .core.long .lbl { font-size: clamp(8.5px, 19cqi, 13px); letter-spacing: -.3px; }
+  /* mots essentiels lisibles sur téléphone : 2 rangées de 4 (même ordre), étiquettes d'au moins 12 px, cases larges */
+  body:not(.core-1row)[data-core="auto"] .core-rail, body:not(.core-1row)[data-core="bottom"] .core-rail { margin: 0 -6px; gap: 4px; padding: 4px; grid-template-columns: repeat(var(--cc, 4), minmax(0, 1fr)) !important; grid-auto-rows: 56px; }
+  body:not(.core-1row)[data-core="auto"] .core .lbl, body:not(.core-1row)[data-core="auto"] .core.long .lbl, body:not(.core-1row)[data-core="bottom"] .core .lbl, body:not(.core-1row)[data-core="bottom"] .core.long .lbl { font-size: 12px; letter-spacing: -.2px; }
+}
+@media (max-width: 600px) and (max-height: 760px) and (orientation: portrait) {
+  body:not(.core-1row)[data-core="auto"] .core-rail, body:not(.core-1row)[data-core="bottom"] .core-rail { grid-auto-rows: 52px; gap: 3px; padding: 3px; }
+}
+  body:not(.core-1row)[data-core="auto"] .core .lbl, body:not(.core-1row)[data-core="auto"] .core.long .lbl, body:not(.core-1row)[data-core="bottom"] .core .lbl, body:not(.core-1row)[data-core="bottom"] .core.long .lbl { font-size: clamp(8.5px, 19cqi, 13px); letter-spacing: -.3px; }
 }
 
 /* ---------- v4.3 : Apprendre, 5 étapes aux interactions différentes ---------- */
@@ -1658,7 +1667,10 @@ img { max-width: 100%; }
 
 /* ---------- v4.16 : mot à mot logique ---------- */
 /* Mot qui ne peut pas suivre (« eau » après « ne ») : grisé, sa place ne change pas ; un appui le fait juste trembler */
-.cell.nope, .sug-it.nope { opacity: .22; filter: grayscale(1); }
+.cell.nope, .sug-it.nope { opacity: .4; filter: grayscale(1); border-style: dashed; outline: 2px dashed var(--ink-2); outline-offset: -5px; }
+.cell.nope.nope-flash, .sug-it.nope.nope-flash { outline: 4px solid var(--ink); outline-offset: -4px; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.toast.tap.show { pointer-events: auto; cursor: pointer; }
 .nope-hit { animation: nope .32s ease-in-out; }
 @keyframes nope { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 @media (prefers-reduced-motion: reduce) { .nope-hit { animation: none; } }
@@ -1679,3 +1691,17 @@ img { max-width: 100%; }
 .mic-log summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; }
 .mic-log pre { white-space: pre-wrap; word-break: break-word; font-size: 13px; line-height: 1.4; margin: 0; padding: 10px; border-radius: 10px; background: var(--surface-2); color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .listen-mic.on { animation: none; } }
+
+/* Fiche « Ajouter un mot » : Annuler / Enregistrer toujours visibles en bas */
+.form .sticky-act { position: sticky; bottom: 0; z-index: 2; margin: 0 -16px -16px; padding: 10px 16px 14px; background: var(--surface); border-top: 1.5px solid var(--line); border-radius: 0 0 18px 18px; }
+.sheet-card .form .sticky-act { bottom: calc(-22px - env(safe-area-inset-bottom)); padding-bottom: calc(36px + env(safe-area-inset-bottom)); }
+/* Corps : sur tablette, les puces « Comment ? / Depuis ? » passent à la ligne au lieu d'être coupées */
+@media (min-width: 700px) { .chips-line { flex-wrap: wrap; overflow-x: visible; } }
+/* mots essentiels : étiquettes d'au moins 12 px aussi sur téléphone à l'horizontale */
+@media (max-height: 560px) and (orientation: landscape) { body .core-rail .core .lbl, body .core-rail .core.long .lbl { font-size: 12px; } }
+.p-body .form .sticky-act { bottom: -32px; padding-bottom: 46px; }
+/* mots essentiels sur 1 rangée (repli quand la place manque) : réglages d'origine */
+@media (max-width: 600px) and (orientation: portrait) {
+  body.core-1row[data-core="auto"] .core-rail, body.core-1row[data-core="bottom"] .core-rail { margin: 0 -9px; gap: 3px; padding: 3px; }
+  body.core-1row[data-core="auto"] .core .lbl, body.core-1row[data-core="auto"] .core.long .lbl, body.core-1row[data-core="bottom"] .core .lbl, body.core-1row[data-core="bottom"] .core.long .lbl { font-size: clamp(8.5px, 19cqi, 13px); letter-spacing: -.3px; }
+}

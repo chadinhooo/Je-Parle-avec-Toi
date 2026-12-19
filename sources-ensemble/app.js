@@ -84,7 +84,7 @@ const prefsPlugin = () => window.Capacitor && window.Capacitor.Plugins && window
 function mirror(json) { const pf = prefsPlugin(); if (pf) Promise.resolve().then(() => pf.set({ key: STORE, value: json })).catch(() => {}); }
 function writeState() { const json = JSON.stringify(S); let ok = true; try { localStorage.setItem(STORE, json); } catch (e) { ok = false; } mirror(json); return ok; }
 let saveT;
-function save() { clearTimeout(saveT); saveT = setTimeout(() => { saveT = 0; if (!writeState()) toast(t('err_save')); if (typeof cloudDirty === 'function') cloudDirty(); }, 120); }
+function save() { clearTimeout(saveT); saveT = setTimeout(() => { saveT = 0; if (!writeState()) toast(t('err_save'), true); if (typeof cloudDirty === 'function') cloudDirty(); }, 120); }
 /* Fermeture de l'appli ou passage en arrière-plan : on enregistre tout de suite (sans attendre) */
 function saveNow() { if (!saveT || !S) return; clearTimeout(saveT); saveT = 0; writeState(); if (typeof cloudDirty === 'function') cloudDirty(); }
 addEventListener('pagehide', saveNow);
@@ -292,9 +292,12 @@ function sayOut(text, kind, extra) {
 
 /* ---------- Petits outils ---------- */
 let toastT;
-function toast(msg) {
-  const el = $('#toast'); el.textContent = msg; el.classList.add('show');
-  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2000);
+/* Durée selon la longueur (3,5 s à 7 s). Message important (erreur) : au moins 6 s, et un toucher le ferme. */
+function toast(msg, important) {
+  const el = $('#toast'); el.textContent = msg; el.classList.add('show'); el.classList.toggle('tap', !!important);
+  if (!el.dataset.tapInit) { el.dataset.tapInit = '1'; el.addEventListener('click', () => { clearTimeout(toastT); el.classList.remove('show'); }); }
+  const ms = Math.min(7000, Math.max(important ? 6000 : 3500, 1800 + String(msg).length * 60));
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), ms);
 }
 /* Vibration au toucher.
    - Appli installée (Android, iPhone) : le vibreur du téléphone (module Haptics).
@@ -457,7 +460,13 @@ const blocked = (w) => { const R = nextRule(); return !!R && !!w && !R.ok(w); };
 function nope(id) {
   buzz([18, 40, 18]);
   const el = document.querySelector(`#main [data-id="${CSS.escape(id)}"]`);
-  if (el) { el.classList.remove('nope-hit'); void el.offsetWidth; el.classList.add('nope-hit'); }
+  if (el) {
+    el.classList.remove('nope-hit'); void el.offsetWidth; el.classList.add('nope-hit');
+    /* même retour sans mouvement (animations réduites) : le contour s'épaissit un instant */
+    el.classList.add('nope-flash'); setTimeout(() => el.classList.remove('nope-flash'), 450);
+  }
+  /* annonce pour lecteur d'écran, rien d'affiché à l'enfant */
+  const sr = $('#srlive'); if (sr) { sr.textContent = ''; setTimeout(() => { sr.textContent = t('nope_sr'); }, 30); }
 }
 /* L'étape suivante : après « ne » + verbe, « Petits mots » s'ouvre et « pas » est mis en avant */
 function nextStep() {
@@ -552,7 +561,7 @@ function viewTalk() {
     (U.edit && items.length < 8 ? `<button class="cell core add" data-act="coreAdd" aria-label="${t('core_add')}">${UI('plus')}</button>` : '');
   const cn = items.length + (U.edit && items.length < 8 ? 1 : 0);
   const fc = U.cat !== 'home' ? folder(U.cat) : null;
-  return viewBar() + head + `<div class="board${fc ? ' in-folder c-' + fc.col : ''}"><div class="board-main">${suggestHTML()}${body}</div><aside class="core-rail" style="--cn:${cn}" aria-label="${t('core_words')}">${core}</aside></div>`;
+  return viewBar() + head + `<div class="board${fc ? ' in-folder c-' + fc.col : ''}"><div class="board-main">${suggestHTML()}${body}</div><aside class="core-rail" style="--cn:${cn};--cc:${cn <= 4 ? cn : Math.ceil(cn / 2)}" aria-label="${t('core_words')}">${core}</aside></div>`;
 }
 function recentSaid() {
   const pid = P().id, seen = new Set(), out = [];
@@ -683,9 +692,24 @@ function fitLabels() {
    pour que chaque image reste lisible (au moins 52 px de haut). Les places restent fixes sur un même écran. */
 /* Pendant l'Apparence, l'écran est plus petit : on montre le nombre de cases choisi, sans le réduire */
 function gridSide() { const s = Math.round(Math.sqrt(P().grid)); return apHold() ? s : Math.max(2, Math.min(s, U.fit || s)); }
+/* Mots essentiels sur 2 rangées (téléphone vertical) : possible seulement s'il y a la place */
+const core2rows = (rail) => rail && (parseInt(rail.style.getPropertyValue('--cn')) || 0) > 4 && matchMedia('(max-width: 600px) and (orientation: portrait)').matches && /auto|bottom/.test(document.body.dataset.core || '');
+/* La forme de la barre est choisie une seule fois (même forme à l'accueil et dans les dossiers) : on mesure une case
+   de dossier avec 2 rangées ; si elle est trop juste (marge pour la phrase et les suggestions), 1 rangée comme avant. */
+function coreForm() {
+  if (U.coreOk || apHold()) return;
+  U.coreOk = true;
+  if (U.row1 || !core2rows($('.core-rail'))) return;
+  const keep = U.cat, f = keep === 'home' ? homeCats().find((x) => x.id !== 'start') : null;
+  if (f) { U.cat = f.id; $('#main').innerHTML = viewTalk(); }
+  const c = $('#main .board-main > .grid:not(.home) .cell'), h = c ? c.getBoundingClientRect().height : 0;
+  if (h < 74) { U.row1 = true; document.body.classList.add('core-1row'); }
+  if (U.cat !== keep) { U.cat = keep; $('#main').innerHTML = viewTalk(); }
+}
 function fitBoard() {
+  if (U.tab === 'talk') coreForm();
   const view = U.tab === 'learn' ? viewLearn : viewTalk, sel = U.tab === 'learn' ? '#main .l-board > .grid:not(.home)' : '#main .board-main > .grid:not(.home)';
-  for (let k = 0; k < 4; k++) {
+  for (let k = 0; k < 5; k++) {
     const g = $(sel), c = g && g.querySelector('.cell');
     if (!c) return;
     const r = c.getBoundingClientRect(), side = gridSide();
@@ -694,12 +718,16 @@ function fitBoard() {
       g.classList.toggle('g-wide', r.width / Math.max(1, r.height) > 1.55);
       return;
     }
-    U.fit = side - 1;
+    /* mots essentiels sur 2 rangées : d'abord les remettre sur 1 rangée, la grille ne change qu'ensuite */
+    const rail = $('.core-rail');
+    if (!U.row1 && core2rows(rail)) {
+      U.row1 = true; document.body.classList.add('core-1row');
+    } else U.fit = side - 1;
     $('#main').innerHTML = view();
   }
 }
 let fitT;
-window.addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(() => { if (!S || U.layer) return; const had = U.fit; U.fit = null; if (U.tab === 'talk') { refreshTalk(); } else if (had) render(); }, 200); });
+window.addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(() => { if (!S || U.layer) return; const had = U.fit; U.fit = null; U.row1 = false; U.coreOk = false; document.body.classList.remove('core-1row'); if (U.tab === 'talk') { refreshTalk(); } else if (had) render(); }, 200); });
 function talking(on) { U.talking = on; const b = $('.bar'); if (b) b.classList.toggle('talking', on); }
 
 /* « Pour toi » : suggestions qui apprennent de l'enfant (heure de la journée, début de phrase) — la grille, elle, ne bouge jamais */
@@ -1060,10 +1088,10 @@ function micDone(err) {
   micLog('fin' + (err ? ' (' + err + ')' : '') + (L.heard ? ' : « ' + L.heard.slice(0, 40) + ' »' : ''));
   if (L.heard) return listenShow(L.heard);
   refreshSheet();
-  if (L.auto && !L.alive) return toast(t('listen_ready'));
+  if (L.auto && !L.alive) return toast(t('listen_ready'), true);
   const k = err === 'not-allowed' || err === 'service-not-allowed' ? 'listen_deny' : err === 'network' ? 'listen_net' : err === 'stuck' ? 'listen_stuck' : 'listen_err';
   /* le code de l'erreur (audio-capture…) aide à comprendre ce qui se passe sur un téléphone précis */
-  toast(t(k) + (k === 'listen_err' && err && err !== 'no-speech' ? ' (' + err + ')' : ''));
+  toast(t(k) + (k === 'listen_err' && err && err !== 'no-speech' ? ' (' + err + ')' : ''), true);
 }
 function micAway() { if (U.rec || U.recPl || U.listening || (U.listen && U.listen.on)) { micOff(); if (U.listen && U.listen.on) { U.listen.on = false; refreshSheet(); } } }
 document.addEventListener('visibilitychange', () => { if (document.hidden) micAway(); });
@@ -1581,7 +1609,7 @@ function listenAsk(auto) {
   r.onstart = () => { U.micUsed = true; micLog('start'); };
   r.onaudiostart = () => { U.micUsed = true; r.alive = true; micLog('audiostart'); };
   r.onresult = (e) => { const txt = Array.from(e.results).map((x) => x[0].transcript).join(' ').trim(); micLog('texte : « ' + txt.slice(0, 40) + ' »'); micOff(); askText(txt); };
-  r.onerror = (e) => { micLog('erreur ' + e.error); micOff(); if (e.error === 'not-allowed' && !(auto && !r.alive)) toast(t('mic_denied')); else if (auto && !r.alive) toast(t('listen_ready')); };
+  r.onerror = (e) => { micLog('erreur ' + e.error); micOff(); if (e.error === 'not-allowed' && !(auto && !r.alive)) toast(t('mic_denied'), true); else if (auto && !r.alive) toast(t('listen_ready'), true); };
   r.onend = () => { micLog('end'); micOff(); };
   U.rec = r; U.recT2 = setTimeout(micOff, MIC.max);
   try { r.start(); } catch (e) { micOff(); }
@@ -1653,7 +1681,7 @@ function purgeWords(ids) {
 /* ---------- Fenêtres (calques, feuilles) et retour système ---------- */
 function openLayer(name, html) {
   const was = U.layer;
-  if (apOpen() && !html.includes('<div class="ap">')) { document.body.classList.remove('ap-open'); U.fit = null; }
+  if (apOpen() && !html.includes('<div class="ap">')) { document.body.classList.remove('ap-open'); U.fit = null; U.row1 = false; U.coreOk = false; document.body.classList.remove('core-1row'); }
   U.layer = name;
   $('#layer').innerHTML = `<div class="layer-in l-${name}">${html}</div>`;
   $('#layer').hidden = false;
@@ -1678,7 +1706,7 @@ function closeLayer(fromPop) {
   U.layer = null; U.sheet = null;
   $('#layer').innerHTML = ''; $('#layer').hidden = true;
   document.body.classList.remove('has-layer');
-  if (apOpen()) { document.body.classList.remove('ap-open'); U.fit = null; }
+  if (apOpen()) { document.body.classList.remove('ap-open'); U.fit = null; U.row1 = false; U.coreOk = false; document.body.classList.remove('core-1row'); }
   if (fromPop !== true) {
     U.backPending = true;
     setTimeout(() => { if (!U.backPending) return; U.backPending = false; U.popSkip = (U.popSkip || 0) + 1; clearTimeout(U.popSkipT); U.popSkipT = setTimeout(() => { U.popSkip = 0; }, 1000); history.back(); }, 0);
@@ -1940,13 +1968,13 @@ const ACT = {
   word: (el) => { if (U.edit) return openSheet(wordSheet(el.dataset.id)); const f = flyFrom(el); tapWord(el.dataset.id); flyTo(f); },
   starter: (el) => { if (U.edit) return openSheet(starterSheet(el.dataset.id)); const f = flyFrom(el); tapStarter(el.dataset.id); flyTo(f); },
   core: (el) => (U.edit ? openSheet(coreSheet(el.dataset.id)) : tapCore(el.dataset.id)),
-  appearance: () => { U.cat = U.cat || 'home'; document.body.classList.add('ap-open'); U.fit = null; render(); openSheet(appearanceSheet); },
+  appearance: () => { U.cat = U.cat || 'home'; document.body.classList.add('ap-open'); U.fit = null; U.row1 = false; U.coreOk = false; document.body.classList.remove('core-1row'); render(); openSheet(appearanceSheet); },
   apPick: (el) => { U.apK = el.dataset.k; apRefresh(); },
   apSet: (el) => {
     const p = P(), k = el.dataset.k, raw = el.dataset.v;
     if (k === 'theme') { S.theme = raw; save(); applyTheme(); render(); apRefresh(); return; }
     p[k] = raw === 'true' ? true : raw === 'false' ? false : k === 'grid' ? +raw : raw;
-    U.fit = null; save(); render(); apRefresh();
+    U.fit = null; U.row1 = false; U.coreOk = false; document.body.classList.remove('core-1row'); save(); render(); apRefresh();
   },
   speak: () => { if (U.flash) return say(U.flash); speakNow(); },
   back: () => { U.flash = ''; U.done = false; U.toks.pop(); refreshTalk(); },
