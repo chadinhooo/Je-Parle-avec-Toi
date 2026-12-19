@@ -1696,7 +1696,7 @@ function layerA11y(name) {
 }
 function openLayer(name, html) {
   const was = U.layer;
-  if (!was) U.opener = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
+  if (!was) { U.opener = document.activeElement && document.activeElement !== document.body ? document.activeElement : null; U.openerSel = openerSel(U.opener); }
   if (apOpen() && !html.includes('<div class="ap">')) { document.body.classList.remove('ap-open'); U.fit = null; U.row1 = false; U.coreOk = false; document.body.classList.remove('core-1row'); }
   U.layer = name;
   $('#layer').innerHTML = `<div class="layer-in l-${name}">${html}</div>`;
@@ -1732,8 +1732,17 @@ function closeLayer(fromPop) {
     setTimeout(() => { if (!U.backPending) return; U.backPending = false; U.popSkip = (U.popSkip || 0) + 1; clearTimeout(U.popSkipT); U.popSkipT = setTimeout(() => { U.popSkip = 0; }, 1000); history.back(); }, 0);
   }
   render();
-  const op = U.opener; U.opener = null;
+  /* l'écran a pu être redessiné : on retrouve le même bouton par son id ou ses data-… */
+  let op = U.opener; const sel = U.openerSel; U.opener = null; U.openerSel = '';
+  if (op && !op.isConnected && sel) { try { op = document.querySelector(sel); } catch (e) { op = null; } }
   if (op && op.isConnected && !op.closest('[inert]') && op.focus) op.focus({ preventScroll: true });
+}
+/* Sélecteur qui retrouve un bouton après un nouveau rendu de l'écran */
+function openerSel(el) {
+  if (!el || !el.getAttribute) return '';
+  if (el.id) return '#' + CSS.escape(el.id);
+  const at = ['data-act', 'data-do', 'data-id', 'data-v', 'data-tab', 'data-hold'].filter((a) => el.hasAttribute(a));
+  return at.length ? el.tagName.toLowerCase() + at.map((a) => `[${a}="${CSS.escape(el.getAttribute(a))}"]`).join('') : '';
 }
 window.addEventListener('popstate', () => { if (U.popSkip > 0) { U.popSkip--; return; } if (U.layer) closeLayer(true); });
 /* Apparence : toucher l'écran au-dessus du panneau le ferme */

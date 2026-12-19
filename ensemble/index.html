@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/DYfMo+R0K9Or/TU4Q532W4P1MLIMshORSU8pLIQK6k=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KDBIF4W0wDyu1A2Q/HY4BnXWTgL5hR5IoAqjCbxvcxg=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F2F3F5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F1114" media="(prefers-color-scheme: dark)">
@@ -7264,7 +7264,7 @@ function layerA11y(name) {
 }
 function openLayer(name, html) {
   const was = U.layer;
-  if (!was) U.opener = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
+  if (!was) { U.opener = document.activeElement && document.activeElement !== document.body ? document.activeElement : null; U.openerSel = openerSel(U.opener); }
   if (apOpen() && !html.includes('<div class="ap">')) { document.body.classList.remove('ap-open'); U.fit = null; U.row1 = false; U.coreOk = false; document.body.classList.remove('core-1row'); }
   U.layer = name;
   $('#layer').innerHTML = `<div class="layer-in l-${name}">${html}</div>`;
@@ -7300,8 +7300,17 @@ function closeLayer(fromPop) {
     setTimeout(() => { if (!U.backPending) return; U.backPending = false; U.popSkip = (U.popSkip || 0) + 1; clearTimeout(U.popSkipT); U.popSkipT = setTimeout(() => { U.popSkip = 0; }, 1000); history.back(); }, 0);
   }
   render();
-  const op = U.opener; U.opener = null;
+  /* l'écran a pu être redessiné : on retrouve le même bouton par son id ou ses data-… */
+  let op = U.opener; const sel = U.openerSel; U.opener = null; U.openerSel = '';
+  if (op && !op.isConnected && sel) { try { op = document.querySelector(sel); } catch (e) { op = null; } }
   if (op && op.isConnected && !op.closest('[inert]') && op.focus) op.focus({ preventScroll: true });
+}
+/* Sélecteur qui retrouve un bouton après un nouveau rendu de l'écran */
+function openerSel(el) {
+  if (!el || !el.getAttribute) return '';
+  if (el.id) return '#' + CSS.escape(el.id);
+  const at = ['data-act', 'data-do', 'data-id', 'data-v', 'data-tab', 'data-hold'].filter((a) => el.hasAttribute(a));
+  return at.length ? el.tagName.toLowerCase() + at.map((a) => `[${a}="${CSS.escape(el.getAttribute(a))}"]`).join('') : '';
 }
 window.addEventListener('popstate', () => { if (U.popSkip > 0) { U.popSkip--; return; } if (U.layer) closeLayer(true); });
 /* Apparence : toucher l'écran au-dessus du panneau le ferme */
@@ -9286,7 +9295,7 @@ window.PACT = {
   wplay: (el) => say('x', { audio: media(el.dataset.id).voice }),
   wdel: async (el) => { const p = P(); if (!(await ask(t('delete_word'), t('delete')))) return; p.custom = p.custom.filter((c) => c.id !== el.dataset.id); save(); renderParent(); },
   wnew: () => { U.editWord = 'new'; renderParent(); },
-  wcancel: () => { U.editWord = null; renderParent(); },
+  wcancel: () => { U.editWord = null; if (U.layer === 'sheet') closeLayer(); else renderParent(); },
   dadd: (el) => {
     const wd = U.editDay == null ? weekday() : U.editDay, it = { id: uid('d'), a: el.dataset.a, t: '', days: [0, 1, 2, 3, 4, 5, 6] };
     P().day.push(it); save(); toast(t('activity_added'));

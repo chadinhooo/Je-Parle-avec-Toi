@@ -478,7 +478,7 @@ window.PACT = {
   wplay: (el) => say('x', { audio: media(el.dataset.id).voice }),
   wdel: async (el) => { const p = P(); if (!(await ask(t('delete_word'), t('delete')))) return; p.custom = p.custom.filter((c) => c.id !== el.dataset.id); save(); renderParent(); },
   wnew: () => { U.editWord = 'new'; renderParent(); },
-  wcancel: () => { U.editWord = null; renderParent(); },
+  wcancel: () => { U.editWord = null; if (U.layer === 'sheet') closeLayer(); else renderParent(); },
   dadd: (el) => {
     const wd = U.editDay == null ? weekday() : U.editDay, it = { id: uid('d'), a: el.dataset.a, t: '', days: [0, 1, 2, 3, 4, 5, 6] };
     P().day.push(it); save(); toast(t('activity_added'));
