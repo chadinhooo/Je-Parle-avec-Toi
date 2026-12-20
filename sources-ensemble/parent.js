@@ -26,7 +26,7 @@ let pinBuf = '', pinFails = 0, pinLockUntil = 0;
 function pinPad(title, sub) {
   const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'];
   return `<div class="pin"><span class="pin-ic">${UI('lock')}</span><h2>${title}</h2><p class="muted">${sub || ''}</p>
-    <div class="pin-dots" aria-live="polite" aria-label="${t('pin_digits', { n: pinBuf.length })}">${[0, 1, 2, 3].map((i) => `<i class="${i < pinBuf.length ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="pin-dots" aria-live="polite" aria-label="${t(pinBuf.length < 2 ? 'pin_digits_1' : 'pin_digits', { n: pinBuf.length })}">${[0, 1, 2, 3].map((i) => `<i class="${i < pinBuf.length ? 'on' : ''}"></i>`).join('')}</div>
     <div class="pin-keys">${keys.map((k) => (k === '' ? '<span></span>' : `<button class="pin-k" data-act="pinKey" data-k="${k}" aria-label="${k === 'del' ? t('erase_last') : k}">${k === 'del' ? UI('back') : k}</button>`)).join('')}</div>
     <button class="btn ghost sm pin-forgot" data-act="pinForgot">${t('pin_forgot')}</button>
     <button class="btn ghost" data-act="closeLayer">${t('cancel')}</button></div>`;

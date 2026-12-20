@@ -663,7 +663,7 @@ const I18N = {
     ask_ph: 'Type your question…', listen: 'Listen to my question', ok: 'OK', flip: 'Change position', face_to_face: 'Face to face', side_by_side: 'Side by side',
     cancel: 'Cancel', show_child: 'Show {n} ({c})', mic_denied: 'The microphone is blocked. Allow it in the phone settings.',
     write_ph: 'Type here…', show: 'Show', tap_close: 'Tap to close',
-    parents: 'Parent area', pin_enter: 'Enter the parent code', pin_wait: 'Too many tries. Wait 30 seconds.', pin_digits: '{n} of 4 digits',
+    parents: 'Parent area', pin_enter: 'Enter the parent code', pin_wait: 'Too many tries. Wait 30 seconds.', pin_digits: '{n} of 4 digits', pin_digits_1: '{n} of 4 digits',
     back_child: 'Back to child',
     ps_kids: 'People', ps_words: 'Words', ps_day: 'My day', ps_voice: 'Voice', ps_report: 'Report', ps_security: 'Security', ps_lang: 'Language', ps_backup: 'Backup', ps_about: 'About',
     add_person: 'Add a person', edit_person: 'Edit {n}', first_name: 'First name', grammar_g: 'For French grammar', girl: 'Girl', boy: 'Boy',

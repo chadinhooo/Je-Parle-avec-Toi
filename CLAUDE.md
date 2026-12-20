@@ -41,7 +41,7 @@
 - Captures pour les audits : `node tests/captures.js /tmp/captures` (serveur `python3 -m http.server 8765` lancé à la racine).
 
 ## Où on en est (décembre 2026)
-- En ligne (main, 20/12/2026) : 4.27.0 (contient 4.15 à 4.27). Rappel des versions : 4.10.0 (retours du test tablette) : ambiance « Calme » lisible en sombre,
+- En ligne (main, 20/12/2026) : 4.28.0 (contient 4.15 à 4.28). Rappel des versions : 4.10.0 (retours du test tablette) : ambiance « Calme » lisible en sombre,
   « Vive » plus contrastée, texte d'aide sous chaque réglage d'Apparence, « Clair ou sombre » dans Apparence,
   13 nouveaux pictogrammes (burger, restaurant, cinéma, hôpital…), « mcdo » trouvé par la recherche,
   Voix › Prononciation (McDo → Mac Do), image ou photo d'un dossier depuis Mots › « Modifier ce dossier ».
@@ -179,6 +179,13 @@
   « Je parle » : un nom à la place d'un verbe (« il lit », « brosse-toi ») → le verbe (asVerb, mv/mv2 dans listenIndex).
   Aperçu d'Apparence à 25 cases sur téléphone : cases de 22 px, mots longs coupés (déjà vrai avant pour Nourriture) ; le vrai écran ne coupe rien (t415). Tests : grammaire
   373/373, détection 2498/2498, t428 (35 vérifications). Dessins jamais montrés à des enfants ni à une orthophoniste.
+- 4.28.0 (20/12, demande : « réalise l'ensemble des lots, puis vérifie qu'aucun bug ne subsiste ») : 2e lot de 28 mots, 28 dessins nouveaux
+  (loup, dauphin, requin, trousse, cahier, gourde, valise, tasse, couteau, montre, casquette, chaussons (id pantoufles), baskets, oreiller, lampe,
+  poubelle, poupée, pousser, tirer, acheter, payer, zoo, musée, bibliothèque, gare, supermarché, dentiste, coiffeur) ; champ since = 428 (WN2).
+  Mise à jour de l'ordre généralisée (fillProfile : WV = plus grand since, mots plus récents que p.wv placés après ceux de l'adulte).
+  Détection : pluriels irréguliers des mots (couteaux, knives, mice). « 1 chiffre sur 4 » (pin_digits_1). Boutons de page à 44 px en paysage.
+  Vérification : suite complète + repete.js + chasse aux bugs indépendante (testeur, fichiers tests/x_*.js, hors tout.js) : aucun bug
+  critique/majeur/modéré trouvé. Grammaire 385/385, détection 2505/2505, t428 36 vérifications. Toujours pas de vrai téléphone ni de vrais usagers.
 - Tests : `node tests/tout.js` (tout le projet) ; GitHub les lance à chaque envoi (onglet Actions). GitHub fabrique aussi
   l'APK de test : Releases › « Appli Android de test » (clé de test fixe dans app-mobile/android/app/).
   iOS : projet dans app-mobile/ios ; GitHub (Mac) construit pour le simulateur et fait des captures iPhone/iPad

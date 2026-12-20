@@ -428,7 +428,7 @@ input[type="range"] { width: 100%; accent-color: var(--ink); }
   .grid .cell { flex-direction: row; justify-content: flex-start; gap: 6px; padding: 3px 8px 3px 3px; }
   .grid .cell .pic { flex: none; height: 100%; width: auto; aspect-ratio: 1; }
   .grid .cell .lbl { text-align: left; }
-  .pg { height: 34px; }
+  .pg { height: 44px; }
   .scr-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
   .scr-body .said { grid-column: 1 / -1; min-height: 50px; }
   .lvl { grid-template-columns: 1fr; }
@@ -865,7 +865,7 @@ button.ask-q > .ui { width: 30px; height: 30px; flex: none; color: var(--ink-2);
 .tog-grid .cell .lbl { font-size: clamp(12px, 12cqi, 24px); }
 @media (max-height: 560px) and (orientation: landscape) {
   .grid .cell .lbl, .grid.home .cell .lbl, .cell.long .lbl { font-size: clamp(10px, 9.5cqi, 16px); }
-  .pg { height: 40px; }
+  .pg { height: 44px; }
 }
 /* Cibles assez grandes : listes et curseurs */
 .sheet-card select, .field select { min-height: 50px; padding: 0 12px; border: 0; border-radius: 14px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); font-size: 16px; width: 100%; }

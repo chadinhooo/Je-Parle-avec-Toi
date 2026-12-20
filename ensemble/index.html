@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-AIDgLHtCGBi6OqBGoDTUSph1dNSaDq7GpqpXoFwgqPw=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-atwky2DC6YHYIq3weocCqgtoeYFbDSsPvotzFdtK6+g=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F2F3F5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F1114" media="(prefers-color-scheme: dark)">
@@ -445,7 +445,7 @@ input[type="range"] { width: 100%; accent-color: var(--ink); }
   .grid .cell { flex-direction: row; justify-content: flex-start; gap: 6px; padding: 3px 8px 3px 3px; }
   .grid .cell .pic { flex: none; height: 100%; width: auto; aspect-ratio: 1; }
   .grid .cell .lbl { text-align: left; }
-  .pg { height: 34px; }
+  .pg { height: 44px; }
   .scr-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
   .scr-body .said { grid-column: 1 / -1; min-height: 50px; }
   .lvl { grid-template-columns: 1fr; }
@@ -882,7 +882,7 @@ button.ask-q > .ui { width: 30px; height: 30px; flex: none; color: var(--ink-2);
 .tog-grid .cell .lbl { font-size: clamp(12px, 12cqi, 24px); }
 @media (max-height: 560px) and (orientation: landscape) {
   .grid .cell .lbl, .grid.home .cell .lbl, .cell.long .lbl { font-size: clamp(10px, 9.5cqi, 16px); }
-  .pg { height: 40px; }
+  .pg { height: 44px; }
 }
 /* Cibles assez grandes : listes et curseurs */
 .sheet-card select, .field select { min-height: 50px; padding: 0 12px; border: 0; border-radius: 14px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); font-size: 16px; width: 100%; }
@@ -2428,7 +2428,7 @@ const I18N = {
     ask_ph: 'Type your question…', listen: 'Listen to my question', ok: 'OK', flip: 'Change position', face_to_face: 'Face to face', side_by_side: 'Side by side',
     cancel: 'Cancel', show_child: 'Show {n} ({c})', mic_denied: 'The microphone is blocked. Allow it in the phone settings.',
     write_ph: 'Type here…', show: 'Show', tap_close: 'Tap to close',
-    parents: 'Parent area', pin_enter: 'Enter the parent code', pin_wait: 'Too many tries. Wait 30 seconds.', pin_digits: '{n} of 4 digits',
+    parents: 'Parent area', pin_enter: 'Enter the parent code', pin_wait: 'Too many tries. Wait 30 seconds.', pin_digits: '{n} of 4 digits', pin_digits_1: '{n} of 4 digits',
     back_child: 'Back to child',
     ps_kids: 'People', ps_words: 'Words', ps_day: 'My day', ps_voice: 'Voice', ps_report: 'Report', ps_security: 'Security', ps_lang: 'Language', ps_backup: 'Backup', ps_about: 'About',
     add_person: 'Add a person', edit_person: 'Edit {n}', first_name: 'First name', grammar_g: 'For French grammar', girl: 'Girl', boy: 'Boy',
@@ -9216,7 +9216,7 @@ let pinBuf = '', pinFails = 0, pinLockUntil = 0;
 function pinPad(title, sub) {
   const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'];
   return `<div class="pin"><span class="pin-ic">${UI('lock')}</span><h2>${title}</h2><p class="muted">${sub || ''}</p>
-    <div class="pin-dots" aria-live="polite" aria-label="${t('pin_digits', { n: pinBuf.length })}">${[0, 1, 2, 3].map((i) => `<i class="${i < pinBuf.length ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="pin-dots" aria-live="polite" aria-label="${t(pinBuf.length < 2 ? 'pin_digits_1' : 'pin_digits', { n: pinBuf.length })}">${[0, 1, 2, 3].map((i) => `<i class="${i < pinBuf.length ? 'on' : ''}"></i>`).join('')}</div>
     <div class="pin-keys">${keys.map((k) => (k === '' ? '<span></span>' : `<button class="pin-k" data-act="pinKey" data-k="${k}" aria-label="${k === 'del' ? t('erase_last') : k}">${k === 'del' ? UI('back') : k}</button>`)).join('')}</div>
     <button class="btn ghost sm pin-forgot" data-act="pinForgot">${t('pin_forgot')}</button>
     <button class="btn ghost" data-act="closeLayer">${t('cancel')}</button></div>`;
