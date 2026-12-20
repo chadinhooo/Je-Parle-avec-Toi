@@ -147,11 +147,13 @@
   statut, nom/INPI, question « dispositif médical » à faire trancher par l'ANSM ou un spécialiste, médiateur, relecture juriste),
   reponses-stores.md (Sécurité des données Google = aucune donnée collectée, Familles, Apple « Données non collectées », phrases
   Info.plist micro/caméra/photos à ajouter), registre-des-traitements.md. Test t426. Rien relu par un juriste.
-- Modèle de vente voulu (20/12) : essai gratuit de 2 mois géré par les stores, puis abonnement mensuel 3,99 €. Pas encore codé.
-  Conseillé : « Parler », Corps, Émotions et la sauvegarde restent gratuits pour toujours ; aucune donnée effacée si l'abonnement
-  s'arrête ; achat derrière le code parent, « Restaurer mes achats » ; module d'achat sans serveur extérieur (sinon mettre à jour
-  la politique de confidentialité et les réponses aux stores). Liste gratuit/payant à faire valider par le propriétaire.
-  Micro-entreprise nécessaire avant la 1re vente (pas pour publier gratuitement).
+- Modèle de vente décidé par le propriétaire (20/12) : essai gratuit de 2 mois, puis abonnement mensuel 3,99 € ; « soit abonnement
+  soit rien » (sans abonnement, l'appli est bloquée). Ce choix remplace la règle « parler toujours gratuit » du skill. Pas encore codé.
+  Prévu de toute façon : rien n'est effacé quand l'abonnement s'arrête, la sauvegarde (export) reste possible, délai de grâce
+  activé dans les consoles, achat derrière le code parent, « Restaurer mes achats », module d'achat sans serveur extérieur.
+  En attente de sa réponse : garder les 8 mots essentiels utilisables sans abonnement (filet de sécurité conseillé) ; essai géré
+  par les stores (moyen de paiement dès le début) ou par l'appli (sans carte). Le site GitHub = son banc d'essai, hors vente.
+  Micro-entreprise nécessaire avant le 1er abonnement payé (pas pour publier gratuitement).
 - Tests : `node tests/tout.js` (tout le projet) ; GitHub les lance à chaque envoi (onglet Actions). GitHub fabrique aussi
   l'APK de test : Releases › « Appli Android de test » (clé de test fixe dans app-mobile/android/app/).
   iOS : projet dans app-mobile/ios ; GitHub (Mac) construit pour le simulateur et fait des captures iPhone/iPad
