@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5DHAEpB+soRYs6JbY7vstn8wfKbNkhG4CBLkxpXwSuY=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wanp1fpkwOEMAnoHxrTxMdRNysP1DKpQxodQxYyq31I=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F2F3F5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F1114" media="(prefers-color-scheme: dark)">
@@ -1729,6 +1729,9 @@ img { max-width: 100%; }
 /* Lien d'évitement : invisible tant qu'il n'a pas le focus clavier */
 .skip-link { position: absolute; left: -9999px; top: 0; min-height: 44px; padding: 10px 16px; white-space: nowrap; }
 .skip-link:focus { position: fixed; z-index: 50; top: calc(env(safe-area-inset-top) + 6px); left: 8px; background: #fff; color: #000; border: 3px solid var(--focus); border-radius: 12px; font-weight: 700; }
+/* À propos : liens vers la politique de confidentialité et les conditions */
+.legal-links { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin: 4px 0 12px; }
+.legal-links .btn { text-decoration: none; justify-content: flex-start; white-space: normal; text-align: left; min-height: 48px; }
 </style>
 </head>
 <body>
@@ -1772,7 +1775,7 @@ const I18N = {
     level_help: 'Règle les mots et les exercices. Aucun mot appris ne disparaît.',
     grid: 'Cases par page', tabs_shown: 'Onglets visibles', tabs_help: 'Le niveau coche les onglets conseillés. Vous pouvez tout changer.', th_food: 'À manger', th_animal: 'Les animaux', th_person: 'Les gens', th_clothes: 'Les habits', th_thing: 'Les objets',
     auto: 'Phrase complète en un appui (« eau » dit « Je veux de l’eau »)', speak_words: 'Dire chaque mot touché', color: 'Couleur',
-    save: 'Enregistrer', saved: 'Enregistré', delete_person: 'Supprimer cette personne', delete_confirm: 'Supprimer {n} et ses réglages ?',
+    save: 'Enregistrer', saved: 'Enregistré', delete_person: 'Supprimer cette personne', delete_confirm: 'Supprimer {n} ? Ses réglages, son historique, ses photos et ses voix seront effacés.',
     cells: 'cases', in_use: 'en cours', use: 'Utiliser', edit: 'Modifier', now_using: "L'appli est maintenant à {n}.",
     my_words: 'Mes mots', words_help: 'Masquez un mot, ajoutez une photo ou la voix d’un proche.',
     show_word: 'Afficher le mot', hide_word: 'Masquer le mot (sa place reste vide)', photo: 'Photo', photo_del: 'Enlever la photo', record: 'Enregistrer la voix',
@@ -1803,7 +1806,7 @@ const I18N = {
     import_confirm: 'Remplacer toutes les données de ce téléphone ?', imported: 'Sauvegarde restaurée', import_bad: 'Ce fichier n’est pas une sauvegarde de l’appli.', exported: 'Sauvegarde créée',
     app_name: 'Je Parle avec Toi', bk_file: 'je-parle-avec-toi-sauvegarde',
     version: 'Version', about_text: 'Une appli de communication par images pour les enfants et les adultes qui parlent peu ou pas.',
-    privacy: 'Confidentialité', privacy_text: 'Aucune publicité, aucun compte, aucun traceur. Tout reste sur l’appareil.',
+    privacy: 'Confidentialité', privacy_text: 'Aucune publicité, aucun compte, aucun traceur. Tout reste sur l’appareil. Seul le micro, quand un adulte le touche, passe par le service de reconnaissance vocale du téléphone ou du navigateur.', privacy_page: 'Politique de confidentialité', terms_page: 'Conditions d’utilisation et mentions légales',
     address: 'Dans l’appli, on dit', address_help: '« vous » convient souvent mieux à un adulte ou un adolescent.',
     privacy_text_cloud: 'Aucune publicité, aucun traceur. Sans compte, tout reste sur l’appareil. Avec un compte (facultatif, pour l’adulte), les profils sont aussi copiés en ligne dans un espace privé ; le Bilan de santé, les photos et les voix enregistrées restent sur l’appareil.',
     credits: 'Crédits', credits_text: 'Pictogrammes dessinés pour l’appli. Police Atkinson Hyperlegible (Braille Institute, licence SIL OFL).',
@@ -1865,7 +1868,7 @@ const I18N = {
     search_help: 'Tapez le début d\'un mot : l\'appli l\'ajoute et montre où il se trouve.',
     search_none: 'Aucun mot trouvé. Les parents peuvent l’ajouter.',
     search_on: 'Bouton Chercher un mot',
-    hear: 'Je parle, l’appli montre', listen_on_set: 'Bouton micro (je parle, l’appli montre)',
+    hear: 'Je parle, l’appli montre', listen_on_set: 'Bouton micro (« Je parle » et « Questions »)',
     listen_help: 'Dites ou écrivez une phrase : l’appli la montre en images.',
     listen_tap: 'Appuyer et parler', listen_on: 'J’écoute… (toucher pour arrêter)', listen_ph: 'Ou écrivez la phrase ici', listen_show: 'Montrer',
     listen_nomic: 'Le micro n’est pas disponible sur cet appareil : écrivez la phrase.', listen_err: 'Je n’ai pas entendu. Réessayez, ou écrivez la phrase.',
@@ -2400,7 +2403,7 @@ const I18N = {
     level_help: 'Sets the words and activities. No learned word disappears.',
     grid: 'Cells per page', tabs_shown: 'Visible tabs', tabs_help: 'The level ticks the suggested tabs. You can change them all.', th_food: 'Food', th_animal: 'Animals', th_person: 'People', th_clothes: 'Clothes', th_thing: 'Things',
     auto: 'Full sentence in one tap ("water" says "I want some water")', speak_words: 'Speak each word tapped', color: 'Colour',
-    save: 'Save', saved: 'Saved', delete_person: 'Delete this person', delete_confirm: 'Delete {n} and their settings?',
+    save: 'Save', saved: 'Saved', delete_person: 'Delete this person', delete_confirm: 'Delete {n}? Their settings, history, photos and voices will be erased.',
     cells: 'cells', in_use: 'in use', use: 'Use', edit: 'Edit', now_using: 'The app is now set for {n}.',
     my_words: 'My words', words_help: 'Hide a word, add a photo or a loved one’s voice.',
     show_word: 'Show the word', hide_word: 'Hide the word (its place stays empty)', photo: 'Photo', photo_del: 'Remove photo', record: 'Record voice',
@@ -2431,7 +2434,7 @@ const I18N = {
     import_confirm: 'Replace all data on this phone?', imported: 'Backup restored', import_bad: 'This file is not a backup from this app.', exported: 'Backup created',
     app_name: 'I Talk With You', bk_file: 'i-talk-with-you-backup',
     version: 'Version', about_text: 'A picture-based communication app for children and adults who speak little or not at all.',
-    privacy: 'Privacy', privacy_text: 'No ads, no account, no tracking. Everything stays on the device.',
+    privacy: 'Privacy', privacy_text: 'No ads, no account, no tracking. Everything stays on the device. Only the microphone, when an adult taps it, goes through the phone’s or browser’s speech recognition service.', privacy_page: 'Privacy policy', terms_page: 'Terms of use and legal notice',
     address: 'The app says', address_help: 'French only: choose between « tu » and « vous ».',
     privacy_text_cloud: 'No ads, no tracking. Without an account, everything stays on the device. With an account (optional, for the adult), profiles are also copied online to a private space; health reports, photos and recorded voices stay on the device.',
     credits: 'Credits', credits_text: 'Pictograms drawn for this app. Atkinson Hyperlegible font (Braille Institute, SIL OFL licence).',
@@ -2493,7 +2496,7 @@ const I18N = {
     search_help: 'Type the start of a word: the app adds it and shows where it lives.',
     search_none: 'No word found. Parents can add it.',
     search_on: 'Search button',
-    hear: 'I talk, the app shows', listen_on_set: 'Microphone button (I talk, the app shows)',
+    hear: 'I talk, the app shows', listen_on_set: 'Microphone button (“I talk” and “Questions”)',
     listen_help: 'Say or type a sentence: the app shows it in pictures.',
     listen_tap: 'Tap and talk', listen_on: 'Listening… (tap to stop)', listen_ph: 'Or type the sentence here', listen_show: 'Show',
     listen_nomic: 'The microphone isn’t available on this device: type the sentence.', listen_err: 'I didn’t hear anything. Try again, or type the sentence.',
@@ -5576,7 +5579,7 @@ const UI = (n, cls = '') => `<svg class="ui ${cls}" viewBox="0 0 24 24" aria-hid
 
 
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.23.0';
+const APP_VERSION = '4.24.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -7136,7 +7139,7 @@ function viewAsk() {
   return `<div class="ask home">
     <h2 class="ask-title">${t('ask_title', { n: name })}</h2>
     <form class="composer" data-form="ask">
-      <div class="row nowrap">${SR ? `<button type="button" class="mic${U.listening ? ' on' : ''}" data-act="listen" aria-label="${t('listen')}">${UI('mic')}</button>` : ''}<input id="askQ" name="q" autocomplete="off" placeholder="${t('ask_ph2')}" value="${esc(A.q || '')}"></div>
+      <div class="row nowrap">${SR && P().listen !== false ? `<button type="button" class="mic${U.listening ? ' on' : ''}" data-act="listen" aria-label="${t('listen')}">${UI('mic')}</button>` : ''}<input id="askQ" name="q" autocomplete="off" placeholder="${t('ask_ph2')}" value="${esc(A.q || '')}"></div>
       <span class="comp-l">${t('a_title', { n: name })}</span>
       <div id="askPrev">${askPreviewHTML()}</div>
       <div class="row"><button class="btn primary big grow" type="submit">${UI('ask')}<span>${t('ask_go')}</span></button><button type="button" class="btn" data-act="askKeep" aria-label="${t('ask_keep')}">${UI('star')}<span>${t('ask_keep')}</span></button></div>
@@ -9029,7 +9032,7 @@ const PVIEW = {
   },
   about() {
     return `<div class="card about"><h3>${t('app_name')}</h3><p>${t('version')} ${APP_VERSION}</p><p>${t('about_text')}</p>
-      <h3>${t('privacy')}</h3><p>${t(typeof cloudCfg === 'function' && cloudCfg() ? 'privacy_text_cloud' : 'privacy_text')}</p><h3>${t('credits')}</h3><p>${t('credits_text')}</p></div>`;
+      <h3>${t('privacy')}</h3><p>${t(typeof cloudCfg === 'function' && cloudCfg() ? 'privacy_text_cloud' : 'privacy_text')}</p><div class="legal-links"><a class="btn" href="${UIL() === 'fr' ? 'confidentialite' : 'privacy'}.html">${UI('shield')}<span>${t('privacy_page')}</span></a><a class="btn" href="${UIL() === 'fr' ? 'conditions' : 'terms'}.html">${UI('info')}<span>${t('terms_page')}</span></a></div><h3>${t('credits')}</h3><p>${t('credits_text')}</p></div>`;
   }
 };
 
@@ -9296,6 +9299,11 @@ window.PACT = {
     const p = S.profiles.find((x) => x.id === el.dataset.id);
     if (!p || !(await ask(t('delete_confirm', { n: p.name }), t('delete')))) return;
     S.profiles = S.profiles.filter((x) => x !== p);
+    /* Vie privée : son historique (phrases, douleurs, émotions) et ses photos/voix sont effacés aussi (sauf un média encore utilisé par une autre personne) */
+    S.log = S.log.filter((l) => l.p !== p.id);
+    const keys = (q) => Object.values(q.media || {}).flatMap((m) => [m && m.photo, m && m.voice]).filter(Boolean);
+    const used = new Set(S.profiles.flatMap(keys));
+    keys(p).forEach((k) => { if (!used.has(k)) { IDB.del(k).catch(() => {}); if (URLS[k]) { URL.revokeObjectURL(URLS[k]); delete URLS[k]; } } });
     if (S.cloud) (S.cloudDel = S.cloudDel || []).push(p.id);
     if (S.cur === p.id) S.cur = S.profiles[0].id;
     U.editProfile = null; save(); renderParent();

@@ -1,5 +1,5 @@
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.23.0';
+const APP_VERSION = '4.24.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -1559,7 +1559,7 @@ function viewAsk() {
   return `<div class="ask home">
     <h2 class="ask-title">${t('ask_title', { n: name })}</h2>
     <form class="composer" data-form="ask">
-      <div class="row nowrap">${SR ? `<button type="button" class="mic${U.listening ? ' on' : ''}" data-act="listen" aria-label="${t('listen')}">${UI('mic')}</button>` : ''}<input id="askQ" name="q" autocomplete="off" placeholder="${t('ask_ph2')}" value="${esc(A.q || '')}"></div>
+      <div class="row nowrap">${SR && P().listen !== false ? `<button type="button" class="mic${U.listening ? ' on' : ''}" data-act="listen" aria-label="${t('listen')}">${UI('mic')}</button>` : ''}<input id="askQ" name="q" autocomplete="off" placeholder="${t('ask_ph2')}" value="${esc(A.q || '')}"></div>
       <span class="comp-l">${t('a_title', { n: name })}</span>
       <div id="askPrev">${askPreviewHTML()}</div>
       <div class="row"><button class="btn primary big grow" type="submit">${UI('ask')}<span>${t('ask_go')}</span></button><button type="button" class="btn" data-act="askKeep" aria-label="${t('ask_keep')}">${UI('star')}<span>${t('ask_keep')}</span></button></div>

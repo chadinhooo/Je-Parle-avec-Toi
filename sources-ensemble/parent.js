@@ -200,7 +200,7 @@ const PVIEW = {
   },
   about() {
     return `<div class="card about"><h3>${t('app_name')}</h3><p>${t('version')} ${APP_VERSION}</p><p>${t('about_text')}</p>
-      <h3>${t('privacy')}</h3><p>${t(typeof cloudCfg === 'function' && cloudCfg() ? 'privacy_text_cloud' : 'privacy_text')}</p><h3>${t('credits')}</h3><p>${t('credits_text')}</p></div>`;
+      <h3>${t('privacy')}</h3><p>${t(typeof cloudCfg === 'function' && cloudCfg() ? 'privacy_text_cloud' : 'privacy_text')}</p><div class="legal-links"><a class="btn" href="${UIL() === 'fr' ? 'confidentialite' : 'privacy'}.html">${UI('shield')}<span>${t('privacy_page')}</span></a><a class="btn" href="${UIL() === 'fr' ? 'conditions' : 'terms'}.html">${UI('info')}<span>${t('terms_page')}</span></a></div><h3>${t('credits')}</h3><p>${t('credits_text')}</p></div>`;
   }
 };
 
@@ -467,6 +467,11 @@ window.PACT = {
     const p = S.profiles.find((x) => x.id === el.dataset.id);
     if (!p || !(await ask(t('delete_confirm', { n: p.name }), t('delete')))) return;
     S.profiles = S.profiles.filter((x) => x !== p);
+    /* Vie privée : son historique (phrases, douleurs, émotions) et ses photos/voix sont effacés aussi (sauf un média encore utilisé par une autre personne) */
+    S.log = S.log.filter((l) => l.p !== p.id);
+    const keys = (q) => Object.values(q.media || {}).flatMap((m) => [m && m.photo, m && m.voice]).filter(Boolean);
+    const used = new Set(S.profiles.flatMap(keys));
+    keys(p).forEach((k) => { if (!used.has(k)) { IDB.del(k).catch(() => {}); if (URLS[k]) { URL.revokeObjectURL(URLS[k]); delete URLS[k]; } } });
     if (S.cloud) (S.cloudDel = S.cloudDel || []).push(p.id);
     if (S.cur === p.id) S.cur = S.profiles[0].id;
     U.editProfile = null; save(); renderParent();

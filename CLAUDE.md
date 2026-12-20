@@ -41,7 +41,7 @@
 - Captures pour les audits : `node tests/captures.js /tmp/captures` (serveur `python3 -m http.server 8765` lancé à la racine).
 
 ## Où on en est (décembre 2026)
-- En ligne (main, 20/12/2026) : 4.23.0 (contient 4.15 à 4.23). Rappel des versions : 4.10.0 (retours du test tablette) : ambiance « Calme » lisible en sombre,
+- En ligne (main, 20/12/2026) : 4.24.0 (contient 4.15 à 4.24). Rappel des versions : 4.10.0 (retours du test tablette) : ambiance « Calme » lisible en sombre,
   « Vive » plus contrastée, texte d'aide sous chaque réglage d'Apparence, « Clair ou sombre » dans Apparence,
   13 nouveaux pictogrammes (burger, restaurant, cinéma, hôpital…), « mcdo » trouvé par la recherche,
   Voix › Prononciation (McDo → Mac Do), image ou photo d'un dossier depuis Mots › « Modifier ce dossier ».
@@ -137,11 +137,22 @@
   Décoché par défaut (enfants : comme avant) ; anciennes données sans le champ = comme avant. Test t425.
   Questions du 20/12 : « Code oublié ? » existe déjà (nombre écrit en lettres à taper en chiffres, puis nouveau code, rien d'effacé,
   test t_forgot) ; comptes en ligne (Firebase, cloud.js) pas activés : l'appli marche sans compte, « Sauvegarde » = fichier, sans compte.
+- 4.24.0 (20/12, demande : « tout ce qu'il faut pour le RGPD, la politique… ») : pages publiques dans ensemble/ (servies par
+  GitHub Pages, copiées dans l'appli, en cache hors ligne) : confidentialite.html / privacy.html (politique de confidentialité),
+  conditions.html / terms.html (conditions d'utilisation + mentions légales). Passages à compléter surlignés (<mark>) : identité de
+  l'éditeur, SIRET, adresse, e-mail de contact (ne jamais y mettre son e-mail personnel sans son accord), prix, médiateur.
+  Liens dans Espace parents › À propos (legal-links) ; texte privacy_text exact (le micro passe par Google/Apple/Microsoft).
+  Vie privée : supprimer une personne efface aussi son historique (S.log) et ses photos/voix non partagées (IDB) ; le réglage
+  « Bouton micro » (p.listen) masque aussi le micro de Questions. Dossier legal/ (interne) : LISEZ-MOI.md (ce qu'il reste à faire :
+  statut, nom/INPI, question « dispositif médical » à faire trancher par l'ANSM ou un spécialiste, médiateur, relecture juriste),
+  reponses-stores.md (Sécurité des données Google = aucune donnée collectée, Familles, Apple « Données non collectées », phrases
+  Info.plist micro/caméra/photos à ajouter), registre-des-traitements.md. Test t426. Rien relu par un juriste.
 - Tests : `node tests/tout.js` (tout le projet) ; GitHub les lance à chaque envoi (onglet Actions). GitHub fabrique aussi
   l'APK de test : Releases › « Appli Android de test » (clé de test fixe dans app-mobile/android/app/).
   iOS : projet dans app-mobile/ios ; GitHub (Mac) construit pour le simulateur et fait des captures iPhone/iPad
   (Actions › « Appli iPhone », artefact captures-ios). Vrai iPhone : compte Apple Developer (99 $/an) + TestFlight.
 - Il teste sur téléphone, tablette et ordinateur : tout doit marcher sur tous les appareils.
 - À faire : essai de l'APK sur vrai téléphone (voix, partage, bouton retour) ; préparer le Play Store (clé secrète,
-  format AAB, icône, page confidentialité, remettre la règle de sécurité CSP dans l'appli) ; essais avec 2 ou 3 familles ou une orthophoniste ; vérifier que le nom est libre
+  format AAB, icône, compléter les pages légales (legal/LISEZ-MOI.md), autorisations micro/caméra (RECORD_AUDIO, Info.plist),
+  remettre la règle de sécurité CSP dans l'appli) ; essais avec 2 ou 3 familles ou une orthophoniste ; vérifier que le nom est libre
   (stores, INPI) ; compte Google Play.
