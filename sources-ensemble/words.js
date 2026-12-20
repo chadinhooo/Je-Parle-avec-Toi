@@ -471,10 +471,41 @@ WN('anniversaire', 'play', 'social', { p: "C'est mon anniversaire", w: 'Annivers
 /* Météo */
 WN('neige', 'talk', 'social', { p: 'Il neige', w: 'Il neige', n: { w: 'neige', g: 'f', a: 'part' } }, { p: "It's snowing", w: "It's snowing", n: { w: 'snow', t: 'mass' } });
 
+/* Mots du quotidien, 2e lot (4.28) */
+const WN2 = (...a) => { W(...a); WORDS[WORDS.length - 1].since = 428; };
+WN2('loup', 'animals', 'animal', { w: 'loup', g: 'm', a: 'ind' }, { w: 'wolf', t: 'count', plw: 'wolves' });
+WN2('dauphin', 'animals', 'animal', { w: 'dauphin', g: 'm', a: 'ind' }, { w: 'dolphin', t: 'count' });
+WN2('requin', 'animals', 'animal', { w: 'requin', g: 'm', a: 'ind' }, { w: 'shark', t: 'count' });
+WN2('trousse', 'things', 'thing', { w: 'trousse', g: 'f', a: 'poss' }, { w: 'pencil case', t: 'my', plw: 'pencil cases' });
+WN2('cahier', 'things', 'thing', { w: 'cahier', g: 'm', a: 'poss' }, { w: 'notebook', t: 'my', gb: { w: 'exercise book', plw: 'exercise books' } });
+WN2('gourde', 'things', 'thing', { w: 'gourde', g: 'f', a: 'poss' }, { w: 'water bottle', t: 'my', plw: 'water bottles' });
+WN2('valise', 'things', 'thing', { w: 'valise', g: 'f', a: 'poss' }, { w: 'suitcase', t: 'my' });
+WN2('tasse', 'things', 'thing', { w: 'tasse', g: 'f', a: 'poss' }, { w: 'mug', t: 'my' });
+WN2('couteau', 'things', 'thing', { w: 'couteau', g: 'm', a: 'ind', pw: 'couteaux' }, { w: 'knife', t: 'count', plw: 'knives' });
+WN2('montre', 'things', 'thing', { w: 'montre', g: 'f', a: 'poss' }, { w: 'watch', t: 'my', plw: 'watches' });
+WN2('casquette', 'things', 'thing', { w: 'casquette', g: 'f', a: 'poss' }, { w: 'cap', t: 'my' });
+WN2('pantoufles', 'things', 'thing', { w: 'chaussons', g: 'm', a: 'poss', pl: 1 }, { w: 'slippers', t: 'my', pl: 1 });
+WN2('baskets', 'things', 'thing', { w: 'baskets', g: 'f', a: 'poss', pl: 1 }, { w: 'sneakers', t: 'my', pl: 1, gb: { w: 'trainers' } });
+WN2('oreiller', 'things', 'thing', { w: 'oreiller', g: 'm', a: 'poss' }, { w: 'pillow', t: 'my' });
+WN2('lampe', 'things', 'thing', { w: 'lampe', g: 'f', a: 'def' }, { w: 'lamp', t: 'the' });
+WN2('poubelle', 'things', 'thing', { w: 'poubelle', g: 'f', a: 'def' }, { w: 'trash can', t: 'the', plw: 'trash cans', gb: { w: 'bin', plw: 'bins' } });
+WN2('poupee', 'play', 'thing', { w: 'poupée', g: 'f', a: 'poss' }, { w: 'doll', t: 'my' });
+WN2('pousser', 'do', 'verb', { inf: 'pousser', pp: 'poussé', you: 'me pousser' }, { v: 'push', past: 'pushed', you: 'push me' });
+WN2('tirer', 'do', 'verb', { inf: 'tirer', pp: 'tiré', you: 'tirer avec moi' }, { v: 'pull', past: 'pulled', you: 'pull with me' });
+WN2('acheter', 'do', 'verb', { inf: 'acheter', pp: 'acheté', you: "m'acheter ça" }, { v: 'buy', past: 'bought', you: 'buy me this' });
+WN2('payer', 'do', 'verb', { inf: 'payer', pp: 'payé' }, { v: 'pay', past: 'paid' });
+WN2('zoo', 'places', 'place', { w: 'zoo', g: 'm', a: 'def' }, { w: 'zoo', t: 'the' });
+WN2('musee', 'places', 'place', { w: 'musée', g: 'm', a: 'def' }, { w: 'museum', t: 'the' });
+WN2('bibliotheque', 'places', 'place', { w: 'bibliothèque', g: 'f', a: 'def' }, { w: 'library', t: 'the', plw: 'libraries' });
+WN2('gare', 'places', 'place', { w: 'gare', g: 'f', a: 'def' }, { w: 'train station', t: 'the', plw: 'train stations', gb: { w: 'station', plw: 'stations' } });
+WN2('supermarche', 'places', 'place', { w: 'supermarché', g: 'm', a: 'def' }, { w: 'supermarket', t: 'the' });
+WN2('dentiste', 'people', 'person', { w: 'dentiste', g: 'm', a: 'def' }, { w: 'dentist', t: 'the' });
+WN2('coiffeur', 'people', 'person', { w: 'coiffeur', g: 'm', a: 'def' }, { w: 'hairdresser', t: 'the' });
+
 /* Ordre d'affichage de certains dossiers (sinon : ordre ci-dessus) */
 const FOLDER_ORDER = {
   play: ['jouer', 'ballon', 'tablette', 'regarder', 'livre', 'lire', 'dessiner', 'bulles', 'musique', 'jeuvideo', 'crayons', 'peindre', 'danser', 'chanter', 'cubes', 'construire', 'puzzle', 'petitevoiture', 'cachecache', 'courir', 'sauter', 'robot', 'dinosaure', 'camion', 'pedaler', 'nager',
-    'toboggan', 'balancoire', 'trottinette', 'foot', 'cadeau', 'anniversaire']
+    'toboggan', 'balancoire', 'trottinette', 'foot', 'cadeau', 'anniversaire', 'poupee']
 };
 
 /* Étapes de langage (1 à 5). Une étape montre ses mots et ceux des étapes d'avant.
@@ -493,7 +524,8 @@ const LVL3 = ['soupe', 'poulet', 'oeuf', 'carotte', 'fromage', 'cereales', 'rega
   'peutetre', 'moiaussi', 'drole', 'beurk', 'orange', 'rose', 'violet', 'noir', 'blanc', 'marron', 'beau', 'propre', 'sale', 'casse', 'gentil', 'cheval',
   'mouton', 'lion', 'garcon', 'fille',
   /* 4.27 */ 'cafe', 'the', 'beurre', 'confiture', 'arbre', 'fleur', 'soleil', 'lune', 'conduire', 'couper', 'nettoyer', 'jambon', 'viande', 'compote', 'thermometre', 'ordinateur', 'ciseaux', 'colle', 'parapluie', 'chapeau', 'echarpe', 'gants', 'moto', 'police',
-  'pompier', 'chevre', 'ane', 'escargot', 'abeille', 'serpent', 'anniversaire'];
+  'pompier', 'chevre', 'ane', 'escargot', 'abeille', 'serpent', 'anniversaire',
+  /* 4.28 */ 'loup', 'dauphin', 'requin', 'trousse', 'cahier', 'valise', 'couteau', 'montre', 'lampe', 'poubelle', 'acheter', 'payer', 'musee', 'bibliotheque', 'gare', 'coiffeur'];
 const LVL4 = ['telephoner', 'cuisiner', 'ranger', 'lever', 'coucher', 'chercher', 'promener', 'asseoir', 'changer', 'construire', 'cachecache', 'peindre', 'sauter',
   'jeuvideo', 'pourquoi', 'quand', 'comment', 'pasdire', 'je', 'tu', 'il', 'elle', 'nous', 'hier', 'aujourdhui', 'demain', 'maintenant', 'et', 'parceque', 'apres',
   'joyeusement', 'vite', 'doucement', 'lentement', 'beautemps', 'pluie', 'neige'];

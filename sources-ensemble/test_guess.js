@@ -107,6 +107,13 @@ const cases = [
   ['en', 'giraffe', null, { k: 'animal' }],
   ['en', 'scooter', null, { known: 'trottinette' }], /* « faire de la trottinette » depuis 4.27 */
   ['en', 'cherry', null, { k: 'food', known: 'cerise' }],
+  ['en', 'knives', null, { k: 'thing', known: 'couteau', pl: 1 }],
+  ['en', 'mice', null, { k: 'animal', known: 'souris', pl: 1 }],
+  ['fr', 'couteaux', null, { k: 'thing', known: 'couteau', pl: 1 }],
+  ['fr', 'la poupée', null, { k: 'thing', known: 'poupee' }],
+  ['fr', 'chaussons', null, { k: 'thing', known: 'pantoufles', pl: 1 }],
+  ['en', 'trainers', null, { k: 'thing', known: 'baskets', pl: 1 }],
+  ['fr', 'pousser', null, { k: 'verb', known: 'pousser' }],
   ['fr', 'cerise', null, { k: 'food', known: 'cerise' }],
   ['fr', 'fourchettes', null, { k: 'thing', known: 'fourchette', pl: 1 }],
   ['fr', 'pharmacie', null, { k: 'place', known: 'pharmacie' }],

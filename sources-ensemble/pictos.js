@@ -559,6 +559,61 @@ const PICTO = (() => {
   I.haricots = () => [[-28, 18], [-14, 30], [-36, 42]].map(([a, y]) => g(`rotate(${a} 32 ${y})`, p(`M6 ${y} Q32 ${y - 7} 58 ${y} Q32 ${y + 5} 6 ${y}Z`, G))).join('');
   I.petitspois = () => g('rotate(-20 32 32)', p('M4 34 Q32 6 60 34 Q32 46 4 34Z', GD) + c(17, 30, 6, '#7BCB5C') + c(29, 28, 6.5, '#7BCB5C') + c(41, 28, 6.5, '#7BCB5C') + c(52, 31, 5, '#7BCB5C')) + c(14, 54, 5, '#7BCB5C') + c(26, 56, 5, '#7BCB5C');
   I.pommedeterre = () => p('M10 38 Q8 20 26 18 Q40 12 50 22 Q60 32 52 44 Q44 56 28 52 Q12 52 10 38Z', '#C99A5B') + dot(24, 30, 1.6) + dot(40, 26, 1.6) + dot(44, 40, 1.6) + dot(28, 44, 1.6);
+  /* Mots du quotidien, 2e lot (4.28) */
+  I.loup = () => p('M11 6 L24 18 L10 28Z', '#8E96A3') + p('M53 6 L40 18 L54 28Z', '#8E96A3') + p('M14 12 L20 18 L13 23Z', PK, n) + p('M50 12 L44 18 L51 23Z', PK, n) +
+    p('M10 28 Q10 14 32 14 Q54 14 54 28 Q54 42 32 58 Q10 42 10 28Z', '#8E96A3') + p('M23 38 Q32 32 41 38 Q40 50 32 58 Q24 50 23 38Z', W) + e(32, 46, 4, 3, K) + dot(24, 29, 2.4) + dot(40, 29, 2.4);
+  I.dauphin = () => p('M28 18 L24 7 L37 15Z', B) + p('M12 47 L3 43 L6 53 L15 55Z', B) +
+    p('M9 48 Q12 22 36 16 Q48 13 55 19 Q60 22 54 24 L47 24 Q41 33 26 37 Q16 40 13 50Z', B) + p('M47 24 Q41 31 28 35', 'none', ` stroke="${W}" stroke-width="2.4"`) + dot(47, 19, 1.9) +
+    p('M4 60 q6 -4 12 0 q6 4 12 0 q6 -4 12 0 q6 4 12 0 q4 -3 8 -1', 'none', ` stroke="${B}" stroke-width="3"`);
+  I.requin = () => {
+    const sh = '#7F8B99';
+    return p('M27 23 L33 7 L41 24Z', sh) + p('M9 34 L1 21 Q5 34 1 47Z', sh) + p('M34 42 L29 53 L43 43Z', sh) +
+      p('M5 34 Q20 21 40 22 Q54 24 61 34 Q54 43 40 44 Q20 46 5 34Z', sh) + p('M31 41 Q46 42 58 36 Q52 43 40 44 Q33 45 31 41Z', W, n) +
+      dot(50, 30, 2.1) + p('M41 29 v7 M44.5 29 v7', 'none', ' stroke-width="1.8"') + p('M48 38.5 l2 2 l2 -2 l2 2 l2 -2', 'none', ' stroke-width="1.6"');
+  };
+  I.trousse = () => g('rotate(-14 17 20)', r(13, 10, 7, 22, 2, Y) + p('M13 10 L16.5 3 L20 10Z', BB)) + r(25, 12, 7, 20, 2, R) + p('M25 12 L28.5 5 L32 12Z', BB) +
+    g('rotate(12 40 20)', r(36, 10, 7, 22, 2, G) + p('M36 10 L39.5 3 L43 10Z', BB)) +
+    r(5, 26, 54, 28, 11, B) + p('M12 31 H52', 'none', ` stroke="${W}" stroke-width="2.4" stroke-dasharray="3 3"`) + r(46, 28, 5, 11, 2, GY);
+  I.cahier = () => r(14, 5, 40, 54, 3, '#E86F3C') + r(23, 15, 24, 13, 2, W) + p('M27 20 H43 M27 24 H38', 'none', ` stroke="${GY}" stroke-width="2"`) +
+    [11, 19, 27, 35, 43, 51].map((y) => p(`M9 ${y} h9`, 'none', ` stroke="${DK}" stroke-width="3"`)).join('');
+  I.gourde = () => r(24, 5, 16, 12, 3, DK) + p('M28 5 Q32 -1 36 5', 'none', ' stroke-width="2.4"') + r(18, 15, 28, 44, 10, '#56B6A6') + r(18, 30, 28, 13, 0, W) + r(18, 15, 28, 44, 10, 'none') + drop(32, 39, 0.55, B);
+  I.valise = () => p('M24 20 V12 Q24 8 28 8 H36 Q40 8 40 12 V20', 'none', ' stroke-width="3.6"') + r(7, 20, 50, 36, 6, O) + p('M19 20 V56 M45 20 V56', 'none', ` stroke="${BR}" stroke-width="3.4"`) + r(7, 20, 50, 36, 6, 'none') + c(16, 59, 3, DK) + c(48, 59, 3, DK);
+  I.tasse = () => p('M45 25 q13 0 13 11 q0 11 -13 11', 'none', ' stroke-width="4.4"') + r(10, 16, 36, 42, 7, R) + heart(28, 36, 0.42, W) + p('M8 16 H48', 'none', ' stroke-width="3"');
+  I.couteau = () => g('rotate(30 32 32)', p('M27 3 Q41 9 38 35 H27Z', GY) + p('M29 7 V31', 'none', ` stroke="${W}" stroke-width="2"`) + r(25, 34, 14, 26, 5, BR) + dot(32, 41, 1.5) + dot(32, 52, 1.5));
+  I.montre = () => r(24, 2, 16, 60, 5, BR) + c(32, 32, 17, GY) + clock(32, 32, 12) + r(48, 29, 4, 6, 1.5, GY);
+  I.casquette = () => p('M42 40 H62 Q62 47 52 47 H42Z', '#2A5CB0') + p('M6 41 Q6 15 29 15 Q50 15 50 41Z', B) + p('M29 16 Q22 28 21 41 M29 16 Q37 28 39 41', 'none', ' stroke-width="1.8"') + c(29, 15, 3, '#2A5CB0') + p('M6 41 H50', 'none', ' stroke-width="3"');
+  I.pantoufles = () => [[19, 35], [45, 29]].map(([x, y]) => e(x, y, 11.5, 23, '#C9658C') +
+    p(`M${x - 11.5} ${y - 3} Q${x - 11.5} ${y - 23} ${x} ${y - 23} Q${x + 11.5} ${y - 23} ${x + 11.5} ${y - 3} Q${x} ${y + 3} ${x - 11.5} ${y - 3}Z`, PK) + c(x, y - 9, 4.5, W)).join('');
+  I.baskets = () => p('M6 46 V27 Q6 21 12 21 H22 Q29 33 45 35 Q58 37 58 46Z', R) + r(4, 45, 56, 10, 4, W) + p('M4 50 H60', 'none', ` stroke="${GY}" stroke-width="2"`) +
+    p('M15 25 h8 M18 30 h8', 'none', ` stroke="${W}" stroke-width="2.6"`) + p('M26 42 L36 34 M33 43 L43 36', 'none', ` stroke="${W}" stroke-width="3"`);
+  I.oreiller = () => p('M8 16 Q32 9 56 16 Q61 32 56 48 Q32 55 8 48 Q3 32 8 16Z', SB) + p('M15 23 Q19 32 15 41 M49 23 Q45 32 49 41', 'none', ` stroke="${LB}" stroke-width="2.4"`) + p('M8 16 l-3 -4 M56 16 l3 -4 M8 48 l-3 4 M56 48 l3 4', 'none', ' stroke-width="2.4"');
+  I.lampe = () => p('M32 30 V52', 'none', ' stroke-width="4"') + e(32, 55, 15, 4.5, DK) + p('M19 6 H45 L54 30 H10Z', Y) + p('M41 30 V36', 'none', ' stroke-width="2"') + c(41, 38, 2.2, BB);
+  I.poubelle = () => p('M14 19 H50 L46 59 H18Z', G) + p('M24 27 L26 51 M32 27 V51 M40 27 L38 51', 'none', ` stroke="${GD}" stroke-width="2.6"`) + r(9, 12, 46, 8, 3, GD) + p('M26 12 V7 H38 V12', 'none', ' stroke-width="3"');
+  I.poupee = () => p('M21 17 Q21 5 32 5 Q43 5 43 17', HY) + c(19, 21, 4.5, HY) + c(45, 21, 4.5, HY) + face(32, 17, 9.5, 'happy') + p('M22 10 Q32 4 42 10 Q32 8 22 10Z', HY) +
+    p('M25 31 L18 41 M39 31 L46 41', 'none', ' stroke-width="3.4"') + p('M27 52 V60 M37 52 V60', 'none', ' stroke-width="3.4"') + p('M25 28 H39 L47 52 H17Z', PK) + p('M28 28 L32 33 L36 28', 'none', ` stroke="${R}" stroke-width="2.4"`);
+  I.pousser = () => r(38, 26, 22, 30, 2, O) + p('M38 34 h22', 'none', ` stroke="${BR}" stroke-width="2"`) + c(25, 13, 6.5, SK) +
+    thick(p('M23 20 L14 38 M21 25 L38 30 M20 28 L38 38 M14 38 L6 57 M14 38 L23 48 L25 57', 'none', ` stroke="${G}"`), 5) + p('M2 60 H62', 'none', ' stroke-width="3"') + arrowR(40, 13, 16, O);
+  I.tirer = () => r(3, 30, 20, 26, 2, O) + p('M23 41 L40 31', 'none', ` stroke="${BR}" stroke-width="2.6"`) + c(47, 13, 6.5, SK) +
+    thick(p('M47 20 L52 38 M47 24 L40 31 M48 27 L40 32 M52 38 L44 57 M52 38 L60 55', 'none', ` stroke="${G}"`), 5) + p('M2 60 H62', 'none', ' stroke-width="3"') + arrowR(16, 13, 16, O);
+  I.acheter = () => p('M20 24 Q20 12 28 12 Q36 12 36 24', 'none', ' stroke-width="3"') + p('M10 24 H46 L43 58 H13Z', P) +
+    g('rotate(22 50 34)', p('M42 24 H58 V44 H42 L36 34Z', Y) + c(42, 34, 2.2, W)) + p('M28 30 v4', 'none', ` stroke="${W}" stroke-width="2"`);
+  I.payer = () => r(4, 10, 42, 28, 4, B) + r(4, 16, 42, 6, 0, '#1E3A6E', n) + r(4, 10, 42, 28, 4, 'none') + r(10, 27, 9, 7, 1.5, Y) +
+    [56, 49, 42].map((y) => e(46, y, 13, 4.8, Y)).join('') + e(46, 42, 7, 2.2, 'none', ' stroke="#C9962A" stroke-width="1.8"');
+  I.zoo = () => p('M12 22 V60 M52 22 V60', 'none', ` stroke="${BR}" stroke-width="4"`) + r(5, 3, 54, 19, 3, GD) +
+    `<text x="32" y="18.5" text-anchor="middle" font-size="15" font-weight="800" fill="${W}" stroke="none" font-family="inherit">ZOO</text>` + g('translate(14 27) scale(.56)', I.lion(), ' stroke-width="4.2"');
+  I.musee = () => p('M5 21 L32 5 L59 21Z', CR) + r(7, 21, 50, 5, 1, CR) + [12, 23, 35, 46].map((x) => r(x, 28, 6, 22, 1, W)).join('') + r(5, 50, 54, 6, 1, CR) + r(2, 56, 60, 4, 1, GY) + c(32, 14, 2.6, Y);
+  I.bibliotheque = () => r(5, 5, 54, 54, 3, BR) + r(9, 9, 46, 21, 1, CR) + r(9, 34, 46, 21, 1, CR) +
+    [[11, 12, R], [17, 14, B], [23, 10, G], [29, 13, Y], [36, 12, P], [42, 15, O], [48, 11, B]].map(([x, y, f]) => r(x, y, 5, 30 - y, 1, f)).join('') +
+    [[11, 38, G], [17, 36, O], [23, 39, R], [29, 37, B], [35, 38, Y], [41, 36, PK]].map(([x, y, f]) => r(x, y, 5, 55 - y, 1, f)).join('') + g('rotate(-30 50 50)', r(47, 41, 5, 15, 1, P));
+  I.gare = () => p('M8 15 V60 M56 15 V60', 'none', ' stroke-width="3"') + p('M2 16 L32 4 L62 16Z', GD) + r(19, 20, 26, 30, 6, R) + r(23, 24, 18, 11, 2, SB) + c(25, 43, 2.6, Y) + c(39, 43, 2.6, Y) +
+    p('M14 61 L21 50 M50 61 L43 50 M17 57 H47 M19.5 53.5 H44.5', 'none', ` stroke="${DK}" stroke-width="2.4"`);
+  I.supermarche = () => r(5, 5, 54, 50, 3, '#E9EDF2') + p('M5 21 H59 M5 37 H59', 'none', ' stroke-width="2.6"') +
+    r(9, 9, 9, 12, 1, O) + r(20, 11, 9, 10, 1, R) + r(31, 8, 9, 13, 1, Y) + r(42, 10, 13, 11, 1, B) +
+    [11, 20, 29, 38, 47].map((x, i) => r(x, 24, 6, 13, 2.5, [G, LB, G, PK, LB][i])).join('') +
+    c(13, 47, 5, R) + c(24, 47, 5, Y) + c(35, 47, 5, G) + c(46, 47, 5, O) + p('M2 59 H62', 'none', ' stroke-width="3"');
+  I.dentiste = () => bust({ hair: 'short', hc: HD, shirt: '#56B6A6', collar: p('M26 40 L32 46 L38 40', 'none'),
+    extra: p('M40 45 Q40 39 45 39 Q48 39 49 41 Q50 39 53 39 Q58 39 58 45 Q58 51 55.5 54 L54.5 60 Q53.5 62 52.5 60 L51 55 Q49 53 47 55 L45.5 60 Q44.5 62 43.5 60 L42.5 54 Q40 51 40 45Z', W) });
+  I.coiffeur = () => bust({ hair: 'short', hc: '#9A4A2A', shirt: P, extra: p('M46 50 L58 28 M54 50 L42 28', 'none', ` stroke="${DK}" stroke-width="3.4"`) + c(45, 54, 4.6, R) + c(55, 54, 4.6, R) + c(45, 54, 1.8, W, n) + c(55, 54, 1.8, W, n) + dot(50, 41, 1.5) });
   I.soleil = I.meteo_soleil;
   I.calin_n = I.calin;
   I.aide_n = I.aide;

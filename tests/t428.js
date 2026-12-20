@@ -102,7 +102,7 @@ const STAR = (p) => p.evaluate(() => PICTO('etoile'));
     await p.reload(); await p.waitForTimeout(500);
     const after = await p.evaluate(() => ({ wv: P().wv, food: catIds('food', true), animals: catIds('animals', true), things: catIds('things', true), saved: JSON.parse(localStorage.getItem(STORE)).profiles[0].wv }));
     const prefix = (a, b) => b.every((id, i) => a[i] === id);
-    ok(after.wv === 427, 'mise à jour appliquée une seule fois (wv = 427)', after.wv);
+    ok(after.wv === 428, 'mise à jour appliquée une seule fois (wv = 428)', after.wv);
     ok(prefix(after.food, before.food), 'Nourriture : les anciens mots ET « pâtisserie » de l’adulte gardent leur place', { avant: before.food.slice(-3), apres: after.food.slice(before.food.length - 3, before.food.length + 2) });
     ok(after.food.indexOf('u_patisserie') < after.food.indexOf('tomate'), '« pâtisserie » (adulte) reste avant les nouveaux mots');
     ok(prefix(after.animals, before.animals) && after.animals.indexOf('u_lapinou') < after.animals.indexOf('poule'), 'Animaux : « Lapinou » garde sa place, les nouveaux animaux viennent après');
@@ -111,7 +111,12 @@ const STAR = (p) => p.evaluate(() => PICTO('etoile'));
     const late = await p.evaluate(() => { P().custom.push({ id: 'u_brioche', custom: 1, cat: 'food', k: 'food', ic: 'pain', fr: { w: 'brioche', g: 'f', a: 'part' } }); const ids = catIds('food', true); return ids[ids.length - 1]; });
     ok(late === 'u_brioche', 'mot ajouté ensuite par l’adulte : à la fin du dossier', late);
     await p.reload(); await p.waitForTimeout(400);
-    ok(await p.evaluate(() => P().wv === 427 && catIds('food', true).indexOf('u_patisserie') < catIds('food', true).indexOf('tomate')), 'rechargement : rien ne bouge (la mise à jour ne se refait pas)');
+    ok(await p.evaluate(() => P().wv === 428 && catIds('food', true).indexOf('u_patisserie') < catIds('food', true).indexOf('tomate')), 'rechargement : rien ne bouge (la mise à jour ne se refait pas)');
+    /* Profil déjà en 4.27 (wv = 427) avec un mot de l'adulte dans Objets : les mots de 4.28 viennent après lui */
+    await p.evaluate(() => { const pr = P(); pr.wv = 427; pr.order = {}; pr.custom.push({ id: 'u_gobelet', custom: 1, cat: 'things', k: 'thing', ic: 'verre', fr: { w: 'gobelet', g: 'm', a: 'poss' } }); writeState(); });
+    await p.reload(); await p.waitForTimeout(400);
+    const t28 = await p.evaluate(() => { const ids = catIds('things', true); return { wv: P().wv, u: ids.indexOf('u_gobelet'), n: ids.indexOf('valise'), old: ids.indexOf('verre') }; });
+    ok(t28.wv === 428 && t28.u > t28.old && t28.u < t28.n, 'profil de 4.27 : « gobelet » (adulte) reste avant les mots de 4.28 (valise…)', t28);
     ok(!errs.length, 'aucune erreur dans la console', errs);
     await ctx.close();
   }

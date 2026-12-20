@@ -114,6 +114,9 @@ const GUESS = (() => {
       list.filter((w) => !verb(w) && w[L]).forEach((w) => { const d = w[L]; [d.w, d.m, d.p, (d.gb || {}).w].forEach((x) => put(L, x, w)); });
       list.filter((w) => verb(w) && w[L]).forEach((w) => { const d = w[L]; [d.inf, d.v, (d.gb || {}).v].forEach((x) => put(L, x, w)); });
       list.filter((w) => verb(w) && w[L]).forEach((w) => { const d = w[L]; [d.w, (d.gb || {}).w].forEach((x) => put(L, x, w)); });
+      /* Pluriels irréguliers écrits dans les mots (« couteaux », « knives », « mice ») */
+      KIDX[L + 'pl'] = {};
+      list.filter((w) => !verb(w) && w[L]).forEach((w) => { const d = w[L]; [d.pw, d.plw, (d.gb || {}).plw].forEach((x) => { const k = N(x || ''); if (k && !KIDX[L + 'pl'][k]) KIDX[L + 'pl'][k] = w; }); });
     });
     return KIDX;
   };
@@ -129,6 +132,8 @@ const GUESS = (() => {
     const idx = kIndex()[lang];
     if (idx[key]) return fromKnown(idx[key], lang);
     if (DICT[lang][key]) return Object.assign({ dict: 1 }, DICT[lang][key]);
+    const ipl = (kIndex()[lang + 'pl'] || {})[key];
+    if (ipl) { const o = fromKnown(ipl, lang); if (NOUNK.includes(o.k)) return Object.assign(o, { pl: 1 }); }
     /* Pluriel : « stylos » → stylo */
     const sg = lang === 'fr' ? [N(sing(key)), key.replace(/x$/, '')] : [key.replace(/ies$/, 'y').replace(/(ch|sh|x|ss)es$/, '$1').replace(/s$/, '')];
     for (const s of sg) {
