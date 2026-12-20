@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wanp1fpkwOEMAnoHxrTxMdRNysP1DKpQxodQxYyq31I=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3mVAdM1TUssGUKLGdDdQx35Zd2hd1JcLSNOyQLr573k=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F2F3F5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F1114" media="(prefers-color-scheme: dark)">
@@ -1732,6 +1732,27 @@ img { max-width: 100%; }
 /* À propos : liens vers la politique de confidentialité et les conditions */
 .legal-links { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin: 4px 0 12px; }
 .legal-links .btn { text-decoration: none; justify-content: flex-start; white-space: normal; text-align: left; min-height: 48px; }
+
+/* ---------- Abonnement : écran de pause et offre (4.25) ---------- */
+#lock { position: fixed; inset: 0; z-index: 70; background: var(--bg); color: var(--ink); overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+#lock[hidden] { display: none; }
+.lock-in { width: min(520px, 100%); min-height: 100%; margin: 0 auto; display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 14px; text-align: center; }
+.lock-in h1 { font-size: 26px; line-height: 1.2; margin: 0; outline: none; }
+.lock-in p { margin: 0; }
+.lock-ic { align-self: center; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--surface-2); }
+.lock-ic svg { width: 36px; height: 36px; }
+.lock-in .pin-form { text-align: left; }
+.lock-in input { font-size: 20px; }
+.pay-offer { text-align: center; }
+.pay-price { font-size: 20px; font-weight: 700; }
+.pay-buy { min-height: 56px; font-size: 18px; }
+.pay-small { font-size: 14px; color: var(--ink-2); }
+.pay-more { display: flex; flex-direction: column; gap: 8px; }
+.pay-err { color: var(--danger); font-weight: 700; }
+.pay-demo { border: 2px dashed var(--line); border-radius: 12px; padding: 8px 12px; font-weight: 700; }
+.lock-in .legal-links { margin: 0; }
+.lock-in .btn { white-space: normal; }
 </style>
 </head>
 <body>
@@ -1741,6 +1762,7 @@ img { max-width: 100%; }
   <nav class="tabs" id="tabs" aria-label="Menu"></nav>
 </div>
 <div id="layer" hidden></div>
+<div id="lock" hidden></div>
 <div class="sr-only" id="srlive" role="status" aria-live="polite"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="cloud-config.js"></script>
@@ -2372,7 +2394,22 @@ const I18N = {
     help_desc_none: 'L’enfant choisit chaque mot (dossier « Petits mots ») ; l’appli accorde.',
     help_more: 'Le niveau choisit l’aide conseillée (adulte : complète).',
     help_free: 'Tout autoriser',
-    help_free_d: 'Aucun mot n’est grisé : la phrase se compose librement (adulte, orthophoniste).'
+    help_free_d: 'Aucun mot n’est grisé : la phrase se compose librement (adulte, orthophoniste).',
+    ps_sub: 'Abonnement', pay_t: 'Abonnement', pay_all: 'Toutes les fonctions de l’appli, pour toutes les personnes enregistrées sur cet appareil.',
+    pay_trial: 'Gratuit pendant {d}, puis {p} par mois', pay_price: '{p} par mois', pay_start: 'Commencer l’essai gratuit', pay_sub: 'S’abonner',
+    pay_auto: 'Paiement par {s}. L’abonnement se renouvelle chaque mois, sauf s’il est arrêté au moins 24 h avant la fin de la période en cours (essai compris). Arrêt possible à tout moment avec « Gérer l’abonnement ».',
+    pay_s_android: 'Google Play', pay_s_ios: 'votre compte Apple', pay_s_demo: 'le store (ici une simulation)',
+    pay_u0: 'jour|jours', pay_u1: 'semaine|semaines', pay_u2: 'mois|mois', pay_u3: 'an|ans',
+    pay_loading: 'Chargement de l’offre…', pay_noload: 'L’offre ne se charge pas. Vérifiez la connexion internet, puis réessayez.', pay_retry: 'Réessayer',
+    pay_restore: 'Restaurer mes achats', pay_manage: 'Gérer l’abonnement', pay_see: 'Voir l’offre', pay_recheck: 'Vérifier l’état',
+    pay_keep: 'Rien n’est effacé : les profils, les mots, les photos et les voix restent sur l’appareil.',
+    pay_fail: 'L’achat n’a pas abouti ({e}).', pay_ok: 'Merci ! Abonnement actif.', pay_pending: 'Paiement en attente : l’appli se débloquera dès qu’il sera validé.',
+    pay_restored: 'Abonnement retrouvé.', pay_restore_none: 'Aucun abonnement en cours sur ce compte.',
+    pay_lock_t: 'L’appli est en pause', pay_lock_p: 'Il faut un abonnement pour continuer. Rien n’a été effacé.', pay_lock_go: 'Voir l’abonnement', pay_lock_who: 'Réservé à l’adulte qui gère l’appli.',
+    pay_gate_t: 'Vérification adulte', pay_pin_bad: 'Ce n’est pas le bon code.',
+    pay_demo: 'Démo : faux store, aucun paiement réel.', pay_demo_buy: 'Simulation du store : confirmer l’abonnement ? Aucun paiement réel.', pay_demo_ok: 'Confirmer',
+    pay_demo_stop: 'Simulation : arrêter l’abonnement ?', pay_demo_stop_ok: 'Arrêter',
+    pay_st_active: 'Abonnement actif', pay_st_trial: 'Essai gratuit en cours', pay_st_none: 'Pas d’abonnement en cours', pay_st_unknown: 'État inconnu pour l’instant (pas de réponse du store)'
   },
   en: {
     tab_talk: 'Talk', tab_body: 'Body', tab_feel: 'Feelings', tab_day: 'My day', tab_together: 'Together', tab_write: 'Write',
@@ -3000,7 +3037,22 @@ const I18N = {
     help_desc_none: 'The child picks every word ("Little words" folder); the app fixes the forms.',
     help_more: 'The level picks the suggested help (adult: full).',
     help_free: 'Allow every word',
-    help_free_d: 'No word is greyed out: the sentence is built freely (adults, speech therapists).'
+    help_free_d: 'No word is greyed out: the sentence is built freely (adults, speech therapists).',
+    ps_sub: 'Subscription', pay_t: 'Subscription', pay_all: 'Every feature of the app, for everyone set up on this device.',
+    pay_trial: 'Free for {d}, then {p} a month', pay_price: '{p} a month', pay_start: 'Start the free trial', pay_sub: 'Subscribe',
+    pay_auto: 'Payment through {s}. The subscription renews every month unless it is turned off at least 24 hours before the end of the current period (trial included). You can stop it at any time with “Manage subscription”.',
+    pay_s_android: 'Google Play', pay_s_ios: 'your Apple Account', pay_s_demo: 'the store (a simulation here)',
+    pay_u0: 'day|days', pay_u1: 'week|weeks', pay_u2: 'month|months', pay_u3: 'year|years',
+    pay_loading: 'Loading the offer…', pay_noload: 'The offer does not load. Check the internet connection, then try again.', pay_retry: 'Try again',
+    pay_restore: 'Restore purchases', pay_manage: 'Manage subscription', pay_see: 'See the offer', pay_recheck: 'Check status',
+    pay_keep: 'Nothing is deleted: profiles, words, photos and voices stay on the device.',
+    pay_fail: 'The purchase did not go through ({e}).', pay_ok: 'Thank you! Subscription active.', pay_pending: 'Payment pending: the app will unlock as soon as it is approved.',
+    pay_restored: 'Subscription found.', pay_restore_none: 'No current subscription on this account.',
+    pay_lock_t: 'The app is paused', pay_lock_p: 'A subscription is needed to continue. Nothing has been deleted.', pay_lock_go: 'See subscription', pay_lock_who: 'For the adult who manages the app.',
+    pay_gate_t: 'Adult check', pay_pin_bad: 'That is not the right code.',
+    pay_demo: 'Demo: fake store, no real payment.', pay_demo_buy: 'Store simulation: confirm the subscription? No real payment.', pay_demo_ok: 'Confirm',
+    pay_demo_stop: 'Simulation: stop the subscription?', pay_demo_stop_ok: 'Stop',
+    pay_st_active: 'Subscription active', pay_st_trial: 'Free trial running', pay_st_none: 'No current subscription', pay_st_unknown: 'Status unknown for now (no answer from the store)'
   }
 };
 
@@ -5579,7 +5631,7 @@ const UI = (n, cls = '') => `<svg class="ui ${cls}" viewBox="0 0 24 24" aria-hid
 
 
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.24.0';
+const APP_VERSION = '4.25.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -7771,6 +7823,7 @@ function start() {
   loadMedia().then(() => { if (!U.layer) render(); });
   if (typeof cloudBoot === 'function') cloudBoot();
   micResume();
+  if (typeof payBoot === 'function') payBoot();
 }
 // Appli native (Capacitor) : les fichiers sont déjà dans l'appli, pas de service worker.
 if ('serviceWorker' in navigator && !isNative() && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('service-worker.js').catch(() => {});
@@ -8891,16 +8944,16 @@ function askPin() {
 function pinRefresh() { $('.l-pin').innerHTML = pinPad(t('parents'), Date.now() < pinLockUntil ? t('pin_wait') : t('pin_enter')); }
 
 /* ---------- Espace parents ---------- */
-const PSEC = [['kids', 'user'], ['learn', 'learn'], ['words', 'grid'], ['day', 'day'], ['voice', 'speak'], ['report', 'chart'], ['security', 'shield'], ['lang', 'globe'], ['account', 'cloud'], ['backup', 'save'], ['about', 'info']];
+const PSEC = [['kids', 'user'], ['learn', 'learn'], ['words', 'grid'], ['day', 'day'], ['voice', 'speak'], ['report', 'chart'], ['security', 'shield'], ['lang', 'globe'], ['account', 'cloud'], ['sub', 'star'], ['backup', 'save'], ['about', 'info']];
 function openParent() {
   U.psec = null;
   openLayer('parent', parentHTML());
 }
-const PSEC_GROUPS = [['kids', 'learn', 'words', 'day'], ['voice', 'lang'], ['account', 'backup', 'security'], ['report', 'about']];
+const PSEC_GROUPS = [['kids', 'learn', 'words', 'day'], ['voice', 'lang'], ['account', 'sub', 'backup', 'security'], ['report', 'about']];
 const wide = () => matchMedia('(min-width: 900px) and (orientation: landscape)').matches;
 function parentHTML() {
   const sec = U.psec || (wide() ? 'kids' : null), ic = Object.fromEntries(PSEC);
-  const nav = `<nav class="p-list">${PSEC_GROUPS.map((gr) => `<div class="p-group">${gr.map((k) => `<button class="p-row${sec === k ? ' on' : ''}" data-act="psec" data-k="${k}"><span class="p-ic">${UI(ic[k])}</span><span class="grow">${t('ps_' + k)}${k === 'backup' && bkDue() ? `<small class="p-due">${t('bk_due')}</small>` : ''}</span>${UI('next')}</button>`).join('')}</div>`).join('')}</nav>`;
+  const nav = `<nav class="p-list">${PSEC_GROUPS.map((gr) => `<div class="p-group">${gr.filter((k) => k !== 'sub' || (typeof payNeeded === 'function' && payNeeded())).map((k) => `<button class="p-row${sec === k ? ' on' : ''}" data-act="psec" data-k="${k}"><span class="p-ic">${UI(ic[k])}</span><span class="grow">${t('ps_' + k)}${k === 'backup' && bkDue() ? `<small class="p-due">${t('bk_due')}</small>` : ''}</span>${UI('next')}</button>`).join('')}</div>`).join('')}</nav>`;
   const head = sec && !wide()
     ? `<header class="p-head"><button class="btn ghost sm" data-act="psec" data-k="">${UI('left')}<span>${t('parents')}</span></button><button class="btn primary sm" data-act="closeLayer">${UI('home')}<span>${t('back_child')}</span></button></header><h2 class="p-title">${t('ps_' + sec)}</h2>`
     : `<header class="p-head"><h2 class="p-big">${t('parents')}</h2><button class="btn primary sm" data-act="closeLayer">${UI('home')}<span>${t('back_child')}</span></button></header>`;
@@ -9559,6 +9612,8 @@ function onbFinish(pin) {
   save();
   $('#layer').innerHTML = ''; $('#layer').hidden = true; $('#app').hidden = false;
   render();
+  /* Appli des stores : l'offre d'essai s'affiche tout de suite (le message « prêt » la cacherait) */
+  if (typeof payNeeded === 'function' && payNeeded()) return payFresh();
   toast(t('ready', { n: p.name }));
 }
 
@@ -9804,6 +9859,308 @@ Object.assign(PFORM, {
     clRun((sdk) => (CLOUD.form === 'up' ? sdk.signUp(em, pw) : sdk.signIn(em, pw)));
   }
 });
+
+/* ---------- Abonnement (appli installée depuis Google Play ou l'App Store) ----------
+   Essai gratuit géré par le store (moyen de paiement demandé par le store), puis abonnement mensuel.
+   - Le site (GitHub Pages) n'est jamais bloqué. Démo avec un faux store : ?abonnement=demo (sortie : ?abonnement=off).
+   - Appli de test fabriquée par GitHub (APK, simulateur iPhone) : faux store aussi (ABONNEMENT=demo dans copier.mjs met
+     window.JPAT_PAY_DEMO). Seule l'appli construite sans ce réglage (version des stores) utilise le vrai store.
+   - L'appli se bloque seulement si le store répond clairement « pas d'abonnement »,
+     ou, sans réponse du store, si sa dernière réponse était « non ». Sans aucune réponse : rien n'est bloqué.
+   - Rien n'est jamais effacé. L'écran d'abonnement garde « Exporter une sauvegarde ».
+   - Achat, restauration et gestion derrière une vérification d'adulte (code parent, sinon nombre écrit en lettres).
+   - Aucun serveur : l'état de l'abonnement est lu sur l'appareil auprès du store, rien n'est envoyé à l'éditeur. */
+const PAY = { PRODUCT: 'abonnement_mensuel', state: 'unknown', view: 'child', fresh: false, offer: null, err: '', loading: false, busy: false, at: 0, p: null, listening: false, trial: false, gateN: 0, msg: '' };
+const PAY_KEY = 'jpat-sub', PAY_FAKE = 'jpat-fakestore', PAY_DEMO = 'jpat-paydemo';
+try {
+  if (/[?&]abonnement=demo\b/.test(location.search)) sessionStorage.setItem(PAY_DEMO, '1');
+  if (/[?&]abonnement=off\b/.test(location.search)) sessionStorage.removeItem(PAY_DEMO);
+} catch (e) { /* stockage bloqué */ }
+const payDemo = () => { if (window.JPAT_PAY_DEMO === true) return true; try { return sessionStorage.getItem(PAY_DEMO) === '1'; } catch (e) { return false; } };
+const payNeeded = () => isNative() || payDemo();
+const payIOS = () => !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios');
+function payCache(v) {
+  try {
+    if (v === undefined) return JSON.parse(localStorage.getItem(PAY_KEY) || 'null');
+    localStorage.setItem(PAY_KEY, JSON.stringify(v));
+  } catch (e) { return null; }
+  return v;
+}
+
+/* Le store : le vrai (module @capgo/native-purchases) ou le faux de la démo et des tests */
+function payStore() {
+  if (payDemo()) return payFake();
+  if (!isNative()) return null;
+  const np = window.Capacitor.Plugins && window.Capacitor.Plugins.NativePurchases;
+  return np ? payNative(np) : null;
+}
+function payNative(np) {
+  return {
+    async products() {
+      const r = await np.getProducts({ productIdentifiers: [PAY.PRODUCT], productType: 'subs' });
+      return ((r && r.products) || []).map((p) => {
+        const ip = p.introductoryPrice, per = ip && ip.subscriptionPeriod;
+        const free = !!(ip && +ip.price === 0 && per && p.introEligibility !== 1);
+        return { plan: p.identifier, token: p.offerToken, price: p.priceString, base: !ip, trial: free ? { n: (per.numberOfUnits || 1) * Math.max(1, ip.numberOfPeriods || 1), unit: per.unit } : null };
+      });
+    },
+    async buy(o) {
+      const opt = { productIdentifier: PAY.PRODUCT, productType: 'subs' };
+      if (!payIOS()) { if (o.plan) opt.planIdentifier = o.plan; if (o.token) opt.offerToken = o.token; }
+      await np.purchaseProduct(opt);
+    },
+    /* L'appli n'a qu'un abonnement : tout abonnement en cours de l'appli compte (délai de grâce compris) */
+    async owned() {
+      const r = await np.getPurchases({ productType: 'subs', onlyCurrentEntitlements: true }), now = Date.now();
+      let ok = false, until = 0, trial = false;
+      ((r && r.purchases) || []).forEach((x) => {
+        let good;
+        if (payIOS()) {
+          const exp = x.expirationDate ? Date.parse(x.expirationDate) || 0 : 0;
+          good = x.isActive === true || exp > now || x.isInGracePeriod === true || ['subscribed', 'inGracePeriod'].includes(x.subscriptionState);
+          if (good) until = Math.max(until, Math.max(exp, now) + 864e5);
+        } else {
+          good = ['PURCHASED', '1', 1].includes(x.purchaseState) || x.isActive === true;
+          if (good) until = Math.max(until, now + 3 * 864e5);
+        }
+        if (good) { ok = true; if (x.isTrialPeriod) trial = true; }
+      });
+      return { ok, until, trial };
+    },
+    restore: () => np.restorePurchases(),
+    manage: () => np.manageSubscriptions(),
+    listen(fn) { try { np.addListener('transactionUpdated', fn); } catch (e) { /* module ancien */ } }
+  };
+}
+function payFake() {
+  const get = () => { try { return JSON.parse(localStorage.getItem(PAY_FAKE) || '{}') || {}; } catch (e) { return {}; } };
+  const put = (o) => { try { localStorage.setItem(PAY_FAKE, JSON.stringify(o)); } catch (e) { /* plein */ } };
+  const net = () => { if (get().offline) throw new Error('offline'); };
+  const price = () => new Intl.NumberFormat(LANG(), { style: 'currency', currency: 'EUR' }).format(3.99);
+  return {
+    fake: true,
+    async products() {
+      net(); const f = get();
+      if (f.noProducts) return [];
+      const base = { plan: 'mensuel', token: 'base', price: price(), base: true, trial: null };
+      return f.trialUsed ? [base] : [Object.assign({}, base, { token: 'essai', base: false, trial: { n: 2, unit: 2 } }), base];
+    },
+    async buy(o) {
+      net();
+      if (!(await ask(t('pay_demo_buy'), t('pay_demo_ok')))) throw new Error('User cancelled');
+      const f = get(); f.sub = true; if (o.trial) { f.trialUsed = true; f.trial = true; } else f.trial = false; put(f);
+    },
+    async owned() { net(); const f = get(); return { ok: !!f.sub, until: Date.now(), trial: !!(f.sub && f.trial) }; },
+    async restore() { net(); },
+    async manage() {
+      if (!(await ask(t('pay_demo_stop'), t('pay_demo_stop_ok')))) return;
+      const f = get(); f.sub = false; f.trial = false; put(f); payCheck();
+    },
+    listen() {}
+  };
+}
+
+/* ---------- État de l'abonnement ---------- */
+function payCheck() {
+  if (PAY.p) return PAY.p;
+  const st = payStore();
+  if (!st) return Promise.resolve();
+  PAY.at = Date.now();
+  PAY.p = (async () => {
+    const c = payCache(), now = Date.now();
+    let r = null;
+    try { r = await st.owned(); } catch (e) { r = null; }
+    if (r && r.ok) { PAY.trial = !!r.trial; payCache({ ok: true, until: r.until, at: now, trial: PAY.trial }); PAY.state = 'active'; }
+    else if (r) {
+      /* « non » du store alors que le dernier « oui » vaut encore (store pas à jour) : on garde l'accès jusque-là */
+      if (c && c.ok && c.until > now) PAY.state = 'active';
+      else { payCache({ ok: false, until: 0, at: now }); PAY.state = 'none'; }
+    } else {
+      PAY.state = c ? (c.ok ? 'active' : 'none') : 'unknown';
+      PAY.trial = !!(c && c.ok && c.trial);
+    }
+    payApply();
+  })().finally(() => { PAY.p = null; });
+  return PAY.p;
+}
+function payApply() {
+  if (!S) return;
+  if (payNeeded() && PAY.state === 'none') payLock(); else payUnlock();
+  if (U.layer === 'parent' && U.psec === 'sub') renderParent();
+}
+/* Démarrage de l'appli (start) */
+function payBoot() {
+  if (!payNeeded()) return;
+  const c = payCache();
+  if (c) { PAY.state = c.ok ? 'active' : 'none'; PAY.trial = !!(c.ok && c.trial); if (!c.ok) payApply(); }
+  const st = payStore();
+  if (st && !PAY.listening) { PAY.listening = true; st.listen(() => payCheck()); }
+  payCheck();
+}
+/* Juste après le premier lancement : l'adulte vient de tout régler, l'offre s'affiche directement */
+function payFresh() {
+  if (!payNeeded()) return;
+  PAY.fresh = true;
+  payBoot();
+}
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && S && payNeeded() && Date.now() - PAY.at > 30000) payCheck();
+});
+
+/* ---------- Écran bloqué ---------- */
+const payOn = () => { const l = $('#lock'); return !!(l && !l.hidden); };
+function payLock() {
+  const l = $('#lock');
+  if (!l) return;
+  if (payOn()) return payRender();
+  if (U.layer) closeLayer(true);
+  if (typeof micOff === 'function') micOff();
+  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* rien */ }
+  PAY.view = PAY.fresh ? 'adult' : 'child'; PAY.msg = '';
+  $('#app').hidden = true;
+  l.hidden = false;
+  document.body.classList.add('locked');
+  payRender(true);
+  if (PAY.view === 'adult') payLoad();
+}
+function payUnlock() {
+  if (!payOn()) return;
+  const l = $('#lock');
+  l.hidden = true; l.innerHTML = '';
+  document.body.classList.remove('locked');
+  $('#app').hidden = false;
+  PAY.fresh = false; PAY.view = 'child';
+  render();
+}
+const payWhere = () => (payDemo() ? 'demo' : payIOS() ? 'ios' : 'android');
+function payDur(tr) {
+  const w = t('pay_u' + (tr.unit >= 0 && tr.unit <= 3 ? tr.unit : 2)).split('|');
+  return tr.n + '\u00a0' + (tr.n > 1 ? w[1] : w[0]);
+}
+function payOfferHTML() {
+  if (PAY.loading || (!PAY.offer && !PAY.err)) return `<p class="muted" role="status">${t('pay_loading')}</p>`;
+  if (PAY.err || !PAY.offer) return `<p class="pay-err" role="alert">${t('pay_noload')}</p><button class="btn" data-act="payLoad">${UI('repeat')}<span>${t('pay_retry')}</span></button>`;
+  const o = PAY.offer, p = esc(o.price || '');
+  return `<p class="pay-price">${o.trial ? t('pay_trial', { d: payDur(o.trial), p }) : t('pay_price', { p })}</p>
+    <button class="btn primary pay-buy" data-act="payBuy"${PAY.busy ? ' disabled' : ''}>${UI('check')}<span>${t(o.trial ? 'pay_start' : 'pay_sub')}</span></button>
+    <p class="pay-small">${t('pay_auto', { s: t('pay_s_' + payWhere()) })}</p>`;
+}
+function payHTML() {
+  const v = PAY.view, fr = UIL() === 'fr';
+  if (v === 'child') {
+    return `<div class="lock-in" role="dialog" aria-modal="true" aria-labelledby="lockT"><span class="lock-ic">${UI('lock')}</span>
+      <h1 id="lockT" tabindex="-1">${t('pay_lock_t')}</h1><p>${t('pay_lock_p')}</p>
+      <button class="btn primary" data-act="payAdult">${UI('star')}<span>${t('pay_lock_go')}</span></button>
+      <p class="muted">${t('pay_lock_who')}</p></div>`;
+  }
+  if (v === 'pin' || v === 'words') {
+    const err = PAY.msg ? `<p class="pay-err" role="alert">${esc(PAY.msg)}</p>` : '';
+    const form = v === 'pin'
+      ? `<form class="form pin-form" data-form="payPin"><label class="field"><span>${t('pin_enter')}</span><input name="x" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off"></label>
+        <button class="btn primary" type="submit">${t('ok')}</button></form><button class="btn ghost" data-act="payWords">${t('pin_forgot')}</button>`
+      : `<p class="muted">${t('pin_gate', { n: `<b>${numWords(PAY.gateN, fr)}</b>` })}</p>
+        <form class="form pin-form" data-form="payGate"><label class="field"><span>${t('pin_gate_l')}</span><input name="x" inputmode="numeric" pattern="[0-9]*" maxlength="2" required autocomplete="off"></label>
+        <button class="btn primary" type="submit">${t('ok')}</button></form>`;
+    return `<div class="lock-in" role="dialog" aria-modal="true" aria-labelledby="lockT"><span class="lock-ic">${UI('lock')}</span>
+      <h1 id="lockT" tabindex="-1">${t('pay_gate_t')}</h1>${err}${form}
+      <button class="btn ghost" data-act="payBack">${UI('left')}<span>${t('back')}</span></button></div>`;
+  }
+  return `<div class="lock-in pay" role="dialog" aria-modal="true" aria-labelledby="lockT">
+    <h1 id="lockT" tabindex="-1">${t('pay_t')}</h1><p>${t('pay_all')}</p>
+    ${payDemo() ? `<p class="pay-demo">${t('pay_demo')}</p>` : ''}
+    <div class="card pay-offer">${payOfferHTML()}</div>
+    <div class="pay-more"><button class="btn" data-act="payRestore"${PAY.busy ? ' disabled' : ''}>${UI('repeat')}<span>${t('pay_restore')}</span></button>
+    <button class="btn" data-act="payManage">${UI('star')}<span>${t('pay_manage')}</span></button></div>
+    <p class="muted">${t('pay_keep')}</p>
+    <button class="btn ghost" data-act="bexport">${UI('save')}<span>${t('export')}</span></button>
+    <div class="legal-links"><a class="btn ghost" href="${fr ? 'confidentialite' : 'privacy'}.html">${UI('shield')}<span>${t('privacy_page')}</span></a><a class="btn ghost" href="${fr ? 'conditions' : 'terms'}.html">${UI('info')}<span>${t('terms_page')}</span></a></div>
+    ${PAY.fresh ? '' : `<button class="btn ghost" data-act="payBack">${UI('left')}<span>${t('back')}</span></button>`}</div>`;
+}
+function payRender(focus) {
+  const l = $('#lock');
+  if (!l || l.hidden) return;
+  const had = l.contains(document.activeElement) ? (document.activeElement.dataset && document.activeElement.dataset.act) : null;
+  l.innerHTML = payHTML();
+  const back = had && l.querySelector(`[data-act="${had}"]`);
+  if (focus || !had) { const i = l.querySelector('input'); (i || l.querySelector('h1')).focus({ preventScroll: true }); }
+  else if (back) back.focus({ preventScroll: true });
+}
+async function payLoad() {
+  const st = payStore();
+  if (!st || PAY.loading) return;
+  PAY.loading = true; PAY.err = ''; payRender();
+  try {
+    const list = await st.products();
+    PAY.offer = list.find((o) => o.trial) || list.find((o) => o.base) || list[0] || null;
+    if (!PAY.offer) PAY.err = 'none';
+  } catch (e) { PAY.offer = null; PAY.err = 'net'; }
+  PAY.loading = false; payRender();
+}
+const payErr = (e) => String((e && (e.message || e.code)) || e || '').slice(0, 80);
+function payToView(v) { PAY.view = v; PAY.msg = ''; if (v === 'words') PAY.gateN = 21 + Math.floor(Math.random() * 79); payRender(true); if (v === 'adult') payLoad(); }
+
+Object.assign(window.PACT, {
+  /* Vérification d'adulte avant l'offre (code parent, sinon nombre en lettres) ; code tapé il y a moins de 10 min : direct */
+  payAdult: () => payToView(Date.now() < (U.unlockUntil || 0) ? 'adult' : S.pin && !S.pinOff ? 'pin' : 'words'),
+  payWords: () => payToView('words'),
+  /* Retour : vers l'appli si elle n'est pas bloquée (offre ouverte depuis l'espace parents), sinon vers l'écran de pause */
+  payBack: () => (PAY.state === 'none' ? payToView('child') : payUnlock()),
+  payLoad: () => payLoad(),
+  /* Depuis l'espace parents (déjà vérifié) */
+  payOffer: () => { if (U.layer) closeLayer(true); const l = $('#lock'); $('#app').hidden = true; l.hidden = false; document.body.classList.add('locked'); payToView('adult'); },
+  payRecheck: () => payCheck().then(() => toast(t(PAY.state === 'active' ? 'pay_st_active' : PAY.state === 'none' ? 'pay_st_none' : 'pay_st_unknown'))),
+  async payBuy() {
+    const st = payStore();
+    if (!st || PAY.busy || !PAY.offer) return;
+    PAY.busy = true; payRender();
+    try { await st.buy(PAY.offer); } catch (e) {
+      PAY.busy = false; payRender();
+      if (!/cancel/i.test(payErr(e))) toast(t('pay_fail', { e: payErr(e) }), true);
+      return;
+    }
+    await payCheck(); PAY.busy = false;
+    if (PAY.state === 'active') { payUnlock(); toast(t('pay_ok'), true); } else { payRender(); toast(t('pay_pending'), true); }
+  },
+  async payRestore() {
+    const st = payStore();
+    if (!st || PAY.busy) return;
+    PAY.busy = true; if (payOn()) payRender();
+    try { await st.restore(); } catch (e) { /* la lecture ci-dessous dira ce qu'il en est */ }
+    await payCheck(); PAY.busy = false;
+    if (PAY.state === 'active') { payUnlock(); toast(t('pay_restored'), true); } else { if (payOn()) payRender(); toast(t('pay_restore_none'), true); }
+  },
+  async payManage() {
+    const st = payStore();
+    if (!st) return;
+    try { await st.manage(); } catch (e) { toast(t('pay_fail', { e: payErr(e) }), true); }
+  }
+});
+Object.assign(window.PFORM, {
+  payPin(f) {
+    if (Date.now() < pinLockUntil) { PAY.msg = t('pin_wait'); return payRender(true); }
+    if (hashPin(String(new FormData(f).get('x'))) === S.pin) { pinFails = 0; U.unlockUntil = Date.now() + 10 * 60000; return payToView('adult'); }
+    if (++pinFails >= 5) { pinFails = 0; pinLockUntil = Date.now() + 30000; }
+    buzz([60, 40, 60]); PAY.msg = t('pay_pin_bad'); payRender(true);
+  },
+  payGate(f) {
+    if (Date.now() < pinLockUntil) { PAY.msg = t('pin_wait'); return payRender(true); }
+    if (+new FormData(f).get('x') === PAY.gateN) { gateFails = 0; U.unlockUntil = Date.now() + 10 * 60000; return payToView('adult'); }
+    if (++gateFails >= 3) { gateFails = 0; pinLockUntil = Date.now() + 30000; }
+    buzz([60, 40, 60]); PAY.msg = t('pin_gate_bad'); payRender(true);
+  }
+});
+
+/* ---------- Espace parents › Abonnement (seulement dans l'appli des stores, ou en démo) ---------- */
+PVIEW.sub = () => {
+  const s = PAY.state === 'active' && PAY.trial ? 'trial' : PAY.state;
+  return `<div class="card"><h3>${t('ps_sub')}</h3><p class="pay-st"><b>${t('pay_st_' + s)}</b></p>
+    ${payDemo() ? `<p class="pay-demo">${t('pay_demo')}</p>` : ''}
+    <div class="pay-more">${PAY.state !== 'active' ? `<button class="btn primary" data-act="payOffer">${UI('star')}<span>${t('pay_see')}</span></button>` : ''}
+    <button class="btn" data-act="payManage">${UI('star')}<span>${t('pay_manage')}</span></button>
+    <button class="btn" data-act="payRestore">${UI('repeat')}<span>${t('pay_restore')}</span></button>
+    <button class="btn ghost" data-act="payRecheck">${UI('check')}<span>${t('pay_recheck')}</span></button></div>
+    <p class="muted">${t('pay_keep')}</p></div>`;
+};
 </script>
 </body>
 </html>

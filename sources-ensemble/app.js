@@ -1,5 +1,5 @@
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.24.0';
+const APP_VERSION = '4.25.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -2191,6 +2191,7 @@ function start() {
   loadMedia().then(() => { if (!U.layer) render(); });
   if (typeof cloudBoot === 'function') cloudBoot();
   micResume();
+  if (typeof payBoot === 'function') payBoot();
 }
 // Appli native (Capacitor) : les fichiers sont déjà dans l'appli, pas de service worker.
 if ('serviceWorker' in navigator && !isNative() && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('service-worker.js').catch(() => {});

@@ -7,5 +7,9 @@ rmSync('www', { recursive: true, force: true });
 cpSync('../ensemble', 'www', { recursive: true });
 rmSync('www/service-worker.js', { force: true });
 const f = 'www/index.html';
-writeFileSync(f, readFileSync(f, 'utf8').replace(/<meta http-equiv="Content-Security-Policy"[^>]*>\n?/, ''));
-console.log('Appli copiée dans www/');
+let html = readFileSync(f, 'utf8').replace(/<meta http-equiv="Content-Security-Policy"[^>]*>\n?/, '');
+/* Appli de TEST (APK de GitHub, simulateur iPhone) : ABONNEMENT=demo → faux store, marqué « Démo », aucun paiement.
+   La version envoyée sur Google Play / l'App Store se construit SANS ce réglage : elle utilise le vrai store. */
+if (process.env.ABONNEMENT === 'demo') html = html.replace('<script src="cloud-config.js">', '<script>window.JPAT_PAY_DEMO = true;</script>\n<script src="cloud-config.js">');
+writeFileSync(f, html);
+console.log('Appli copiée dans www/' + (process.env.ABONNEMENT === 'demo' ? ' (abonnement : faux store de démo)' : ''));

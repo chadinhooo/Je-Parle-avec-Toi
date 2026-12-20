@@ -29,7 +29,7 @@ jobs:
         working-directory: app-mobile
         run: |
           npm ci --no-audit --no-fund
-          npm run copier
+          ABONNEMENT=demo npm run copier
           npx cap sync android
       - name: Fabriquer l'APK
         working-directory: app-mobile/android

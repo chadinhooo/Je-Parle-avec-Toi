@@ -37,6 +37,7 @@ const TESTS = [
   ['t424.js', [], 'Audit lot 3 : lecteur d’écran et clavier (fenêtres, focus, bouton de la phrase, corps, pastilles, lien d’évitement)'],
   ['t425.js', [], '« Tout autoriser » (aide pour faire la phrase) : aucun mot grisé si coché, comme avant sinon'],
   ['t426.js', [], 'Documents légaux (confidentialité, conditions FR/EN, hors ligne), liens À propos, suppression d’une personne, micro de Questions'],
+  ['t427.js', [], 'Abonnement (faux store de démo et module d’achat imité) : offre après le 1er lancement, essai, pause sans rien effacer, vérification adulte, hors ligne, restaurer, FR/EN'],
   ['t_fuzz_ui.js', ['7', '14'], 'Enfant simulé : phrases au hasard, mots grisés jamais ajoutés, jamais bloqué (5 profils)'],
   ['audit_ui.js', [], 'Tailles des boutons et débordements'],
   ['a11y.js', [], 'Contraste des textes'],

@@ -59,16 +59,16 @@ function askPin() {
 function pinRefresh() { $('.l-pin').innerHTML = pinPad(t('parents'), Date.now() < pinLockUntil ? t('pin_wait') : t('pin_enter')); }
 
 /* ---------- Espace parents ---------- */
-const PSEC = [['kids', 'user'], ['learn', 'learn'], ['words', 'grid'], ['day', 'day'], ['voice', 'speak'], ['report', 'chart'], ['security', 'shield'], ['lang', 'globe'], ['account', 'cloud'], ['backup', 'save'], ['about', 'info']];
+const PSEC = [['kids', 'user'], ['learn', 'learn'], ['words', 'grid'], ['day', 'day'], ['voice', 'speak'], ['report', 'chart'], ['security', 'shield'], ['lang', 'globe'], ['account', 'cloud'], ['sub', 'star'], ['backup', 'save'], ['about', 'info']];
 function openParent() {
   U.psec = null;
   openLayer('parent', parentHTML());
 }
-const PSEC_GROUPS = [['kids', 'learn', 'words', 'day'], ['voice', 'lang'], ['account', 'backup', 'security'], ['report', 'about']];
+const PSEC_GROUPS = [['kids', 'learn', 'words', 'day'], ['voice', 'lang'], ['account', 'sub', 'backup', 'security'], ['report', 'about']];
 const wide = () => matchMedia('(min-width: 900px) and (orientation: landscape)').matches;
 function parentHTML() {
   const sec = U.psec || (wide() ? 'kids' : null), ic = Object.fromEntries(PSEC);
-  const nav = `<nav class="p-list">${PSEC_GROUPS.map((gr) => `<div class="p-group">${gr.map((k) => `<button class="p-row${sec === k ? ' on' : ''}" data-act="psec" data-k="${k}"><span class="p-ic">${UI(ic[k])}</span><span class="grow">${t('ps_' + k)}${k === 'backup' && bkDue() ? `<small class="p-due">${t('bk_due')}</small>` : ''}</span>${UI('next')}</button>`).join('')}</div>`).join('')}</nav>`;
+  const nav = `<nav class="p-list">${PSEC_GROUPS.map((gr) => `<div class="p-group">${gr.filter((k) => k !== 'sub' || (typeof payNeeded === 'function' && payNeeded())).map((k) => `<button class="p-row${sec === k ? ' on' : ''}" data-act="psec" data-k="${k}"><span class="p-ic">${UI(ic[k])}</span><span class="grow">${t('ps_' + k)}${k === 'backup' && bkDue() ? `<small class="p-due">${t('bk_due')}</small>` : ''}</span>${UI('next')}</button>`).join('')}</div>`).join('')}</nav>`;
   const head = sec && !wide()
     ? `<header class="p-head"><button class="btn ghost sm" data-act="psec" data-k="">${UI('left')}<span>${t('parents')}</span></button><button class="btn primary sm" data-act="closeLayer">${UI('home')}<span>${t('back_child')}</span></button></header><h2 class="p-title">${t('ps_' + sec)}</h2>`
     : `<header class="p-head"><h2 class="p-big">${t('parents')}</h2><button class="btn primary sm" data-act="closeLayer">${UI('home')}<span>${t('back_child')}</span></button></header>`;
@@ -727,5 +727,7 @@ function onbFinish(pin) {
   save();
   $('#layer').innerHTML = ''; $('#layer').hidden = true; $('#app').hidden = false;
   render();
+  /* Appli des stores : l'offre d'essai s'affiche tout de suite (le message « prêt » la cacherait) */
+  if (typeof payNeeded === 'function' && payNeeded()) return payFresh();
   toast(t('ready', { n: p.name }));
 }

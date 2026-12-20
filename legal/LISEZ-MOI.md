@@ -38,7 +38,8 @@ Dans les 4 pages, remplace chaque `[ … ]` surligné :
    ou une adresse Gmail/Outlook réservée à l'appli), plutôt que ton adresse personnelle.
 3. **Le directeur de la publication** : c'est toi, si tu es seul.
 4. **Le téléphone de l'hébergeur** (GitHub), demandé par la loi dans les mentions légales : à recopier depuis le site de GitHub.
-5. **Le prix** (partie 3 des conditions) quand tu auras choisi : achat unique, essai gratuit…
+5. **Le prix** : rempli (essai gratuit de 2 mois géré par le store, puis 3,99 € par mois). Reste le passage sur le
+   **droit de rétractation**, à faire vérifier par un juriste (partie 3 des conditions).
 6. **Le médiateur de la consommation** (partie 10 des conditions) : voir la partie 4 ci-dessous.
 
 Dis-moi simplement tes informations quand tu les as : je les mets en place, partout et en deux langues.
@@ -119,3 +120,4 @@ Tout change, car des données d'enfants partiraient sur Internet. Il faudra alor
 - [ ] Faire confirmer le point « médiateur de la consommation »
 - [ ] (Conseillé) Faire relire les 4 pages par un juriste
 - [ ] Préparer les stores avec `legal/reponses-stores.md`
+- [ ] Créer l'abonnement dans les deux consoles avec `legal/abonnement-stores.md`, puis le tester avec un compte de test

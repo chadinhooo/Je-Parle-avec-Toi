@@ -6,6 +6,8 @@ const f = 'www/index.html';
 const tour = `<script>
 (function () {
   var K = 'ensemble-state-v1';
+  /* faux store de démo : abonnement actif pour les captures (l'offre est montrée à la fin) */
+  if (!localStorage.getItem('jpat-fakestore')) localStorage.setItem('jpat-fakestore', JSON.stringify({ sub: true, trialUsed: true, trial: true }));
   if (!localStorage.getItem(K)) {
     localStorage.setItem(K, JSON.stringify({ v: 1, pin: null, pinOff: true, theme: 'auto', cur: 'demo', log: [],
       profiles: [{ id: 'demo', name: 'Léa', g: 'f', who: 'child', lang: 'fr', lvl: 3, lvV: 2, grid: 16, tabs: ['talk', 'learn', 'body', 'feel', 'day'] }] }));
@@ -17,6 +19,7 @@ const tour = `<script>
     function () { U.tab = 'feel'; render(); },
     function () { U.tab = 'talk'; U.cat = 'home'; render(); openSheet(appearanceSheet); },
     function () { closeLayer(); setTimeout(openParent, 600); },
+    function () { closeLayer(); setTimeout(function () { PACT.payOffer(); }, 600); },
   ];
   window.addEventListener('load', function () {
     steps.forEach(function (s, i) { setTimeout(function () { try { s(); } catch (e) { console.log(e); } }, 8000 + i * 6000); });

@@ -41,7 +41,7 @@
 - Captures pour les audits : `node tests/captures.js /tmp/captures` (serveur `python3 -m http.server 8765` lancé à la racine).
 
 ## Où on en est (décembre 2026)
-- En ligne (main, 20/12/2026) : 4.24.0 (contient 4.15 à 4.24). Rappel des versions : 4.10.0 (retours du test tablette) : ambiance « Calme » lisible en sombre,
+- En ligne (main, 20/12/2026) : 4.25.0 (contient 4.15 à 4.25). Rappel des versions : 4.10.0 (retours du test tablette) : ambiance « Calme » lisible en sombre,
   « Vive » plus contrastée, texte d'aide sous chaque réglage d'Apparence, « Clair ou sombre » dans Apparence,
   13 nouveaux pictogrammes (burger, restaurant, cinéma, hôpital…), « mcdo » trouvé par la recherche,
   Voix › Prononciation (McDo → Mac Do), image ou photo d'un dossier depuis Mots › « Modifier ce dossier ».
@@ -147,19 +147,28 @@
   statut, nom/INPI, question « dispositif médical » à faire trancher par l'ANSM ou un spécialiste, médiateur, relecture juriste),
   reponses-stores.md (Sécurité des données Google = aucune donnée collectée, Familles, Apple « Données non collectées », phrases
   Info.plist micro/caméra/photos à ajouter), registre-des-traitements.md. Test t426. Rien relu par un juriste.
-- Modèle de vente décidé par le propriétaire (20/12) : essai gratuit de 2 mois, puis abonnement mensuel 3,99 € ; « soit abonnement
-  soit rien » (sans abonnement, l'appli est bloquée). Ce choix remplace la règle « parler toujours gratuit » du skill. Pas encore codé.
-  Prévu de toute façon : rien n'est effacé quand l'abonnement s'arrête, la sauvegarde (export) reste possible, délai de grâce
-  activé dans les consoles, achat derrière le code parent, « Restaurer mes achats », module d'achat sans serveur extérieur.
-  En attente de sa réponse : garder les 8 mots essentiels utilisables sans abonnement (filet de sécurité conseillé) ; essai géré
-  par les stores (moyen de paiement dès le début) ou par l'appli (sans carte). Le site GitHub = son banc d'essai, hors vente.
+- Modèle de vente décidé par le propriétaire (20/12) : essai gratuit de 2 mois avec toutes les fonctions, géré par les stores
+  (moyen de paiement dès le début), puis abonnement mensuel 3,99 € ; « soit abonnement soit rien » (sans abonnement, l'appli
+  est en pause, y compris les 8 mots essentiels : il n'a pas voulu de filet gratuit, conseillé une fois, ne pas reproposer).
+  Ce choix remplace la règle « parler toujours gratuit » du skill. Le site GitHub = son banc d'essai, jamais bloqué.
   Micro-entreprise nécessaire avant le 1er abonnement payé (pas pour publier gratuitement).
+- 4.25.0 (20/12) : abonnement codé (sources-ensemble/pay.js, PAY). Module @capgo/native-purchases 8.11.2 (MPL-2.0, sans serveur)
+  dans app-mobile. Produit `abonnement_mensuel`, forfait Google `mensuel`, offre `essai-2-mois` (guide legal/abonnement-stores.md).
+  payNeeded() = appli installée ou démo ; démo = ?abonnement=demo (sessionStorage, sortie ?abonnement=off) ou window.JPAT_PAY_DEMO,
+  mis par `ABONNEMENT=demo npm run copier` dans les fabrications de test de GitHub (APK, simulateur iOS) : faux store (jpat-fakestore).
+  LA VERSION DES STORES SE CONSTRUIT SANS ABONNEMENT=demo. Blocage seulement si le store dit « non » (ou dernière réponse « non »
+  hors ligne) ; jamais de réponse = pas bloqué ; « oui » gardé 3 j (Android) ou fin de période + 1 j (iOS) (cache jpat-sub,
+  hors sauvegarde). Écran #lock (hors #app, #app caché) : « L'appli est en pause » → vérification adulte (code parent, sinon nombre
+  en lettres, 10 min) → offre (prix et essai lus dans le store), Restaurer, Gérer, Exporter, liens légaux. Juste après le 1er
+  lancement : offre directe. Espace parents › Abonnement (rubrique sub). Rien n'est jamais effacé. Pages légales §3 complétées
+  (rétractation à faire vérifier). Test t427 (faux store + module imité Android/iOS d'après son code source). Aucun achat réel testé.
 - Tests : `node tests/tout.js` (tout le projet) ; GitHub les lance à chaque envoi (onglet Actions). GitHub fabrique aussi
   l'APK de test : Releases › « Appli Android de test » (clé de test fixe dans app-mobile/android/app/).
   iOS : projet dans app-mobile/ios ; GitHub (Mac) construit pour le simulateur et fait des captures iPhone/iPad
   (Actions › « Appli iPhone », artefact captures-ios). Vrai iPhone : compte Apple Developer (99 $/an) + TestFlight.
 - Il teste sur téléphone, tablette et ordinateur : tout doit marcher sur tous les appareils.
 - À faire : essai de l'APK sur vrai téléphone (voix, partage, bouton retour) ; préparer le Play Store (clé secrète,
-  format AAB, icône, compléter les pages légales (legal/LISEZ-MOI.md), autorisations micro/caméra (RECORD_AUDIO, Info.plist),
+  format AAB construit SANS ABONNEMENT=demo, créer l'abonnement dans les consoles (legal/abonnement-stores.md) et le tester avec
+  des comptes de test, icône, compléter les pages légales (legal/LISEZ-MOI.md), autorisations micro/caméra (RECORD_AUDIO, Info.plist),
   remettre la règle de sécurité CSP dans l'appli) ; essais avec 2 ou 3 familles ou une orthophoniste ; vérifier que le nom est libre
   (stores, INPI) ; compte Google Play.

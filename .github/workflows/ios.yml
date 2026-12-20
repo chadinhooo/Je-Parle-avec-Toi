@@ -25,7 +25,7 @@ jobs:
         working-directory: app-mobile
         run: |
           npm ci --no-audit --no-fund
-          npm run copier
+          ABONNEMENT=demo npm run copier
           node apercu-ios.mjs
           npx cap sync ios
       - name: Fabriquer pour le simulateur

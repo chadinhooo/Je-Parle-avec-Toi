@@ -20,6 +20,8 @@ Coller le lien ci-dessus.
   (pour Google, « collecter » veut dire envoyer hors de l'appareil).
 - À revoir **avant** : l'ajout du module micro dans l'appli installée (la voix passe par le service de
   reconnaissance de Google) ou l'activation des comptes (Firebase).
+- Abonnement : l'achat passe par la facturation Google Play ; l'appli n'envoie rien à l'éditeur. **À vérifier dans l'aide
+  de Google au moment de remplir** s'il faut déclarer « Historique des achats » pour les achats traités par Google Play.
 
 ### Contenu de l'appli › Annonces
 - Votre appli contient-elle des annonces ? → **Non**.
@@ -43,9 +45,11 @@ Coller le lien ci-dessus.
 - Résultat attendu : tous publics (PEGI 3).
 
 ### Contenu de l'appli › Accès à l'appli
-- « Toutes les fonctions sont disponibles sans restriction ». Ajouter pour les testeurs de Google :
-  « Espace parents : appui long sur le prénom en haut de l'écran. Code parent facultatif (on peut continuer sans code
+- L'appli demande un abonnement (essai gratuit de 2 mois géré par Google Play). Indiquer pour les testeurs de Google :
+  « Après le premier lancement, l'écran d'abonnement s'affiche : “Commencer l'essai gratuit” donne accès à tout.
+  Espace parents : appui long sur le prénom en haut de l'écran. Code parent facultatif (on peut continuer sans code
   au premier lancement). »
+- Créer l'abonnement : voir `abonnement-stores.md`.
 
 ### Autorisations Android (pas de formulaire à remplir)
 - `INTERNET` (déjà là) ; `RECORD_AUDIO` à ajouter pour enregistrer des voix et pour le micro.
@@ -56,6 +60,8 @@ Coller le lien ci-dessus.
 
 ### Confidentialité de l'app
 - Collecte de données → **« Données non collectées »** (Data Not Collected).
+  Abonnement : l'achat est traité par Apple (StoreKit) et l'appli n'envoie rien à l'éditeur. **À vérifier dans l'aide
+  d'Apple au moment de remplir** si « Achats » doit être déclaré dans ce cas.
 - URL de la politique de confidentialité : le lien ci-dessus.
 
 ### Catégorie
@@ -85,4 +91,6 @@ La 2e ligne ne servira que quand le module micro sera installé dans l'appli.
 ### Notes pour l'examen par Apple (App Review)
 « Communication aid (AAC) for children and adults who speak little or not at all. No account, no ads, no data collected:
 everything stays on the device. Parent area: long press on the name at the top of the screen. The parent code is
-optional (“Continue without a code” at first launch). »
+optional (“Continue without a code” at first launch). The app requires the monthly subscription `abonnement_mensuel`
+(2-month free introductory offer): the subscription screen appears right after the first setup. Subscription status
+is read on the device with StoreKit; there is no server. »

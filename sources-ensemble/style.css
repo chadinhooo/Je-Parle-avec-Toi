@@ -1715,3 +1715,24 @@ img { max-width: 100%; }
 /* À propos : liens vers la politique de confidentialité et les conditions */
 .legal-links { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin: 4px 0 12px; }
 .legal-links .btn { text-decoration: none; justify-content: flex-start; white-space: normal; text-align: left; min-height: 48px; }
+
+/* ---------- Abonnement : écran de pause et offre (4.25) ---------- */
+#lock { position: fixed; inset: 0; z-index: 70; background: var(--bg); color: var(--ink); overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+#lock[hidden] { display: none; }
+.lock-in { width: min(520px, 100%); min-height: 100%; margin: 0 auto; display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 14px; text-align: center; }
+.lock-in h1 { font-size: 26px; line-height: 1.2; margin: 0; outline: none; }
+.lock-in p { margin: 0; }
+.lock-ic { align-self: center; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--surface-2); }
+.lock-ic svg { width: 36px; height: 36px; }
+.lock-in .pin-form { text-align: left; }
+.lock-in input { font-size: 20px; }
+.pay-offer { text-align: center; }
+.pay-price { font-size: 20px; font-weight: 700; }
+.pay-buy { min-height: 56px; font-size: 18px; }
+.pay-small { font-size: 14px; color: var(--ink-2); }
+.pay-more { display: flex; flex-direction: column; gap: 8px; }
+.pay-err { color: var(--danger); font-weight: 700; }
+.pay-demo { border: 2px dashed var(--line); border-radius: 12px; padding: 8px 12px; font-weight: 700; }
+.lock-in .legal-links { margin: 0; }
+.lock-in .btn { white-space: normal; }

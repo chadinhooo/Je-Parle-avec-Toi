@@ -32,13 +32,26 @@ La politique de confidentialité les décrit pour informer les familles.
 | Destinataires | L'éditeur, via les consoles Google Play et App Store Connect |
 | Durée | Celle des consoles de Google et d'Apple |
 
+## Traitement 3 : ventes des abonnements
+
+| Rubrique | Contenu |
+|---|---|
+| Finalité | Suivre les ventes, la comptabilité et les demandes sur une commande |
+| Base légale | Contrat (abonnement) et obligation légale (comptabilité) |
+| Données | Rapports de ventes et commandes fournis par Google Play et Apple (numéro de commande, date, pays, montant). Pas de coordonnées bancaires |
+| Destinataires | L'éditeur et, s'il y en a un, son comptable |
+| Durée | Durée légale de conservation des pièces comptables (en général 10 ans, à confirmer avec un comptable) |
+
+L'appli elle-même lit l'état de l'abonnement **sur l'appareil** (auprès du store) et n'envoie rien à l'éditeur.
+
 ## Pour information (traitements faits par d'autres, pas par l'éditeur)
 
 - **Hébergement de la version Web** : GitHub, Inc. (États-Unis). GitHub garde des journaux techniques (adresse IP)
   pour la sécurité ; l'éditeur n'y a pas accès.
 - **Reconnaissance vocale** (bouton micro, seulement quand un adulte le touche) : service du navigateur ou du
   téléphone (Google, Apple, Microsoft), sous leur propre responsabilité ; l'appli ne reçoit que le texte.
-- **Stores** : Google et Apple pour les comptes, achats et téléchargements.
+- **Stores** : Google et Apple pour les comptes, achats, abonnements (essai, paiement, renouvellement, remboursements)
+  et téléchargements.
 
 ## À ajouter si les comptes (Firebase) sont activés un jour
 
