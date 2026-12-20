@@ -376,6 +376,11 @@ WN('compote', 'food', 'food', { w: 'compote', g: 'f', a: 'part' }, { w: 'applesa
 WN('croissant', 'food', 'food', { w: 'croissant', g: 'm', a: 'ind' }, { w: 'croissant', t: 'count' });
 WN('cafe', 'food', 'drink', { w: 'café', g: 'm', a: 'part' }, { w: 'coffee', t: 'mass' });
 WN('the', 'food', 'drink', { w: 'thé', g: 'm', a: 'part' }, { w: 'tea', t: 'mass' });
+WN('pommedeterre', 'food', 'food', { w: 'pommes de terre', g: 'f', a: 'part', pl: 1 }, { w: 'potatoes', t: 'pl' });
+WN('haricots', 'food', 'food', { w: 'haricots verts', g: 'm', a: 'part', pl: 1 }, { w: 'green beans', t: 'pl' });
+WN('petitspois', 'food', 'food', { w: 'petits pois', g: 'm', a: 'part', pl: 1 }, { w: 'peas', t: 'pl' });
+WN('confiture', 'food', 'food', { w: 'confiture', g: 'f', a: 'part' }, { w: 'jam', t: 'mass', gb: { w: 'jam' } });
+WN('beurre', 'food', 'food', { w: 'beurre', g: 'm', a: 'part' }, { w: 'butter', t: 'mass' });
 /* Objets et vêtements */
 WN('table', 'things', 'thing', { w: 'table', g: 'f', a: 'def' }, { w: 'table', t: 'the' });
 WN('chaise', 'things', 'thing', { w: 'chaise', g: 'f', a: 'ind' }, { w: 'chair', t: 'count' });
@@ -409,6 +414,20 @@ WN('couverture', 'things', 'thing', { w: 'couverture', g: 'f', a: 'poss' }, { w:
 WN('pull', 'things', 'thing', { w: 'pull', g: 'm', a: 'poss' }, { w: 'sweater', t: 'my', gb: { w: 'jumper' } });
 WN('short', 'things', 'thing', { w: 'short', g: 'm', a: 'poss' }, { w: 'shorts', t: 'my', pl: 1 });
 WN('pansement', 'things', 'thing', { w: 'pansement', g: 'm', a: 'ind' }, { w: 'bandage', t: 'count', gb: { w: 'plaster' } });
+WN('arbre', 'things', 'thing', { w: 'arbre', g: 'm', a: 'ind' }, { w: 'tree', t: 'count' });
+WN('fleur', 'things', 'thing', { w: 'fleur', g: 'f', a: 'ind' }, { w: 'flower', t: 'count' });
+WN('soleil', 'things', 'thing', { w: 'soleil', g: 'm', a: 'def' }, { w: 'sun', t: 'the' });
+WN('lune', 'things', 'thing', { w: 'lune', g: 'f', a: 'def' }, { w: 'moon', t: 'the' });
+/* Actions */
+WN('marcher', 'do', 'verb', { inf: 'marcher', pp: 'marché', you: 'marcher avec moi' }, { v: 'walk', past: 'walked', you: 'walk with me' });
+WN('ecrire', 'do', 'verb', { inf: 'écrire', pp: 'écrit', you: "m'aider à écrire" }, { v: 'write', past: 'wrote', you: 'help me write' });
+WN('pleurer', 'do', 'verb', { inf: 'pleurer', pp: 'pleuré' }, { v: 'cry', past: 'cried' });
+WN('rire', 'do', 'verb', { inf: 'rire', pp: 'ri', you: 'me faire rire' }, { v: 'laugh', past: 'laughed', you: 'make me laugh' });
+WN('nettoyer', 'do', 'verb', { inf: 'nettoyer', pp: 'nettoyé', you: "m'aider à nettoyer" }, { v: 'clean', past: 'cleaned', you: 'help me clean' });
+WN('couper', 'do', 'verb', { inf: 'couper', pp: 'coupé', you: 'couper, s’il te plaît' }, { v: 'cut', past: 'cut', you: 'cut it' });
+WN('courses', 'do', 'verb', { inf: 'faire les courses', w: 'courses', pp: 'fait les courses', you: 'faire les courses avec moi' }, { v: 'go shopping', w: 'shopping', past: 'went shopping', you: 'go shopping with me' });
+WN('conduire', 'do', 'verb', { inf: 'conduire', pp: 'conduit' }, { v: 'drive', past: 'drove' });
+WN('douche', 'do', 'verb', { inf: 'prendre une douche', w: 'douche', pp: 'pris une douche', you: "m'aider à prendre ma douche" }, { v: 'take a shower', w: 'shower', past: 'took a shower', you: 'help me take a shower', gb: { v: 'have a shower', past: 'had a shower', you: 'help me have a shower' } });
 /* Lieux et transports */
 WN('boulangerie', 'places', 'place', { w: 'boulangerie', g: 'f', a: 'def' }, { w: 'bakery', t: 'the', plw: 'bakeries' });
 WN('pharmacie', 'places', 'place', { w: 'pharmacie', g: 'f', a: 'def' }, { w: 'pharmacy', t: 'the', plw: 'pharmacies', gb: { w: "chemist's" } });
@@ -473,7 +492,7 @@ const LVL3 = ['soupe', 'poulet', 'oeuf', 'carotte', 'fromage', 'cereales', 'rega
   'froid', 'calme', 'quoi', 'qui', 'ou', 'sdb', 'cuisine', 'magasin', 'jardin', 'lunettes', 'mouchoir', 'telephone', 'velo', 'tele', 'surpris', 'inquiet', 'bon',
   'peutetre', 'moiaussi', 'drole', 'beurk', 'orange', 'rose', 'violet', 'noir', 'blanc', 'marron', 'beau', 'propre', 'sale', 'casse', 'gentil', 'cheval',
   'mouton', 'lion', 'garcon', 'fille',
-  /* 4.27 */ 'cafe', 'the', 'jambon', 'viande', 'compote', 'thermometre', 'ordinateur', 'ciseaux', 'colle', 'parapluie', 'chapeau', 'echarpe', 'gants', 'moto', 'police',
+  /* 4.27 */ 'cafe', 'the', 'beurre', 'confiture', 'arbre', 'fleur', 'soleil', 'lune', 'conduire', 'couper', 'nettoyer', 'jambon', 'viande', 'compote', 'thermometre', 'ordinateur', 'ciseaux', 'colle', 'parapluie', 'chapeau', 'echarpe', 'gants', 'moto', 'police',
   'pompier', 'chevre', 'ane', 'escargot', 'abeille', 'serpent', 'anniversaire'];
 const LVL4 = ['telephoner', 'cuisiner', 'ranger', 'lever', 'coucher', 'chercher', 'promener', 'asseoir', 'changer', 'construire', 'cachecache', 'peindre', 'sauter',
   'jeuvideo', 'pourquoi', 'quand', 'comment', 'pasdire', 'je', 'tu', 'il', 'elle', 'nous', 'hier', 'aujourdhui', 'demain', 'maintenant', 'et', 'parceque', 'apres',

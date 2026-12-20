@@ -1,4 +1,4 @@
-/* 4.27 : mots du quotidien (environ 90 mots, chacun avec son pictogramme).
+/* 4.27 : mots du quotidien (103 mots, chacun avec son pictogramme).
    - chaque nouveau mot a son propre dessin (jamais l'étoile par défaut), visible dans son dossier ;
    - un mot nouveau vient toujours APRÈS les mots déjà là : aucun mot connu de l'enfant ne change de place,
      y compris les mots ajoutés par l'adulte avant la mise à jour (ordre figé une fois, champ wv) ;
@@ -36,7 +36,7 @@ const STAR = (p) => p.evaluate(() => PICTO('etoile'));
       const ics = {}; nw.forEach((w) => { ics[w.ic] = (ics[w.ic] || 0) + 1; });
       return { n: nw.length, noPic, noTxt, dupId, shared: Object.keys(ics).filter((k) => ics[k] > 1) };
     });
-    ok(r.n >= 85, 'au moins 85 mots du quotidien ajoutés', r.n);
+    ok(r.n >= 100, 'au moins 100 mots du quotidien ajoutés', r.n);
     ok(!r.noPic.length, 'chaque nouveau mot a son propre dessin (jamais l’étoile)', r.noPic);
     ok(!r.noTxt.length, 'chaque nouveau mot a son texte en français et en anglais', r.noTxt);
     ok(!r.dupId.length, 'aucun identifiant en double', r.dupId);

@@ -39,8 +39,8 @@ const GRAMMAR = (() => {
   /* h aspiré : « le hamburger », « de hamster » (pas d'apostrophe) */
   const HASP = /^(hamburger|hamster|haricot|hibou|homard|hockey|handball|hache|hall|hamac|hangar|hanche|harpe|hérisson|héros|hoquet|hotte|houx|hublot|huit|huitième|hurl|hutte|haut|honte|hollande|hongrie)/i;
   const vow = (s) => /^[aeiouyhàâäéèêëîïôöùûüœ]/i.test(s || '') && !HASP.test(s || '') && !/^y[aeiouéèêàâ]/i.test(s || '');
-  /* Après une négation : « faire du vélo » → « (ne pas) faire de vélo », « faire de l'escalade » → « faire d'escalade » */
-  const negDe = (v) => v.replace(/^(\S+) (?:du |de la |de l'|des )(\S)/, (m, a, c) => a + (vow(c) ? " d'" : ' de ') + c);
+  /* Après une négation : « faire du vélo » → « (ne pas) faire de vélo », « prendre une douche » → « prendre de douche » */
+  const negDe = (v) => v.replace(/^(\S+) (?:du |de la |de l'|des |une? )(\S)/, (m, a, c) => a + (vow(c) ? " d'" : ' de ') + c);
   const de = (x) => (vow(x) ? "d'" : 'de ') + x;
   const a2 = (x) => (vow(x) ? "à l'" + x : 'à ' + x);
   const feminize = (m) => {
@@ -374,13 +374,14 @@ const GRAMMAR = (() => {
     'dire': 'dis dis dit disons dites disent', 'venir': 'viens viens vient venons venez viennent', 'savoir': 'sais sais sait savons savez savent',
     'écrire': 'écris écris écrit écrivons écrivez écrivent', 'ennuyer': 'ennuie ennuies ennuie ennuyons ennuyez ennuient',
     'attendre': 'attends attends attend attendons attendez attendent', 'rire': 'ris ris rit rions riez rient',
-    'sentir': 'sens sens sent sentons sentez sentent'
+    'sentir': 'sens sens sent sentons sentez sentent', 'conduire': 'conduis conduis conduit conduisons conduisez conduisent'
   };
   function presFR(inf) {
     if (IRR[inf]) return IRR[inf].split(' ');
     const st = inf.slice(0, -2);
     if (/er$/.test(inf)) {
-      const grave = st.replace(/[eé]([^aeiouyéèê])$/, 'è$1');
+      /* « nettoie », « essuie » : y → i devant un e muet */
+      const grave = /[ou]y$/.test(st) ? st.slice(0, -1) + 'i' : st.replace(/[eé]([^aeiouyéèê])$/, 'è$1');
       const nous = /g$/.test(st) ? st + 'eons' : /c$/.test(st) ? st.slice(0, -1) + 'çons' : st + 'ons';
       return [grave + 'e', grave + 'es', grave + 'e', nous, st + 'ez', grave + 'ent'];
     }

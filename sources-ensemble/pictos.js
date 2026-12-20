@@ -540,6 +540,26 @@ const PICTO = (() => {
   I.cousin = () => bust({ hair: 'short', hc: '#9A4A2A', shirt: B, s: 0.84, y: 10 });
   I.cousine = () => bust({ hair: 'long', hc: HD, shirt: PK, s: 0.84, y: 10 });
   I.infirmiere = () => bust({ hair: 'bun', hc: HB, shirt: LB, collar: p('M26 40 L32 46 L38 40', 'none'), extra: p('M21 13 L23 6 H41 L43 13 Q32 10 21 13Z', W) + p('M32 7.5 v4 M30 9.5 h4', 'none', ` stroke="${R}" stroke-width="1.8"`) });
+  /* Actions du quotidien (4.27) */
+  I.marcher = () => c(32, 10, 7, SK) + thick(p('M31 18 L29 36 M30 24 L21 32 M30 24 L40 31 M29 36 L21 56 M29 36 L37 46 L39 56', 'none', ` stroke="${G}"`), 5) + p('M10 60 H54', 'none', ' stroke-width="3"');
+  I.ecrire = () => r(7, 8, 38, 48, 3, W) + `<text x="25" y="27" text-anchor="middle" font-size="13" font-weight="700" fill="${B}" stroke="none" font-family="inherit">abc</text>` +
+    p('M13 36 H39 M13 44 H31', 'none', ` stroke="${GY}" stroke-width="2.4"`) + g('translate(-3 6) rotate(35 46 34)', r(42, 8, 9, 34, 2, Y) + p('M42 42 L46.5 52 L51 42Z', BB) + r(42, 4, 9, 6, 2, PK));
+  I.pleurer = () => face(32, 30, 25, 'sad') + drop(19, 46, 0.75) + drop(45, 48, 0.75) + drop(13, 58, 0.5);
+  I.rire = () => c(32, 32, 26, SK) + p('M17 26 q5 -6 10 0 M37 26 q5 -6 10 0', 'none', ' stroke-width="3"') + p('M18 36 H46 Q46 52 32 52 Q18 52 18 36Z', '#B0333A') + p('M22 46 Q32 40 42 46 Q38 52 32 52 Q26 52 22 46Z', '#F59AB8', n) + p('M18 36 H46 Q46 52 32 52 Q18 52 18 36Z') + p('M2 12 l5 4 M62 12 l-5 4 M4 24 h5 M60 24 h-5', 'none', ` stroke="${O}" stroke-width="2.6"`);
+  I.nettoyer = () => r(10, 32, 34, 22, 6, Y) + r(10, 46, 34, 8, 0, G, n) + r(10, 32, 34, 22, 6, 'none') + c(19, 40, 2, BB, n) + c(30, 38, 1.6, BB, n) + c(36, 43, 2, BB, n) +
+    c(46, 22, 7, W) + c(36, 14, 5, W) + c(54, 10, 4, W) + c(24, 22, 4, W) + e(44, 20, 2, 1.5, LB, n);
+  I.couper = () => e(22, 44, 18, 10, BB) + p('M12 40 l3 -4 M20 38 l3 -4', 'none', ' stroke-width="1.8"') + g('rotate(-40 44 28)', r(30, 24, 24, 8, 2, GY) + r(54, 24, 12, 8, 3, BR)) + p('M40 36 V54', 'none', ` stroke="${W}" stroke-width="2.4"`);
+  I.courses = () => p('M12 26 H52 L48 58 H16Z', O) + p('M22 26 Q22 12 32 12 Q42 12 42 26', 'none', ' stroke-width="3"') + g('rotate(18 26 18)', e(26, 18, 4, 14, BB)) + c(42, 22, 7, R) + p('M42 15 q2 -4 5 -4', 'none', ` stroke="${GD}" stroke-width="2.4"`) + p('M12 26 H52 L48 58 H16Z', 'none');
+  I.conduire = () => c(32, 32, 25, DK) + c(32, 32, 18, W) + c(32, 34, 7, GY) + thick(p('M14 30 Q32 24 50 30 M32 41 V50', 'none', ` stroke="${DK}"`), 6) + c(32, 34, 7, GY);
+  I.douche = () => p('M10 60 V14 Q10 6 18 6 H34 V12', 'none', ' stroke-width="3.4"') + p('M24 12 H44 L40 20 H28Z', GY) +
+    p('M28 26 l-3 8 M34 26 v9 M40 26 l3 8 M26 40 l-3 8 M34 40 v9 M42 40 l3 8', 'none', ` stroke="${B}" stroke-width="2.6"`);
+  /* Nourriture (4.27) */
+  I.confiture = () => r(14, 22, 36, 36, 6, '#C9303A') + r(14, 22, 36, 36, 6, 'none') + r(12, 12, 40, 11, 3, W) + p('M12 17 h40', 'none', ` stroke="${R}" stroke-width="2"`) + r(20, 32, 24, 16, 3, W) + c(32, 40, 4, R, n);
+  I.beurre = () => e(32, 46, 26, 9, W) + p('M14 30 L22 22 H50 L50 36 L42 44 H14Z', '#F7D66B') + p('M42 30 V44 M14 30 H42 L50 22', 'none') + p('M28 28 q4 3 8 0', 'none', ` stroke="${W}" stroke-width="2"`);
+  I.haricots = () => [[-28, 18], [-14, 30], [-36, 42]].map(([a, y]) => g(`rotate(${a} 32 ${y})`, p(`M6 ${y} Q32 ${y - 7} 58 ${y} Q32 ${y + 5} 6 ${y}Z`, G))).join('');
+  I.petitspois = () => g('rotate(-20 32 32)', p('M4 34 Q32 6 60 34 Q32 46 4 34Z', GD) + c(17, 30, 6, '#7BCB5C') + c(29, 28, 6.5, '#7BCB5C') + c(41, 28, 6.5, '#7BCB5C') + c(52, 31, 5, '#7BCB5C')) + c(14, 54, 5, '#7BCB5C') + c(26, 56, 5, '#7BCB5C');
+  I.pommedeterre = () => p('M10 38 Q8 20 26 18 Q40 12 50 22 Q60 32 52 44 Q44 56 28 52 Q12 52 10 38Z', '#C99A5B') + dot(24, 30, 1.6) + dot(40, 26, 1.6) + dot(44, 40, 1.6) + dot(28, 44, 1.6);
+  I.soleil = I.meteo_soleil;
   I.calin_n = I.calin;
   I.aide_n = I.aide;
   I.casque_n = I.casque;

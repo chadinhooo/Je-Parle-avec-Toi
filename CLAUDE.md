@@ -41,7 +41,7 @@
 - Captures pour les audits : `node tests/captures.js /tmp/captures` (serveur `python3 -m http.server 8765` lancé à la racine).
 
 ## Où on en est (décembre 2026)
-- En ligne (main, 20/12/2026) : 4.26.0 (contient 4.15 à 4.26). Rappel des versions : 4.10.0 (retours du test tablette) : ambiance « Calme » lisible en sombre,
+- En ligne (main, 20/12/2026) : 4.26.0 (contient 4.15 à 4.26) ; 4.27.0 publiée si tous les tests passent. Rappel des versions : 4.10.0 (retours du test tablette) : ambiance « Calme » lisible en sombre,
   « Vive » plus contrastée, texte d'aide sous chaque réglage d'Apparence, « Clair ou sombre » dans Apparence,
   13 nouveaux pictogrammes (burger, restaurant, cinéma, hôpital…), « mcdo » trouvé par la recherche,
   Voix › Prononciation (McDo → Mac Do), image ou photo d'un dossier depuis Mots › « Modifier ce dossier ».
@@ -170,6 +170,13 @@
   (3 j Android, fin de période + 1 j iOS) et invalide si l'horloge est reculée (payCacheOk) ; jamais de réponse = écran d'abonnement ;
   ?abonnement=demo ignoré dans l'appli installée (seul JPAT_PAY_DEMO de fabrication compte). Limite dite : sans serveur, une appli
   piratée peut contourner. À faire avant la vente : fermer le site public et l'APK de test publics (versions gratuites), avec son accord.
+- 4.27.0 (20/12, demande : « les mots du quotidien, chacun avec son pictogramme ») : 103 mots ajoutés (liste dans
+  sources-ensemble/MOTS-A-DESSINER.md) : 70 réutilisent des dessins de la bibliothèque qui n'étaient pas des mots, 33 dessins nouveaux
+  (croissant, café, verre, fourchette, pharmacie, infirmière, marcher, pleurer, douche…). Champ since = 427 (fonction WN dans words.js),
+  aucun au niveau 1, placés après les anciens mots ; profil existant avec des mots de l'adulte dans un dossier : ordre figé une fois
+  (fillProfile, p.wv = 427), donc rien ne bouge. Grammaire : négation « je ne veux pas faire de vélo / prendre de douche » (negDe, aussi
+  en mot à mot, pas après « aimer ») ; « il nettoie », « il conduit ». Détection : « grape »/« cherry » → mot de l'appli. Tests : grammaire
+  373/373, détection 2495/2495, t428 (35 vérifications). Dessins jamais montrés à des enfants ni à une orthophoniste.
 - Tests : `node tests/tout.js` (tout le projet) ; GitHub les lance à chaque envoi (onglet Actions). GitHub fabrique aussi
   l'APK de test : Releases › « Appli Android de test » (clé de test fixe dans app-mobile/android/app/).
   iOS : projet dans app-mobile/ios ; GitHub (Mac) construit pour le simulateur et fait des captures iPhone/iPad
