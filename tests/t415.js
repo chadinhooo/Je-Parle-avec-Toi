@@ -61,7 +61,9 @@ const LOOK = () => {
     ok(l.cells <= 9 && l.cells >= 4 && l.hidden === 0 && await p.evaluate(() => P().grid === 9 && document.querySelector('[data-act=apPick].on').dataset.k === 'grid'), `${name} : « 9 cases » se voit tout de suite, le réglage reste choisi`, l);
     await p.click('[data-act=apSet][data-k=grid][data-v="25"]'); await p.waitForTimeout(250);
     l = await p.evaluate(LOOK);
-    ok(l.cells >= 4 && l.hidden === 0 && !l.cut.length && await p.evaluate(() => P().grid === 25), `${name} : « 25 cases » se voit tout de suite`, l);
+    /* Aperçu réduit à 25 cases : sur téléphone, une case de 22 px de haut ne peut pas montrer « strawberries » en entier
+       (dossier plein depuis 4.27). Les mots coupés se vérifient sur le vrai écran, une fois le panneau fermé (plus bas). */
+    ok(l.cells >= 4 && l.hidden === 0 && await p.evaluate(() => P().grid === 25), `${name} : « 25 cases » se voit tout de suite`, l);
     const shown = l.cells;
     await p.screenshot({ path: OUT + 't415-' + name + '.png' });
     /* Taille des images, sombre : changement visible sans fermer */
@@ -74,6 +76,8 @@ const LOOK = () => {
     ok(!after[0] && after[1] === after[4] && after[2] === after[3], `${name} : fermé, l’écran reprend toute la place`, after);
     const realN = await p.evaluate(() => document.querySelectorAll('#main .grid .cell').length);
     ok(realN === shown, `${name} : l’aperçu montrait le même nombre de cases que le vrai écran`, [shown, realN]);
+    const realCut = await p.evaluate(() => [...document.querySelectorAll('#main .grid .cell .lbl')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent));
+    ok(!realCut.length, `${name} : vrai écran à 25 cases (grandes images) : aucun mot coupé`, realCut);
     ok(!errs.length, `${name} : aucune erreur`, errs);
     await p.context().close();
   }

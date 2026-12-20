@@ -110,6 +110,9 @@ const cases = [
   ['fr', 'cerise', null, { k: 'food', known: 'cerise' }],
   ['fr', 'fourchettes', null, { k: 'thing', known: 'fourchette', pl: 1 }],
   ['fr', 'pharmacie', null, { k: 'place', known: 'pharmacie' }],
+  ['fr', 'la trottinette', null, { k: 'thing', a: 'def', g: 'f' }], /* avec article : la chose, pas l'action */
+  ['fr', 'trottinette', null, { k: 'verb', known: 'trottinette' }],
+  ['en', 'my scooter', null, { k: 'thing', t: 'my' }],
   ['en', 'sneakers', null, { k: 'thing', pl: 1 }],
   ['en', 'trampoline', null, { k: 'thing', t: 'the' }],
   ['en', 'to swim', null, { k: 'verb', vbare: 'swim' }],

@@ -143,6 +143,11 @@ const GUESS = (() => {
     if (!idx[key + 's'] && DICT[lang][key + 's']) { const o = Object.assign({ dict: 1 }, DICT[lang][key + 's']); delete o.pl; return o; }
     return null;
   };
+  const nounIf = (det, hit, lang, key) => {
+    if (!det || !hit || NOUNK.includes(hit.k)) return hit;
+    const d = DICT[lang][key];
+    return d && NOUNK.includes(d.k) ? Object.assign({ dict: 1 }, d) : null;
+  };
   const KCAT = { food: 'food', verb: 'do', thing: 'things', animal: 'animals', person: 'people', place: 'places', feel: 'feel', social: 'talk' };
   const capWord = (s) => /^\p{Lu}/u.test(s) && !/^\p{Lu}{2,}$/u.test(s.split(' ')[0]);
   const acro = (s) => /^\p{Lu}{2,6}$/u.test(s.split(' ')[0]);
@@ -178,7 +183,8 @@ const GUESS = (() => {
     const DETS = [['de la ', { a: 'part', g: 'f' }], ["de l'", { a: 'part' }], ['du ', { a: 'part', g: 'm' }], ['des ', { a: 'part', pl: 1 }], ['le ', { a: 'def', g: 'm' }], ['la ', { a: 'def', g: 'f' }], ["l'", { a: 'def' }], ['les ', { a: 'def', pl: 1 }], ['un ', { a: 'ind', g: 'm' }], ['une ', { a: 'ind', g: 'f' }], ['mon ', { a: 'poss' }], ['ma ', { a: 'poss', g: 'f' }], ['mes ', { a: 'poss', pl: 1 }]];
     let det = null, bare = s;
     for (const [p, o] of DETS) if (l.startsWith(p) && l.length > p.length) { det = o; bare = s.slice(p.length).trim(); break; }
-    const key = N(bare), hit = lookup('fr', key);
+    /* « la trottinette » : avec un article, c'est la chose, pas l'action « faire de la trottinette » */
+    const key = N(bare), hit = nounIf(det, lookup('fr', key), 'fr', key);
     if (hit) {
       const o = Object.assign({}, hit, { src: hit.known ? 'known' : 'dict' });
       if (det && NOUNK.includes(o.k)) { o.a = det.a; if (det.g) o.g = det.g; if (det.pl) o.pl = 1; }
@@ -227,7 +233,7 @@ const GUESS = (() => {
     const DETS = [['the ', 'the'], ['a ', 'count'], ['an ', 'count'], ['some ', 'mass'], ['my ', 'my']];
     let det = null, bare = s;
     for (const [p, t] of DETS) if (l.startsWith(p) && l.length > p.length) { det = t; bare = s.slice(p.length).trim(); break; }
-    const key = N(bare), hit = lookup('en', key);
+    const key = N(bare), hit = nounIf(det, lookup('en', key), 'en', key);
     if (hit) {
       const o = Object.assign({}, hit, { src: hit.known ? 'known' : 'dict' });
       if (det && NOUNK.includes(o.k)) { o.t = det; if (o.k === 'place' && !['the', 'my'].includes(det)) o.t = 'the'; if (o.k === 'person' && !['the', 'my'].includes(det)) o.t = 'the'; }

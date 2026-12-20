@@ -970,7 +970,15 @@ function listenIndex() {
     if (d.r === 'dont') ['didn t', 'doesn t'].forEach((f) => add(f, w.id));
     if (d.r === 'neg' || d.r === 'dont' || d.inf || d.v) [label(w)].concat(GRAMMAR.forms(Object.assign({}, w, { k: 'verb' }), L)).forEach((f) => add(f, w.id));
   });
-  U.lidx = { k: key, m, m2, skip };
+  /* Formes des verbes à part : « il lit » = lire (pas le lit), « brosse-toi les dents » = se brosser (pas la brosse à dents) */
+  const mv = new Map(), mv2 = new Map();
+  ws.filter((w) => w.k === 'verb').forEach((w) => base(w).concat(GRAMMAR.forms(w, L)).forEach((f) => {
+    const k = normS(f || ''); if (!k) return;
+    if (!mv.has(k)) mv.set(k, w.id);
+    const c = k.split(' ').filter((x) => !skip.has(x)).join(' ');
+    if (c && !mv2.has(c)) mv2.set(c, w.id);
+  }));
+  U.lidx = { k: key, m, m2, skip, mv, mv2 };
   return U.lidx;
 }
 /* Verbe « aller » du futur proche (« on va manger ») : pas un déplacement, on ne le montre pas devant un autre verbe */
@@ -982,7 +990,16 @@ function listenInf(x) {
   return x.f === inf || inf.startsWith(x.f + ' ') || (/^(se|s|me|m|te|t)\s/.test(x.f) && inf === x.f.replace(/^\S+\s/, ''));
 }
 function listenParse(text) {
-  const { m, m2, skip } = listenIndex(), fr = UIL() === 'fr';
+  const { m, m2, skip, mv, mv2 } = listenIndex(), fr = UIL() === 'fr';
+  const SUBJ = new Set(fr ? ['je', 'j', 'tu', 'il', 'elle', 'on', 'nous', 'vous', 'ils', 'elles', 'ne', 'n'] : ['i', 'you', 'he', 'she', 'we', 'they', 'to']);
+  const IMPV = new Set(fr ? ['toi', 'vous', 'moi', 'nous'] : []);
+  /* Un nom trouvé alors que la place appelle un verbe (après « il », ou « …-toi ») : on prend le verbe s'il existe */
+  const asVerb = (hit, i, used, map) => {
+    const w = hit && hit !== '-' && !String(hit).startsWith('core:') && word(hit);
+    if (!w || w.k === 'verb') return hit;
+    if (!(i > 0 && SUBJ.has(toks[i - 1])) && !IMPV.has(toks[i + 1])) return hit;
+    return map.get(map === mv ? toks.slice(i, i + used).join(' ') : toks.slice(i, i + used).filter((x) => !skip.has(x)).join(' ')) || hit;
+  };
   const orig = String(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean), out = [];
   const toks = orig.map(normS).map((k) => (fr ? k : { wanna: 'want', gonna: 'going' }[k] || k));
   const one = (k) => m.get(k) || m2.get(k) || (k.length > 3 ? ['s', 'x', 'e', 'es'].map((e) => k.endsWith(e) && m.get(k.slice(0, -e.length))).find(Boolean) : null);
@@ -994,9 +1011,10 @@ function listenParse(text) {
     if (!hit && !skip.has(toks[i])) {
       const at = []; for (let j = i; j < toks.length && j < i + 7 && at.length < 4; j++) if (!skip.has(toks[j])) at.push(j);
       for (let n = at.length; n >= 2 && !hit; n--) { hit = m2.get(at.slice(0, n).map((j) => toks[j]).join(' ')); used = at[n - 1] - i + 1; }
+      if (hit) hit = asVerb(hit, i, used, mv2);
     }
     /* 3. un seul mot (« ou » sans accent = le choix, pas la question « où ») */
-    if (!hit && !skip.has(toks[i]) && !(fr && orig[i].toLowerCase() === 'ou')) { hit = one(toks[i]); used = 1; }
+    if (!hit && !skip.has(toks[i]) && !(fr && orig[i].toLowerCase() === 'ou')) { hit = one(toks[i]); used = 1; if (hit) hit = asVerb(hit, i, 1, mv); }
     if (hit) { if (hit !== '-' && (!out.length || out[out.length - 1].id !== hit)) out.push({ id: hit, f: toks.slice(i, i + used).join(' ') }); i += used; }
     else { if (!skip.has(toks[i]) && !(fr && toks[i] === 'ou')) out.push({ unk: orig[i].toLowerCase() }); i++; }
   }

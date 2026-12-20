@@ -288,7 +288,7 @@ async function auHasard(p, lang) {
     ["Je n'ai plus faim", 'je sm_pas faim'],
     ['Je suis fier de toi', 'je fier'],
     ['Je t’aime mon chéri', 'jetaime'],
-    ['Le bus arrive', '?bus ?arrive'],
+    ['Le bus arrive', 'bus ?arrive'], /* « bus » est un mot de l'appli depuis 4.27 */
     ['On va au parc après le goûter', 'on aller parc apres gouter'],
   ];
   for (const [s, want] of FR) { const got = await parse(p, s); ok(got === want, '« ' + s + ' »', got); }

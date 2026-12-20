@@ -38,14 +38,15 @@ const save = async (p) => { await p.click(`${F} button[type=submit]`); await p.w
   ok(s.k === 'place' && s.det === 'la' && s.cat === 'places' && s.detShown, '« piscine » : Lieu, « la », rubrique Lieux', s);
   ok(/existe déjà/.test(s.hint) && /Lieux/.test(s.hint), '« piscine » : prévient que le mot existe déjà dans Lieux', s.hint);
   ok(/Je vais à la piscine\./.test(s.ex), 'exemple « Je vais à la piscine. »', s.ex);
-  await type(p, 'boulangerie'); s = await state(p);
-  ok(s.k === 'place' && s.det === 'la' && /vérifiez/.test(s.hint) && /à la boulangerie/.test(s.ex), '« boulangerie » : Lieu, « la », message « vérifiez »', s);
+  /* « boulangerie » est un mot de l'appli depuis 4.27 : on teste avec « mairie » (dictionnaire) */
+  await type(p, 'mairie'); s = await state(p);
+  ok(s.k === 'place' && s.det === 'la' && /vérifiez/.test(s.hint) && /à la mairie/.test(s.ex), '« mairie » : Lieu, « la », message « vérifiez »', s);
   let w = await save(p);
-  ok(w && w.cat === 'places' && w.k === 'place' && w.fr.w === 'boulangerie' && w.fr.g === 'f' && w.fr.a === 'def', 'enregistré : boulangerie, Lieux, la', w);
-  ok(await p.evaluate((id) => GRAMMAR.compose([{ t: 'st', id: 'go' }, { t: 'w', w: word(id) }], 'fr', { g: 'f' }), w.id) === 'Je vais à la boulangerie.', 'phrase « Je vais à la boulangerie. »');
-  ok(await p.evaluate((id) => catIds('places').includes(id) && label(word(id)) === 'boulangerie', w.id), 'la case « boulangerie » est dans Lieux');
-  await openForm(p, 'mine'); await type(p, 'boulangerie'); s = await state(p);
-  ok(/déjà ajouté/.test(s.hint), 'retaper « boulangerie » : « Vous avez déjà ajouté ce mot »', s.hint);
+  ok(w && w.cat === 'places' && w.k === 'place' && w.fr.w === 'mairie' && w.fr.g === 'f' && w.fr.a === 'def', 'enregistré : mairie, Lieux, la', w);
+  ok(await p.evaluate((id) => GRAMMAR.compose([{ t: 'st', id: 'go' }, { t: 'w', w: word(id) }], 'fr', { g: 'f' }), w.id) === 'Je vais à la mairie.', 'phrase « Je vais à la mairie. »');
+  ok(await p.evaluate((id) => catIds('places').includes(id) && label(word(id)) === 'mairie', w.id), 'la case « mairie » est dans Lieux');
+  await openForm(p, 'mine'); await type(p, 'mairie'); s = await state(p);
+  ok(/déjà ajouté/.test(s.hint), 'retaper « mairie » : « Vous avez déjà ajouté ce mot »', s.hint);
 
   const cases = [
     ['la trottinette', { k: 'thing', det: 'la', cat: 'things' }, /Je veux la trottinette\./, { w: 'trottinette', g: 'f', a: 'def' }],
@@ -101,7 +102,7 @@ const save = async (p) => { await p.click(`${F} button[type=submit]`); await p.w
   /* 4. Anglais, tablette en sombre */
   ({ p, errs } = await start(b, { width: 1024, height: 768 }, 'dark', { lang: 'en-US', name: 'Sam' }));
   const en = [
-    ['grapes', { k: 'food', det: 'some', cat: 'food' }, /I want some grapes\./, { w: 'grapes', t: 'mass', pl: 1 }],
+    ['blueberries', { k: 'food', det: 'some', cat: 'food' }, /I want some blueberries\./, { w: 'blueberries', t: 'mass', pl: 1 }], /* « grapes » est un mot de l'appli depuis 4.27 */
     ['the library', { k: 'place', det: 'the', cat: 'places' }, /I'm going to the library\./, { w: 'library', t: 'the' }],
     ["Grandma's house", { k: 'place', det: "…'s house", cat: 'places' }, /I'm going to Grandma's house\./, { w: 'Grandma', t: 'house' }],
     ['to swim', { k: 'verb', cat: 'do' }, /I want to swim\./, { v: 'swim' }],

@@ -41,7 +41,7 @@
 - Captures pour les audits : `node tests/captures.js /tmp/captures` (serveur `python3 -m http.server 8765` lancé à la racine).
 
 ## Où on en est (décembre 2026)
-- En ligne (main, 20/12/2026) : 4.26.0 (contient 4.15 à 4.26) ; 4.27.0 publiée si tous les tests passent. Rappel des versions : 4.10.0 (retours du test tablette) : ambiance « Calme » lisible en sombre,
+- En ligne (main, 20/12/2026) : 4.27.0 (contient 4.15 à 4.27). Rappel des versions : 4.10.0 (retours du test tablette) : ambiance « Calme » lisible en sombre,
   « Vive » plus contrastée, texte d'aide sous chaque réglage d'Apparence, « Clair ou sombre » dans Apparence,
   13 nouveaux pictogrammes (burger, restaurant, cinéma, hôpital…), « mcdo » trouvé par la recherche,
   Voix › Prononciation (McDo → Mac Do), image ou photo d'un dossier depuis Mots › « Modifier ce dossier ».
@@ -175,8 +175,10 @@
   (croissant, café, verre, fourchette, pharmacie, infirmière, marcher, pleurer, douche…). Champ since = 427 (fonction WN dans words.js),
   aucun au niveau 1, placés après les anciens mots ; profil existant avec des mots de l'adulte dans un dossier : ordre figé une fois
   (fillProfile, p.wv = 427), donc rien ne bouge. Grammaire : négation « je ne veux pas faire de vélo / prendre de douche » (negDe, aussi
-  en mot à mot, pas après « aimer ») ; « il nettoie », « il conduit ». Détection : « grape »/« cherry » → mot de l'appli. Tests : grammaire
-  373/373, détection 2495/2495, t428 (35 vérifications). Dessins jamais montrés à des enfants ni à une orthophoniste.
+  en mot à mot, pas après « aimer ») ; « il nettoie », « il conduit ». Détection : « grape »/« cherry » → mot de l'appli ; « la trottinette » (avec article) = objet, « trottinette » = action (nounIf).
+  « Je parle » : un nom à la place d'un verbe (« il lit », « brosse-toi ») → le verbe (asVerb, mv/mv2 dans listenIndex).
+  Aperçu d'Apparence à 25 cases sur téléphone : cases de 22 px, mots longs coupés (déjà vrai avant pour Nourriture) ; le vrai écran ne coupe rien (t415). Tests : grammaire
+  373/373, détection 2498/2498, t428 (35 vérifications). Dessins jamais montrés à des enfants ni à une orthophoniste.
 - Tests : `node tests/tout.js` (tout le projet) ; GitHub les lance à chaque envoi (onglet Actions). GitHub fabrique aussi
   l'APK de test : Releases › « Appli Android de test » (clé de test fixe dans app-mobile/android/app/).
   iOS : projet dans app-mobile/ios ; GitHub (Mac) construit pour le simulateur et fait des captures iPhone/iPad
