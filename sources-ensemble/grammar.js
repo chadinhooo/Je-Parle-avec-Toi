@@ -39,6 +39,8 @@ const GRAMMAR = (() => {
   /* h aspiré : « le hamburger », « de hamster » (pas d'apostrophe) */
   const HASP = /^(hamburger|hamster|haricot|hibou|homard|hockey|handball|hache|hall|hamac|hangar|hanche|harpe|hérisson|héros|hoquet|hotte|houx|hublot|huit|huitième|hurl|hutte|haut|honte|hollande|hongrie)/i;
   const vow = (s) => /^[aeiouyhàâäéèêëîïôöùûüœ]/i.test(s || '') && !HASP.test(s || '') && !/^y[aeiouéèêàâ]/i.test(s || '');
+  /* Après une négation : « faire du vélo » → « (ne pas) faire de vélo », « faire de l'escalade » → « faire d'escalade » */
+  const negDe = (v) => v.replace(/^(\S+) (?:du |de la |de l'|des )(\S)/, (m, a, c) => a + (vow(c) ? " d'" : ' de ') + c);
   const de = (x) => (vow(x) ? "d'" : 'de ') + x;
   const a2 = (x) => (vow(x) ? "à l'" + x : 'à ' + x);
   const feminize = (m) => {
@@ -106,7 +108,9 @@ const GRAMMAR = (() => {
     const w = item.w, k = w.k;
     let f = data(w, 'fr');
     if (k === 'verb') {
-      const v = FR.vp(f, true);
+      let v = FR.vp(f, true);
+      /* Négation : « je ne veux pas faire de vélo », « … écouter de musique » (du, de la, de l', des → de, d') */
+      if (mode === 'neg') v = negDe(v);
       return mode === 'de' ? de(v) : v;
     }
     if (k === 'feel') {
@@ -720,7 +724,7 @@ const GRAMMAR = (() => {
             agr = d.cop === 1 ? { g: cand.g, pl: cand.pl } : d.cop === 2 && L && L.clit ? (L.x === 'me' ? { g: g0 || 'm', pl: false } : { g: 'm', pl: false }) : null;
           } else {
             lastInf = true;
-            const u = push(infFR(v), { v: 1 });
+            const u = push((neg || ctx === 'neg') && ctx !== 'gen' ? negDe(infFR(v)) : infFR(v), { v: 1 });
             if (neU) { neV = { u, inf: true, ne: neU }; neU = null; }
             neP = null;
             agr = d.cop === 2 && L && L.clit ? (L.x === 'me' ? { g: g0 || 'm', pl: false } : { g: 'm', pl: false }) : d.cop === 1 ? (subj ? { g: subj.g, pl: subj.pl } : null) : agr;

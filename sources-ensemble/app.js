@@ -1,5 +1,5 @@
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.26.0';
+const APP_VERSION = '4.27.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -65,6 +65,19 @@ function fillProfile(p) {
     p.fv = 1;
     const mine = p.custom.filter((c) => c.cat === 'mine');
     if (mine.length) { const f = { id: uid('f_'), name: p.lang === 'fr' ? 'Mes mots' : 'My words', ic: 'mesmots', col: 'neutral' }; p.folders.push(f); mine.forEach((c) => { c.cat = f.id; }); }
+  }
+  /* 4.27 : mots du quotidien ajoutés. Dans un dossier où l'adulte avait déjà mis ses mots, l'ordre d'avant est figé :
+     les nouveaux mots viennent après les siens, aucun mot connu de l'enfant ne change de place. */
+  if ((p.wv || 0) < 427) {
+    p.wv = 427;
+    const isNew = (id) => { const w = WORDS.find((x) => x.id === id); return !!(w && w.since); };
+    new Set(WORDS.filter((w) => w.since).map((w) => w.cat)).forEach((cat) => {
+      if ((p.order || {})[cat] || !p.custom.some((c) => c.cat === cat)) return;
+      const ord = FOLDER_ORDER[cat];
+      const ids = WORDS.map((w) => w.id).filter((id) => !isNew(id));
+      if (ord) ids.sort((x, y) => ord.indexOf(x) - ord.indexOf(y));
+      p.order[cat] = ids.concat(p.custom.filter((c) => c.cat === cat).map((c) => c.id));
+    });
   }
   p.day.forEach((it) => { if (!it.id) it.id = uid('d'); });
   if (!p.dayDone.ids) p.dayDone = { d: '', ids: [] };

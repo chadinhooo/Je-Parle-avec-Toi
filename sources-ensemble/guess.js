@@ -137,6 +137,9 @@ const GUESS = (() => {
       if (o && NOUNK.includes(o.k)) return Object.assign(o, { pl: 1 });
     }
     /* Entrée au pluriel, mot tapé au singulier : « grape » → grapes */
+    for (const pk of [key + 's', key + 'x', key.replace(/([^aeiou])y$/, '$1ies'), key + 'es']) {
+      if (pk !== key && idx[pk]) { const o = fromKnown(idx[pk], lang); if (NOUNK.includes(o.k)) { delete o.pl; return o; } }
+    }
     if (!idx[key + 's'] && DICT[lang][key + 's']) { const o = Object.assign({ dict: 1 }, DICT[lang][key + 's']); delete o.pl; return o; }
     return null;
   };

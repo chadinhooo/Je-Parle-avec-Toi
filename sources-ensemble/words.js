@@ -356,9 +356,106 @@ SM('sm_aimer', 'verb', { inf: 'aimer', pp: 'aimé', gen: 1 }, { v: 'like', past:
 SM('sm_rendre', 'verb', { inf: 'rendre', pp: 'rendu', cop: 2 }, { v: 'make', past: 'made' });
 SM('sm_sentir', 'verb', { inf: 'sentir', w: 'me sentir', refl: 1, pp: 'senti', cop: 1 }, { v: 'feel', past: 'felt', cop: 1 });
 
+/* Mots du quotidien (4.27) : placés après tous les mots de leur dossier. since = version d'ajout :
+   pour un profil déjà créé, ils viennent aussi après ses propres mots (fillProfile), donc rien ne bouge. */
+const WN = (...a) => { W(...a); WORDS[WORDS.length - 1].since = 427; };
+/* Nourriture */
+WN('tomate', 'food', 'food', { w: 'tomate', g: 'f', a: 'ind' }, { w: 'tomato', t: 'count', plw: 'tomatoes' });
+WN('poire', 'food', 'food', { w: 'poire', g: 'f', a: 'ind' }, { w: 'pear', t: 'count' });
+WN('raisin', 'food', 'food', { w: 'raisin', g: 'm', a: 'part' }, { w: 'grapes', t: 'pl' });
+WN('cerise', 'food', 'food', { w: 'cerises', g: 'f', a: 'part', pl: 1 }, { w: 'cherries', t: 'pl' });
+WN('clementine', 'food', 'food', { w: 'clémentine', g: 'f', a: 'ind' }, { w: 'clementine', t: 'count' }, 'orangef');
+WN('salade', 'food', 'food', { w: 'salade', g: 'f', a: 'part' }, { w: 'salad', t: 'mass' });
+WN('glace', 'food', 'food', { w: 'glace', g: 'f', a: 'ind' }, { w: 'ice cream', t: 'mass' });
+WN('jambon', 'food', 'food', { w: 'jambon', g: 'm', a: 'part' }, { w: 'ham', t: 'mass' });
+WN('viande', 'food', 'food', { w: 'viande', g: 'f', a: 'part' }, { w: 'meat', t: 'mass' });
+WN('saucisse', 'food', 'food', { w: 'saucisse', g: 'f', a: 'ind' }, { w: 'sausage', t: 'count' });
+WN('sandwich', 'food', 'food', { w: 'sandwich', g: 'm', a: 'ind' }, { w: 'sandwich', t: 'count', plw: 'sandwiches' });
+WN('crepe', 'food', 'food', { w: 'crêpe', g: 'f', a: 'ind' }, { w: 'pancake', t: 'count' });
+WN('compote', 'food', 'food', { w: 'compote', g: 'f', a: 'part' }, { w: 'applesauce', t: 'mass', gb: { w: 'fruit purée' } });
+WN('croissant', 'food', 'food', { w: 'croissant', g: 'm', a: 'ind' }, { w: 'croissant', t: 'count' });
+WN('cafe', 'food', 'drink', { w: 'café', g: 'm', a: 'part' }, { w: 'coffee', t: 'mass' });
+WN('the', 'food', 'drink', { w: 'thé', g: 'm', a: 'part' }, { w: 'tea', t: 'mass' });
+/* Objets et vêtements */
+WN('table', 'things', 'thing', { w: 'table', g: 'f', a: 'def' }, { w: 'table', t: 'the' });
+WN('chaise', 'things', 'thing', { w: 'chaise', g: 'f', a: 'ind' }, { w: 'chair', t: 'count' });
+WN('porte', 'things', 'thing', { w: 'porte', g: 'f', a: 'def' }, { w: 'door', t: 'the' });
+WN('fenetre', 'things', 'thing', { w: 'fenêtre', g: 'f', a: 'def' }, { w: 'window', t: 'the' });
+WN('cle', 'things', 'thing', { w: 'clés', g: 'f', a: 'def', pl: 1 }, { w: 'keys', t: 'the', pl: 1 });
+WN('sac', 'things', 'thing', { w: 'sac', g: 'm', a: 'poss' }, { w: 'bag', t: 'my' });
+WN('savon', 'things', 'thing', { w: 'savon', g: 'm', a: 'def' }, { w: 'soap', t: 'the' });
+WN('serviette', 'things', 'thing', { w: 'serviette', g: 'f', a: 'def' }, { w: 'towel', t: 'the' });
+WN('couche', 'things', 'thing', { w: 'couche', g: 'f', a: 'ind' }, { w: 'diaper', t: 'count', gb: { w: 'nappy', plw: 'nappies' } });
+WN('biberon', 'things', 'thing', { w: 'biberon', g: 'm', a: 'poss' }, { w: 'bottle', t: 'my' });
+WN('tetine', 'things', 'thing', { w: 'tétine', g: 'f', a: 'poss' }, { w: 'pacifier', t: 'my', gb: { w: 'dummy' } });
+WN('medicament', 'things', 'thing', { w: 'médicament', g: 'm', a: 'poss' }, { w: 'medicine', t: 'my' });
+WN('thermometre', 'things', 'thing', { w: 'thermomètre', g: 'm', a: 'def' }, { w: 'thermometer', t: 'the' }, 'fievre');
+WN('robe', 'things', 'thing', { w: 'robe', g: 'f', a: 'poss' }, { w: 'dress', t: 'my' });
+WN('jupe', 'things', 'thing', { w: 'jupe', g: 'f', a: 'poss' }, { w: 'skirt', t: 'my' });
+WN('bottes', 'things', 'thing', { w: 'bottes', g: 'f', a: 'poss', pl: 1 }, { w: 'boots', t: 'my', pl: 1 });
+WN('gants', 'things', 'thing', { w: 'gants', g: 'm', a: 'poss', pl: 1 }, { w: 'gloves', t: 'my', pl: 1 });
+WN('echarpe', 'things', 'thing', { w: 'écharpe', g: 'f', a: 'poss' }, { w: 'scarf', t: 'my' });
+WN('chapeau', 'things', 'thing', { w: 'chapeau', g: 'm', a: 'poss', pw: 'chapeaux' }, { w: 'sun hat', t: 'my' });
+WN('parapluie', 'things', 'thing', { w: 'parapluie', g: 'm', a: 'def' }, { w: 'umbrella', t: 'the' });
+WN('ordinateur', 'things', 'thing', { w: 'ordinateur', g: 'm', a: 'def' }, { w: 'computer', t: 'the' });
+WN('ciseaux', 'things', 'thing', { w: 'ciseaux', g: 'm', a: 'def', pl: 1 }, { w: 'scissors', t: 'the', pl: 1 });
+WN('colle', 'things', 'thing', { w: 'colle', g: 'f', a: 'def' }, { w: 'glue', t: 'the' });
+WN('verre', 'things', 'thing', { w: 'verre', g: 'm', a: 'ind' }, { w: 'glass', t: 'count', plw: 'glasses' });
+WN('assiette', 'things', 'thing', { w: 'assiette', g: 'f', a: 'ind' }, { w: 'plate', t: 'count' });
+WN('fourchette', 'things', 'thing', { w: 'fourchette', g: 'f', a: 'ind' }, { w: 'fork', t: 'count' });
+WN('cuillere', 'things', 'thing', { w: 'cuillère', g: 'f', a: 'ind' }, { w: 'spoon', t: 'count' });
+WN('brosse', 'things', 'thing', { w: 'brosse à dents', g: 'f', a: 'poss', pw: 'brosses à dents' }, { w: 'toothbrush', t: 'my', plw: 'toothbrushes' }, 'dents');
+WN('couverture', 'things', 'thing', { w: 'couverture', g: 'f', a: 'poss' }, { w: 'blanket', t: 'my' });
+WN('pull', 'things', 'thing', { w: 'pull', g: 'm', a: 'poss' }, { w: 'sweater', t: 'my', gb: { w: 'jumper' } });
+WN('short', 'things', 'thing', { w: 'short', g: 'm', a: 'poss' }, { w: 'shorts', t: 'my', pl: 1 });
+WN('pansement', 'things', 'thing', { w: 'pansement', g: 'm', a: 'ind' }, { w: 'bandage', t: 'count', gb: { w: 'plaster' } });
+/* Lieux et transports */
+WN('boulangerie', 'places', 'place', { w: 'boulangerie', g: 'f', a: 'def' }, { w: 'bakery', t: 'the', plw: 'bakeries' });
+WN('pharmacie', 'places', 'place', { w: 'pharmacie', g: 'f', a: 'def' }, { w: 'pharmacy', t: 'the', plw: 'pharmacies', gb: { w: "chemist's" } });
+WN('classe', 'places', 'place', { w: 'classe', g: 'f', a: 'poss', loc: 'en classe' }, { w: 'classroom', t: 'my', go: 'to class', at: 'in class' });
+WN('lit', 'places', 'place', { w: 'lit', g: 'm', a: 'poss', loc: 'au lit' }, { w: 'bed', t: 'my', go: 'to bed', at: 'in bed' });
+WN('bus', 'places', 'thing', { w: 'bus', g: 'm', a: 'def' }, { w: 'bus', t: 'the', plw: 'buses' });
+WN('train', 'places', 'thing', { w: 'train', g: 'm', a: 'def' }, { w: 'train', t: 'the' });
+WN('avion', 'places', 'thing', { w: 'avion', g: 'm', a: 'def' }, { w: 'plane', t: 'the', gb: { w: 'aeroplane' } });
+WN('bateau', 'places', 'thing', { w: 'bateau', g: 'm', a: 'def', pw: 'bateaux' }, { w: 'boat', t: 'the' });
+WN('moto', 'places', 'thing', { w: 'moto', g: 'f', a: 'def' }, { w: 'motorcycle', t: 'the', gb: { w: 'motorbike' } });
+/* Personnes */
+WN('oncle', 'people', 'person', { w: 'oncle', g: 'm', a: 'poss' }, { w: 'uncle', t: 'my' });
+WN('tante', 'people', 'person', { w: 'tante', g: 'f', a: 'poss' }, { w: 'aunt', t: 'my' });
+WN('cousin', 'people', 'person', { w: 'cousin', g: 'm', a: 'poss' }, { w: 'cousin', t: 'my' });
+WN('cousine', 'people', 'person', { w: 'cousine', g: 'f', a: 'poss' }, { w: 'cousin', t: 'my' });
+WN('infirmiere', 'people', 'person', { w: 'infirmière', g: 'f', a: 'def' }, { w: 'nurse', t: 'the' });
+WN('police', 'people', 'person', { w: 'policier', g: 'm', a: 'def' }, { w: 'police officer', t: 'the' });
+WN('pompier', 'people', 'person', { w: 'pompier', g: 'm', a: 'def' }, { w: 'firefighter', t: 'the' });
+/* Animaux */
+WN('poule', 'animals', 'animal', { w: 'poule', g: 'f', a: 'ind' }, { w: 'chicken', t: 'count' });
+WN('chevre', 'animals', 'animal', { w: 'chèvre', g: 'f', a: 'ind' }, { w: 'goat', t: 'count' });
+WN('ane', 'animals', 'animal', { w: 'âne', g: 'm', a: 'ind' }, { w: 'donkey', t: 'count' });
+WN('souris', 'animals', 'animal', { w: 'souris', g: 'f', a: 'ind' }, { w: 'mouse', t: 'count', plw: 'mice' });
+WN('tortue', 'animals', 'animal', { w: 'tortue', g: 'f', a: 'ind' }, { w: 'turtle', t: 'count', gb: { w: 'tortoise' } });
+WN('ours', 'animals', 'animal', { w: 'ours', g: 'm', a: 'ind' }, { w: 'bear', t: 'count' });
+WN('singe', 'animals', 'animal', { w: 'singe', g: 'm', a: 'ind' }, { w: 'monkey', t: 'count' });
+WN('elephant', 'animals', 'animal', { w: 'éléphant', g: 'm', a: 'ind' }, { w: 'elephant', t: 'count' });
+WN('girafe', 'animals', 'animal', { w: 'girafe', g: 'f', a: 'ind' }, { w: 'giraffe', t: 'count' });
+WN('serpent', 'animals', 'animal', { w: 'serpent', g: 'm', a: 'ind' }, { w: 'snake', t: 'count' });
+WN('grenouille', 'animals', 'animal', { w: 'grenouille', g: 'f', a: 'ind' }, { w: 'frog', t: 'count' });
+WN('abeille', 'animals', 'animal', { w: 'abeille', g: 'f', a: 'ind' }, { w: 'bee', t: 'count' });
+WN('papillon', 'animals', 'animal', { w: 'papillon', g: 'm', a: 'ind' }, { w: 'butterfly', t: 'count', plw: 'butterflies' });
+WN('escargot', 'animals', 'animal', { w: 'escargot', g: 'm', a: 'ind' }, { w: 'snail', t: 'count' });
+/* Jeux et loisirs */
+WN('toboggan', 'play', 'verb', { inf: 'faire du toboggan', w: 'toboggan', pp: 'fait du toboggan' }, { v: 'go down the slide', w: 'slide', past: 'went down the slide' });
+WN('balancoire', 'play', 'verb', { inf: 'faire de la balançoire', w: 'balançoire', pp: 'fait de la balançoire' }, { v: 'go on the swing', w: 'swing', past: 'went on the swing' });
+WN('trottinette', 'play', 'verb', { inf: 'faire de la trottinette', w: 'trottinette', pp: 'fait de la trottinette' }, { v: 'ride my scooter', w: 'scooter', past: 'rode my scooter' });
+WN('foot', 'play', 'verb', { inf: 'jouer au foot', w: 'foot', pp: 'joué au foot' }, { v: 'play soccer', w: 'soccer', past: 'played soccer', gb: { v: 'play football', w: 'football', past: 'played football' } });
+WN('cadeau', 'play', 'thing', { w: 'cadeau', g: 'm', a: 'ind', pw: 'cadeaux' }, { w: 'present', t: 'count' });
+WN('anniversaire', 'play', 'social', { p: "C'est mon anniversaire", w: 'Anniversaire', n: { w: 'anniversaire', g: 'm', a: 'poss' } }, { p: "It's my birthday", w: 'Birthday', n: { w: 'birthday', t: 'my' } });
+/* Météo */
+WN('neige', 'talk', 'social', { p: 'Il neige', w: 'Il neige', n: { w: 'neige', g: 'f', a: 'part' } }, { p: "It's snowing", w: "It's snowing", n: { w: 'snow', t: 'mass' } });
+
 /* Ordre d'affichage de certains dossiers (sinon : ordre ci-dessus) */
 const FOLDER_ORDER = {
-  play: ['jouer', 'ballon', 'tablette', 'regarder', 'livre', 'lire', 'dessiner', 'bulles', 'musique', 'jeuvideo', 'crayons', 'peindre', 'danser', 'chanter', 'cubes', 'construire', 'puzzle', 'petitevoiture', 'cachecache', 'courir', 'sauter', 'robot', 'dinosaure', 'camion', 'pedaler', 'nager']
+  play: ['jouer', 'ballon', 'tablette', 'regarder', 'livre', 'lire', 'dessiner', 'bulles', 'musique', 'jeuvideo', 'crayons', 'peindre', 'danser', 'chanter', 'cubes', 'construire', 'puzzle', 'petitevoiture', 'cachecache', 'courir', 'sauter', 'robot', 'dinosaure', 'camion', 'pedaler', 'nager',
+    'toboggan', 'balancoire', 'trottinette', 'foot', 'cadeau', 'anniversaire']
 };
 
 /* Étapes de langage (1 à 5). Une étape montre ses mots et ceux des étapes d'avant.
@@ -375,10 +472,12 @@ const LVL3 = ['soupe', 'poulet', 'oeuf', 'carotte', 'fromage', 'cereales', 'rega
   'brosser', 'habiller', 'reposer', 'rentrer', 'bisou', 'nager', 'pedaler', 'tshirt', 'pantalon', 'chaussettes', 'bonnet', 'docteur', 'piscine', 'plage', 'chaud',
   'froid', 'calme', 'quoi', 'qui', 'ou', 'sdb', 'cuisine', 'magasin', 'jardin', 'lunettes', 'mouchoir', 'telephone', 'velo', 'tele', 'surpris', 'inquiet', 'bon',
   'peutetre', 'moiaussi', 'drole', 'beurk', 'orange', 'rose', 'violet', 'noir', 'blanc', 'marron', 'beau', 'propre', 'sale', 'casse', 'gentil', 'cheval',
-  'mouton', 'lion', 'garcon', 'fille'];
+  'mouton', 'lion', 'garcon', 'fille',
+  /* 4.27 */ 'cafe', 'the', 'jambon', 'viande', 'compote', 'thermometre', 'ordinateur', 'ciseaux', 'colle', 'parapluie', 'chapeau', 'echarpe', 'gants', 'moto', 'police',
+  'pompier', 'chevre', 'ane', 'escargot', 'abeille', 'serpent', 'anniversaire'];
 const LVL4 = ['telephoner', 'cuisiner', 'ranger', 'lever', 'coucher', 'chercher', 'promener', 'asseoir', 'changer', 'construire', 'cachecache', 'peindre', 'sauter',
   'jeuvideo', 'pourquoi', 'quand', 'comment', 'pasdire', 'je', 'tu', 'il', 'elle', 'nous', 'hier', 'aujourdhui', 'demain', 'maintenant', 'et', 'parceque', 'apres',
-  'joyeusement', 'vite', 'doucement', 'lentement', 'beautemps', 'pluie'];
+  'joyeusement', 'vite', 'doucement', 'lentement', 'beautemps', 'pluie', 'neige'];
 const LVL5 = ['on', 'vous', 'ils', 'elles', 'mais', 'alors', 'quandc'];
 WORDS.forEach((w) => { w.lvl = w.cat === 'small' ? 1 : LVL1.includes(w.id) ? 1 : LVL3.includes(w.id) ? 3 : LVL4.includes(w.id) ? 4 : LVL5.includes(w.id) ? 5 : 2; });
 /* Ancienne échelle (1 à 3) → nouvelle : aucun mot connu ne disparaît */

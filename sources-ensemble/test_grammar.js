@@ -7,6 +7,31 @@ const tok = (s) => s.split(' ').map((x) => (x[0] === '@' ? { t: 'st', id: x.slic
 const AIDE = { id: 'aide', k: 'thing', fr: D.CORE[3].fr.noun, en: D.CORE[3].en.noun };
 
 const cases = [
+  /* Mots du quotidien (4.27) et négation « pas faire de » */
+  ['fr', 'm', '@notwant pedaler', 'Je ne veux pas faire de vélo.'],
+  ['fr', 'm', '@notwant musique', 'Je ne veux pas écouter de musique.'],
+  ['fr', 'm', '@notwant balancoire', 'Je ne veux pas faire de balançoire.'],
+  ['fr', 'm', '@want balancoire', 'Je veux faire de la balançoire.'],
+  ['fr', 'f', '@want cafe', 'Je veux du café.'],
+  ['fr', 'f', '@notwant viande', 'Je ne veux pas de viande.'],
+  ['fr', 'f', '@want cerise', 'Je veux des cerises.'],
+  ['fr', 'f', '@need fourchette', "J'ai besoin d'une fourchette."],
+  ['fr', 'f', '@where cle', 'Où sont les clés ?'],
+  ['fr', 'f', '@where echarpe', 'Où est mon écharpe ?'],
+  ['fr', 'f', '@go pharmacie', 'Je vais à la pharmacie.'],
+  ['fr', 'f', '@go lit', 'Je vais au lit.'],
+  ['fr', 'f', 'hier je classe', 'Hier, je suis allée en classe.'],
+  ['fr', 'm', '@go bus', 'Je vais prendre le bus.'],
+  ['fr', 'm', '@see elephant', "Je vois l'éléphant."],
+  ['fr', 'm', '@like tante', "J'aime ma tante."],
+  ['fr', 'm', 'neige', 'Il neige.'],
+  ['en-US', 'm', '@want glace', 'I want some ice cream.'],
+  ['en-US', 'm', '@like souris', 'I like mice.'],
+  ['en-US', 'm', '@go lit', "I'm going to bed."],
+  ['en-US', 'm', '@want foot', 'I want to play soccer.'],
+  ['en-GB', 'm', '@want foot', 'I want to play football.'],
+  ['en-GB', 'm', '@want couche', 'I want a nappy.'],
+  ['en-GB', 'm', '@where pull', 'Where is my jumper?'],
   /* Mots ajoutés en 4.10 et h aspiré */
   ['fr', 'm', '@want hamburger', 'Je veux un hamburger.'],
   ['fr', 'm', '@notwant hamburger', 'Je ne veux pas de hamburger.'],

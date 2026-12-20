@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-PoBc92AFdCB72dm17f/2vYBpcLKsgOGFdSJ0u/5/lMs=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-xLUbLkjBz1A7txJOg9iBXcNb36yOtogrWxAJrJfC1us=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F2F3F5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F1114" media="(prefers-color-scheme: dark)">
@@ -3435,9 +3435,106 @@ SM('sm_aimer', 'verb', { inf: 'aimer', pp: 'aimé', gen: 1 }, { v: 'like', past:
 SM('sm_rendre', 'verb', { inf: 'rendre', pp: 'rendu', cop: 2 }, { v: 'make', past: 'made' });
 SM('sm_sentir', 'verb', { inf: 'sentir', w: 'me sentir', refl: 1, pp: 'senti', cop: 1 }, { v: 'feel', past: 'felt', cop: 1 });
 
+/* Mots du quotidien (4.27) : placés après tous les mots de leur dossier. since = version d'ajout :
+   pour un profil déjà créé, ils viennent aussi après ses propres mots (fillProfile), donc rien ne bouge. */
+const WN = (...a) => { W(...a); WORDS[WORDS.length - 1].since = 427; };
+/* Nourriture */
+WN('tomate', 'food', 'food', { w: 'tomate', g: 'f', a: 'ind' }, { w: 'tomato', t: 'count', plw: 'tomatoes' });
+WN('poire', 'food', 'food', { w: 'poire', g: 'f', a: 'ind' }, { w: 'pear', t: 'count' });
+WN('raisin', 'food', 'food', { w: 'raisin', g: 'm', a: 'part' }, { w: 'grapes', t: 'pl' });
+WN('cerise', 'food', 'food', { w: 'cerises', g: 'f', a: 'part', pl: 1 }, { w: 'cherries', t: 'pl' });
+WN('clementine', 'food', 'food', { w: 'clémentine', g: 'f', a: 'ind' }, { w: 'clementine', t: 'count' }, 'orangef');
+WN('salade', 'food', 'food', { w: 'salade', g: 'f', a: 'part' }, { w: 'salad', t: 'mass' });
+WN('glace', 'food', 'food', { w: 'glace', g: 'f', a: 'ind' }, { w: 'ice cream', t: 'mass' });
+WN('jambon', 'food', 'food', { w: 'jambon', g: 'm', a: 'part' }, { w: 'ham', t: 'mass' });
+WN('viande', 'food', 'food', { w: 'viande', g: 'f', a: 'part' }, { w: 'meat', t: 'mass' });
+WN('saucisse', 'food', 'food', { w: 'saucisse', g: 'f', a: 'ind' }, { w: 'sausage', t: 'count' });
+WN('sandwich', 'food', 'food', { w: 'sandwich', g: 'm', a: 'ind' }, { w: 'sandwich', t: 'count', plw: 'sandwiches' });
+WN('crepe', 'food', 'food', { w: 'crêpe', g: 'f', a: 'ind' }, { w: 'pancake', t: 'count' });
+WN('compote', 'food', 'food', { w: 'compote', g: 'f', a: 'part' }, { w: 'applesauce', t: 'mass', gb: { w: 'fruit purée' } });
+WN('croissant', 'food', 'food', { w: 'croissant', g: 'm', a: 'ind' }, { w: 'croissant', t: 'count' });
+WN('cafe', 'food', 'drink', { w: 'café', g: 'm', a: 'part' }, { w: 'coffee', t: 'mass' });
+WN('the', 'food', 'drink', { w: 'thé', g: 'm', a: 'part' }, { w: 'tea', t: 'mass' });
+/* Objets et vêtements */
+WN('table', 'things', 'thing', { w: 'table', g: 'f', a: 'def' }, { w: 'table', t: 'the' });
+WN('chaise', 'things', 'thing', { w: 'chaise', g: 'f', a: 'ind' }, { w: 'chair', t: 'count' });
+WN('porte', 'things', 'thing', { w: 'porte', g: 'f', a: 'def' }, { w: 'door', t: 'the' });
+WN('fenetre', 'things', 'thing', { w: 'fenêtre', g: 'f', a: 'def' }, { w: 'window', t: 'the' });
+WN('cle', 'things', 'thing', { w: 'clés', g: 'f', a: 'def', pl: 1 }, { w: 'keys', t: 'the', pl: 1 });
+WN('sac', 'things', 'thing', { w: 'sac', g: 'm', a: 'poss' }, { w: 'bag', t: 'my' });
+WN('savon', 'things', 'thing', { w: 'savon', g: 'm', a: 'def' }, { w: 'soap', t: 'the' });
+WN('serviette', 'things', 'thing', { w: 'serviette', g: 'f', a: 'def' }, { w: 'towel', t: 'the' });
+WN('couche', 'things', 'thing', { w: 'couche', g: 'f', a: 'ind' }, { w: 'diaper', t: 'count', gb: { w: 'nappy', plw: 'nappies' } });
+WN('biberon', 'things', 'thing', { w: 'biberon', g: 'm', a: 'poss' }, { w: 'bottle', t: 'my' });
+WN('tetine', 'things', 'thing', { w: 'tétine', g: 'f', a: 'poss' }, { w: 'pacifier', t: 'my', gb: { w: 'dummy' } });
+WN('medicament', 'things', 'thing', { w: 'médicament', g: 'm', a: 'poss' }, { w: 'medicine', t: 'my' });
+WN('thermometre', 'things', 'thing', { w: 'thermomètre', g: 'm', a: 'def' }, { w: 'thermometer', t: 'the' }, 'fievre');
+WN('robe', 'things', 'thing', { w: 'robe', g: 'f', a: 'poss' }, { w: 'dress', t: 'my' });
+WN('jupe', 'things', 'thing', { w: 'jupe', g: 'f', a: 'poss' }, { w: 'skirt', t: 'my' });
+WN('bottes', 'things', 'thing', { w: 'bottes', g: 'f', a: 'poss', pl: 1 }, { w: 'boots', t: 'my', pl: 1 });
+WN('gants', 'things', 'thing', { w: 'gants', g: 'm', a: 'poss', pl: 1 }, { w: 'gloves', t: 'my', pl: 1 });
+WN('echarpe', 'things', 'thing', { w: 'écharpe', g: 'f', a: 'poss' }, { w: 'scarf', t: 'my' });
+WN('chapeau', 'things', 'thing', { w: 'chapeau', g: 'm', a: 'poss', pw: 'chapeaux' }, { w: 'sun hat', t: 'my' });
+WN('parapluie', 'things', 'thing', { w: 'parapluie', g: 'm', a: 'def' }, { w: 'umbrella', t: 'the' });
+WN('ordinateur', 'things', 'thing', { w: 'ordinateur', g: 'm', a: 'def' }, { w: 'computer', t: 'the' });
+WN('ciseaux', 'things', 'thing', { w: 'ciseaux', g: 'm', a: 'def', pl: 1 }, { w: 'scissors', t: 'the', pl: 1 });
+WN('colle', 'things', 'thing', { w: 'colle', g: 'f', a: 'def' }, { w: 'glue', t: 'the' });
+WN('verre', 'things', 'thing', { w: 'verre', g: 'm', a: 'ind' }, { w: 'glass', t: 'count', plw: 'glasses' });
+WN('assiette', 'things', 'thing', { w: 'assiette', g: 'f', a: 'ind' }, { w: 'plate', t: 'count' });
+WN('fourchette', 'things', 'thing', { w: 'fourchette', g: 'f', a: 'ind' }, { w: 'fork', t: 'count' });
+WN('cuillere', 'things', 'thing', { w: 'cuillère', g: 'f', a: 'ind' }, { w: 'spoon', t: 'count' });
+WN('brosse', 'things', 'thing', { w: 'brosse à dents', g: 'f', a: 'poss', pw: 'brosses à dents' }, { w: 'toothbrush', t: 'my', plw: 'toothbrushes' }, 'dents');
+WN('couverture', 'things', 'thing', { w: 'couverture', g: 'f', a: 'poss' }, { w: 'blanket', t: 'my' });
+WN('pull', 'things', 'thing', { w: 'pull', g: 'm', a: 'poss' }, { w: 'sweater', t: 'my', gb: { w: 'jumper' } });
+WN('short', 'things', 'thing', { w: 'short', g: 'm', a: 'poss' }, { w: 'shorts', t: 'my', pl: 1 });
+WN('pansement', 'things', 'thing', { w: 'pansement', g: 'm', a: 'ind' }, { w: 'bandage', t: 'count', gb: { w: 'plaster' } });
+/* Lieux et transports */
+WN('boulangerie', 'places', 'place', { w: 'boulangerie', g: 'f', a: 'def' }, { w: 'bakery', t: 'the', plw: 'bakeries' });
+WN('pharmacie', 'places', 'place', { w: 'pharmacie', g: 'f', a: 'def' }, { w: 'pharmacy', t: 'the', plw: 'pharmacies', gb: { w: "chemist's" } });
+WN('classe', 'places', 'place', { w: 'classe', g: 'f', a: 'poss', loc: 'en classe' }, { w: 'classroom', t: 'my', go: 'to class', at: 'in class' });
+WN('lit', 'places', 'place', { w: 'lit', g: 'm', a: 'poss', loc: 'au lit' }, { w: 'bed', t: 'my', go: 'to bed', at: 'in bed' });
+WN('bus', 'places', 'thing', { w: 'bus', g: 'm', a: 'def' }, { w: 'bus', t: 'the', plw: 'buses' });
+WN('train', 'places', 'thing', { w: 'train', g: 'm', a: 'def' }, { w: 'train', t: 'the' });
+WN('avion', 'places', 'thing', { w: 'avion', g: 'm', a: 'def' }, { w: 'plane', t: 'the', gb: { w: 'aeroplane' } });
+WN('bateau', 'places', 'thing', { w: 'bateau', g: 'm', a: 'def', pw: 'bateaux' }, { w: 'boat', t: 'the' });
+WN('moto', 'places', 'thing', { w: 'moto', g: 'f', a: 'def' }, { w: 'motorcycle', t: 'the', gb: { w: 'motorbike' } });
+/* Personnes */
+WN('oncle', 'people', 'person', { w: 'oncle', g: 'm', a: 'poss' }, { w: 'uncle', t: 'my' });
+WN('tante', 'people', 'person', { w: 'tante', g: 'f', a: 'poss' }, { w: 'aunt', t: 'my' });
+WN('cousin', 'people', 'person', { w: 'cousin', g: 'm', a: 'poss' }, { w: 'cousin', t: 'my' });
+WN('cousine', 'people', 'person', { w: 'cousine', g: 'f', a: 'poss' }, { w: 'cousin', t: 'my' });
+WN('infirmiere', 'people', 'person', { w: 'infirmière', g: 'f', a: 'def' }, { w: 'nurse', t: 'the' });
+WN('police', 'people', 'person', { w: 'policier', g: 'm', a: 'def' }, { w: 'police officer', t: 'the' });
+WN('pompier', 'people', 'person', { w: 'pompier', g: 'm', a: 'def' }, { w: 'firefighter', t: 'the' });
+/* Animaux */
+WN('poule', 'animals', 'animal', { w: 'poule', g: 'f', a: 'ind' }, { w: 'chicken', t: 'count' });
+WN('chevre', 'animals', 'animal', { w: 'chèvre', g: 'f', a: 'ind' }, { w: 'goat', t: 'count' });
+WN('ane', 'animals', 'animal', { w: 'âne', g: 'm', a: 'ind' }, { w: 'donkey', t: 'count' });
+WN('souris', 'animals', 'animal', { w: 'souris', g: 'f', a: 'ind' }, { w: 'mouse', t: 'count', plw: 'mice' });
+WN('tortue', 'animals', 'animal', { w: 'tortue', g: 'f', a: 'ind' }, { w: 'turtle', t: 'count', gb: { w: 'tortoise' } });
+WN('ours', 'animals', 'animal', { w: 'ours', g: 'm', a: 'ind' }, { w: 'bear', t: 'count' });
+WN('singe', 'animals', 'animal', { w: 'singe', g: 'm', a: 'ind' }, { w: 'monkey', t: 'count' });
+WN('elephant', 'animals', 'animal', { w: 'éléphant', g: 'm', a: 'ind' }, { w: 'elephant', t: 'count' });
+WN('girafe', 'animals', 'animal', { w: 'girafe', g: 'f', a: 'ind' }, { w: 'giraffe', t: 'count' });
+WN('serpent', 'animals', 'animal', { w: 'serpent', g: 'm', a: 'ind' }, { w: 'snake', t: 'count' });
+WN('grenouille', 'animals', 'animal', { w: 'grenouille', g: 'f', a: 'ind' }, { w: 'frog', t: 'count' });
+WN('abeille', 'animals', 'animal', { w: 'abeille', g: 'f', a: 'ind' }, { w: 'bee', t: 'count' });
+WN('papillon', 'animals', 'animal', { w: 'papillon', g: 'm', a: 'ind' }, { w: 'butterfly', t: 'count', plw: 'butterflies' });
+WN('escargot', 'animals', 'animal', { w: 'escargot', g: 'm', a: 'ind' }, { w: 'snail', t: 'count' });
+/* Jeux et loisirs */
+WN('toboggan', 'play', 'verb', { inf: 'faire du toboggan', w: 'toboggan', pp: 'fait du toboggan' }, { v: 'go down the slide', w: 'slide', past: 'went down the slide' });
+WN('balancoire', 'play', 'verb', { inf: 'faire de la balançoire', w: 'balançoire', pp: 'fait de la balançoire' }, { v: 'go on the swing', w: 'swing', past: 'went on the swing' });
+WN('trottinette', 'play', 'verb', { inf: 'faire de la trottinette', w: 'trottinette', pp: 'fait de la trottinette' }, { v: 'ride my scooter', w: 'scooter', past: 'rode my scooter' });
+WN('foot', 'play', 'verb', { inf: 'jouer au foot', w: 'foot', pp: 'joué au foot' }, { v: 'play soccer', w: 'soccer', past: 'played soccer', gb: { v: 'play football', w: 'football', past: 'played football' } });
+WN('cadeau', 'play', 'thing', { w: 'cadeau', g: 'm', a: 'ind', pw: 'cadeaux' }, { w: 'present', t: 'count' });
+WN('anniversaire', 'play', 'social', { p: "C'est mon anniversaire", w: 'Anniversaire', n: { w: 'anniversaire', g: 'm', a: 'poss' } }, { p: "It's my birthday", w: 'Birthday', n: { w: 'birthday', t: 'my' } });
+/* Météo */
+WN('neige', 'talk', 'social', { p: 'Il neige', w: 'Il neige', n: { w: 'neige', g: 'f', a: 'part' } }, { p: "It's snowing", w: "It's snowing", n: { w: 'snow', t: 'mass' } });
+
 /* Ordre d'affichage de certains dossiers (sinon : ordre ci-dessus) */
 const FOLDER_ORDER = {
-  play: ['jouer', 'ballon', 'tablette', 'regarder', 'livre', 'lire', 'dessiner', 'bulles', 'musique', 'jeuvideo', 'crayons', 'peindre', 'danser', 'chanter', 'cubes', 'construire', 'puzzle', 'petitevoiture', 'cachecache', 'courir', 'sauter', 'robot', 'dinosaure', 'camion', 'pedaler', 'nager']
+  play: ['jouer', 'ballon', 'tablette', 'regarder', 'livre', 'lire', 'dessiner', 'bulles', 'musique', 'jeuvideo', 'crayons', 'peindre', 'danser', 'chanter', 'cubes', 'construire', 'puzzle', 'petitevoiture', 'cachecache', 'courir', 'sauter', 'robot', 'dinosaure', 'camion', 'pedaler', 'nager',
+    'toboggan', 'balancoire', 'trottinette', 'foot', 'cadeau', 'anniversaire']
 };
 
 /* Étapes de langage (1 à 5). Une étape montre ses mots et ceux des étapes d'avant.
@@ -3454,10 +3551,12 @@ const LVL3 = ['soupe', 'poulet', 'oeuf', 'carotte', 'fromage', 'cereales', 'rega
   'brosser', 'habiller', 'reposer', 'rentrer', 'bisou', 'nager', 'pedaler', 'tshirt', 'pantalon', 'chaussettes', 'bonnet', 'docteur', 'piscine', 'plage', 'chaud',
   'froid', 'calme', 'quoi', 'qui', 'ou', 'sdb', 'cuisine', 'magasin', 'jardin', 'lunettes', 'mouchoir', 'telephone', 'velo', 'tele', 'surpris', 'inquiet', 'bon',
   'peutetre', 'moiaussi', 'drole', 'beurk', 'orange', 'rose', 'violet', 'noir', 'blanc', 'marron', 'beau', 'propre', 'sale', 'casse', 'gentil', 'cheval',
-  'mouton', 'lion', 'garcon', 'fille'];
+  'mouton', 'lion', 'garcon', 'fille',
+  /* 4.27 */ 'cafe', 'the', 'jambon', 'viande', 'compote', 'thermometre', 'ordinateur', 'ciseaux', 'colle', 'parapluie', 'chapeau', 'echarpe', 'gants', 'moto', 'police',
+  'pompier', 'chevre', 'ane', 'escargot', 'abeille', 'serpent', 'anniversaire'];
 const LVL4 = ['telephoner', 'cuisiner', 'ranger', 'lever', 'coucher', 'chercher', 'promener', 'asseoir', 'changer', 'construire', 'cachecache', 'peindre', 'sauter',
   'jeuvideo', 'pourquoi', 'quand', 'comment', 'pasdire', 'je', 'tu', 'il', 'elle', 'nous', 'hier', 'aujourdhui', 'demain', 'maintenant', 'et', 'parceque', 'apres',
-  'joyeusement', 'vite', 'doucement', 'lentement', 'beautemps', 'pluie'];
+  'joyeusement', 'vite', 'doucement', 'lentement', 'beautemps', 'pluie', 'neige'];
 const LVL5 = ['on', 'vous', 'ils', 'elles', 'mais', 'alors', 'quandc'];
 WORDS.forEach((w) => { w.lvl = w.cat === 'small' ? 1 : LVL1.includes(w.id) ? 1 : LVL3.includes(w.id) ? 3 : LVL4.includes(w.id) ? 4 : LVL5.includes(w.id) ? 5 : 2; });
 /* Ancienne échelle (1 à 3) → nouvelle : aucun mot connu ne disparaît */
@@ -3620,6 +3719,8 @@ const GRAMMAR = (() => {
   /* h aspiré : « le hamburger », « de hamster » (pas d'apostrophe) */
   const HASP = /^(hamburger|hamster|haricot|hibou|homard|hockey|handball|hache|hall|hamac|hangar|hanche|harpe|hérisson|héros|hoquet|hotte|houx|hublot|huit|huitième|hurl|hutte|haut|honte|hollande|hongrie)/i;
   const vow = (s) => /^[aeiouyhàâäéèêëîïôöùûüœ]/i.test(s || '') && !HASP.test(s || '') && !/^y[aeiouéèêàâ]/i.test(s || '');
+  /* Après une négation : « faire du vélo » → « (ne pas) faire de vélo », « faire de l'escalade » → « faire d'escalade » */
+  const negDe = (v) => v.replace(/^(\S+) (?:du |de la |de l'|des )(\S)/, (m, a, c) => a + (vow(c) ? " d'" : ' de ') + c);
   const de = (x) => (vow(x) ? "d'" : 'de ') + x;
   const a2 = (x) => (vow(x) ? "à l'" + x : 'à ' + x);
   const feminize = (m) => {
@@ -3687,7 +3788,9 @@ const GRAMMAR = (() => {
     const w = item.w, k = w.k;
     let f = data(w, 'fr');
     if (k === 'verb') {
-      const v = FR.vp(f, true);
+      let v = FR.vp(f, true);
+      /* Négation : « je ne veux pas faire de vélo », « … écouter de musique » (du, de la, de l', des → de, d') */
+      if (mode === 'neg') v = negDe(v);
       return mode === 'de' ? de(v) : v;
     }
     if (k === 'feel') {
@@ -4301,7 +4404,7 @@ const GRAMMAR = (() => {
             agr = d.cop === 1 ? { g: cand.g, pl: cand.pl } : d.cop === 2 && L && L.clit ? (L.x === 'me' ? { g: g0 || 'm', pl: false } : { g: 'm', pl: false }) : null;
           } else {
             lastInf = true;
-            const u = push(infFR(v), { v: 1 });
+            const u = push((neg || ctx === 'neg') && ctx !== 'gen' ? negDe(infFR(v)) : infFR(v), { v: 1 });
             if (neU) { neV = { u, inf: true, ne: neU }; neU = null; }
             neP = null;
             agr = d.cop === 2 && L && L.clit ? (L.x === 'me' ? { g: g0 || 'm', pl: false } : { g: 'm', pl: false }) : d.cop === 1 ? (subj ? { g: subj.g, pl: subj.pl } : null) : agr;
@@ -4869,6 +4972,9 @@ const GUESS = (() => {
       if (o && NOUNK.includes(o.k)) return Object.assign(o, { pl: 1 });
     }
     /* Entrée au pluriel, mot tapé au singulier : « grape » → grapes */
+    for (const pk of [key + 's', key + 'x', key.replace(/([^aeiou])y$/, '$1ies'), key + 'es']) {
+      if (pk !== key && idx[pk]) { const o = fromKnown(idx[pk], lang); if (NOUNK.includes(o.k)) { delete o.pl; return o; } }
+    }
     if (!idx[key + 's'] && DICT[lang][key + 's']) { const o = Object.assign({ dict: 1 }, DICT[lang][key + 's']); delete o.pl; return o; }
     return null;
   };
@@ -5492,6 +5598,38 @@ const PICTO = (() => {
   I.pompier = () => bust({ hair: 'short', hc: HB, shirt: '#3B3F47', collar: p('M15 52 H49', 'none', ` stroke="${Y}" stroke-width="3"`), extra: p('M17 18 Q18 4 32 4 Q46 4 47 18 Q54 18 54 21 H10 Q10 18 17 18Z', R) + p('M32 5 V18', 'none', ` stroke="${Y}" stroke-width="2"`) }),
   I.mic_s = () => r(28, 16, 8, 16, 4, DK) + p('M22 26 q0 10 10 10 q10 0 10 -10 M32 36 v4', 'none', ' stroke-width="2.4"');
   I.petitsmots = () => r(5, 12, 54, 40, 10, W) + `<text x="32" y="40" text-anchor="middle" font-size="22" font-weight="700" fill="${K}" stroke="none" font-family="inherit">le à</text>`;
+  /* Mots du quotidien (4.27) */
+  I.croissant = () => {
+    const seg = (x, y, rx, ry, a) => g(`rotate(${a} ${x} ${y})`, e(x, y, rx, ry, BB));
+    return g('translate(0 3)', seg(9, 45, 5, 8, -55) + seg(55, 45, 5, 8, 55) + seg(17, 36, 8, 11, -40) + seg(47, 36, 8, 11, 40) + seg(32, 31, 11, 15, 0) +
+      p('M27 22 Q32 19 37 22', 'none', ` stroke="${CR}" stroke-width="2.4"`));
+  };
+  const cup = (fill) => p('M12 24 H44 V42 Q44 54 32 54 H24 Q12 54 12 42Z', W) + p('M44 28 q11 0 11 8 q0 9 -11 9', 'none', ' stroke-width="3.4"') + e(28, 24, 16, 3.6, fill) + p('M6 58 H50', 'none', ' stroke-width="3"');
+  I.cafe = () => cup(BR) + p('M22 4 q-4 5 0 9 q4 5 0 9 M33 4 q-4 5 0 9 q4 5 0 9', 'none', ` stroke="${GY}" stroke-width="2.6"`);
+  I.the = () => cup('#E2A33E') + p('M34 24 L44 8', 'none', ' stroke-width="1.6"') + r(41, 3, 11, 10, 1.5, G) + p('M22 6 q-4 5 0 9 q4 5 0 9', 'none', ` stroke="${GY}" stroke-width="2.6"`);
+  I.verre = () => p('M17 8 H47 L42 56 H22Z', W) + p('M23 15 L26 48', 'none', ` stroke="${LB}" stroke-width="3.4"`) + p('M17 8 H47', 'none', ' stroke-width="3"');
+  I.assiette = () => c(32, 32, 26, W) + c(32, 32, 16, '#EEF1F5') + p('M19 20 Q24 14 32 13', 'none', ` stroke="${LB}" stroke-width="2.6"`);
+  I.fourchette = () => p('M21 6 V22 Q21 32 32 32 Q43 32 43 22 V6', GY) + p('M26.5 6 V20 M32 6 V20 M37.5 6 V20', 'none', ' stroke-width="2.4"') + r(28.5, 31, 7, 28, 3.5, GY);
+  I.cuillere = () => e(32, 18, 11, 14, GY) + e(29, 15, 3.5, 6, 'rgba(255,255,255,.7)', n) + r(28.5, 31, 7, 28, 3.5, GY);
+  I.couverture = () => [44, 31, 18].map((y, k) => r(8 + k * 2, y, 48 - k * 4, 13, 5, ['#9A6AD6', '#C59BE0', '#9A6AD6'][k]) +
+    p(`M${22 + k} ${y} V${y + 13} M${42 - k} ${y} V${y + 13}`, 'none', ` stroke="${W}" stroke-width="2.4"`) + r(8 + k * 2, y, 48 - k * 4, 13, 5, 'none') +
+    p(`M${4 + k * 2} ${y + 3} h4 M${4 + k * 2} ${y + 6.5} h4 M${4 + k * 2} ${y + 10} h4`, 'none', ' stroke-width="1.8"')).join('');
+  I.pull = () => p('M23 9 L9 17 L5 50 H15 L18 30 L20 28 V56 H44 V28 L46 30 L49 50 H59 L55 17 L41 9 Q32 18 23 9Z', G) +
+    p('M5 45 H15 M49 45 H59 M20 50 H44', 'none', ` stroke="${GD}" stroke-width="2.4"`) + p('M24 10 Q32 20 40 10', 'none');
+  I.short = () => p('M14 12 H50 L55 46 H36 L32 30 L28 46 H9Z', '#56B6A6') + p('M14 19 H50', 'none') + p('M32 19 V30', 'none', ' stroke-width="2"');
+  I.pansement = () => g('rotate(-35 32 32)', r(5, 21, 54, 22, 11, '#F2C79B') + r(22, 21, 20, 22, 2, '#FBE6CF') + dot(27, 27, 1.3) + dot(37, 27, 1.3) + dot(32, 32, 1.3) + dot(27, 37, 1.3) + dot(37, 37, 1.3));
+  I.boulangerie = () => r(8, 24, 48, 32, 1, W) + p('M5 24 L9 12 H55 L59 24Z', R) + p('M17 12 L15 24 M27 12 V24 M37 12 V24 M47 12 L49 24', 'none', ` stroke="${W}" stroke-width="4"`) + p('M5 24 L9 12 H55 L59 24Z', 'none') +
+    r(13, 31, 23, 17, 1, SB) + g('rotate(-20 24 40)', e(24, 40, 10, 4, BB) + p('M18 39 l3 -3 M23 41 l3 -3 M28 42 l3 -3', 'none', ' stroke-width="1.6"')) + r(40, 34, 11, 22, 1, BR) + dot(48, 46, 1.4);
+  I.pharmacie = () => r(8, 30, 48, 26, 1, W) + r(26, 40, 12, 16, 1, SB) + r(12, 36, 10, 10, 1, SB) + r(42, 36, 10, 10, 1, SB) + p('M4 30 H60', 'none', ' stroke-width="3"') +
+    p('M27 3 h10 v8 h8 v10 h-8 v8 h-10 v-8 h-8 v-10 h8Z', G);
+  I.classe = () => r(6, 6, 52, 32, 3, GD) + r(6, 6, 52, 32, 3, 'none', ` stroke="${BR}" stroke-width="3"`) +
+    `<text x="32" y="29" text-anchor="middle" font-size="17" font-weight="700" fill="${W}" stroke="none" font-family="inherit">A B C</text>` +
+    r(12, 46, 40, 6, 1.5, BB) + p('M17 52 V60 M47 52 V60', 'none', ' stroke-width="3"') + p('M44 38 h8', 'none', ` stroke="${W}" stroke-width="2.4"`);
+  I.oncle = () => bust({ hair: 'short', hc: '#9A4A2A', shirt: GD, extra: p('M20.5 23 Q21 36 32 36 Q43 36 43.5 23 Q41 31 32 31 Q23 31 20.5 23Z', '#9A4A2A') });
+  I.tante = () => bust({ hair: 'long', hc: HY, shirt: G });
+  I.cousin = () => bust({ hair: 'short', hc: '#9A4A2A', shirt: B, s: 0.84, y: 10 });
+  I.cousine = () => bust({ hair: 'long', hc: HD, shirt: PK, s: 0.84, y: 10 });
+  I.infirmiere = () => bust({ hair: 'bun', hc: HB, shirt: LB, collar: p('M26 40 L32 46 L38 40', 'none'), extra: p('M21 13 L23 6 H41 L43 13 Q32 10 21 13Z', W) + p('M32 7.5 v4 M30 9.5 h4', 'none', ` stroke="${R}" stroke-width="1.8"`) });
   I.calin_n = I.calin;
   I.aide_n = I.aide;
   I.casque_n = I.casque;
@@ -5628,7 +5766,7 @@ const UI = (n, cls = '') => `<svg class="ui ${cls}" viewBox="0 0 24 24" aria-hid
 
 
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.26.0';
+const APP_VERSION = '4.27.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -5694,6 +5832,19 @@ function fillProfile(p) {
     p.fv = 1;
     const mine = p.custom.filter((c) => c.cat === 'mine');
     if (mine.length) { const f = { id: uid('f_'), name: p.lang === 'fr' ? 'Mes mots' : 'My words', ic: 'mesmots', col: 'neutral' }; p.folders.push(f); mine.forEach((c) => { c.cat = f.id; }); }
+  }
+  /* 4.27 : mots du quotidien ajoutés. Dans un dossier où l'adulte avait déjà mis ses mots, l'ordre d'avant est figé :
+     les nouveaux mots viennent après les siens, aucun mot connu de l'enfant ne change de place. */
+  if ((p.wv || 0) < 427) {
+    p.wv = 427;
+    const isNew = (id) => { const w = WORDS.find((x) => x.id === id); return !!(w && w.since); };
+    new Set(WORDS.filter((w) => w.since).map((w) => w.cat)).forEach((cat) => {
+      if ((p.order || {})[cat] || !p.custom.some((c) => c.cat === cat)) return;
+      const ord = FOLDER_ORDER[cat];
+      const ids = WORDS.map((w) => w.id).filter((id) => !isNew(id));
+      if (ord) ids.sort((x, y) => ord.indexOf(x) - ord.indexOf(y));
+      p.order[cat] = ids.concat(p.custom.filter((c) => c.cat === cat).map((c) => c.id));
+    });
   }
   p.day.forEach((it) => { if (!it.id) it.id = uid('d'); });
   if (!p.dayDone.ids) p.dayDone = { d: '', ids: [] };
