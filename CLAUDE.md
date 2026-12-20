@@ -41,7 +41,7 @@
 - Captures pour les audits : `node tests/captures.js /tmp/captures` (serveur `python3 -m http.server 8765` lancé à la racine).
 
 ## Où on en est (décembre 2026)
-- En ligne (main, 20/12/2026) : 4.25.0 (contient 4.15 à 4.25). Rappel des versions : 4.10.0 (retours du test tablette) : ambiance « Calme » lisible en sombre,
+- En ligne (main, 20/12/2026) : 4.26.0 (contient 4.15 à 4.26). Rappel des versions : 4.10.0 (retours du test tablette) : ambiance « Calme » lisible en sombre,
   « Vive » plus contrastée, texte d'aide sous chaque réglage d'Apparence, « Clair ou sombre » dans Apparence,
   13 nouveaux pictogrammes (burger, restaurant, cinéma, hôpital…), « mcdo » trouvé par la recherche,
   Voix › Prononciation (McDo → Mac Do), image ou photo d'un dossier depuis Mots › « Modifier ce dossier ».
@@ -162,6 +162,14 @@
   en lettres, 10 min) → offre (prix et essai lus dans le store), Restaurer, Gérer, Exporter, liens légaux. Juste après le 1er
   lancement : offre directe. Espace parents › Abonnement (rubrique sub). Rien n'est jamais effacé. Pages légales §3 complétées
   (rétractation à faire vérifier). Test t427 (faux store + module imité Android/iOS d'après son code source). Aucun achat réel testé.
+- 4.26.0 (20/12, demande : « simple comme sur un site, aucune faille, le code est-il utile ? ») : un seul écran « Abonnement mensuel »
+  (plus d'écran « en pause » ni de vérification adulte : Google/Apple demandent déjà mot de passe ou Face ID ; catégorie Éducation,
+  pas Enfants, donc pas de barrière parentale exigée). Écran : bouton essai/abonnement, texte du renouvellement, petits liens
+  Restaurer (obligatoire chez Apple), Exporter, Confidentialité, Conditions. « Gérer l'abonnement » seulement dans Espace parents.
+  Règles strictes : store « non » = écran d'abonnement tout de suite (cache effacé) ; store injoignable = dernier « oui » valable
+  (3 j Android, fin de période + 1 j iOS) et invalide si l'horloge est reculée (payCacheOk) ; jamais de réponse = écran d'abonnement ;
+  ?abonnement=demo ignoré dans l'appli installée (seul JPAT_PAY_DEMO de fabrication compte). Limite dite : sans serveur, une appli
+  piratée peut contourner. À faire avant la vente : fermer le site public et l'APK de test publics (versions gratuites), avec son accord.
 - Tests : `node tests/tout.js` (tout le projet) ; GitHub les lance à chaque envoi (onglet Actions). GitHub fabrique aussi
   l'APK de test : Releases › « Appli Android de test » (clé de test fixe dans app-mobile/android/app/).
   iOS : projet dans app-mobile/ios ; GitHub (Mac) construit pour le simulateur et fait des captures iPhone/iPad

@@ -627,21 +627,21 @@ const I18N = {
     help_more: 'Le niveau choisit l’aide conseillée (adulte : complète).',
     help_free: 'Tout autoriser',
     help_free_d: 'Aucun mot n’est grisé : la phrase se compose librement (adulte, orthophoniste).',
-    ps_sub: 'Abonnement', pay_t: 'Abonnement', pay_all: 'Toutes les fonctions de l’appli, pour toutes les personnes enregistrées sur cet appareil.',
+    ps_sub: 'Abonnement', pay_t: 'Abonnement mensuel', pay_all: 'Toutes les fonctions de l’appli, pour toutes les personnes enregistrées sur cet appareil.',
     pay_trial: 'Gratuit pendant {d}, puis {p} par mois', pay_price: '{p} par mois', pay_start: 'Commencer l’essai gratuit', pay_sub: 'S’abonner',
-    pay_auto: 'Paiement par {s}. L’abonnement se renouvelle chaque mois, sauf s’il est arrêté au moins 24 h avant la fin de la période en cours (essai compris). Arrêt possible à tout moment avec « Gérer l’abonnement ».',
+    pay_auto: 'Paiement par {s}. L’abonnement se renouvelle chaque mois, sauf s’il est arrêté au moins 24 h avant la fin de la période en cours (essai compris). Arrêt possible à tout moment depuis Espace parents › Abonnement.',
     pay_s_android: 'Google Play', pay_s_ios: 'votre compte Apple', pay_s_demo: 'le store (ici une simulation)',
     pay_u0: 'jour|jours', pay_u1: 'semaine|semaines', pay_u2: 'mois|mois', pay_u3: 'an|ans',
     pay_loading: 'Chargement de l’offre…', pay_noload: 'L’offre ne se charge pas. Vérifiez la connexion internet, puis réessayez.', pay_retry: 'Réessayer',
-    pay_restore: 'Restaurer mes achats', pay_manage: 'Gérer l’abonnement', pay_see: 'Voir l’offre', pay_recheck: 'Vérifier l’état',
+    pay_restore: 'Restaurer mes achats', pay_manage: 'Gérer l’abonnement', pay_manage_d: 'Pour arrêter l’abonnement ou changer de moyen de paiement (Google Play ou App Store).',
     pay_keep: 'Rien n’est effacé : les profils, les mots, les photos et les voix restent sur l’appareil.',
     pay_fail: 'L’achat n’a pas abouti ({e}).', pay_ok: 'Merci ! Abonnement actif.', pay_pending: 'Paiement en attente : l’appli se débloquera dès qu’il sera validé.',
     pay_restored: 'Abonnement retrouvé.', pay_restore_none: 'Aucun abonnement en cours sur ce compte.',
-    pay_lock_t: 'L’appli est en pause', pay_lock_p: 'Il faut un abonnement pour continuer. Rien n’a été effacé.', pay_lock_go: 'Voir l’abonnement', pay_lock_who: 'Réservé à l’adulte qui gère l’appli.',
-    pay_gate_t: 'Vérification adulte', pay_pin_bad: 'Ce n’est pas le bon code.',
+   
+   
     pay_demo: 'Démo : faux store, aucun paiement réel.', pay_demo_buy: 'Simulation du store : confirmer l’abonnement ? Aucun paiement réel.', pay_demo_ok: 'Confirmer',
     pay_demo_stop: 'Simulation : arrêter l’abonnement ?', pay_demo_stop_ok: 'Arrêter',
-    pay_st_active: 'Abonnement actif', pay_st_trial: 'Essai gratuit en cours', pay_st_none: 'Pas d’abonnement en cours', pay_st_unknown: 'État inconnu pour l’instant (pas de réponse du store)'
+    pay_st_active: 'Abonnement actif', pay_st_trial: 'Essai gratuit en cours', pay_st_none: 'Pas d’abonnement en cours'
   },
   en: {
     tab_talk: 'Talk', tab_body: 'Body', tab_feel: 'Feelings', tab_day: 'My day', tab_together: 'Together', tab_write: 'Write',
@@ -1270,21 +1270,21 @@ const I18N = {
     help_more: 'The level picks the suggested help (adult: full).',
     help_free: 'Allow every word',
     help_free_d: 'No word is greyed out: the sentence is built freely (adults, speech therapists).',
-    ps_sub: 'Subscription', pay_t: 'Subscription', pay_all: 'Every feature of the app, for everyone set up on this device.',
+    ps_sub: 'Subscription', pay_t: 'Monthly subscription', pay_all: 'Every feature of the app, for everyone set up on this device.',
     pay_trial: 'Free for {d}, then {p} a month', pay_price: '{p} a month', pay_start: 'Start the free trial', pay_sub: 'Subscribe',
-    pay_auto: 'Payment through {s}. The subscription renews every month unless it is turned off at least 24 hours before the end of the current period (trial included). You can stop it at any time with “Manage subscription”.',
+    pay_auto: 'Payment through {s}. The subscription renews every month unless it is turned off at least 24 hours before the end of the current period (trial included). You can stop it at any time from Parents’ area › Subscription.',
     pay_s_android: 'Google Play', pay_s_ios: 'your Apple Account', pay_s_demo: 'the store (a simulation here)',
     pay_u0: 'day|days', pay_u1: 'week|weeks', pay_u2: 'month|months', pay_u3: 'year|years',
     pay_loading: 'Loading the offer…', pay_noload: 'The offer does not load. Check the internet connection, then try again.', pay_retry: 'Try again',
-    pay_restore: 'Restore purchases', pay_manage: 'Manage subscription', pay_see: 'See the offer', pay_recheck: 'Check status',
+    pay_restore: 'Restore purchases', pay_manage: 'Manage subscription', pay_manage_d: 'To stop the subscription or change the payment method (Google Play or App Store).',
     pay_keep: 'Nothing is deleted: profiles, words, photos and voices stay on the device.',
     pay_fail: 'The purchase did not go through ({e}).', pay_ok: 'Thank you! Subscription active.', pay_pending: 'Payment pending: the app will unlock as soon as it is approved.',
     pay_restored: 'Subscription found.', pay_restore_none: 'No current subscription on this account.',
-    pay_lock_t: 'The app is paused', pay_lock_p: 'A subscription is needed to continue. Nothing has been deleted.', pay_lock_go: 'See subscription', pay_lock_who: 'For the adult who manages the app.',
-    pay_gate_t: 'Adult check', pay_pin_bad: 'That is not the right code.',
+   
+   
     pay_demo: 'Demo: fake store, no real payment.', pay_demo_buy: 'Store simulation: confirm the subscription? No real payment.', pay_demo_ok: 'Confirm',
     pay_demo_stop: 'Simulation: stop the subscription?', pay_demo_stop_ok: 'Stop',
-    pay_st_active: 'Subscription active', pay_st_trial: 'Free trial running', pay_st_none: 'No current subscription', pay_st_unknown: 'Status unknown for now (no answer from the store)'
+    pay_st_active: 'Subscription active', pay_st_trial: 'Free trial running', pay_st_none: 'No current subscription'
   }
 };
 

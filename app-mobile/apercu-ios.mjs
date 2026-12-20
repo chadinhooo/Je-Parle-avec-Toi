@@ -19,7 +19,7 @@ const tour = `<script>
     function () { U.tab = 'feel'; render(); },
     function () { U.tab = 'talk'; U.cat = 'home'; render(); openSheet(appearanceSheet); },
     function () { closeLayer(); setTimeout(openParent, 600); },
-    function () { closeLayer(); setTimeout(function () { PACT.payOffer(); }, 600); },
+    function () { closeLayer(); var f = JSON.parse(localStorage.getItem('jpat-fakestore') || '{}'); f.sub = false; localStorage.setItem('jpat-fakestore', JSON.stringify(f)); payCheck(); },
   ];
   window.addEventListener('load', function () {
     steps.forEach(function (s, i) { setTimeout(function () { try { s(); } catch (e) { console.log(e); } }, 8000 + i * 6000); });

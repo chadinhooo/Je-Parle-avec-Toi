@@ -13,6 +13,7 @@ const KEY = 'ensemble-state-v1';
     Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
     window.Capacitor = { isNativePlatform: () => true, Plugins: {
       TextToSpeech: { speak: () => Promise.resolve(), stop: () => Promise.resolve() },
+      NativePurchases: { getPurchases: async () => ({ purchases: [{ productIdentifier: 'abonnement_mensuel', purchaseState: 'PURCHASED' }] }), getProducts: async () => ({ products: [] }), addListener: () => ({ remove() {} }) },
       Preferences: { set: async (o) => { await window.__prefSet(o.key, o.value); }, get: async (o) => ({ value: await window.__prefGet(o.key) }) } } };
   });
   const p = await ctx.newPage();

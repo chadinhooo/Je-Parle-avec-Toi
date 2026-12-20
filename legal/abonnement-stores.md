@@ -18,16 +18,19 @@ Rien de tout ça n'a encore été essayé avec un vrai store : il faudra le test
 
 ## Ce que fait l'appli (pour savoir quoi vérifier)
 
-- Juste après le premier lancement : l'offre « Gratuit pendant 2 mois, puis 3,99 € par mois ». Sans essai ni abonnement,
-  l'appli reste en pause (ton choix : « abonnement ou rien »).
+- Un seul écran, « Abonnement mensuel », comme sur un site : juste après le premier lancement, puis chaque fois qu'il
+  n'y a pas d'abonnement en cours. Rien d'autre n'est accessible (ton choix : « abonnement ou rien »).
 - Le texte de l'offre (durée de l'essai, prix) vient **du store**, pas de l'appli : si tu changes le prix dans la console,
   l'appli affiche le nouveau prix toute seule.
-- Abonnement arrêté : écran « L'appli est en pause », rien n'est effacé ; « Voir l'abonnement » demande le code parent
-  (ou un nombre écrit en lettres s'il n'y a pas de code), puis : S'abonner, Restaurer mes achats, Gérer l'abonnement,
-  Exporter une sauvegarde, liens vers la confidentialité et les conditions.
-- Sans réseau : l'appli garde la dernière réponse du store. Si le store n'a jamais répondu, rien n'est bloqué.
-- Après une réponse « oui » : accès gardé 3 jours (Android) ou jusqu'à la fin de la période + 1 jour (iPhone),
-  même si le store tarde à répondre.
+- Sur cet écran : le gros bouton (essai ou abonnement), le texte du renouvellement, et 4 petits liens : Restaurer mes
+  achats (obligatoire chez Apple : nouveau téléphone, appli réinstallée), Exporter une sauvegarde (rien n'est effacé),
+  Confidentialité, Conditions. Pas de code : Google et Apple demandent déjà le mot de passe ou Face ID pour payer.
+- « Gérer l'abonnement » (arrêter, changer de carte) : Espace parents › Abonnement.
+- Règle stricte : le store dit « non » → écran d'abonnement tout de suite. Sans réseau : le dernier « oui » vaut 3 jours
+  (Android) ou jusqu'à la fin de la période payée + 1 jour (iPhone), et plus du tout si l'horloge du téléphone est reculée.
+  Jamais de réponse du store → écran d'abonnement.
+- Limite honnête : sans serveur, une version piratée de l'appli (modifiée par quelqu'un qui s'y connaît) peut contourner
+  la vérification, comme pour presque toutes les applis. Un utilisateur normal ne peut pas.
 
 ## Comment tester sans payer
 

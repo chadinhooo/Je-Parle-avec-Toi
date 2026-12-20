@@ -1,10 +1,11 @@
-/* 4.25 : abonnement (essai gratuit géré par le store, puis 3,99 € par mois), testé avec le FAUX store de la démo (?abonnement=demo).
-   Le vrai achat (Google Play, App Store) ne peut pas être testé ici : il faut un vrai téléphone et les produits créés dans les consoles.
+/* 4.25 : abonnement (essai gratuit géré par le store, puis 3,99 € par mois), testé avec le FAUX store de la démo (?abonnement=demo)
+   et avec le module d'achat IMITÉ (réponses écrites d'après son code source). Aucun vrai achat ici : il faut un vrai téléphone
+   et les produits créés dans les consoles.
    - Site sans démo : jamais bloqué, pas de rubrique « Abonnement ».
-   - Premier lancement : l'offre s'affiche juste après les réglages ; annuler ne débloque pas ; accepter débloque.
-   - Abonnement arrêté : écran « en pause » (rien d'effacé), vérification adulte (code parent ou nombre en lettres) avant l'offre.
-   - Hors ligne : dernière réponse du store gardée ; sans aucune réponse, rien n'est bloqué.
-   - Restaurer, Gérer (arrêt simulé), Exporter une sauvegarde depuis l'écran bloqué.
+   - Un seul écran, sans code : l'offre s'affiche après les réglages et chaque fois qu'il n'y a pas d'abonnement en cours.
+   - Règles strictes : store « non » = écran d'abonnement tout de suite ; hors ligne, le dernier « oui » vaut 3 jours,
+     plus du tout si l'horloge a été reculée ; jamais de réponse = écran d'abonnement ; ?abonnement=demo ignoré dans l'appli.
+   - Restaurer, Exporter et liens légaux sur l'écran ; « Gérer l'abonnement » dans l'espace parents ; rien n'est effacé.
    - Téléphone et tablette, clair et sombre, FR et EN : contraste, cibles ≥ 48 px, pas de défilement de côté, aucune erreur. */
 const { chromium } = require('playwright');
 const ok = (c, m, x) => { console.log((c ? 'OK   ' : 'ÉCHEC ') + m + (x !== undefined ? ' → ' + JSON.stringify(x) : '')); if (!c) process.exitCode = 1; };
@@ -29,7 +30,7 @@ async function onboard(p, { lang = 'fr', pin = null } = {}) {
 const lockInfo = (p) => p.evaluate(() => {
   const l = document.querySelector('#lock'), on = !!(l && !l.hidden);
   return { on, app: !document.querySelector('#app').hidden, h1: on ? (l.querySelector('h1') || {}).textContent : '', text: on ? l.innerText : '',
-    acts: on ? [...l.querySelectorAll('[data-act]')].map((e) => e.dataset.act) : [], state: PAY.state, view: PAY.view };
+    acts: on ? [...l.querySelectorAll('[data-act]')].map((e) => e.dataset.act) : [], state: PAY.state };
 });
 const setFake = (p, o) => p.evaluate((o) => { const f = JSON.parse(localStorage.getItem('jpat-fakestore') || '{}'); localStorage.setItem('jpat-fakestore', JSON.stringify(Object.assign(f, o))); }, o);
 /* Contraste, taille des cibles et débordement de l'écran bloqué */
@@ -68,121 +69,108 @@ const quality = (p) => p.evaluate(() => {
     const { p, ctx, errs } = await open(b);
     await onboard(p, { pin: '2468' });
     let r = await lockInfo(p);
-    ok(r.on && !r.app && r.view === 'adult', 'premier lancement : l’offre s’affiche juste après les réglages, l’appli est cachée', r);
-    ok(/Gratuit pendant 2\u00a0mois, puis 3,99\s€ par mois/.test(r.text), 'offre : « Gratuit pendant 2 mois, puis 3,99 € par mois »', r.text.slice(0, 200));
-    ok(/Commencer l’essai gratuit/.test(r.text) && /24 h avant la fin/.test(r.text) && /Rien n’est effacé/.test(r.text), 'offre : bouton d’essai, renouvellement expliqué, rien n’est effacé');
-    ok(['payBuy', 'payRestore', 'payManage', 'bexport'].every((a) => r.acts.includes(a)) && !r.acts.includes('payBack'), 'offre : Restaurer, Gérer, Exporter présents ; pas de Retour au premier lancement', r.acts);
-    ok(await p.$$eval('#lock .legal-links a', (a) => a.map((x) => x.getAttribute('href')).join()) === 'confidentialite.html,conditions.html', 'offre : liens vers la confidentialité et les conditions');
-    const q = await quality(p);
-    ok(q.worst >= 4.5 && !q.small.length && !q.over, `offre (390 clair) : contraste ≥ 4,5 (pire ${q.worst}), cibles ≥ 48 px, rien ne déborde`, q);
+    ok(r.on && !r.app && /Abonnement mensuel/.test(r.h1), 'premier lancement : écran « Abonnement mensuel » juste après les réglages, appli cachée', r.h1);
+    ok(/Gratuit pendant 2\u00a0mois, puis 3,99\s€ par mois/.test(r.text) && /Commencer l’essai gratuit/.test(r.text) && /24 h avant la fin/.test(r.text), 'offre : prix, essai et renouvellement expliqués', r.text.slice(0, 200));
+    ok(!(await p.$('#lock input')) && !/code/i.test(r.text), 'aucun code demandé sur l’écran d’abonnement');
+    ok(r.acts.join() === 'payBuy,payRestore,bexport' && !/Rien n’est effacé/.test(r.text), 'écran : S’abonner, Restaurer mes achats, Exporter (rien d’autre) ; pas de « rien n’est effacé » au 1er lancement', r.acts);
+    ok(await p.$$eval('#lock .pay-links a', (a) => a.map((x) => x.getAttribute('href')).join()) === 'confidentialite.html,conditions.html', 'écran : liens vers la confidentialité et les conditions');
+    let q = await quality(p);
+    ok(q.worst >= 4.5 && !q.small.length && !q.over, `écran (390 clair) : contraste ≥ 4,5 (pire ${q.worst}), cibles ≥ 48 px, rien ne déborde`, q);
     await p.screenshot({ path: OUT + 't427-offre-390-clair.png', fullPage: true });
 
-    /* annuler dans le store : toujours bloqué, aucun message d'erreur */
+    /* annuler dans le store : toujours bloqué, aucun message d'erreur ; accepter : débloqué */
     await p.click('[data-act=payBuy]'); await wait(p); await p.click('.dlg [data-r="0"]'); await wait(p, 300);
     r = await lockInfo(p);
-    const tt = await p.textContent('#toast');
-    ok(r.on && r.state === 'none' && !/abouti/.test(tt), 'achat annulé : l’appli reste bloquée, pas de message d’erreur', { state: r.state, toast: tt });
-    /* accepter : débloqué */
+    ok(r.on && r.state === 'none' && !/abouti/.test(await p.textContent('#toast')), 'achat annulé : reste sur l’écran d’abonnement, pas de message d’erreur', r.state);
     await p.click('[data-act=payBuy]'); await wait(p); await p.click('.dlg [data-r="1"]'); await wait(p, 500);
     r = await lockInfo(p);
-    ok(!r.on && r.app && r.state === 'active', 'essai commencé : l’appli est débloquée', r);
-    ok(/Merci/.test(await p.textContent('#toast')), 'essai commencé : message de remerciement', await p.textContent('#toast'));
-    await p.evaluate(() => openParent()); await wait(p);
-    ok(!!(await p.$('[data-act=psec][data-k=sub]')), 'démo : rubrique « Abonnement » dans l’espace parents');
-    await p.click('[data-act=psec][data-k=sub]'); await wait(p);
-    ok(/Essai gratuit en cours/.test(await p.textContent('.p-body')), 'Abonnement : « Essai gratuit en cours »', (await p.textContent('.p-body')).slice(0, 80));
+    ok(!r.on && r.app && r.state === 'active' && /Merci/.test(await p.textContent('#toast')), 'essai commencé : appli ouverte, « Merci ! »', r.state);
+    await p.evaluate(() => openParent()); await wait(p); await p.click('[data-act=psec][data-k=sub]'); await wait(p);
+    const body = await p.textContent('.p-body'), pacts = await p.$$eval('.p-body [data-act]', (e) => e.map((x) => x.dataset.act).join());
+    ok(/Essai gratuit en cours/.test(body) && pacts === 'payManage', 'Espace parents › Abonnement : « Essai gratuit en cours » et seulement « Gérer l’abonnement »', { pacts });
     await p.click('[data-act=closeLayer]'); await wait(p);
 
-    /* 3. Abonnement arrêté : écran « en pause », rien d'effacé */
+    /* abonnement arrêté : écran d'abonnement directement (pas de code), rien d'effacé */
     const before = await p.evaluate(() => localStorage.getItem('ensemble-state-v1'));
     await setFake(p, { sub: false, trial: false }); await p.reload(); await wait(p, 600);
     r = await lockInfo(p);
-    ok(r.on && !r.app && r.view === 'child' && /en pause/.test(r.h1), 'abonnement arrêté : écran « L’appli est en pause », appli cachée', r);
-    ok(r.acts.join() === 'payAdult', 'écran en pause : un seul bouton (« Voir l’abonnement »), aucun accès aux réglages', r.acts);
-    const after = await p.evaluate(() => localStorage.getItem('ensemble-state-v1'));
-    ok(before === after && JSON.parse(after).profiles[0].name === 'Lina', 'abonnement arrêté : profils et réglages intacts (rien d’effacé)');
-    let q2 = await quality(p);
-    ok(q2.worst >= 4.5 && !q2.small.length && !q2.over, `écran en pause : contraste (pire ${q2.worst}), cibles, débordement`, q2);
+    ok(r.on && !r.app && /S’abonner/.test(r.text) && !/Gratuit pendant/.test(r.text) && /3,99\s€ par mois/.test(r.text), 'abonnement arrêté : écran d’abonnement direct, essai déjà utilisé → « S’abonner »', r.text.slice(0, 160));
+    ok(/Rien n’est effacé/.test(r.text) && !(await p.$('#lock input')), 'abonnement arrêté : « Rien n’est effacé », aucun code demandé');
+    ok(before === (await p.evaluate(() => localStorage.getItem('ensemble-state-v1'))), 'abonnement arrêté : profils et réglages intacts');
+    q = await quality(p);
+    ok(q.worst >= 4.5 && !q.small.length && !q.over, `écran après arrêt : contraste (pire ${q.worst}), cibles, débordement`, q);
     await p.screenshot({ path: OUT + 't427-pause-390-clair.png' });
-
-    /* vérification adulte : code parent */
-    await p.click('[data-act=payAdult]'); await wait(p);
-    r = await lockInfo(p);
-    ok(r.view === 'pin' && (await p.evaluate(() => document.activeElement.name === 'x')), 'Voir l’abonnement : le code parent est demandé (champ prêt à taper)', r.view);
-    await p.fill('#lock input[name=x]', '1111'); await p.click('#lock button[type=submit]'); await wait(p);
-    r = await lockInfo(p);
-    ok(r.view === 'pin' && /pas le bon code/.test(r.text), 'mauvais code : refusé, message clair', r.view);
-    await p.fill('#lock input[name=x]', '2468'); await p.click('#lock button[type=submit]'); await wait(p, 400);
-    r = await lockInfo(p);
-    ok(r.view === 'adult' && /3,99\s€ par mois/.test(r.text) && !/Gratuit pendant/.test(r.text) && /S’abonner/.test(r.text), 'bon code : offre sans essai (déjà utilisé), bouton « S’abonner »', r.text.slice(0, 160));
-    ok(r.acts.includes('payBack'), 'offre (après arrêt) : bouton Retour présent');
-    await p.click('[data-act=payBack]'); await wait(p);
-    ok((await lockInfo(p)).view === 'child', 'Retour : revient à l’écran en pause');
-
-    /* Exporter une sauvegarde depuis l'écran bloqué (code tapé il y a moins de 10 min : pas redemandé) */
-    await p.click('[data-act=payAdult]'); await wait(p);
-    ok((await lockInfo(p)).view === 'adult', 'code tapé il y a moins de 10 min : l’offre s’ouvre directement');
     const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 5000 }).catch(() => null), p.click('#lock [data-act=bexport]')]);
-    ok(!!dl && /\.json$/.test(dl.suggestedFilename()), 'écran bloqué : « Exporter une sauvegarde » fonctionne', dl && dl.suggestedFilename());
+    ok(!!dl && /\.json$/.test(dl.suggestedFilename()), 'écran d’abonnement : « Exporter une sauvegarde » fonctionne', dl && dl.suggestedFilename());
 
-    /* 4. Hors ligne : la dernière réponse (« non ») est gardée */
+    /* hors ligne sans « oui » en mémoire : écran d'abonnement, l'offre ne se charge pas (aucun prix inventé) */
     await setFake(p, { offline: true }); await p.reload(); await wait(p, 600);
     r = await lockInfo(p);
-    ok(r.on && r.view === 'child', 'hors ligne, dernière réponse « non » : reste en pause', r);
-    await p.evaluate(() => { U.unlockUntil = Date.now() + 60000; }); await p.click('[data-act=payAdult]'); await wait(p, 400);
-    r = await lockInfo(p);
-    ok(/ne se charge pas/.test(r.text) && r.acts.includes('payLoad'), 'hors ligne : « L’offre ne se charge pas » + Réessayer (aucun prix inventé)', r.text.slice(0, 160));
+    ok(r.on && /ne se charge pas/.test(r.text) && r.acts.includes('payLoad'), 'hors ligne sans abonnement connu : écran d’abonnement, « L’offre ne se charge pas » + Réessayer', r.text.slice(0, 160));
 
-    /* 5. Restaurer (abonnement pris sur un autre appareil) */
+    /* Restaurer (abonnement pris sur un autre appareil) */
     await setFake(p, { offline: false, sub: true }); await p.click('[data-act=payRestore]'); await wait(p, 500);
     r = await lockInfo(p);
-    ok(!r.on && r.app && r.state === 'active' && /retrouvé/.test(await p.textContent('#toast')), 'Restaurer mes achats : abonnement retrouvé, appli débloquée', r);
-    /* hors ligne avec un « oui » en mémoire : pas bloqué */
-    await setFake(p, { offline: true, sub: false }); await p.reload(); await wait(p, 600);
+    ok(!r.on && r.app && /retrouvé/.test(await p.textContent('#toast')), 'Restaurer mes achats : abonnement retrouvé, appli ouverte', r.state);
+    /* hors ligne avec un « oui » de moins de 3 jours : ouvert */
+    await setFake(p, { offline: true }); await p.reload(); await wait(p, 600);
+    ok(!(await lockInfo(p)).on, 'hors ligne, dernier « oui » de moins de 3 jours : appli ouverte');
+    /* horloge reculée : le « oui » ne vaut plus */
+    await p.evaluate(() => { const c = JSON.parse(localStorage.getItem('jpat-sub')); c.at = Date.now() + 3 * 36e5; localStorage.setItem('jpat-sub', JSON.stringify(c)); });
+    await p.reload(); await wait(p, 600);
+    ok((await lockInfo(p)).on, 'horloge du téléphone reculée (hors ligne) : écran d’abonnement');
+    /* « oui » de plus de 3 jours, hors ligne : écran d'abonnement */
+    await p.evaluate(() => { const c = { ok: true, until: Date.now() - 1000, at: Date.now() - 4 * 864e5 }; localStorage.setItem('jpat-sub', JSON.stringify(c)); });
+    await p.reload(); await wait(p, 600);
+    ok((await lockInfo(p)).on, 'hors ligne, dernier « oui » de plus de 3 jours : écran d’abonnement');
+    /* le store dit « non » alors qu'un « oui » récent est en mémoire : écran d'abonnement tout de suite */
+    await p.evaluate(() => localStorage.setItem('jpat-sub', JSON.stringify({ ok: true, until: Date.now() + 3 * 864e5, at: Date.now() })));
+    await setFake(p, { offline: false, sub: false }); await p.reload(); await wait(p, 600);
     r = await lockInfo(p);
-    ok(!r.on && r.state === 'active', 'hors ligne, dernière réponse « oui » : pas bloqué', r);
-    /* aucune réponse jamais reçue (mémoire vide) et hors ligne : rien n'est bloqué */
-    await p.evaluate(() => localStorage.removeItem('jpat-sub')); await p.reload(); await wait(p, 600);
-    r = await lockInfo(p);
-    ok(!r.on && r.state === 'unknown', 'aucune réponse du store : rien n’est bloqué (état inconnu)', r);
-    /* le réseau revient, le store dit « non » : pause */
-    await setFake(p, { offline: false }); await p.evaluate(() => payCheck()); await wait(p, 300);
-    r = await lockInfo(p);
-    ok(r.on && r.view === 'child', 'le store répond « non » : pause', r);
+    ok(r.on && !(await p.evaluate(() => localStorage.getItem('jpat-sub'))), 'store « non » malgré un « oui » en mémoire : écran d’abonnement tout de suite, mémoire effacée', r.state);
+    /* ce que l'utilisateur ne peut pas forcer : écrire « oui » à la main ne sert à rien si le store répond « non » */
+    await p.evaluate(() => localStorage.setItem('jpat-sub', JSON.stringify({ ok: true, until: Date.now() + 9e9, at: Date.now() })));
+    await p.reload(); await wait(p, 600);
+    ok((await lockInfo(p)).on, '« oui » écrit à la main en mémoire, store « non » : reste sur l’écran d’abonnement');
 
-    /* 6. Gérer l'abonnement depuis l'espace parents (arrêt simulé) */
+    /* Gérer l'abonnement depuis l'espace parents (arrêt simulé) */
     await setFake(p, { sub: true }); await p.evaluate(() => payCheck()); await wait(p, 300);
-    ok(!(await lockInfo(p)).on, 'abonnement repris : débloqué');
+    ok(!(await lockInfo(p)).on, 'abonnement repris : appli ouverte');
     await p.evaluate(() => openParent()); await wait(p); await p.click('[data-act=psec][data-k=sub]'); await wait(p);
     ok(/Abonnement actif/.test(await p.textContent('.p-body')), 'Abonnement : « Abonnement actif »');
     await p.click('.p-body [data-act=payManage]'); await wait(p); await p.click('.dlg [data-r="1"]'); await wait(p, 500);
     r = await lockInfo(p);
-    ok(r.on && r.view === 'child' && !(await p.evaluate(() => U.layer)), 'arrêt depuis « Gérer l’abonnement » : espace parents fermé, écran en pause', r);
+    ok(r.on && !(await p.evaluate(() => U.layer)), 'arrêt depuis « Gérer l’abonnement » : espace parents fermé, écran d’abonnement', r.state);
     ok(!errs.length, 'démo avec code : aucune erreur dans la console', errs);
     await ctx.close();
   }
 
-  /* 7. Sans code parent : nombre écrit en lettres ; tablette sombre */
+  /* 3. Hors ligne dès le premier lancement (jamais de réponse du store) : écran d'abonnement, pas d'accès gratuit */
+  {
+    const { p, ctx, errs } = await open(b);
+    await setFake(p, { offline: true });
+    await onboard(p);
+    const r = await lockInfo(p);
+    ok(r.on && !r.app && /ne se charge pas/.test(r.text), '1er lancement hors ligne : écran d’abonnement (pas d’accès sans réponse du store)', r.text.slice(0, 120));
+    await setFake(p, { offline: false }); await p.click('[data-act=payLoad]'); await wait(p, 500);
+    ok(/Commencer l’essai gratuit/.test((await lockInfo(p)).text), 'connexion revenue + Réessayer : l’offre s’affiche');
+    ok(!errs.length, '1er lancement hors ligne : aucune erreur', errs);
+    await ctx.close();
+  }
+
+  /* 4. Sans code parent, tablette sombre : même écran, aucun code */
   {
     const { p, ctx, errs } = await open(b, { vp: { width: 1024, height: 768 }, cs: 'dark' });
     await onboard(p);
     let r = await lockInfo(p);
-    ok(r.on && r.view === 'adult', 'sans code (tablette) : offre après le premier lancement', r.view);
+    ok(r.on && /Abonnement mensuel/.test(r.h1), 'sans code (tablette) : écran d’abonnement après le premier lancement', r.h1);
     let q = await quality(p);
-    ok(q.worst >= 4.5 && !q.small.length && !q.over, `offre (1024 sombre) : contraste (pire ${q.worst}), cibles, débordement`, q);
+    ok(q.worst >= 4.5 && !q.small.length && !q.over, `écran (1024 sombre) : contraste (pire ${q.worst}), cibles, débordement`, q);
     await p.screenshot({ path: OUT + 't427-offre-1024-sombre.png' });
     await setFake(p, { sub: false }); await p.reload(); await wait(p, 600);
-    await p.click('[data-act=payAdult]'); await wait(p);
     r = await lockInfo(p);
-    ok(r.view === 'words' && /écrivez ce nombre en chiffres/.test(r.text), 'sans code : vérification par un nombre écrit en lettres', r.view);
-    q = await quality(p);
-    ok(q.worst >= 4.5 && !q.small.length && !q.over, `vérification adulte (1024 sombre) : contraste (pire ${q.worst}), cibles`, q);
-    const n = await p.evaluate(() => PAY.gateN);
-    await p.fill('#lock input[name=x]', String(n === 99 ? 98 : n + 1)); await p.click('#lock button[type=submit]'); await wait(p);
-    ok((await lockInfo(p)).view === 'words' && /pas le bon nombre/.test((await lockInfo(p)).text), 'mauvais nombre : refusé');
-    await p.fill('#lock input[name=x]', String(n)); await p.click('#lock button[type=submit]'); await wait(p, 400);
-    ok((await lockInfo(p)).view === 'adult', 'bon nombre : l’offre s’affiche');
-    ok(!errs.length, 'sans code : aucune erreur', errs);
+    ok(r.on && !(await p.$('#lock input')) && r.acts.includes('payBuy'), 'sans code, abonnement absent : écran d’abonnement direct', r.acts);
+    ok(!errs.length, 'tablette sombre : aucune erreur', errs);
     await ctx.close();
   }
 
@@ -192,13 +180,15 @@ const quality = (p) => p.evaluate(() => {
     await onboard(p, { lang: 'en-US' });
     let r = await lockInfo(p);
     ok(r.on && /Free for 2\u00a0months, then €3\.99 a month/.test(r.text) && /Start the free trial/.test(r.text) && /Restore purchases/.test(r.text), 'anglais : « Free for 2 months, then €3.99 a month », boutons traduits', r.text.slice(0, 160));
-    ok(await p.$$eval('#lock .legal-links a', (a) => a.map((x) => x.getAttribute('href')).join()) === 'privacy.html,terms.html', 'anglais : liens vers privacy.html et terms.html');
+    ok(await p.$$eval('#lock .pay-links a', (a) => a.map((x) => x.getAttribute('href')).join()) === 'privacy.html,terms.html', 'anglais : liens vers privacy.html et terms.html');
     const q = await quality(p);
     ok(q.worst >= 4.5 && !q.small.length && !q.over, `offre (390 sombre, EN) : contraste (pire ${q.worst}), cibles, débordement`, q);
     await p.screenshot({ path: OUT + 't427-offer-390-dark-en.png', fullPage: true });
+    ok(/Monthly subscription/.test(r.h1) && /Restore purchases/.test(r.text) && /Export a backup/.test(r.text), 'anglais : « Monthly subscription », Restore purchases, Export a backup', r.h1);
+    await setFake(p, { sub: true, trialUsed: true }); await p.evaluate(() => payCheck()); await wait(p, 300);
     await setFake(p, { sub: false }); await p.reload(); await wait(p, 600);
     r = await lockInfo(p);
-    ok(/The app is paused/.test(r.h1) && /Nothing has been deleted/.test(r.text), 'anglais : « The app is paused », « Nothing has been deleted »', r.h1);
+    ok(r.on && /Nothing is deleted/.test(r.text) && /Subscribe/.test(r.text), 'anglais, abonnement arrêté : « Nothing is deleted », « Subscribe »', r.text.slice(0, 160));
     ok(!errs.length, 'anglais : aucune erreur', errs);
     await ctx.close();
   }
@@ -219,7 +209,7 @@ const quality = (p) => p.evaluate(() => {
     const p = await ctx.newPage(), errs = []; p.on('pageerror', (e) => errs.push(e.message));
     await p.goto(URL); await wait(p); await onboard(p);
     const r = await lockInfo(p);
-    ok(r.on && r.view === 'adult' && /Démo\s:\sfaux store/.test(r.text), 'appli de test (JPAT_PAY_DEMO) : faux store, marqué « Démo »', r.text.slice(0, 160));
+    ok(r.on && /Démo\s:\sfaux store/.test(r.text), 'appli de test (JPAT_PAY_DEMO) : faux store, marqué « Démo »', r.text.slice(0, 160));
     ok(!errs.length, 'appli de test : aucune erreur', errs);
     await ctx.close();
   }
@@ -254,11 +244,12 @@ const quality = (p) => p.evaluate(() => {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
     await ctx.addInitScript(nativeMock, platform);
     const p = await ctx.newPage(), errs = []; p.on('pageerror', (e) => errs.push(e.message));
-    await p.goto(URL); await wait(p); await onboard(p, { pin: '1357' });
+    /* ?abonnement=demo dans l'adresse : ignoré dans l'appli installée (vrai store quand même) */
+    await p.goto(URL + '?abonnement=demo'); await wait(p); await onboard(p, { pin: '1357' });
     let r = await lockInfo(p);
     const store = platform === 'android' ? 'Google Play' : 'votre compte Apple';
-    ok(r.on && r.view === 'adult' && /Gratuit pendant 2\u00a0mois, puis 3,99 € par mois/.test(r.text) && r.text.includes('Paiement par ' + store) && !/Démo/.test(r.text),
-      `[${platform}] module imité : offre d’essai lue dans les données du store, « Paiement par ${store} »`, r.text.slice(0, 220));
+    ok(r.on && /Gratuit pendant 2\u00a0mois, puis 3,99 € par mois/.test(r.text) && r.text.includes('Paiement par ' + store) && !/Démo/.test(r.text),
+      `[${platform}] module imité : offre lue dans le store, « Paiement par ${store} », ?abonnement=demo ignoré (pas de « Démo »)`, r.text.slice(0, 220));
     await p.click('[data-act=payBuy]'); await wait(p, 500);
     const m = await p.evaluate(() => JSON.parse(sessionStorage.getItem('mock')));
     if (platform === 'android') ok(m.buy && m.buy.productIdentifier === 'abonnement_mensuel' && m.buy.productType === 'subs' && m.buy.planIdentifier === 'mensuel' && m.buy.offerToken === 'tok-essai',
@@ -269,23 +260,20 @@ const quality = (p) => p.evaluate(() => {
     ok(!r.on && r.state === 'active', `[${platform}] après l’achat : débloqué`, r.state);
     if (platform === 'android') ok(m.q && m.q.productType === 'subs' && m.q.onlyCurrentEntitlements === true && c.until > Date.now() + 2.9 * 864e5 && c.until < Date.now() + 3.1 * 864e5, '[android] lecture des abonnements en cours ; accès gardé 3 jours si Google Play ne répond plus', c);
     else ok(c.trial === true && c.until > Date.now() + 50 * 864e5, '[ios] essai reconnu ; accès gardé jusqu’à la fin de la période (+1 jour)', c);
-    /* l'abonnement s'arrête : bloqué une fois la période gardée passée */
+    /* l'abonnement s'arrête : le store dit « non » → écran d'abonnement tout de suite */
     await p.evaluate(() => { const s = JSON.parse(sessionStorage.getItem('mock')); s.sub = false; sessionStorage.setItem('mock', JSON.stringify(s)); });
     await p.evaluate(() => payCheck()); await wait(p);
-    ok(!(await lockInfo(p)).on, `[${platform}] store pas encore à jour (« non » dans la période gardée) : pas bloqué`);
-    await p.evaluate(() => { const c = JSON.parse(localStorage.getItem('jpat-sub')); c.until = Date.now() - 1000; localStorage.setItem('jpat-sub', JSON.stringify(c)); });
-    await p.reload(); await wait(p, 600);
     r = await lockInfo(p);
-    ok(r.on && r.view === 'child', `[${platform}] période passée et store « non » : écran en pause`, r);
+    ok(r.on && !(await p.$('#lock input')), `[${platform}] store « non » : écran d’abonnement tout de suite, sans code`, r.state);
     if (platform === 'android') {
       /* paiement en attente (ex. espèces en magasin) : pas débloqué tant qu'il n'est pas validé */
       await p.evaluate(() => { const s = JSON.parse(sessionStorage.getItem('mock')); s.sub = true; s.pending = true; sessionStorage.setItem('mock', JSON.stringify(s)); });
       await p.evaluate(() => payCheck()); await wait(p);
-      ok((await lockInfo(p)).on, '[android] paiement en attente : reste en pause');
+      ok((await lockInfo(p)).on, '[android] paiement en attente : reste sur l’écran d’abonnement');
     } else {
-      await p.click('[data-act=payAdult]'); await wait(p); await p.fill('#lock input[name=x]', '1357'); await p.click('#lock button[type=submit]'); await wait(p, 400);
+      await p.reload(); await wait(p, 600);
       r = await lockInfo(p);
-      ok(r.view === 'adult' && /S’abonner/.test(r.text) && !/Gratuit pendant/.test(r.text), '[ios] essai déjà utilisé (introEligibility = 1) : « S’abonner », pas d’essai proposé', r.text.slice(0, 160));
+      ok(r.on && /S’abonner/.test(r.text) && !/Gratuit pendant/.test(r.text), '[ios] essai déjà utilisé (introEligibility = 1) : « S’abonner », pas d’essai proposé', r.text.slice(0, 160));
     }
     ok(!errs.length, `[${platform}] module imité : aucune erreur`, errs);
     await ctx.close();

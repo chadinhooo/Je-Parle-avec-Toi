@@ -1,20 +1,23 @@
 /* ---------- Abonnement (appli installée depuis Google Play ou l'App Store) ----------
-   Essai gratuit géré par le store (moyen de paiement demandé par le store), puis abonnement mensuel.
-   - Le site (GitHub Pages) n'est jamais bloqué. Démo avec un faux store : ?abonnement=demo (sortie : ?abonnement=off).
-   - Appli de test fabriquée par GitHub (APK, simulateur iPhone) : faux store aussi (ABONNEMENT=demo dans copier.mjs met
-     window.JPAT_PAY_DEMO). Seule l'appli construite sans ce réglage (version des stores) utilise le vrai store.
-   - L'appli se bloque seulement si le store répond clairement « pas d'abonnement »,
-     ou, sans réponse du store, si sa dernière réponse était « non ». Sans aucune réponse : rien n'est bloqué.
-   - Rien n'est jamais effacé. L'écran d'abonnement garde « Exporter une sauvegarde ».
-   - Achat, restauration et gestion derrière une vérification d'adulte (code parent, sinon nombre écrit en lettres).
+   Comme sur un site : pas d'abonnement = écran d'abonnement, rien d'autre. Essai gratuit géré par le store, puis mensuel.
+   - Le site (GitHub Pages) n'est jamais bloqué. Démo avec un faux store : ?abonnement=demo (sortie : ?abonnement=off),
+     seulement dans le navigateur : dans l'appli installée, ce réglage est ignoré.
+   - Appli de test fabriquée par GitHub (APK, simulateur iPhone) : faux store (ABONNEMENT=demo dans copier.mjs met
+     window.JPAT_PAY_DEMO). La version des stores se construit sans ce réglage : vrai store.
+   - Règle unique, stricte : l'appli s'ouvre seulement si le store dit « abonnement en cours ». Store injoignable
+     (hors ligne) : la dernière réponse « oui » vaut encore 3 jours (Android) ou jusqu'à la fin de la période payée + 1 jour
+     (iPhone), et plus du tout si l'horloge du téléphone a été reculée. Sinon : écran d'abonnement.
+   - Pas de code sur l'écran d'abonnement : Google et Apple demandent déjà le mot de passe ou Face ID du compte pour payer.
+   - Rien n'est jamais effacé ; l'écran d'abonnement garde « Exporter une sauvegarde ».
    - Aucun serveur : l'état de l'abonnement est lu sur l'appareil auprès du store, rien n'est envoyé à l'éditeur. */
-const PAY = { PRODUCT: 'abonnement_mensuel', state: 'unknown', view: 'child', fresh: false, offer: null, err: '', loading: false, busy: false, at: 0, p: null, listening: false, trial: false, gateN: 0, msg: '' };
+const PAY = { PRODUCT: 'abonnement_mensuel', state: 'unknown', fresh: false, offer: null, err: '', loading: false, busy: false, at: 0, p: null, listening: false, trial: false };
 const PAY_KEY = 'jpat-sub', PAY_FAKE = 'jpat-fakestore', PAY_DEMO = 'jpat-paydemo';
 try {
   if (/[?&]abonnement=demo\b/.test(location.search)) sessionStorage.setItem(PAY_DEMO, '1');
   if (/[?&]abonnement=off\b/.test(location.search)) sessionStorage.removeItem(PAY_DEMO);
 } catch (e) { /* stockage bloqué */ }
-const payDemo = () => { if (window.JPAT_PAY_DEMO === true) return true; try { return sessionStorage.getItem(PAY_DEMO) === '1'; } catch (e) { return false; } };
+/* Démo : réglage de fabrication (appli de test) ; l'adresse ?abonnement=demo ne compte que dans le navigateur */
+const payDemo = () => { if (window.JPAT_PAY_DEMO === true) return true; if (isNative()) return false; try { return sessionStorage.getItem(PAY_DEMO) === '1'; } catch (e) { return false; } };
 const payNeeded = () => isNative() || payDemo();
 const payIOS = () => !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios');
 function payCache(v) {
@@ -88,7 +91,7 @@ function payFake() {
       if (!(await ask(t('pay_demo_buy'), t('pay_demo_ok')))) throw new Error('User cancelled');
       const f = get(); f.sub = true; if (o.trial) { f.trialUsed = true; f.trial = true; } else f.trial = false; put(f);
     },
-    async owned() { net(); const f = get(); return { ok: !!f.sub, until: Date.now(), trial: !!(f.sub && f.trial) }; },
+    async owned() { net(); const f = get(); return { ok: !!f.sub, until: Date.now() + 3 * 864e5, trial: !!(f.sub && f.trial) }; },
     async restore() { net(); },
     async manage() {
       if (!(await ask(t('pay_demo_stop'), t('pay_demo_stop_ok')))) return;
@@ -99,43 +102,39 @@ function payFake() {
 }
 
 /* ---------- État de l'abonnement ---------- */
+/* Dernier « oui » encore valable : avant sa date limite, et horloge pas reculée (marge d'une heure) */
+function payCacheOk() {
+  const c = payCache(), now = Date.now();
+  return !!(c && c.ok && now < c.until && now > (c.at || 0) - 36e5);
+}
 function payCheck() {
   if (PAY.p) return PAY.p;
   const st = payStore();
-  if (!st) return Promise.resolve();
   PAY.at = Date.now();
   PAY.p = (async () => {
-    const c = payCache(), now = Date.now();
     let r = null;
-    try { r = await st.owned(); } catch (e) { r = null; }
-    if (r && r.ok) { PAY.trial = !!r.trial; payCache({ ok: true, until: r.until, at: now, trial: PAY.trial }); PAY.state = 'active'; }
-    else if (r) {
-      /* « non » du store alors que le dernier « oui » vaut encore (store pas à jour) : on garde l'accès jusque-là */
-      if (c && c.ok && c.until > now) PAY.state = 'active';
-      else { payCache({ ok: false, until: 0, at: now }); PAY.state = 'none'; }
-    } else {
-      PAY.state = c ? (c.ok ? 'active' : 'none') : 'unknown';
-      PAY.trial = !!(c && c.ok && c.trial);
-    }
+    try { if (st) r = await st.owned(); } catch (e) { r = null; }
+    if (r && r.ok) { PAY.trial = !!r.trial; payCache({ ok: true, until: r.until, at: Date.now(), trial: PAY.trial }); PAY.state = 'active'; }
+    else if (r) { try { localStorage.removeItem(PAY_KEY); } catch (e) { /* rien */ } PAY.state = 'none'; PAY.trial = false; }
+    else { PAY.state = payCacheOk() ? 'active' : 'none'; PAY.trial = PAY.state === 'active' && !!(payCache() || {}).trial; }
     payApply();
   })().finally(() => { PAY.p = null; });
   return PAY.p;
 }
 function payApply() {
   if (!S) return;
-  if (payNeeded() && PAY.state === 'none') payLock(); else payUnlock();
+  if (payNeeded() && PAY.state !== 'active') payLock(); else payUnlock();
   if (U.layer === 'parent' && U.psec === 'sub') renderParent();
 }
-/* Démarrage de l'appli (start) */
+/* Démarrage de l'appli (start) : sans « oui » valable en mémoire, l'écran d'abonnement s'affiche tout de suite */
 function payBoot() {
   if (!payNeeded()) return;
-  const c = payCache();
-  if (c) { PAY.state = c.ok ? 'active' : 'none'; PAY.trial = !!(c.ok && c.trial); if (!c.ok) payApply(); }
+  if (payCacheOk()) { PAY.state = 'active'; PAY.trial = !!payCache().trial; } else { PAY.state = 'none'; payApply(); }
   const st = payStore();
   if (st && !PAY.listening) { PAY.listening = true; st.listen(() => payCheck()); }
   payCheck();
 }
-/* Juste après le premier lancement : l'adulte vient de tout régler, l'offre s'affiche directement */
+/* Juste après le premier lancement */
 function payFresh() {
   if (!payNeeded()) return;
   PAY.fresh = true;
@@ -145,7 +144,7 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden && S && payNeeded() && Date.now() - PAY.at > 30000) payCheck();
 });
 
-/* ---------- Écran bloqué ---------- */
+/* ---------- Écran d'abonnement (le seul écran tant qu'il n'y a pas d'abonnement) ---------- */
 const payOn = () => { const l = $('#lock'); return !!(l && !l.hidden); };
 function payLock() {
   const l = $('#lock');
@@ -154,12 +153,11 @@ function payLock() {
   if (U.layer) closeLayer(true);
   if (typeof micOff === 'function') micOff();
   try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* rien */ }
-  PAY.view = PAY.fresh ? 'adult' : 'child'; PAY.msg = '';
   $('#app').hidden = true;
   l.hidden = false;
   document.body.classList.add('locked');
   payRender(true);
-  if (PAY.view === 'adult') payLoad();
+  payLoad();
 }
 function payUnlock() {
   if (!payOn()) return;
@@ -167,7 +165,7 @@ function payUnlock() {
   l.hidden = true; l.innerHTML = '';
   document.body.classList.remove('locked');
   $('#app').hidden = false;
-  PAY.fresh = false; PAY.view = 'child';
+  PAY.fresh = false;
   render();
 }
 const payWhere = () => (payDemo() ? 'demo' : payIOS() ? 'ios' : 'android');
@@ -180,39 +178,20 @@ function payOfferHTML() {
   if (PAY.err || !PAY.offer) return `<p class="pay-err" role="alert">${t('pay_noload')}</p><button class="btn" data-act="payLoad">${UI('repeat')}<span>${t('pay_retry')}</span></button>`;
   const o = PAY.offer, p = esc(o.price || '');
   return `<p class="pay-price">${o.trial ? t('pay_trial', { d: payDur(o.trial), p }) : t('pay_price', { p })}</p>
-    <button class="btn primary pay-buy" data-act="payBuy"${PAY.busy ? ' disabled' : ''}>${UI('check')}<span>${t(o.trial ? 'pay_start' : 'pay_sub')}</span></button>
+    <button class="btn primary pay-buy" data-act="payBuy"${PAY.busy ? ' disabled' : ''}><span>${t(o.trial ? 'pay_start' : 'pay_sub')}</span></button>
     <p class="pay-small">${t('pay_auto', { s: t('pay_s_' + payWhere()) })}</p>`;
 }
 function payHTML() {
-  const v = PAY.view, fr = UIL() === 'fr';
-  if (v === 'child') {
-    return `<div class="lock-in" role="dialog" aria-modal="true" aria-labelledby="lockT"><span class="lock-ic">${UI('lock')}</span>
-      <h1 id="lockT" tabindex="-1">${t('pay_lock_t')}</h1><p>${t('pay_lock_p')}</p>
-      <button class="btn primary" data-act="payAdult">${UI('star')}<span>${t('pay_lock_go')}</span></button>
-      <p class="muted">${t('pay_lock_who')}</p></div>`;
-  }
-  if (v === 'pin' || v === 'words') {
-    const err = PAY.msg ? `<p class="pay-err" role="alert">${esc(PAY.msg)}</p>` : '';
-    const form = v === 'pin'
-      ? `<form class="form pin-form" data-form="payPin"><label class="field"><span>${t('pin_enter')}</span><input name="x" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off"></label>
-        <button class="btn primary" type="submit">${t('ok')}</button></form><button class="btn ghost" data-act="payWords">${t('pin_forgot')}</button>`
-      : `<p class="muted">${t('pin_gate', { n: `<b>${numWords(PAY.gateN, fr)}</b>` })}</p>
-        <form class="form pin-form" data-form="payGate"><label class="field"><span>${t('pin_gate_l')}</span><input name="x" inputmode="numeric" pattern="[0-9]*" maxlength="2" required autocomplete="off"></label>
-        <button class="btn primary" type="submit">${t('ok')}</button></form>`;
-    return `<div class="lock-in" role="dialog" aria-modal="true" aria-labelledby="lockT"><span class="lock-ic">${UI('lock')}</span>
-      <h1 id="lockT" tabindex="-1">${t('pay_gate_t')}</h1>${err}${form}
-      <button class="btn ghost" data-act="payBack">${UI('left')}<span>${t('back')}</span></button></div>`;
-  }
+  const fr = UIL() === 'fr';
   return `<div class="lock-in pay" role="dialog" aria-modal="true" aria-labelledby="lockT">
     <h1 id="lockT" tabindex="-1">${t('pay_t')}</h1><p>${t('pay_all')}</p>
     ${payDemo() ? `<p class="pay-demo">${t('pay_demo')}</p>` : ''}
     <div class="card pay-offer">${payOfferHTML()}</div>
-    <div class="pay-more"><button class="btn" data-act="payRestore"${PAY.busy ? ' disabled' : ''}>${UI('repeat')}<span>${t('pay_restore')}</span></button>
-    <button class="btn" data-act="payManage">${UI('star')}<span>${t('pay_manage')}</span></button></div>
-    <p class="muted">${t('pay_keep')}</p>
-    <button class="btn ghost" data-act="bexport">${UI('save')}<span>${t('export')}</span></button>
-    <div class="legal-links"><a class="btn ghost" href="${fr ? 'confidentialite' : 'privacy'}.html">${UI('shield')}<span>${t('privacy_page')}</span></a><a class="btn ghost" href="${fr ? 'conditions' : 'terms'}.html">${UI('info')}<span>${t('terms_page')}</span></a></div>
-    ${PAY.fresh ? '' : `<button class="btn ghost" data-act="payBack">${UI('left')}<span>${t('back')}</span></button>`}</div>`;
+    ${PAY.fresh ? '' : `<p class="muted">${t('pay_keep')}</p>`}
+    <nav class="pay-links" aria-label="${t('pay_t')}"><button class="lnk" data-act="payRestore"${PAY.busy ? ' disabled' : ''}>${t('pay_restore')}</button>
+    <button class="lnk" data-act="bexport">${t('export')}</button>
+    <a class="lnk" href="${fr ? 'confidentialite' : 'privacy'}.html">${t('privacy_page')}</a>
+    <a class="lnk" href="${fr ? 'conditions' : 'terms'}.html">${t('terms_page')}</a></nav></div>`;
 }
 function payRender(focus) {
   const l = $('#lock');
@@ -220,12 +199,13 @@ function payRender(focus) {
   const had = l.contains(document.activeElement) ? (document.activeElement.dataset && document.activeElement.dataset.act) : null;
   l.innerHTML = payHTML();
   const back = had && l.querySelector(`[data-act="${had}"]`);
-  if (focus || !had) { const i = l.querySelector('input'); (i || l.querySelector('h1')).focus({ preventScroll: true }); }
-  else if (back) back.focus({ preventScroll: true });
+  if (back && !back.disabled) back.focus({ preventScroll: true });
+  else if (focus || !had) l.querySelector('h1').focus({ preventScroll: true });
 }
 async function payLoad() {
   const st = payStore();
-  if (!st || PAY.loading) return;
+  if (PAY.loading) return;
+  if (!st) { PAY.err = 'none'; return payRender(); }
   PAY.loading = true; PAY.err = ''; payRender();
   try {
     const list = await st.products();
@@ -235,18 +215,9 @@ async function payLoad() {
   PAY.loading = false; payRender();
 }
 const payErr = (e) => String((e && (e.message || e.code)) || e || '').slice(0, 80);
-function payToView(v) { PAY.view = v; PAY.msg = ''; if (v === 'words') PAY.gateN = 21 + Math.floor(Math.random() * 79); payRender(true); if (v === 'adult') payLoad(); }
 
 Object.assign(window.PACT, {
-  /* Vérification d'adulte avant l'offre (code parent, sinon nombre en lettres) ; code tapé il y a moins de 10 min : direct */
-  payAdult: () => payToView(Date.now() < (U.unlockUntil || 0) ? 'adult' : S.pin && !S.pinOff ? 'pin' : 'words'),
-  payWords: () => payToView('words'),
-  /* Retour : vers l'appli si elle n'est pas bloquée (offre ouverte depuis l'espace parents), sinon vers l'écran de pause */
-  payBack: () => (PAY.state === 'none' ? payToView('child') : payUnlock()),
-  payLoad: () => payLoad(),
-  /* Depuis l'espace parents (déjà vérifié) */
-  payOffer: () => { if (U.layer) closeLayer(true); const l = $('#lock'); $('#app').hidden = true; l.hidden = false; document.body.classList.add('locked'); payToView('adult'); },
-  payRecheck: () => payCheck().then(() => toast(t(PAY.state === 'active' ? 'pay_st_active' : PAY.state === 'none' ? 'pay_st_none' : 'pay_st_unknown'))),
+  payLoad: () => { payLoad(); payCheck(); },
   async payBuy() {
     const st = payStore();
     if (!st || PAY.busy || !PAY.offer) return;
@@ -257,15 +228,16 @@ Object.assign(window.PACT, {
       return;
     }
     await payCheck(); PAY.busy = false;
-    if (PAY.state === 'active') { payUnlock(); toast(t('pay_ok'), true); } else { payRender(); toast(t('pay_pending'), true); }
+    if (PAY.state === 'active') toast(t('pay_ok'), true); else { payRender(); toast(t('pay_pending'), true); }
   },
+  /* Obligatoire chez Apple : retrouver un abonnement déjà payé (nouveau téléphone, appli réinstallée) */
   async payRestore() {
     const st = payStore();
     if (!st || PAY.busy) return;
-    PAY.busy = true; if (payOn()) payRender();
+    PAY.busy = true; payRender();
     try { await st.restore(); } catch (e) { /* la lecture ci-dessous dira ce qu'il en est */ }
     await payCheck(); PAY.busy = false;
-    if (PAY.state === 'active') { payUnlock(); toast(t('pay_restored'), true); } else { if (payOn()) payRender(); toast(t('pay_restore_none'), true); }
+    if (PAY.state === 'active') toast(t('pay_restored'), true); else { payRender(); toast(t('pay_restore_none'), true); }
   },
   async payManage() {
     const st = payStore();
@@ -273,29 +245,12 @@ Object.assign(window.PACT, {
     try { await st.manage(); } catch (e) { toast(t('pay_fail', { e: payErr(e) }), true); }
   }
 });
-Object.assign(window.PFORM, {
-  payPin(f) {
-    if (Date.now() < pinLockUntil) { PAY.msg = t('pin_wait'); return payRender(true); }
-    if (hashPin(String(new FormData(f).get('x'))) === S.pin) { pinFails = 0; U.unlockUntil = Date.now() + 10 * 60000; return payToView('adult'); }
-    if (++pinFails >= 5) { pinFails = 0; pinLockUntil = Date.now() + 30000; }
-    buzz([60, 40, 60]); PAY.msg = t('pay_pin_bad'); payRender(true);
-  },
-  payGate(f) {
-    if (Date.now() < pinLockUntil) { PAY.msg = t('pin_wait'); return payRender(true); }
-    if (+new FormData(f).get('x') === PAY.gateN) { gateFails = 0; U.unlockUntil = Date.now() + 10 * 60000; return payToView('adult'); }
-    if (++gateFails >= 3) { gateFails = 0; pinLockUntil = Date.now() + 30000; }
-    buzz([60, 40, 60]); PAY.msg = t('pin_gate_bad'); payRender(true);
-  }
-});
 
-/* ---------- Espace parents › Abonnement (seulement dans l'appli des stores, ou en démo) ---------- */
+/* ---------- Espace parents › Abonnement : l'état et « Gérer l'abonnement » (arrêter, changer de moyen de paiement) ---------- */
 PVIEW.sub = () => {
-  const s = PAY.state === 'active' && PAY.trial ? 'trial' : PAY.state;
+  const s = PAY.state === 'active' && PAY.trial ? 'trial' : PAY.state === 'active' ? 'active' : 'none';
   return `<div class="card"><h3>${t('ps_sub')}</h3><p class="pay-st"><b>${t('pay_st_' + s)}</b></p>
     ${payDemo() ? `<p class="pay-demo">${t('pay_demo')}</p>` : ''}
-    <div class="pay-more">${PAY.state !== 'active' ? `<button class="btn primary" data-act="payOffer">${UI('star')}<span>${t('pay_see')}</span></button>` : ''}
     <button class="btn" data-act="payManage">${UI('star')}<span>${t('pay_manage')}</span></button>
-    <button class="btn" data-act="payRestore">${UI('repeat')}<span>${t('pay_restore')}</span></button>
-    <button class="btn ghost" data-act="payRecheck">${UI('check')}<span>${t('pay_recheck')}</span></button></div>
-    <p class="muted">${t('pay_keep')}</p></div>`;
+    <p class="muted">${t('pay_manage_d')}</p></div>`;
 };

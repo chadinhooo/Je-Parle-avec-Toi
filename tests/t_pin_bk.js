@@ -9,7 +9,8 @@ const MOCK = (mode) => {
   Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
   if (!mode) return;
   window.__cap = [];
-  const plugins = { TextToSpeech: { speak: () => new Promise((r) => setTimeout(r, 30)), stop: () => Promise.resolve() } };
+  /* abonnement en cours (4.26 : sans réponse du store, l'appli installée montre l'écran d'abonnement) */
+  const plugins = { TextToSpeech: { speak: () => new Promise((r) => setTimeout(r, 30)), stop: () => Promise.resolve() }, NativePurchases: { getPurchases: async () => ({ purchases: [{ productIdentifier: 'abonnement_mensuel', purchaseState: 'PURCHASED' }] }), getProducts: async () => ({ products: [] }), addListener: () => ({ remove() {} }) } };
   if (mode !== 'noplugin') {
     plugins.Filesystem = { writeFile: async (o) => { window.__cap.push({ t: 'write', path: o.path, dir: o.directory, enc: o.encoding }); window.__data = o.data; if (mode === 'fail') throw new Error('disk full'); return { uri: 'file:///data/cache/' + o.path }; } };
     plugins.Share = { share: async (o) => { window.__cap.push({ t: 'share', files: o.files, title: o.title }); if (mode === 'cancel') throw new Error('Share canceled'); return { activityType: 'com.google.android.apps.docs' }; } };

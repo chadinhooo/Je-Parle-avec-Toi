@@ -17,7 +17,7 @@ const MOCK = (native) => {
   Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
   if (native) window.Capacitor = { isNativePlatform: () => true, Plugins: { TextToSpeech: {
     speak: (o) => { window.__log.push({ t: 'cap', ...o }); return new Promise((r) => setTimeout(r, 80)); },
-    stop: () => { window.__log.push({ t: 'capstop' }); return Promise.resolve(); } } } };
+    stop: () => { window.__log.push({ t: 'capstop' }); return Promise.resolve(); } }, NativePurchases: { getPurchases: async () => ({ purchases: [{ productIdentifier: 'abonnement_mensuel', purchaseState: 'PURCHASED' }] }), getProducts: async () => ({ products: [] }), addListener: () => ({ remove() {} }) } } };
 };
 const ok = (c, m) => { console.log((c ? 'OK   ' : 'ÉCHEC ') + m); if (!c) process.exitCode = 1; };
 async function setup(b, native) {
