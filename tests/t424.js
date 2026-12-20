@@ -53,7 +53,8 @@ async function layersTouch(b, label, ctxOpts) {
     await p.screenshot({ path: `/tmp/audit/testeur/t424-${label}-${lang}-${name}.png` });
     /* message important : se ferme d'un toucher, même fenêtre ouverte, et la fenêtre reste */
     await p.evaluate(() => toast('Important', true)); await W(p, 150);
-    await p.tap('#toast'); await W(p, 200);
+    ok(await p.evaluate(() => { const x = document.querySelector('#toast .toast-x'); return !!x && getComputedStyle(x).pointerEvents === 'none' && getComputedStyle(document.querySelector('#toast')).pointerEvents === 'none'; }), `${tag} : le message ne capte aucun toucher (croix visible seulement)`);
+    { const tgt = (await p.$('[role=dialog] h2')) || (await p.$('[role=dialog]')); await tgt.tap({ position: { x: 2, y: 2 }, force: true }); } await W(p, 200);
     ok(await p.evaluate(() => !document.querySelector('#toast').classList.contains('show') && !!U.layer), `${tag} : le message important se ferme d'un toucher, la fenêtre reste`);
     /* fermeture par Retour du navigateur */
     if (name !== 'pin') {

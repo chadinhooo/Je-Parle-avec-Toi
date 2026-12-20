@@ -1,5 +1,5 @@
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.21.0';
+const APP_VERSION = '4.22.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -292,10 +292,12 @@ function sayOut(text, kind, extra) {
 
 /* ---------- Petits outils ---------- */
 let toastT;
-/* Durée selon la longueur (3,5 s à 7 s). Message important (erreur) : au moins 6 s, et un toucher le ferme. */
+/* Durée selon la longueur (3,5 s à 7 s). Message important (erreur) : au moins 6 s ; il ne bloque jamais l'écran :
+   un toucher n'importe où le ferme ET agit normalement (ex. « Dire » parle du premier coup), petite croix en plus. */
 function toast(msg, important) {
   const el = $('#toast'); el.textContent = msg; el.classList.add('show'); el.classList.toggle('tap', !!important);
-  if (!el.dataset.tapInit) { el.dataset.tapInit = '1'; el.addEventListener('click', () => { clearTimeout(toastT); el.classList.remove('show'); }); }
+  if (important) { const x = document.createElement('button'); x.type = 'button'; x.className = 'toast-x'; x.tabIndex = -1; x.setAttribute('aria-hidden', 'true'); x.innerHTML = UI('clear'); el.appendChild(x); }
+  if (!el.dataset.tapInit) { el.dataset.tapInit = '1'; document.addEventListener('pointerdown', () => { if (el.classList.contains('tap') && el.classList.contains('show')) { clearTimeout(toastT); el.classList.remove('show'); } }, true); }
   const ms = Math.min(7000, Math.max(important ? 6000 : 3500, 1800 + String(msg).length * 60));
   clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), ms);
 }
@@ -463,7 +465,7 @@ function nope(id) {
   if (el) {
     el.classList.remove('nope-hit'); void el.offsetWidth; el.classList.add('nope-hit');
     /* même retour sans mouvement (animations réduites) : le contour s'épaissit un instant */
-    el.classList.add('nope-flash'); setTimeout(() => el.classList.remove('nope-flash'), 450);
+    el.classList.add('nope-flash'); setTimeout(() => el.classList.remove('nope-flash'), 700);
   }
   /* annonce pour lecteur d'écran, rien d'affiché à l'enfant */
   const sr = $('#srlive'); if (sr) { sr.textContent = ''; setTimeout(() => { sr.textContent = t('nope_sr'); }, 30); }

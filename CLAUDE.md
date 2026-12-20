@@ -41,7 +41,7 @@
 - Captures pour les audits : `node tests/captures.js /tmp/captures` (serveur `python3 -m http.server 8765` lancé à la racine).
 
 ## Où on en est (décembre 2026)
-- En ligne (main, 19/12/2026) : 4.21.0 (contient 4.15 à 4.21). Rappel des versions : 4.10.0 (retours du test tablette) : ambiance « Calme » lisible en sombre,
+- En ligne (main, 19/12/2026) : 4.22.0 (contient 4.15 à 4.22). Rappel des versions : 4.10.0 (retours du test tablette) : ambiance « Calme » lisible en sombre,
   « Vive » plus contrastée, texte d'aide sous chaque réglage d'Apparence, « Clair ou sombre » dans Apparence,
   13 nouveaux pictogrammes (burger, restaurant, cinéma, hôpital…), « mcdo » trouvé par la recherche,
   Voix › Prononciation (McDo → Mac Do), image ou photo d'un dossier depuis Mots › « Modifier ce dossier ».
@@ -120,6 +120,19 @@
   par sa fin (règles seules justes à 93 % sur 375 noms courants, 99 % avec dictionnaire). Un choix fait à la main (type, rubrique, le/la)
   n'est plus changé ; un dossier créé par l'adulte est gardé. Personnes : « mes » et « les » ajoutés. Corrigé au passage : une description
   ajoutée (FR) avait une case sans texte. Tests : sources-ensemble/test_guess.js (dans tout.js), t421 (navigateur, FR et EN).
+- 4.22.0 (19/12, audit complet à 3 agents puis corrections par lots, chacun vérifié par le testeur) :
+  lot 1 (bugs) : Apparence ouverte depuis les réglages ne se ferme plus toute seule (Retour géré par backPending/replaceState),
+  code annulé oublié (U.pinThen), dossier masqué absent de la recherche et des suggestions côté enfant, mot supprimé retiré partout
+  (purgeWords : phrase en cours, mots essentiels, ordre, usages) ; lot 2 (lisibilité) : mots essentiels sur 2 rangées de 4 en téléphone
+  vertical avec étiquettes 12 px quand la place le permet, sinon 1 rangée comme avant (coreForm, body.core-1row : jamais moins de cases
+  par page), messages affichés 3,5 à 7 s, mot grisé plus visible (contour pointillé, opacité .4, annonce lecteur d'écran #srlive),
+  contrastes, onglets 12 px, barre Annuler/Enregistrer collante, Questions « Écrivez ou parlez » ; lot 3 (lecteur d'écran, clavier) :
+  fenêtres en dialog (aria-modal, #app inert, focus rendu à l'ouverture et à la fermeture, layerA11y, openerSel), bouton « Dire : phrase »,
+  zones du Corps traduites, pastilles nommées (aria-pressed), lien « Aller aux mots essentiels » ; « Annuler » d'Ajouter un mot ferme enfin.
+  Dernier lot : un message d'erreur ne bloque jamais « Dire » (toucher n'importe où le ferme et agit, croix décorative), messages plus larges,
+  « Retour enfant » sur une ligne (colonne des réglages limitée à l'écran). Refusé exprès : couleurs des Émotions et cadre orange (repères).
+  Question ouverte au propriétaire : en « Mot à mot », garder les mots grisés ou proposer « Tout autoriser » (adultes, orthophonistes).
+  Tests : t422, t423, t424 (navigateur) + suite complète. Pas testé sur vrai téléphone, ni avec VoiceOver/TalkBack, ni par de vrais usagers.
 - Tests : `node tests/tout.js` (tout le projet) ; GitHub les lance à chaque envoi (onglet Actions). GitHub fabrique aussi
   l'APK de test : Releases › « Appli Android de test » (clé de test fixe dans app-mobile/android/app/).
   iOS : projet dans app-mobile/ios ; GitHub (Mac) construit pour le simulateur et fait des captures iPhone/iPad
