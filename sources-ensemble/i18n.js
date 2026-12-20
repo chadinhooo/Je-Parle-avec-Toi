@@ -624,7 +624,9 @@ const I18N = {
     help_desc_full: 'L’appli construit la phrase : « C’est » + « content » → « Ça me rend content ».',
     help_desc_some: 'L’appli ajoute « le, une, au… » devant les noms, jamais de verbe.',
     help_desc_none: 'L’enfant choisit chaque mot (dossier « Petits mots ») ; l’appli accorde.',
-    help_more: 'Le niveau choisit l’aide conseillée (adulte : complète).'
+    help_more: 'Le niveau choisit l’aide conseillée (adulte : complète).',
+    help_free: 'Tout autoriser',
+    help_free_d: 'Aucun mot n’est grisé : la phrase se compose librement (adulte, orthophoniste).'
   },
   en: {
     tab_talk: 'Talk', tab_body: 'Body', tab_feel: 'Feelings', tab_day: 'My day', tab_together: 'Together', tab_write: 'Write',
@@ -1250,7 +1252,9 @@ const I18N = {
     help_desc_full: 'The app builds the sentence: "It’s" + "happy" → "It makes me happy".',
     help_desc_some: 'The app adds "the, a, to…" before nouns, never a verb.',
     help_desc_none: 'The child picks every word ("Little words" folder); the app fixes the forms.',
-    help_more: 'The level picks the suggested help (adult: full).'
+    help_more: 'The level picks the suggested help (adult: full).',
+    help_free: 'Allow every word',
+    help_free_d: 'No word is greyed out: the sentence is built freely (adults, speech therapists).'
   }
 };
 

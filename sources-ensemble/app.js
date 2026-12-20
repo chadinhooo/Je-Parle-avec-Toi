@@ -1,5 +1,5 @@
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.22.0';
+const APP_VERSION = '4.23.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -433,7 +433,8 @@ function compat(st, w) {
    Les autres mots sont grisés et ne s'ajoutent pas. step : l'étape suivante à montrer. */
 const NOUNISH = ['food', 'drink', 'thing', 'body', 'animal', 'person', 'place'];
 function nextRule() {
-  if (U.done || U.edit || !U.toks.length) return null;
+  /* « Tout autoriser » (réglage par personne) : aucun mot grisé, pas d'étape guidée */
+  if (U.done || U.edit || !U.toks.length || P().free) return null;
   const T = U.toks, n = T.length;
   const sm = (x) => (x && x.t === 'w' && x.w.cat === 'small' ? data(x.w) : null);
   const isNe = (x) => { const d = sm(x); return !!d && d.r === 'neg' && d.w === 'ne'; };

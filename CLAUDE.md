@@ -41,7 +41,7 @@
 - Captures pour les audits : `node tests/captures.js /tmp/captures` (serveur `python3 -m http.server 8765` lancé à la racine).
 
 ## Où on en est (décembre 2026)
-- En ligne (main, 19/12/2026) : 4.22.0 (contient 4.15 à 4.22). Rappel des versions : 4.10.0 (retours du test tablette) : ambiance « Calme » lisible en sombre,
+- En ligne (main, 20/12/2026) : 4.23.0 (contient 4.15 à 4.23). Rappel des versions : 4.10.0 (retours du test tablette) : ambiance « Calme » lisible en sombre,
   « Vive » plus contrastée, texte d'aide sous chaque réglage d'Apparence, « Clair ou sombre » dans Apparence,
   13 nouveaux pictogrammes (burger, restaurant, cinéma, hôpital…), « mcdo » trouvé par la recherche,
   Voix › Prononciation (McDo → Mac Do), image ou photo d'un dossier depuis Mots › « Modifier ce dossier ».
@@ -131,8 +131,12 @@
   zones du Corps traduites, pastilles nommées (aria-pressed), lien « Aller aux mots essentiels » ; « Annuler » d'Ajouter un mot ferme enfin.
   Dernier lot : un message d'erreur ne bloque jamais « Dire » (toucher n'importe où le ferme et agit, croix décorative), messages plus larges,
   « Retour enfant » sur une ligne (colonne des réglages limitée à l'écran). Refusé exprès : couleurs des Émotions et cadre orange (repères).
-  Question ouverte au propriétaire : en « Mot à mot », garder les mots grisés ou proposer « Tout autoriser » (adultes, orthophonistes).
   Tests : t422, t423, t424 (navigateur) + suite complète. Pas testé sur vrai téléphone, ni avec VoiceOver/TalkBack, ni par de vrais usagers.
+- 4.23.0 (20/12, accord du propriétaire) : réglage par personne « Tout autoriser » (p.free) sous « Aide pour faire la phrase »,
+  visible seulement si l'aide n'est pas « Complète » (#freeRow) : nextRule renvoie null, donc aucun mot grisé, pas d'étape guidée.
+  Décoché par défaut (enfants : comme avant) ; anciennes données sans le champ = comme avant. Test t425.
+  Questions du 20/12 : « Code oublié ? » existe déjà (nombre écrit en lettres à taper en chiffres, puis nouveau code, rien d'effacé,
+  test t_forgot) ; comptes en ligne (Firebase, cloud.js) pas activés : l'appli marche sans compte, « Sauvegarde » = fichier, sans compte.
 - Tests : `node tests/tout.js` (tout le projet) ; GitHub les lance à chaque envoi (onglet Actions). GitHub fabrique aussi
   l'APK de test : Releases › « Appli Android de test » (clé de test fixe dans app-mobile/android/app/).
   iOS : projet dans app-mobile/ios ; GitHub (Mac) construit pour le simulateur et fait des captures iPhone/iPad

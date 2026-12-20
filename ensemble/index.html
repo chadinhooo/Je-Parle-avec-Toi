@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-leFQhYctXbBc+3xGZRP/X/2Kx4fENEuu4bq10npgQE4=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5DHAEpB+soRYs6JbY7vstn8wfKbNkhG4CBLkxpXwSuY=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F2F3F5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F1114" media="(prefers-color-scheme: dark)">
@@ -2367,7 +2367,9 @@ const I18N = {
     help_desc_full: 'L’appli construit la phrase : « C’est » + « content » → « Ça me rend content ».',
     help_desc_some: 'L’appli ajoute « le, une, au… » devant les noms, jamais de verbe.',
     help_desc_none: 'L’enfant choisit chaque mot (dossier « Petits mots ») ; l’appli accorde.',
-    help_more: 'Le niveau choisit l’aide conseillée (adulte : complète).'
+    help_more: 'Le niveau choisit l’aide conseillée (adulte : complète).',
+    help_free: 'Tout autoriser',
+    help_free_d: 'Aucun mot n’est grisé : la phrase se compose librement (adulte, orthophoniste).'
   },
   en: {
     tab_talk: 'Talk', tab_body: 'Body', tab_feel: 'Feelings', tab_day: 'My day', tab_together: 'Together', tab_write: 'Write',
@@ -2993,7 +2995,9 @@ const I18N = {
     help_desc_full: 'The app builds the sentence: "It’s" + "happy" → "It makes me happy".',
     help_desc_some: 'The app adds "the, a, to…" before nouns, never a verb.',
     help_desc_none: 'The child picks every word ("Little words" folder); the app fixes the forms.',
-    help_more: 'The level picks the suggested help (adult: full).'
+    help_more: 'The level picks the suggested help (adult: full).',
+    help_free: 'Allow every word',
+    help_free_d: 'No word is greyed out: the sentence is built freely (adults, speech therapists).'
   }
 };
 
@@ -5572,7 +5576,7 @@ const UI = (n, cls = '') => `<svg class="ui ${cls}" viewBox="0 0 24 24" aria-hid
 
 
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.22.0';
+const APP_VERSION = '4.23.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -6006,7 +6010,8 @@ function compat(st, w) {
    Les autres mots sont grisés et ne s'ajoutent pas. step : l'étape suivante à montrer. */
 const NOUNISH = ['food', 'drink', 'thing', 'body', 'animal', 'person', 'place'];
 function nextRule() {
-  if (U.done || U.edit || !U.toks.length) return null;
+  /* « Tout autoriser » (réglage par personne) : aucun mot grisé, pas d'étape guidée */
+  if (U.done || U.edit || !U.toks.length || P().free) return null;
   const T = U.toks, n = T.length;
   const sm = (x) => (x && x.t === 'w' && x.w.cat === 'small' ? data(x.w) : null);
   const isNe = (x) => { const d = sm(x); return !!d && d.r === 'neg' && d.w === 'ne'; };
@@ -8921,7 +8926,7 @@ const PVIEW = {
         <div class="field"><span>${t('who')}</span>${seg('who', p.who, [['child', t('child')], ['adult', t('adult')]])}</div>
         ${p.lang === 'fr' ? `<div class="field"><span>${t('address')}</span>${seg('vous', p.vous ? 1 : 0, [[0, '« tu »'], [1, '« vous »']])}<small class="muted">${t('address_help')}</small></div>` : ''}
         <div class="field"><span>${t('level')}</span>${lvlPick(p.lvl)}<small id="lvlHelp">${lvlHelp(p.lvl)}</small><small class="muted">${t('level_help')}</small></div>
-        <div class="field"><span>${t('help_title')}</span>${seg('help', p.help, HELPS.map((h) => [h, t('help_' + h)]))}<small id="helpDesc">${t('help_desc_' + p.help)}</small><small class="muted">${t('help_more')}</small></div>
+        <div class="field"><span>${t('help_title')}</span>${seg('help', p.help, HELPS.map((h) => [h, t('help_' + h)]))}<small id="helpDesc">${t('help_desc_' + p.help)}</small><small class="muted">${t('help_more')}</small><div id="freeRow" class="free-row"${p.help === 'full' ? ' hidden' : ''}>${sw('free', p.free, t('help_free'))}<small class="muted">${t('help_free_d')}</small></div></div>
         <div class="field"><span>${t('grid')}</span>${seg('grid', p.grid, [[4, '4'], [9, '9'], [16, '16'], [25, '25']])}</div>
         <div class="field"><span>${t('tabs_shown')}</span><div class="checks">${TABS.map((x) => `<label class="chk"><input type="checkbox" name="tabs" value="${x}" ${p.tabs.includes(x) ? 'checked' : ''}>${UI(TAB_IC[x])}<span>${t('tab_' + x)}</span></label>`).join('')}</div><small>${t('tabs_help')}</small></div>
         ${sw('auto', p.auto, t('auto'))}${sw('speakWords', p.speakWords, t('speak_words'))}${sw('autoHome', p.autoHome, t('auto_home'))}${sw('search', p.search, t('search_on'))}${sw('listen', p.listen, t('listen_on_set'))}
@@ -9072,6 +9077,7 @@ function tickHelp(f) {
   if (!h) return;
   h.checked = true; $$('label', h.closest('.seg')).forEach((l) => l.classList.toggle('on', l.contains(h)));
   const d = $('#helpDesc', f); if (d) d.textContent = t('help_desc_' + h.value);
+  const fr = $('#freeRow', f); if (fr) fr.hidden = h.value === 'full';
 }
 function lvlHelp(l) { return t('lvl_desc_' + l, { n: wordsAtLevel(l) }); }
 /* Choix de l'étape : 5 cartes numérotées (même fonctionnement qu'un groupe de boutons radio) */
@@ -9336,7 +9342,7 @@ window.PFORM = {
   async profile(f) {
     const fd = new FormData(f), e = U.editProfile, file = f.avatar && f.avatar.files[0];
     const tabs = fd.getAll('tabs');
-    const o = { name: String(fd.get('name')).trim(), g: fd.get('g'), who: fd.get('who'), lvl: +fd.get('lvl'), grid: +fd.get('grid'), tabs: tabs.length ? tabs : ['talk'], help: HELPS.includes(fd.get('help')) ? fd.get('help') : 'full', auto: !!fd.get('auto'), speakWords: !!fd.get('speakWords'), autoHome: !!fd.get('autoHome'), search: !!fd.get('search'), listen: !!fd.get('listen'), painScale: +fd.get('painScale') || 3, holdMs: +fd.get('holdMs') || 0, repeatMs: +fd.get('repeatMs') || 0 };
+    const o = { name: String(fd.get('name')).trim(), g: fd.get('g'), who: fd.get('who'), lvl: +fd.get('lvl'), grid: +fd.get('grid'), tabs: tabs.length ? tabs : ['talk'], help: HELPS.includes(fd.get('help')) ? fd.get('help') : 'full', auto: !!fd.get('auto'), speakWords: !!fd.get('speakWords'), autoHome: !!fd.get('autoHome'), search: !!fd.get('search'), listen: !!fd.get('listen'), free: !!fd.get('free'), painScale: +fd.get('painScale') || 3, holdMs: +fd.get('holdMs') || 0, repeatMs: +fd.get('repeatMs') || 0 };
     if (fd.has('vous')) o.vous = fd.get('vous') === '1';
     if (!o.name) return;
     let target;
@@ -9428,7 +9434,7 @@ document.addEventListener('change', async (e) => {
   if (el.name === 'pinOff' && U.layer === 'parent') { if (el.value === '0' && !S.pin) { toast(t('pin_first')); return renderParent(); } S.pinOff = el.value === '1'; save(); return renderParent(); }
   if (el.name === 'theme' && U.layer === 'parent') { S.theme = el.value; save(); applyTheme(); return renderParent(); }
   if (el.name === 'colorMode' && U.layer === 'parent') { P().colorMode = el.value; save(); document.body.dataset.cm = el.value; return renderParent(); }
-  if (el.name === 'help' && el.form && el.form.dataset.form === 'profile') { const h = $('#helpDesc', el.form); if (h) h.textContent = t('help_desc_' + el.value); }
+  if (el.name === 'help' && el.form && el.form.dataset.form === 'profile') { const h = $('#helpDesc', el.form); if (h) h.textContent = t('help_desc_' + el.value); const fr = $('#freeRow', el.form); if (fr) fr.hidden = el.value === 'full'; }
   if (el.name === 'lvl' && el.form && (el.form.dataset.form === 'profile' || el.form.dataset.form === 'onb')) {
     const L = LEVEL[+el.value], f = el.form, h = $('#lvlHelp', f);
     if (h) h.textContent = lvlHelp(+el.value);

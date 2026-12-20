@@ -35,6 +35,7 @@ const TESTS = [
   ['t422.js', [], 'Audit lot 1 : Apparence depuis la fiche enfant, fenêtres et bouton Retour, dossier masqué, mot ou dossier supprimé'],
   ['t423.js', [], 'Audit lot 2 : mots essentiels sur 2 rangées, durée des messages, mot grisé, contrastes, onglets 12 px, barre Ajouter un mot collante, puces du Corps, champ Questions'],
   ['t424.js', [], 'Audit lot 3 : lecteur d’écran et clavier (fenêtres, focus, bouton de la phrase, corps, pastilles, lien d’évitement)'],
+  ['t425.js', [], '« Tout autoriser » (aide pour faire la phrase) : aucun mot grisé si coché, comme avant sinon'],
   ['t_fuzz_ui.js', ['7', '14'], 'Enfant simulé : phrases au hasard, mots grisés jamais ajoutés, jamais bloqué (5 profils)'],
   ['audit_ui.js', [], 'Tailles des boutons et débordements'],
   ['a11y.js', [], 'Contraste des textes'],
