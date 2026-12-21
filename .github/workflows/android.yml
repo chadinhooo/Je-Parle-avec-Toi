@@ -84,6 +84,8 @@ jobs:
           chmod +x gradlew
           ./gradlew bundleRelease --no-daemon
           cp app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/je-parle-avec-toi-$APP_VERSION-non-signe.aab"
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/interne.apk"
       - name: Le contrôler avec l'outil de Google et en tirer un APK à essayer
         run: |
           curl -sSfL -o "$RUNNER_TEMP/bundletool.jar" https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar
@@ -106,7 +108,10 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: node app-mobile/essai-store.mjs universal.apk captures-store
+          script: |
+            node app-mobile/essai-store.mjs interne.apk captures-store/interne interne || touch echec-interne
+            node app-mobile/essai-store.mjs universal.apk captures-store
+            test ! -f echec-interne
       - name: Publier dans « Releases »
         if: always()
         env:

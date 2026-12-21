@@ -11,7 +11,7 @@ const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 1e8,
 const sh = (c) => { try { return adb('shell', c).trim(); } catch (e) { return 'ERREUR ' + String(e.stderr || e.message).slice(0, 200); } };
 const shot = (n) => { try { writeFileSync(`${dir}/${n}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1e8, timeout: 60000 })); } catch (e) { console.log('capture : ' + e.message); } };
 const L = []; let bad = 0;
-const ok = (c, m, x) => { const l = (c ? 'OK ' : 'ÉCHEC ') + m + (x === undefined ? '' : ' → ' + JSON.stringify(x).slice(0, 700)); console.log(l); L.push(l); if (!c) bad++; };
+const ok = (c, m, x) => { const l = (c ? 'OK ' : 'ÉCHEC ') + m + (x === undefined ? '' : ' → ' + JSON.stringify(x).slice(0, interne ? 2600 : 700)); console.log(l); L.push(l); if (!c) bad++; };
 const ent = (s) => s.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 function ecran() {
   sh('uiautomator dump /sdcard/e.xml');
@@ -42,10 +42,11 @@ const ETAT = `(() => { const g = document.querySelector('#main .grid'), c = g &&
   for (let i = 0; i < 6 && !ecran().some((x) => /^(Continue|Continuer)$/.test(x.t) && x.b && x.b[3] - x.b[1] > 40); i++) { sh('input swipe 540 1600 540 700 300'); await wait(700); }
   shot('2-personne'); await appuie(/^(Continue|Continuer)$/); await clavier();
   if (interne) await dedans(`(() => { const t0 = performance.now(), n = window.__suivi = [], note = (q) => { const g = document.querySelector('#main .grid'); n.length < 40 && n.push([Math.round(performance.now() - t0), q, g && g.className, g && g.style.getPropertyValue('--hfs'), innerHeight, document.querySelector('#main').clientHeight]); }; new MutationObserver(() => note('affichage')).observe(document.getElementById('main'), { childList: true }); addEventListener('resize', () => note('resize')); new ResizeObserver(() => note('zone')).observe(document.getElementById('main')); return 1; })()`);
-  await appuie(/Continue without a code|Continuer sans code/); await trouve(/^(Yes|Oui)\b/); await wait(1500);
-  const v = textes(ecran()); shot('3-parler');
+  await appuie(/Continue without a code|Continuer sans code/); await trouve(/^(Yes|Oui)\b/); await wait(1000); shot('3-parler');
+  if (interne) { const x = await dedans(ETAT); ok(/sized/.test(x.classe) && x.hfs === x.veut && !x.erreurs.length, 'taille des mots calculée, aucune erreur dans le journal', x); }
+  const v = textes(ecran());
   ok(v.some((x) => /^(Yes|Oui)\b/.test(x)) && !v.some((x) => PAYE.test(x)), 'après le premier lancement : l’appli est ouverte, sans rien demander à payer', v.slice(0, 25));
   sh('am force-stop ' + PKG); await wait(800); sh('cmd connectivity airplane-mode enable'); await wait(1500); sh(`am start -W -n ${PKG}/.MainActivity`); await trouve(/^(Yes|Oui)\b/);
-  ok(textes(ecran()).some((x) => /Lea/.test(x)) , 'arrêtée puis rouverte en mode avion : la personne est toujours là'); shot('4-rouverte'); sh('cmd connectivity airplane-mode disable');
+  ok(textes(ecran()).some((x) => /Lea/.test(x)) , 'arrêtée puis rouverte en mode avion : la personne est toujours là'); shot('4-rouverte'); if (interne) { const x = await dedans(ETAT); ok(/sized/.test(x.classe) && x.hfs === x.veut, 'rouverte : mêmes tailles', x); } sh('cmd connectivity airplane-mode disable');
   const mort = sh('logcat -d -b crash').split('\n').filter((x) => /FATAL|jeparleavectoi/.test(x)); ok(!mort.length, 'aucun plantage', mort.slice(0, 5));
 })().catch((e) => { ok(false, 'essai interrompu : ' + e.message); shot('erreur'); }).finally(() => { console.log(`::${bad ? 'error' : 'notice'} title=Version Play Store::${L.join('\n').slice(0, 3800).replace(/%/g, '%25').replace(/\r?\n/g, '%0A')}`); process.exit(bad ? 1 : 0); });
