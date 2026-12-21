@@ -41,7 +41,7 @@
 - Captures pour les audits : `node tests/captures.js /tmp/captures` (serveur `python3 -m http.server 8765` lancé à la racine).
 
 ## Où on en est (décembre 2026)
-- En ligne (main, 20/12/2026) : 4.28.0 (contient 4.15 à 4.28). Rappel des versions : 4.10.0 (retours du test tablette) : ambiance « Calme » lisible en sombre,
+- En ligne (main, 20/12/2026) : 4.29.0 (contient 4.15 à 4.29). Rappel des versions : 4.10.0 (retours du test tablette) : ambiance « Calme » lisible en sombre,
   « Vive » plus contrastée, texte d'aide sous chaque réglage d'Apparence, « Clair ou sombre » dans Apparence,
   13 nouveaux pictogrammes (burger, restaurant, cinéma, hôpital…), « mcdo » trouvé par la recherche,
   Voix › Prononciation (McDo → Mac Do), image ou photo d'un dossier depuis Mots › « Modifier ce dossier ».
@@ -193,6 +193,10 @@
   Clé d'envoi générée le 21/12 (PKCS12, alias upload) et remise au propriétaire en fichiers ; JAMAIS dans le dépôt (public) :
   il doit créer les secrets GitHub UPLOAD_KEYSTORE et UPLOAD_PASSWORD (l'accès de Claude aux secrets est refusé).
   Testeurs : les mettre dans « Test de licence » (Play Console) pour ne jamais être débités.
+- 4.29.0 (21/12, demande : « pendant la version test désactive le paiement, je le réactiverai après ») : workflow Play Store avec choix
+  « sans » (d'office ; ABONNEMENT=off → window.JPAT_PAY_OFF, payNeeded() faux, payCheck ne demande rien au store) ou « avec » (vrai abonnement).
+  Fichier nommé …-SANS-ABONNEMENT.aab ou …-avec-abonnement.aab ; la démo est refusée dans les deux cas. Avant la publication pour tous :
+  un essai « avec » sur son téléphone en testeur de licence. Test t427 (64 vérifications). Le workflow n'a pas encore été lancé (secrets à créer).
 - Tests : `node tests/tout.js` (tout le projet) ; GitHub les lance à chaque envoi (onglet Actions). GitHub fabrique aussi
   l'APK de test : Releases › « Appli Android de test » (clé de test fixe dans app-mobile/android/app/).
   iOS : projet dans app-mobile/ios ; GitHub (Mac) construit pour le simulateur et fait des captures iPhone/iPad
