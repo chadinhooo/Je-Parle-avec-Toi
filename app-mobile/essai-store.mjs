@@ -1,9 +1,10 @@
 /* Essai de la version du Play Store (celle qui sera envoyée, sans abonnement) sur un Android émulé, lancé par GitHub (android.yml, « store »).
    node essai-store.mjs fichier.apk dossier-captures
-   Cette version n'a pas de port de débogage : on lit l'écran comme le fait un lecteur d'écran (uiautomator) et on appuie aux mêmes endroits. */
+   Cette version n'a pas de port de débogage : on lit l'écran comme le fait un lecteur d'écran (uiautomator) et on appuie aux mêmes endroits.
+   3e mot « interne » : même essai avec la même appli ouverte au débogage (APK de test sans abonnement), pour lire aussi ce qui se passe dedans. */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
-const [apk, dir = 'captures-store'] = process.argv.slice(2), PKG = 'app.jeparleavectoi';
+const [apk, dir = 'captures-store', interne] = process.argv.slice(2), PKG = 'app.jeparleavectoi';
 mkdirSync(dir, { recursive: true });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 1e8, timeout: 120000 });
@@ -22,15 +23,26 @@ const appuie = async (re, cls) => { const n = await trouve(re, cls); sh(`input t
 /* clavier ouvert : la touche Retour le ferme, comme le ferait un adulte */
 const clavier = async () => { for (let i = 0; i < 4 && /mInputShown=true/.test(sh('dumpsys input_method | grep mInputShown')); i++) { sh('input keyevent 4'); await wait(900); } };
 const PAYE = /subscri|abonnement|3[.,]99|free trial|essai gratuit|demo|démo/i;
+/* lire l'intérieur de la page (APK de débogage seulement) */
+async function dedans(expression) {
+  adb('forward', 'tcp:9333', 'localabstract:webview_devtools_remote_' + sh('pidof ' + PKG).split(/\s+/)[0]);
+  const pg = (await (await fetch('http://127.0.0.1:9333/json')).json()).find((x) => x.type === 'page' && x.webSocketDebuggerUrl), ws = new WebSocket(pg.webSocketDebuggerUrl);
+  await new Promise((r, j) => { ws.onopen = r; ws.onerror = () => j(new Error('débogage')); });
+  const r = await new Promise((res) => { ws.onmessage = (e) => res(JSON.parse(e.data)); ws.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { expression, returnByValue: true, awaitPromise: true } })); }); ws.close();
+  return r.result.exceptionDetails ? 'ERREUR ' + JSON.stringify(r.result.exceptionDetails).slice(0, 300) : r.result.result.value;
+}
+const ETAT = `(() => { const g = document.querySelector('#main .grid'), c = g && g.querySelector('.cell'), b = c && c.getBoundingClientRect(); return { classe: g && g.className, hfs: g && g.style.getPropertyValue('--hfs'), veut: b && Math.max(12, Math.min(b.width * 0.11, b.height * 0.18, 20)).toFixed(1) + 'px', textes: g && [...g.querySelectorAll('.lbl')].slice(0, 3).map((l) => l.innerText + ' ' + getComputedStyle(l).fontSize), ecran: innerWidth + 'x' + innerHeight, erreurs: errList(), suivi: window.__suivi }; })()`;
 (async () => {
-  adb('install', '-r', apk);
+  sh('pm uninstall ' + PKG); adb('install', '-r', apk);
   const info = sh(`dumpsys package ${PKG} | grep -E "versionCode|versionName|targetSdk"`).replace(/\s+/g, ' ');
   ok(/versionCode=\d{5}/.test(info) && /targetSdk=3[6-9]/.test(info), 'version installée', info);
   sh(`am start -W -n ${PKG}/.MainActivity`); await trouve(/^(Start|Commencer)$/); shot('1-accueil');
   ok(!textes(ecran()).some((x) => PAYE.test(x)), 'premier écran : ni abonnement, ni prix, ni mode démo');
   await appuie(/^(Start|Commencer)$/); await appuie(null, /EditText/); sh('input text Lea'); await wait(500); await clavier();
   for (let i = 0; i < 6 && !ecran().some((x) => /^(Continue|Continuer)$/.test(x.t) && x.b && x.b[3] - x.b[1] > 40); i++) { sh('input swipe 540 1600 540 700 300'); await wait(700); }
-  shot('2-personne'); await appuie(/^(Continue|Continuer)$/); await clavier(); await appuie(/Continue without a code|Continuer sans code/); await wait(2500);
+  shot('2-personne'); await appuie(/^(Continue|Continuer)$/); await clavier();
+  if (interne) await dedans(`(() => { const t0 = performance.now(), n = window.__suivi = [], note = (q) => { const g = document.querySelector('#main .grid'); n.length < 40 && n.push([Math.round(performance.now() - t0), q, g && g.className, g && g.style.getPropertyValue('--hfs'), innerHeight, document.querySelector('#main').clientHeight]); }; new MutationObserver(() => note('affichage')).observe(document.getElementById('main'), { childList: true }); addEventListener('resize', () => note('resize')); new ResizeObserver(() => note('zone')).observe(document.getElementById('main')); return 1; })()`);
+  await appuie(/Continue without a code|Continuer sans code/); await trouve(/^(Yes|Oui)\b/); await wait(1500);
   const v = textes(ecran()); shot('3-parler');
   ok(v.some((x) => /^(Yes|Oui)\b/.test(x)) && !v.some((x) => PAYE.test(x)), 'après le premier lancement : l’appli est ouverte, sans rien demander à payer', v.slice(0, 25));
   sh('am force-stop ' + PKG); await wait(800); sh('cmd connectivity airplane-mode enable'); await wait(1500); sh(`am start -W -n ${PKG}/.MainActivity`); await trouve(/^(Yes|Oui)\b/);
