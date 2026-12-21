@@ -1,5 +1,26 @@
 # Mémoire du projet (lue par Claude au début de chaque session)
 
+## PRIORITÉS EN COURS (à lui rappeler à chaque session et dès qu'une demande l'en éloigne)
+Demande du 21/12 : « n'oublie jamais de me rappeler les points importants, vois les priorités ».
+Avant de répondre à une nouvelle demande, regarder cette liste : si la demande fait passer une priorité à la trappe,
+le lui dire en une ligne. Mettre la liste à jour (cocher, ajouter) dès qu'un point avance.
+Objectif actuel : publier « Je Parle avec Toi » sur le Play Store, d'abord en test fermé GRATUIT (sans abonnement).
+À faire par LUI, sur ordinateur :
+1. [ ] Créer le compte Google Play développeur (25 $, compte « Vous-même », vérification d'identité de quelques jours).
+2. [ ] Adresse e-mail de contact de l'appli : conseillé contact@jeparleavectoi.fr (domaine chez OVHcloud, ~10 €/an,
+   prendre aussi le .com) ; sinon Gmail dédié en attendant. Me la donner : je complète les 4 pages légales.
+3. [ ] Ranger la clé d'envoi dans GitHub (secrets UPLOAD_KEYSTORE et UPLOAD_PASSWORD, fichiers remis le 21/12),
+   puis Actions › « Version Play Store » › Run workflow (laisser « sans ») et me dire vert ou rouge. Le guider écran par écran.
+4. [ ] Trouver 12 testeurs (Google exige en général 12 testeurs pendant 14 jours pour un nouveau compte personnel ; à revérifier).
+À faire par MOI ensuite :
+5. [ ] Compléter les pages légales avec l'e-mail ; éditeur affiché « Je Parle avec Toi », sans son nom pendant le test gratuit
+   (son nom, une adresse de domiciliation et un téléphone dédié deviendront obligatoires dès la vente).
+6. [ ] Le guider dans la Play Console : fiche de l'appli, captures, icône, questionnaires (legal/reponses-stores.md), test fermé.
+7. [ ] Quand le test Play Store marche : fermer le site de test GitHub et l'APK de test (avec son accord ; garder les pages légales
+   en ligne, idéalement sur le nom de domaine).
+Avant l'abonnement payant (plus tard) : micro-entreprise (nom commercial « Je Parle avec Toi »), médiateur de la consommation,
+SIRET dans les pages, version « avec » abonnement essayée sur son téléphone en testeur de licence, relecture juriste conseillée.
+
 ## Qui est le propriétaire
 - Il crée « Je Parle avec Toi » (« I Talk With You » en anglais), une appli de communication par pictogrammes
   pour les enfants autistes non verbaux, puis les adultes (aphasie, AVC). Il veut la vendre sur les stores.
