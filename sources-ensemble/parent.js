@@ -68,7 +68,7 @@ const PSEC_GROUPS = [['kids', 'learn', 'words', 'day'], ['voice', 'lang'], ['acc
 const wide = () => matchMedia('(min-width: 900px) and (orientation: landscape)').matches;
 function parentHTML() {
   const sec = U.psec || (wide() ? 'kids' : null), ic = Object.fromEntries(PSEC);
-  const nav = `<nav class="p-list">${PSEC_GROUPS.map((gr) => `<div class="p-group">${gr.filter((k) => k !== 'sub' || (typeof payNeeded === 'function' && payNeeded())).map((k) => `<button class="p-row${sec === k ? ' on' : ''}" data-act="psec" data-k="${k}"><span class="p-ic">${UI(ic[k])}</span><span class="grow">${t('ps_' + k)}${k === 'backup' && bkDue() ? `<small class="p-due">${t('bk_due')}</small>` : ''}</span>${UI('next')}</button>`).join('')}</div>`).join('')}</nav>`;
+  const nav = `<nav class="p-list">${PSEC_GROUPS.map((gr) => `<div class="p-group">${gr.filter((k) => (k !== 'sub' || (typeof payNeeded === 'function' && payNeeded())) && (k !== 'account' || cloudCfg())).map((k) => `<button class="p-row${sec === k ? ' on' : ''}" data-act="psec" data-k="${k}"><span class="p-ic">${UI(ic[k])}</span><span class="grow">${t('ps_' + k)}${k === 'backup' && bkDue() ? `<small class="p-due">${t('bk_due')}</small>` : ''}</span>${UI('next')}</button>`).join('')}</div>`).join('')}</nav>`;
   const head = sec && !wide()
     ? `<header class="p-head"><button class="btn ghost sm" data-act="psec" data-k="">${UI('left')}<span>${t('parents')}</span></button><button class="btn primary sm" data-act="closeLayer">${UI('home')}<span>${t('back_child')}</span></button></header><h2 class="p-title">${t('ps_' + sec)}</h2>`
     : `<header class="p-head"><h2 class="p-big">${t('parents')}</h2><button class="btn primary sm" data-act="closeLayer">${UI('home')}<span>${t('back_child')}</span></button></header>`;
@@ -130,7 +130,7 @@ const PVIEW = {
         <div class="field"><span>${t('help_title')}</span>${seg('help', p.help, HELPS.map((h) => [h, t('help_' + h)]))}<small id="helpDesc">${t('help_desc_' + p.help)}</small><small class="muted">${t('help_more')}</small><div id="freeRow" class="free-row"${p.help === 'full' ? ' hidden' : ''}>${sw('free', p.free, t('help_free'))}<small class="muted">${t('help_free_d')}</small></div></div>
         <div class="field"><span>${t('grid')}</span>${seg('grid', p.grid, [[4, '4'], [9, '9'], [16, '16'], [25, '25']])}</div>
         <div class="field"><span>${t('tabs_shown')}</span><div class="checks">${TABS.map((x) => `<label class="chk"><input type="checkbox" name="tabs" value="${x}" ${p.tabs.includes(x) ? 'checked' : ''}>${UI(TAB_IC[x])}<span>${t('tab_' + x)}</span></label>`).join('')}</div><small>${t('tabs_help')}</small></div>
-        ${sw('auto', p.auto, t('auto'))}${sw('speakWords', p.speakWords, t('speak_words'))}${sw('autoHome', p.autoHome, t('auto_home'))}${sw('search', p.search, t('search_on'))}${sw('listen', p.listen, t(canListen() ? 'listen_on_set' : 'listen_on_set_w'))}
+        ${sw('auto', p.auto, t('auto'))}${sw('speakWords', p.speakWords, t('speak_words'))}${sw('autoHome', p.autoHome, t('auto_home'))}${sw('search', p.search, t('search_on'))}${sw('listen', p.listen, t(canListen() ? 'listen_on_set' : 'listen_on_set_w'))}${sw('quick', p.quick, t('quick_set', { w: p.core.map(coreItem).filter(Boolean).slice(0, 4).map((c) => esc(c.label)).join(', ') }))}
         ${e !== 'new' ? `<div class="card sub ap-link"><b>${t('disp_talk')}</b><small class="muted">${t('ap_link_help')}</small><button type="button" class="btn" data-act="goAppearance" data-id="${p.id}">${UI('eye')}<span>${t('ap_open')}</span></button></div>` : ''}
         <div class="field"><span>${t('pain_scale')}</span>${seg('painScale', p.painScale, [[3, t('scale3')], [10, t('scale10')]])}</div>
         <fieldset class="card sub"><legend>${t('access')}</legend><small class="muted">${t('access_help')}</small>
@@ -218,9 +218,16 @@ const PVIEW = {
   },
   about() {
     return `<div class="card about"><h3>${t('app_name')}</h3><p>${t('version')} ${APP_VERSION}</p><p>${t('about_text')}</p>
-      <h3>${t('privacy')}</h3><p>${t(typeof cloudCfg === 'function' && cloudCfg() ? 'privacy_text_cloud' : 'privacy_text')}</p><div class="legal-links"><a class="btn" href="${UIL() === 'fr' ? 'confidentialite' : 'privacy'}.html">${UI('shield')}<span>${t('privacy_page')}</span></a><a class="btn" href="${UIL() === 'fr' ? 'conditions' : 'terms'}.html">${UI('info')}<span>${t('terms_page')}</span></a></div><h3>${t('credits')}</h3><p>${t('credits_text')}</p></div>`;
+      <h3>${t('privacy')}</h3><p>${t(typeof cloudCfg === 'function' && cloudCfg() ? 'privacy_text_cloud' : 'privacy_text')}</p><div class="legal-links"><a class="btn" href="${UIL() === 'fr' ? 'confidentialite' : 'privacy'}.html">${UI('shield')}<span>${t('privacy_page')}</span></a><a class="btn" href="${UIL() === 'fr' ? 'conditions' : 'terms'}.html">${UI('info')}<span>${t('terms_page')}</span></a></div><h3>${t('credits')}</h3><p>${t('credits_text')}</p></div>${errHTML()}`;
   }
 };
+
+/* Journal des erreurs : visible seulement s'il y en a eu */
+const errText = () => [t('app_name') + ' ' + APP_VERSION, micEnv()].concat(errList().map((x) => `${new Date(x.t).toLocaleString(UIL() === 'fr' ? 'fr-FR' : 'en-GB')} · ${x.v} · ${x.m}${x.n > 1 ? ' (×' + x.n + ')' : ''}${x.w ? ' · ' + x.w : ''}${x.at ? '\n  ' + x.at : ''}`)).join('\n');
+function errHTML() {
+  if (!errList().length) return '';
+  return `<details class="card err-log"><summary>${t('err_t')}</summary><p class="muted">${t('err_d')}</p><pre>${esc(errText())}</pre><div class="row"><button class="btn" data-act="errShare">${UI(isNative() ? 'load' : 'check')}<span>${t(isNative() ? 'err_share' : 'err_copy')}</span></button><button class="btn ghost" data-act="errDel">${UI('trash')}<span>${t('err_del')}</span></button></div></details>`;
+}
 
 /* ---------- Mot ajouté par les parents ---------- */
 const DET_FR = {
@@ -467,7 +474,7 @@ async function importAll(file) {
       if (!names[k]) {
         const have = await IDB.get(k).catch(() => null);
         names[k] = have ? k : '-';
-        if (MDATA_OK(media[k]) && !(have && (await toDataURL(have)) === media[k])) try {
+        if (MDATA_OK(media[k]) && !(have && (await toDataURL(have)).split(',')[1] === media[k].split(',')[1])) try {
           const nk = have ? k.slice(0, 140) + ':' + uid('') : k;
           await IDB.put(nk, await fromDataURL(media[k])); names[k] = nk;
         } catch (e) { /* fichier abîmé */ }
@@ -600,6 +607,14 @@ window.PACT = {
   },
   rclear: async () => { if (!(await ask(t('clear_confirm'), t('clear_history')))) return; const pid = P().id; S.log = S.log.filter((l) => l.p !== pid); save(); forgetCopies(); renderParent(); },
   bexport: () => exportAll(),
+  errShare: async () => {
+    const txt = errText();
+    try {
+      if (isNative() && window.Capacitor.Plugins.Share) await window.Capacitor.Plugins.Share.share({ title: t('err_t'), text: txt, dialogTitle: t('err_t') });
+      else { await navigator.clipboard.writeText(txt); toast(t('err_copied')); }
+    } catch (e) { if (!/cancel/i.test(String((e && e.message) || e))) toast(t('err_nocopy'), true); }
+  },
+  errDel: () => { ls.del(ERR_KEY); renderParent(); toast(t('err_deleted')); },
   onb: (el) => onbAct(el),
   icChoose: (el) => { const f = el.closest('form'); f.ic.value = el.dataset.ic; f.dataset.icManual = 1; $$('.ic-b', f).forEach((b) => b.classList.toggle('on', b.dataset.ic === el.dataset.ic)); }
 };
@@ -608,7 +623,7 @@ window.PFORM = {
   async profile(f) {
     const fd = new FormData(f), e = U.editProfile, file = f.avatar && f.avatar.files[0];
     const tabs = fd.getAll('tabs');
-    const o = { name: String(fd.get('name')).trim(), g: fd.get('g'), who: fd.get('who'), lvl: +fd.get('lvl'), grid: +fd.get('grid'), tabs: tabs.length ? tabs : ['talk'], help: HELPS.includes(fd.get('help')) ? fd.get('help') : 'full', auto: !!fd.get('auto'), speakWords: !!fd.get('speakWords'), autoHome: !!fd.get('autoHome'), search: !!fd.get('search'), listen: !!fd.get('listen'), free: !!fd.get('free'), painScale: +fd.get('painScale') || 3, holdMs: +fd.get('holdMs') || 0, repeatMs: +fd.get('repeatMs') || 0 };
+    const o = { name: String(fd.get('name')).trim(), g: fd.get('g'), who: fd.get('who'), lvl: +fd.get('lvl'), grid: +fd.get('grid'), tabs: tabs.length ? tabs : ['talk'], help: HELPS.includes(fd.get('help')) ? fd.get('help') : 'full', auto: !!fd.get('auto'), speakWords: !!fd.get('speakWords'), autoHome: !!fd.get('autoHome'), search: !!fd.get('search'), listen: !!fd.get('listen'), quick: !!fd.get('quick'), free: !!fd.get('free'), painScale: +fd.get('painScale') || 3, holdMs: +fd.get('holdMs') || 0, repeatMs: +fd.get('repeatMs') || 0 };
     if (fd.has('vous')) o.vous = fd.get('vous') === '1';
     if (!o.name) return;
     let target;

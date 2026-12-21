@@ -3,7 +3,7 @@
    et les produits créés dans les consoles.
    - Site sans démo : jamais bloqué, pas de rubrique « Abonnement ».
    - Un seul écran, sans code : l'offre s'affiche après les réglages et chaque fois qu'il n'y a pas d'abonnement en cours.
-   - Règles strictes : store « non » = écran d'abonnement tout de suite ; hors ligne, le dernier « oui » vaut 3 jours,
+   - Règles strictes : store « non » = écran d'abonnement tout de suite ; hors ligne, le dernier « oui » vaut 30 jours,
      plus du tout si l'horloge a été reculée ; jamais de réponse = écran d'abonnement ; ?abonnement=demo ignoré dans l'appli.
    - Restaurer, Exporter et liens légaux sur l'écran ; « Gérer l'abonnement » dans l'espace parents ; rien n'est effacé.
    - Téléphone et tablette, clair et sombre, FR et EN : contraste, cibles ≥ 48 px, pas de défilement de côté, aucune erreur. */
@@ -112,17 +112,17 @@ const quality = (p) => p.evaluate(() => {
     await setFake(p, { offline: false, sub: true }); await p.click('[data-act=payRestore]'); await wait(p, 500);
     r = await lockInfo(p);
     ok(!r.on && r.app && /retrouvé/.test(await p.textContent('#toast')), 'Restaurer mes achats : abonnement retrouvé, appli ouverte', r.state);
-    /* hors ligne avec un « oui » de moins de 3 jours : ouvert */
+    /* hors ligne avec un « oui » de moins de 30 jours : ouvert */
     await setFake(p, { offline: true }); await p.reload(); await wait(p, 600);
-    ok(!(await lockInfo(p)).on, 'hors ligne, dernier « oui » de moins de 3 jours : appli ouverte');
+    ok(!(await lockInfo(p)).on, 'hors ligne, dernier « oui » de moins de 30 jours : appli ouverte');
     /* horloge reculée : le « oui » ne vaut plus */
     await p.evaluate(() => { const c = JSON.parse(localStorage.getItem('jpat-sub')); c.at = Date.now() + 3 * 36e5; localStorage.setItem('jpat-sub', JSON.stringify(c)); });
     await p.reload(); await wait(p, 600);
     ok((await lockInfo(p)).on, 'horloge du téléphone reculée (hors ligne) : écran d’abonnement');
-    /* « oui » de plus de 3 jours, hors ligne : écran d'abonnement */
-    await p.evaluate(() => { const c = { ok: true, until: Date.now() - 1000, at: Date.now() - 4 * 864e5 }; localStorage.setItem('jpat-sub', JSON.stringify(c)); });
+    /* « oui » de plus de 30 jours, hors ligne : écran d'abonnement */
+    await p.evaluate(() => { const c = { ok: true, until: Date.now() - 1000, at: Date.now() - 31 * 864e5 }; localStorage.setItem('jpat-sub', JSON.stringify(c)); });
     await p.reload(); await wait(p, 600);
-    ok((await lockInfo(p)).on, 'hors ligne, dernier « oui » de plus de 3 jours : écran d’abonnement');
+    ok((await lockInfo(p)).on, 'hors ligne, dernier « oui » de plus de 30 jours : écran d’abonnement');
     /* le store dit « non » alors qu'un « oui » récent est en mémoire : écran d'abonnement tout de suite */
     await p.evaluate(() => localStorage.setItem('jpat-sub', JSON.stringify({ ok: true, until: Date.now() + 3 * 864e5, at: Date.now() })));
     await setFake(p, { offline: false, sub: false }); await p.reload(); await wait(p, 600);
@@ -258,7 +258,7 @@ const quality = (p) => p.evaluate(() => {
     r = await lockInfo(p);
     const c = await p.evaluate(() => JSON.parse(localStorage.getItem('jpat-sub')));
     ok(!r.on && r.state === 'active', `[${platform}] après l’achat : débloqué`, r.state);
-    if (platform === 'android') ok(m.q && m.q.productType === 'subs' && m.q.onlyCurrentEntitlements === true && c.until > Date.now() + 2.9 * 864e5 && c.until < Date.now() + 3.1 * 864e5, '[android] lecture des abonnements en cours ; accès gardé 3 jours si Google Play ne répond plus', c);
+    if (platform === 'android') ok(m.q && m.q.productType === 'subs' && m.q.onlyCurrentEntitlements === true && c.until > Date.now() + 29.9 * 864e5 && c.until < Date.now() + 30.1 * 864e5, '[android] lecture des abonnements en cours ; accès gardé 30 jours si Google Play ne répond plus', c);
     else ok(c.trial === true && c.until > Date.now() + 50 * 864e5, '[ios] essai reconnu ; accès gardé jusqu’à la fin de la période (+1 jour)', c);
     /* l'abonnement s'arrête : le store dit « non » → écran d'abonnement tout de suite */
     await p.evaluate(() => { const s = JSON.parse(sessionStorage.getItem('mock')); s.sub = false; sessionStorage.setItem('mock', JSON.stringify(s)); });

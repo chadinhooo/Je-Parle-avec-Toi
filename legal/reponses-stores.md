@@ -1,6 +1,6 @@
 # Réponses toutes prêtes pour Google Play et l'App Store
 
-Valables pour la version 4.24.0, **tant que les comptes (synchronisation) restent éteints** et sans module micro
+Valables pour la version 4.32.0, **tant que les comptes (synchronisation) restent éteints** et sans module micro
 dans l'appli installée. Les intitulés exacts des consoles changent parfois : en cas de doute, demande-moi.
 
 Lien de la politique de confidentialité (les deux stores) :
@@ -52,7 +52,10 @@ Coller le lien ci-dessus.
 - Créer l'abonnement : voir `abonnement-stores.md`.
 
 ### Autorisations Android (pas de formulaire à remplir)
-- `INTERNET` (déjà là) ; `RECORD_AUDIO` à ajouter pour enregistrer des voix et pour le micro.
+- Déjà là : `INTERNET`, `RECORD_AUDIO` et `MODIFY_AUDIO_SETTINGS` (enregistrer une voix pour un mot), la facturation Google Play,
+  et la vibration.
+- Sauvegarde Google du téléphone : permise seulement quand elle est chiffrée (`data_extraction_rules.xml`). C'est une
+  fonction du téléphone, l'éditeur ne reçoit rien ; expliqué dans la politique de confidentialité.
 
 ---
 
@@ -76,17 +79,18 @@ Coller le lien ci-dessus.
 ### Chiffrement (export)
 - L'appli n'utilise que le chiffrement standard du système → `ITSAppUsesNonExemptEncryption` = **NO**.
 
-### Phrases d'explication (Info.plist) à ajouter avant l'envoi
+### Phrases d'explication (en place : `fr.lproj` et `en.lproj/InfoPlist.strings`)
 Apple les affiche quand l'appli demande l'accès. Sans elles, l'appli est refusée ou se ferme quand on utilise la fonction.
 
 | Clé | Français | Anglais |
 |---|---|---|
-| `NSMicrophoneUsageDescription` | Le micro sert à enregistrer une voix pour un mot, et à « Je parle, l’appli montre » quand vous le touchez. | The microphone is used to record a voice for a word, and for “I talk, the app shows” when you tap it. |
-| `NSSpeechRecognitionUsageDescription` | Votre phrase est transformée en images. La reconnaissance vocale d’Apple peut passer par Internet. | Your sentence is turned into pictures. Apple’s speech recognition may use the Internet. |
+| `NSMicrophoneUsageDescription` | Le micro sert à enregistrer une voix pour un mot. | The microphone is used to record a voice for a word. |
 | `NSCameraUsageDescription` | L’appareil photo sert à prendre la photo d’un mot ou d’une personne. Elle reste sur l’appareil. | The camera is used to take a photo for a word or a person. It stays on the device. |
 | `NSPhotoLibraryUsageDescription` | Vos photos servent à illustrer un mot. Elles restent sur l’appareil. | Your photos are used to illustrate a word. They stay on the device. |
 
-La 2e ligne ne servira que quand le module micro sera installé dans l'appli.
+Si le module micro est ajouté un jour : compléter la phrase du micro et ajouter `NSSpeechRecognitionUsageDescription`
+(« Votre phrase est transformée en images. La reconnaissance vocale d’Apple peut passer par Internet. » / “Your sentence is
+turned into pictures. Apple’s speech recognition may use the Internet.”).
 
 ### Notes pour l'examen par Apple (App Review)
 « Communication aid (AAC) for children and adults who speak little or not at all. No account, no ads, no data collected:

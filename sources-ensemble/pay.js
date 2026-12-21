@@ -5,12 +5,14 @@
    - Appli de test fabriquée par GitHub (APK, simulateur iPhone) : faux store (ABONNEMENT=demo dans copier.mjs met
      window.JPAT_PAY_DEMO). La version des stores se construit sans ce réglage : vrai store.
    - Règle unique, stricte : l'appli s'ouvre seulement si le store dit « abonnement en cours ». Store injoignable
-     (hors ligne) : la dernière réponse « oui » vaut encore 3 jours (Android) ou jusqu'à la fin de la période payée + 1 jour
-     (iPhone), et plus du tout si l'horloge du téléphone a été reculée. Sinon : écran d'abonnement.
+     (hors ligne) : la dernière réponse « oui » vaut encore 30 jours (iPhone : au moins jusqu'à la fin de la période payée
+     + 1 jour), et plus du tout si l'horloge du téléphone a été reculée. Sinon : écran d'abonnement.
    - Pas de code sur l'écran d'abonnement : Google et Apple demandent déjà le mot de passe ou Face ID du compte pour payer.
    - Rien n'est jamais effacé ; l'écran d'abonnement garde « Exporter une sauvegarde ».
    - Aucun serveur : l'état de l'abonnement est lu sur l'appareil auprès du store, rien n'est envoyé à l'éditeur. */
 const PAY = { PRODUCT: 'abonnement_mensuel', state: 'unknown', fresh: false, offer: null, err: '', loading: false, busy: false, at: 0, p: null, listening: false, trial: false };
+/* Sans Internet, un abonné garde l'appli 30 jours après la dernière vérification : un enfant ne perd pas sa voix en vacances */
+const OFFLINE_MS = 30 * 864e5;
 const PAY_KEY = 'jpat-sub', PAY_FAKE = 'jpat-fakestore', PAY_DEMO = 'jpat-paydemo';
 try {
   if (/[?&]abonnement=demo\b/.test(location.search)) sessionStorage.setItem(PAY_DEMO, '1');
@@ -60,10 +62,10 @@ function payNative(np) {
         if (payIOS()) {
           const exp = x.expirationDate ? Date.parse(x.expirationDate) || 0 : 0;
           good = x.isActive === true || exp > now || x.isInGracePeriod === true || ['subscribed', 'inGracePeriod'].includes(x.subscriptionState);
-          if (good) until = Math.max(until, Math.max(exp, now) + 864e5);
+          if (good) until = Math.max(until, exp + 864e5, now + OFFLINE_MS);
         } else {
           good = ['PURCHASED', '1', 1].includes(x.purchaseState) || x.isActive === true;
-          if (good) until = Math.max(until, now + 3 * 864e5);
+          if (good) until = Math.max(until, now + OFFLINE_MS);
         }
         if (good) { ok = true; if (x.isTrialPeriod) trial = true; }
       });
@@ -92,7 +94,7 @@ function payFake() {
       if (!(await ask(t('pay_demo_buy'), t('pay_demo_ok')))) throw new Error('User cancelled');
       const f = get(); f.sub = true; if (o.trial) { f.trialUsed = true; f.trial = true; } else f.trial = false; put(f);
     },
-    async owned() { net(); const f = get(); return { ok: !!f.sub, until: Date.now() + 3 * 864e5, trial: !!(f.sub && f.trial) }; },
+    async owned() { net(); const f = get(); return { ok: !!f.sub, until: Date.now() + OFFLINE_MS, trial: !!(f.sub && f.trial) }; },
     async restore() { net(); },
     async manage() {
       if (!(await ask(t('pay_demo_stop'), t('pay_demo_stop_ok')))) return;

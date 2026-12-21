@@ -1,6 +1,6 @@
 # Être en règle avant de publier « Je Parle avec Toi »
 
-Guide préparé le 20/12/2026 pour la version 4.24.0. Il dit ce qui est déjà prêt, ce que tu dois compléter
+Guide préparé le 20/12/2026, mis à jour le 21/12/2026 pour la version 4.32.0. Il dit ce qui est déjà prêt, ce que tu dois compléter
 et les points à faire vérifier. **Je ne suis pas avocat** : ces documents sont de bons brouillons, écrits d'après
 ce que fait vraiment l'appli, mais une relecture par un professionnel reste conseillée avant de vendre
 (voir la partie 6).
@@ -92,12 +92,10 @@ gratuites des CCI, des maisons de la justice et du droit, ou des incubateurs.
 
 ## 5. Avant d'envoyer l'appli sur les stores (technique)
 
-- **Autorisations du téléphone.** L'appli installée ne déclare pas encore l'accès au micro ni à l'appareil photo.
-  Sur Android, l'enregistrement d'une voix ne peut pas marcher sans l'autorisation `RECORD_AUDIO`. Sur iPhone,
-  Apple refuse une appli qui utilise le micro ou l'appareil photo sans phrase d'explication. Les phrases sont prêtes
-  dans `legal/reponses-stores.md` ; je les ajouterai au moment de préparer les stores, avec un essai sur un vrai téléphone.
-- **Module micro de l'appli installée** (`@capacitor-community/speech-recognition`) : pas encore installé.
-  Quand il le sera, il faudra revoir les réponses sur les données dans les stores (voir `reponses-stores.md`).
+- **Autorisations du téléphone** : en place (micro sur Android ; phrases micro, appareil photo et photos en français et en
+  anglais sur iPhone). Reste à essayer sur un vrai téléphone : enregistrer une voix et prendre une photo.
+- **Micro de « Je parle » et de Questions** : absent de l'appli installée (l'adulte y écrit sa phrase). Il faudrait ajouter le module
+  `@capacitor-community/speech-recognition`, et alors revoir les réponses sur les données dans les stores (voir `reponses-stores.md`).
 - **Fiche du store** : mettre le lien de la politique de confidentialité, cocher « pas de publicité ».
 
 ## 6. Si un jour tu actives les comptes (synchronisation)

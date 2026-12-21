@@ -1,5 +1,5 @@
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.31.0';
+const APP_VERSION = '4.32.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -80,7 +80,7 @@ function fillProfile(p) {
     speakWords: true, tabs: ['talk', 'body', 'feel', 'day', 'ask'], voice: '', rate: 1, pitch: 1, hidden: {}, custom: [], media: {}, favs: [], color: COLORS[0],
     day: DEFAULT_DAY.map(([a, t]) => ({ id: uid('d'), a, t })), dayDone: { d: '', ids: [] },
     emos: EMOTIONS.slice(), emoCustom: [], needs: NEEDS_DEFAULT.slice(), needCustom: [],
-    holdMs: 0, repeatMs: 0, autoHome: true, painScale: 3, search: true, listen: true, colorMode: 'full', icons: {}, askSaved: [], askHidden: {},
+    holdMs: 0, repeatMs: 0, autoHome: true, painScale: 3, search: true, listen: true, quick: true, colorMode: 'full', icons: {}, askSaved: [], askHidden: {},
     pron: {}, corePos: 'auto', haptics: true, motion: 'auto', barSize: 'auto', lblSize: 'normal', amb: 'douce', picSize: 'normal', sentMode: 'both', suggest: true, usage: {}, folders: [], catHidden: {}, catName: {}, homeOrder: null, catOverride: {}, order: {}, core: CORE.map((c) => c.id), coreCustom: [], coreSay: {}, timer: {}
   };
   Object.keys(d).forEach((k) => { if (!sameKind(p[k], d[k])) p[k] = d[k]; });
@@ -158,6 +158,22 @@ const ls = {
   del: (k) => { try { localStorage.removeItem(k); } catch (e) { /* rien */ } },
   keys: () => { try { return Object.keys(localStorage); } catch (e) { return []; } }
 };
+/* ---------- Journal des erreurs : gardé sur l'appareil, jamais envoyé ----------
+   Espace parents › À propos : l'adulte peut le lire, le copier ou le partager s'il demande de l'aide, et l'effacer.
+   Seulement la date, la version, l'erreur et l'endroit du code ; ni prénom, ni phrase, ni photo. */
+const ERR_KEY = 'jpat-errors';
+const errList = () => { try { const l = JSON.parse(ls.get(ERR_KEY) || '[]'); return Array.isArray(l) ? l.filter((x) => isObj(x) && typeof x.m === 'string') : []; } catch (e) { return []; } };
+function logErr(e, where) {
+  try {
+    const m = String((e && e.message) || e || '?').slice(0, 200), at = String((e && e.stack) || '').split('\n').slice(0, 4).map((x) => (x.match(/(?:at )?([\w$.<>]*)[^\n]*?:(\d+):(\d+)\)?\s*$/) || []).slice(1).join(':')).filter(Boolean).join(' < ').slice(0, 200);
+    if (/ResizeObserver loop/.test(m)) return;
+    const l = errList(), last = l.find((x) => x.m === m && x.at === at && x.v === APP_VERSION);
+    if (last) { last.n = (last.n || 1) + 1; last.t = Date.now(); } else l.push({ t: Date.now(), v: APP_VERSION, m, at, w: where || '', n: 1 });
+    ls.set(ERR_KEY, JSON.stringify(l.slice(-20)));
+  } catch (x) { /* le journal ne doit jamais gêner l'appli */ }
+}
+window.addEventListener('error', (e) => { if (e.error || e.message) logErr(e.error || e.message); });
+window.addEventListener('unhandledrejection', (e) => logErr(e.reason, 'promesse'));
 const CP_DAY = STORE + '-jour', CP_UNDO = STORE + '-avant-import', CP_SEC = STORE + '-secours-', DAY_MS = 864e5;
 const secKeys = () => ls.keys().filter((k) => k.startsWith(CP_SEC));
 const copyWrap = (json) => '{"at":' + Date.now() + ',"state":' + json + '}';
@@ -192,9 +208,25 @@ function mirror(json) { const pf = prefsPlugin(); if (pf) Promise.resolve().then
 function writeState() {
   const json = JSON.stringify(S);
   const ok = ls.set(STORE, json) || [CP_DAY, CP_UNDO].concat(secKeys()).some((k) => ls.get(k) !== null && (ls.del(k), ls.set(STORE, json)));
+  if (ok) lastJSON = json;
   mirror(json); return ok;
 }
-let saveT;
+let saveT, lastJSON = null;
+/* Appli ouverte dans deux onglets : ce que l'un enregistre est repris par l'autre, au lieu d'être écrasé à son prochain
+   enregistrement. Chaque onglet garde la personne et la phrase en cours affichées. */
+function syncTabs() {
+  const raw = ls.get(STORE);
+  if (!S || !raw || raw === lastJSON) return;
+  const st = readState(raw);
+  if (!st) return;
+  const cur = S.cur;
+  clearTimeout(saveT); saveT = 0; lastJSON = raw; S = st;
+  if (S.profiles.some((p) => p.id === cur)) S.cur = cur;
+  U.fit = null;
+  loadMedia().then(() => { if (U.layer) { if (U.layer === 'parent' && !U.editProfile && !U.editWord) renderParent(); } else if (U.tab !== 'write' && !U.L) render(); });
+}
+window.addEventListener('storage', (e) => { if (e.key === STORE) syncTabs(); });
+window.addEventListener('pageshow', (e) => { if (e.persisted) syncTabs(); });
 function save() { clearTimeout(saveT); saveT = setTimeout(() => { saveT = 0; if (!writeState()) toast(t('err_save'), true); if (typeof cloudDirty === 'function') cloudDirty(); }, 120); }
 /* Fermeture de l'appli ou passage en arrière-plan : on enregistre tout de suite (sans attendre) */
 function saveNow() { if (!saveT || !S) return; clearTimeout(saveT); saveT = 0; writeState(); if (typeof cloudDirty === 'function') cloudDirty(); }
@@ -309,7 +341,8 @@ const longW = (s, n = 8) => String(s).length > 13 || String(s).split(/\s+/).some
    pour faire de la place ; si la 1re disparaît, la photo ou la voix est reprise d'ici. */
 const MKEY_OK = (k) => typeof k === 'string' && /^[\w:-]{1,160}$/.test(k);
 const toDataURL = (b) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
-const fromDataURL = async (d) => (await fetch(d)).blob();
+/* Certains navigateurs (Chrome 153) perdent la fin du type (« ;codecs=opus ») : on la remet */
+const fromDataURL = async (d) => { const b = await (await fetch(d)).blob(), m = /^data:([^,]*?)(?:;base64)?,/.exec(d); return m && m[1] && m[1] !== b.type ? b.slice(0, b.size, m[1]) : b; };
 const MFILES = (() => {
   const fs = () => isNative() && window.Capacitor.Plugins.Filesystem, at = (k) => ({ path: 'media/' + k.replace(/:/g, '.'), directory: 'LIBRARY' });
   return {
@@ -547,7 +580,8 @@ function buzz(ms) {
     if (IS_IOS) iosTick();
   } catch (e) { /* pas de vibreur */ }
 }
-const today = () => new Date().toISOString().slice(0, 10);
+/* Date du jour à l'heure du téléphone (pas l'heure de Londres : la Journée se remettait à zéro en pleine soirée ou en matinée selon le pays) */
+const today = () => { const d = new Date(), z = (n) => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); };
 function applyTheme() {
   const th = S ? S.theme || 'auto' : 'auto';
   if (th === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = th;
@@ -596,6 +630,10 @@ function renderShell() {
   if (!tabs.includes(U.tab)) U.tab = tabs[0] || 'talk';
   $('#tabs').innerHTML = tabs.map((x) => `<button class="tab${U.tab === x ? ' on' : ''}" data-act="tab" data-tab="${x}" aria-current="${U.tab === x ? 'page' : 'false'}"><span class="tab-ic">${UI(TAB_IC[x])}</span><span class="tab-l">${t('tab_' + x)}</span></button>`).join('');
   $('#tabs').hidden = tabs.length < 2;
+  /* Les 4 premiers mots essentiels (Oui, Non, Stop, Aide) restent là sur les autres onglets, toujours à la même place */
+  const q = p.quick && U.tab !== 'talk' && !U.edit ? p.core.map(coreItem).filter(Boolean).slice(0, 4) : [], qb = $('#quick');
+  qb.hidden = !q.length; qb.setAttribute('aria-label', t('core_words')); qb.style.setProperty('--qn', q.length || 1);
+  qb.innerHTML = q.map((c) => `<button class="cell core c-${c.col}" data-act="core" data-id="${esc(c.id)}"><span class="pic">${c.html}</span><span class="lbl">${esc(c.label)}</span></button>`).join('');
   $('#tabs').classList.toggle('many', tabs.length > 5);
   document.body.classList.toggle('editing', U.edit);
   if (U.edit) {
@@ -845,10 +883,20 @@ function coreItem(id) {
   const cc = (p.coreCustom || []).find((x) => x.id === id);
   return cc ? { id, label: cc.w, say: own || cc.say, col: 'blue', html: picFor('core:' + id, cc.ic || 'etoile') } : null;
 }
+function painHome() { U.tab = 'body'; U.bodySeg = 'pain'; U.pain = { z: null, lr: null, l: P().painScale === 10 ? 4 : 2, k: null, s: null }; render(); }
 function tapCore(id) {
   const it = coreItem(id);
   if (!it) return;
   buzz(20);
+  if (U.tab !== 'talk') {
+    /* une question attend la réponse Oui ou Non : c'est la réponse */
+    if (U.tab === 'ask' && U.ask.step === 'answer' && askChoices().includes('core:' + id)) return askAnswer('core:' + id);
+    sayOut(it.say, 'core', { audio: media('core:' + id).voice });
+    if (id === 'mal') return painHome();
+    const b = $(`#quick [data-id="${CSS.escape(id)}"]`);
+    if (b) { b.classList.add('said'); setTimeout(() => b.classList.remove('said'), 1400); }
+    return;
+  }
   if (U.toks.length && !U.done && (id === 'aide' || id === 'toilettes' || id === 'encore')) {
     U.toks.push(id === 'encore' ? { t: 'more' } : { t: 'w', w: word(id) });
     if (P().speakWords) say(it.label);
@@ -856,7 +904,7 @@ function tapCore(id) {
   }
   const txt = it.say;
   sayOut(txt, 'core', { audio: media('core:' + id).voice });
-  if (id === 'mal') { U.tab = 'body'; U.bodySeg = 'pain'; U.pain = { z: null, lr: null, l: P().painScale === 10 ? 4 : 2, k: null, s: null }; return render(); }
+  if (id === 'mal') return painHome();
   U.flash = txt;
   refreshTalk();
   clearTimeout(U.flashT);
@@ -903,7 +951,7 @@ function fitLabels() {
   if (S && S.profiles && S.profiles.length) sizeCells();
   const over = (e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2;
   /* mots des cases et nom du dossier ouvert ; « important » pour passer devant les tailles fixes du téléphone à l'horizontale */
-  $$('#main .cell .lbl, #main .bt-n, #tabs .tab-l').forEach((e) => {
+  $$('#main .cell .lbl, #quick .lbl, #main .bt-n, #tabs .tab-l').forEach((e) => {
     if (e.style.fontSize) e.style.fontSize = '';
     if (!e.clientWidth || !over(e)) return;
     let fs = parseFloat(getComputedStyle(e).fontSize);
@@ -1558,27 +1606,32 @@ function dayItems(wd) { return P().day.filter((it) => !it.days || !it.days.lengt
 function dayState() {
   const p = P();
   if (p.dayDone.d !== today()) p.dayDone = { d: today(), ids: [] };
-  const items = dayItems(weekday()), cur = items.findIndex((it) => !p.dayDone.ids.includes(it.id));
-  return { p, items, cur };
+  const items = dayItems(weekday()), d = new Date(), at = d.getHours() * 60 + d.getMinutes() - 30;
+  /* Une activité commencée depuis une demi-heure ou plus est « maintenant » même si celles d'avant n'ont pas été cochées
+     (sinon « Se réveiller » restait affiché le soir). Sans heure : l'ordre de la liste. */
+  const from = items.reduce((k, it, i) => { const m = dayMin(it.t); return m !== null && m <= at && (k < 0 || m >= dayMin(items[k].t)) ? i : k; }, -1);
+  const todo = (it, i) => i >= from && !p.dayDone.ids.includes(it.id), cur = items.findIndex(todo);
+  return { p, items, cur, nxt: cur < 0 ? null : items.slice(cur + 1).find((it) => !p.dayDone.ids.includes(it.id)) || null };
 }
+const dayMin = (h) => { const m = /^(\d{1,2}):(\d{2})/.exec(h || ''); return m ? +m[1] * 60 + +m[2] : null; };
 const actLabel = (a) => { const x = ACTIVITIES[a] || {}; return (LANG() === 'en-GB' && x.gb) || x[UIL()] || a; };
 const actIc = (a) => (ACTIVITIES[a] && ACTIVITIES[a].ic) || (PICTO.has(a) ? a : 'etoile');
 const actPic = (a) => picFor('act:' + a, actIc(a));
 const DAYS = () => t('days_short').split(',');
 function viewDay() {
   if (U.edit) return viewDayEdit();
-  const { p, items, cur } = dayState();
+  const { p, items, cur, nxt } = dayState();
   if (!items.length) return `<p class="empty-note">${t('day_empty')}</p>`;
   const done = p.dayDone.ids.filter((id) => items.some((x) => x.id === id)).length, pct = Math.round((done / items.length) * 100);
   const dayName = t('days_full').split(',')[weekday()];
-  const now = cur >= 0 ? items[cur] : null, nxt = cur >= 0 ? items[cur + 1] : null;
+  const now = cur >= 0 ? items[cur] : null;
   const hero = now
     ? `<button class="now-card" data-act="sayDay"><span class="tag">${t('now')}${now.t ? ` · ${esc(now.t)}` : ''}</span><span class="pic">${actPic(now.a)}</span><span class="lbl">${esc(actLabel(now.a))}</span></button>
       <button class="btn primary big done-big" data-act="dayDone">${UI('check')}<span>${t('finished')}</span></button>
       ${nxt ? `<button class="next-row" data-act="sayDay"><span class="tag">${t('then')}</span><span class="pic">${actPic(nxt.a)}</span><b class="grow">${esc(actLabel(nxt.a))}</b><span class="time">${esc(nxt.t || '')}</span></button>` : ''}`
     : `<div class="day-done"><span class="pic big">${PICTO('bravo')}</span><p>${t('day_all_done')}</p><button class="btn" data-act="dayReset">${t('day_restart')}</button></div>`;
   const list = items.map((it, i) => {
-    const dn = p.dayDone.ids.includes(it.id), st = dn ? 'past' : i === cur ? 'cur' : 'todo';
+    const dn = p.dayDone.ids.includes(it.id), st = dn ? 'past' : i === cur ? 'cur' : cur < 0 || i < cur ? 'miss' : 'todo';
     return `<li class="tl-it ${st}"><button class="tl-main" data-act="dayItemSay" data-id="${it.id}"><span class="tl-time">${esc(it.t || '')}</span><span class="pic">${actPic(it.a)}</span><span class="tl-lbl">${esc(actLabel(it.a))}</span>${st === 'cur' ? `<span class="tl-now">${t('now')}</span>` : dn ? `<span class="tl-ok">${UI('check')}</span>` : ''}</button>${dn ? `<button class="tl-undo" data-act="dayUndo" data-id="${it.id}" aria-label="${t('not_done')}" title="${t('not_done')}">${UI('repeat')}</button>` : ''}</li>`;
   }).join('');
   return `<div class="day2">
@@ -1599,9 +1652,8 @@ function viewDayEdit() {
     <div class="row"><button class="btn" data-act="dayAdd">${UI('plus')}<span>${t('add_activity')}</span></button><button class="btn ghost" data-act="dreset">${t('day_model')}</button></div></div>`;
 }
 function sayDay() {
-  const { items, cur } = dayState();
+  const { items, cur, nxt } = dayState();
   if (cur < 0) return;
-  const nxt = items[cur + 1];
   sayOut(t('now') + ' : ' + actLabel(items[cur].a) + '.' + (nxt ? ' ' + t('then') + ' : ' + actLabel(nxt.a) + '.' : ''), 'day');
 }
 
@@ -1676,10 +1728,21 @@ function bell() {
 
 /* ---------- Questions : l'adulte demande, l'enfant répond en images ---------- */
 const norm = (s) => ' ' + normS(s) + ' ';
+/* Change quand l'historique de la personne change : évite de tout recompter à chaque affichage ou à chaque lettre tapée */
+const logKey = () => { const L = S.log, l = L[L.length - 1]; return [P().id, LANG(), L.length, l ? l.t : 0].join('|'); };
+let WANTS = { k: null, n: {} };
+function wantCounts() {
+  if (WANTS.k === logKey()) return WANTS.n;
+  const pid = P().id, said = new Map(), n = {};
+  S.log.forEach((l) => { if (l.p === pid && l.k === 'say' && l.x) said.set(l.x, (said.get(l.x) || 0) + 1); });
+  const ph = [...said].map(([x, c]) => [norm(x), c]), vu = [];
+  WORDS.forEach((w) => { if (!['food', 'drink', 'thing', 'verb', 'place'].includes(w.k)) return; const L = norm(label(w)); let c = 0, f = -1; ph.forEach(([x, k], i) => { if (x.includes(L)) { c += k; if (f < 0) f = i; } }); if (c) vu.push([w.id, c, f]); });
+  vu.sort((a, b) => a[2] - b[2]).forEach(([id, c]) => { n[id] = c; }); /* à égalité : le mot dit en premier, comme avant */
+  WANTS = { k: logKey(), n };
+  return n;
+}
 function frequentWants() {
-  const pid = P().id, n = {};
-  S.log.forEach((l) => { if (l.p === pid && l.k === 'say' && l.x) WORDS.forEach((w) => { if (['food', 'drink', 'thing', 'verb', 'place'].includes(w.k) && norm(l.x).includes(norm(label(w)))) n[w.id] = (n[w.id] || 0) + 1; }); });
-  const top = Object.keys(n).sort((a, b) => n[b] - n[a]).filter((i) => !P().hidden[i]).slice(0, 6);
+  const n = wantCounts(), top = Object.keys(n).sort((a, b) => n[b] - n[a]).filter((i) => !P().hidden[i]).slice(0, 6);
   ['eau', 'gouter', 'jouer', 'tablette', 'calin', 'dehors'].forEach((d) => { if (top.length < 6 && !top.includes(d)) top.push(d); });
   return top;
 }
@@ -1868,18 +1931,20 @@ const SEED = {
   en: "i want some water. i want to eat. it hurts. i need help. i'm tired. i don't know. thank you very much. please. i would like a drink. i'm happy. i don't like that. where is mom ? can i go out ? it's good. i love you. can we talk later ? i need a break. call the doctor. i want to go home. give me time. i don't understand. can you say that again ?"
 };
 function corpus() {
-  const pid = P().id;
-  return S.log.filter((l) => l.p === pid && l.x && (l.k === 'say' || l.k === 'write')).map((l) => l.x.toLowerCase()).concat(SEED[UIL()].split(/(?<=[.?!])\s+/));
-}
-function predict(text) {
-  const c = corpus(), low = text.toLowerCase(), words = low.split(/\s+/), partial = !/\s$/.test(text) && text.length > 0;
-  const frag = partial ? words[words.length - 1] : '';
-  const all = {}, split = c.map((s) => s.replace(/[.?!,]/g, ' ').split(/\s+/).filter(Boolean));
+  if (CORPUS.k === logKey()) return CORPUS;
+  const pid = P().id, c = S.log.filter((l) => l.p === pid && l.x && (l.k === 'say' || l.k === 'write')).map((l) => l.x.toLowerCase()).concat(SEED[UIL()].split(/(?<=[.?!])\s+/));
+  const all = Object.create(null), split = c.map((s) => s.replace(/[.?!,]/g, ' ').split(/\s+/).filter(Boolean));
   split.forEach((ws) => ws.forEach((w) => { all[w] = (all[w] || 0) + 1; }));
+  return (CORPUS = { k: logKey(), c, split, all });
+}
+let CORPUS = { k: null };
+function predict(text) {
+  const { c, split, all } = corpus(), low = text.toLowerCase(), words = low.split(/\s+/), partial = !/\s$/.test(text) && text.length > 0;
+  const frag = partial ? words[words.length - 1] : '';
   const by = (o) => (a, b) => (o[b] || 0) - (o[a] || 0);
   const comp = frag ? Object.keys(all).filter((w) => w.startsWith(frag) && w !== frag).sort(by(all)).slice(0, 4) : [];
   const after = partial ? (all[frag] ? frag : null) : words.filter(Boolean).pop() || '';
-  const nx = {};
+  const nx = Object.create(null);
   if (after !== null) split.forEach((ws) => ws.forEach((w, i) => { if ((i && ws[i - 1] === after) || (!i && !after)) nx[w] = (nx[w] || 0) + 1; }));
   const items = comp.map((w) => ({ w, f: frag })).concat(Object.keys(nx).filter((w) => !comp.includes(w)).sort(by(nx)).map((w) => ({ w, f: '' }))).slice(0, 6);
   const sents = low.trim().length > 1 ? [...new Set(c.filter((s) => s.startsWith(low.trim()) && s !== low.trim()))].slice(0, 3) : [];
@@ -2172,7 +2237,7 @@ function dayAddSheet() {
 /* ---------- Pictogrammes : suggestions par mot et liste complète ---------- */
 let PIDX = null;
 /* Pictogrammes sans mot dans le vocabulaire : mots-clés pour les proposer quand l'adulte crée un mot */
-const PICTO_KW = {"chevre": ["chèvre", "goat"], "poule": ["poule", "poulette", "hen", "chicken"], "ane": ["âne", "donkey"], "souris": ["souris", "mouse"], "tortue": ["tortue", "turtle", "tortoise"], "ours": ["ours", "nounours", "bear", "teddy"], "singe": ["singe", "monkey"], "elephant": ["éléphant", "elephant"], "girafe": ["girafe", "giraffe"], "serpent": ["serpent", "snake"], "grenouille": ["grenouille", "frog"], "abeille": ["abeille", "bee"], "papillon": ["papillon", "butterfly"], "escargot": ["escargot", "snail"], "tomate": ["tomate", "tomato"], "poire": ["poire", "pear"], "raisin": ["raisin", "raisins", "grapes"], "cerise": ["cerise", "cerises", "cherry", "cherries"], "orangef": ["orange fruit", "clémentine", "mandarine", "clementine"], "salade": ["salade", "légumes", "salad", "lettuce"], "glace": ["glace", "ice cream"], "jambon": ["jambon", "ham"], "viande": ["viande", "steak", "meat"], "saucisse": ["saucisse", "saucisson", "sausage", "hot dog"], "sandwich": ["sandwich", "tartine"], "crepe": ["crêpe", "crêpes", "pancake", "pancakes"], "compote": ["compote", "purée", "applesauce", "puree"], "lit": ["lit", "bed"], "table": ["table"], "chaise": ["chaise", "chair"], "porte": ["porte", "door"], "fenetre": ["fenêtre", "window"], "cle": ["clé", "clef", "key"], "sac": ["sac", "cartable", "sac à dos", "bag", "backpack", "schoolbag"], "ciseaux": ["ciseaux", "scissors"], "colle": ["colle", "glue"], "ordinateur": ["ordinateur", "ordi", "computer", "laptop"], "savon": ["savon", "soap"], "serviette": ["serviette", "towel"], "couche": ["couche", "nappy", "diaper"], "biberon": ["biberon", "bottle", "baby bottle"], "tetine": ["tétine", "sucette", "pacifier", "dummy"], "robe": ["robe", "dress"], "jupe": ["jupe", "skirt"], "bottes": ["bottes", "botte", "boots"], "gants": ["gants", "moufles", "gloves", "mittens"], "echarpe": ["écharpe", "scarf"], "chapeau": ["chapeau", "casquette", "hat", "cap"], "parapluie": ["parapluie", "umbrella"], "fleur": ["fleur", "fleurs", "flower"], "arbre": ["arbre", "tree"], "lune": ["lune", "nuit", "moon", "night"], "nuage": ["nuage", "cloud"], "neige": ["neige", "flocon", "snow"], "train": ["train"], "avion": ["avion", "plane", "airplane"], "bus": ["bus", "car scolaire", "autobus", "school bus"], "bateau": ["bateau", "boat"], "trottinette": ["trottinette", "scooter"], "toboggan": ["toboggan", "slide"], "balancoire": ["balançoire", "swing"], "cadeau": ["cadeau", "gift", "present"], "anniversaire": ["anniversaire", "fête", "birthday", "party"], "foot": ["foot", "football", "match", "soccer", "ballon de foot"], "police": ["police", "policier", "policière", "gendarme", "police officer"], "pompier": ["pompier", "pompiers", "firefighter", "fireman"], "moto": ["moto", "scooter", "motorbike", "motorcycle"], "burger": ["mcdo", "macdo", "fast-food", "fast food", "burger king", "quick"], "cinema": ["cinéma", "ciné", "popcorn", "film"], "soda": ["coca", "limonade", "soda"], "ciseaux": ["coiffeur", "coiffeuse", "hairdresser"]};
+const PICTO_KW = {"chevre": ["chèvre", "goat"], "poule": ["poule", "poulette", "hen", "chicken"], "ane": ["âne", "donkey"], "souris": ["souris", "mouse"], "tortue": ["tortue", "turtle", "tortoise"], "ours": ["ours", "nounours", "bear", "teddy"], "singe": ["singe", "monkey"], "elephant": ["éléphant", "elephant"], "girafe": ["girafe", "giraffe"], "serpent": ["serpent", "snake"], "grenouille": ["grenouille", "frog"], "abeille": ["abeille", "bee"], "papillon": ["papillon", "butterfly"], "escargot": ["escargot", "snail"], "tomate": ["tomate", "tomato"], "poire": ["poire", "pear"], "raisin": ["raisin", "raisins", "grapes"], "cerise": ["cerise", "cerises", "cherry", "cherries"], "orangef": ["orange fruit", "clémentine", "mandarine", "clementine"], "salade": ["salade", "légumes", "salad", "lettuce"], "glace": ["glace", "ice cream"], "jambon": ["jambon", "ham"], "viande": ["viande", "steak", "meat"], "saucisse": ["saucisse", "saucisson", "sausage", "hot dog"], "sandwich": ["sandwich", "tartine"], "crepe": ["crêpe", "crêpes", "pancake", "pancakes"], "compote": ["compote", "purée", "applesauce", "puree"], "lit": ["lit", "bed"], "table": ["table"], "chaise": ["chaise", "chair"], "porte": ["porte", "door"], "fenetre": ["fenêtre", "window"], "cle": ["clé", "clef", "key"], "sac": ["sac", "cartable", "sac à dos", "bag", "backpack", "schoolbag"], "colle": ["colle", "glue"], "ordinateur": ["ordinateur", "ordi", "computer", "laptop"], "savon": ["savon", "soap"], "serviette": ["serviette", "towel"], "couche": ["couche", "nappy", "diaper"], "biberon": ["biberon", "bottle", "baby bottle"], "tetine": ["tétine", "sucette", "pacifier", "dummy"], "robe": ["robe", "dress"], "jupe": ["jupe", "skirt"], "bottes": ["bottes", "botte", "boots"], "gants": ["gants", "moufles", "gloves", "mittens"], "echarpe": ["écharpe", "scarf"], "chapeau": ["chapeau", "casquette", "hat", "cap"], "parapluie": ["parapluie", "umbrella"], "fleur": ["fleur", "fleurs", "flower"], "arbre": ["arbre", "tree"], "lune": ["lune", "nuit", "moon", "night"], "nuage": ["nuage", "cloud"], "neige": ["neige", "flocon", "snow"], "train": ["train"], "avion": ["avion", "plane", "airplane"], "bus": ["bus", "car scolaire", "autobus", "school bus"], "bateau": ["bateau", "boat"], "trottinette": ["trottinette", "scooter"], "toboggan": ["toboggan", "slide"], "balancoire": ["balançoire", "swing"], "cadeau": ["cadeau", "gift", "present"], "anniversaire": ["anniversaire", "fête", "birthday", "party"], "foot": ["foot", "football", "match", "soccer", "ballon de foot"], "police": ["police", "policier", "policière", "gendarme", "police officer"], "pompier": ["pompier", "pompiers", "firefighter", "fireman"], "moto": ["moto", "scooter", "motorbike", "motorcycle"], "burger": ["mcdo", "macdo", "fast-food", "fast food", "burger king", "quick"], "cinema": ["cinéma", "ciné", "popcorn", "film"], "soda": ["coca", "limonade", "soda"], "ciseaux": ["ciseaux", "scissors", "coiffeur", "coiffeuse", "hairdresser"]};
 /* Autres façons de dire un mot (recherche et choix d'image) : « mcdo » trouve fast-food et hamburger */
 const WSYN = {
   fastfood: ['mcdo', 'macdo', 'mc do', 'mcdonald', 'mcdonalds', 'burger king', 'quick', 'kfc', 'fast food'], hamburger: ['burger', 'cheeseburger', 'mcdo', 'macdo', 'big mac'],
@@ -2325,7 +2390,7 @@ const ACT = {
   buzzTest: () => { if (P().haptics === false) return toast(t('haptics_is_off')); buzz(80); toast(t('haptics_sent')); },
   sayDay: () => sayDay(),
   dayItemSay: (el) => { const it = P().day.find((x) => x.id === el.dataset.id); if (it) { buzz(); say(actLabel(it.a) + (it.t ? ', ' + it.t.replace(':', (UIL() === 'fr' ? ' h ' : ':')).replace(/ h 00$/, ' h') : '')); } },
-  dayDone: () => { const { p, items, cur } = dayState(); if (cur < 0) return; p.dayDone.ids.push(items[cur].id); save(); buzz(30); const nx = items[cur + 1]; sayOut(nx ? t('now') + ' : ' + actLabel(nx.a) + '.' : t('day_all_done'), 'day'); render(); },
+  dayDone: () => { const { p, items, cur } = dayState(); if (cur < 0) return; p.dayDone.ids.push(items[cur].id); save(); buzz(30); const nx = dayState().cur < 0 ? null : items[dayState().cur]; sayOut(nx ? t('now') + ' : ' + actLabel(nx.a) + '.' : t('day_all_done'), 'day'); render(); },
   dayUndo: (el) => { const { p, items } = dayState(), i = items.findIndex((x) => x.id === el.dataset.id); if (i < 0 || !p.dayDone.ids.includes(el.dataset.id)) return; p.dayDone.ids = p.dayDone.ids.filter((id) => !items.slice(i).some((x) => x.id === id)); save(); render(); },
   dayReset: () => { P().dayDone = { d: today(), ids: [] }; save(); render(); },
   dayView: (el) => { U.editDay = +el.dataset.d; render(); },
@@ -2451,12 +2516,12 @@ document.addEventListener('submit', (e) => {
    Une version qui ne s'ouvre pas est mise de côté et on essaie la suivante : jamais de page blanche, jamais de données écrasées en silence. */
 function tryOpen(s) {
   if (!s) return false;
-  try { S = s; applyTheme(); render(); return true; } catch (e) { S = null; return false; }
+  try { S = s; applyTheme(); render(); return true; } catch (e) { logErr(e, 'ouverture'); S = null; return false; }
 }
 function boot() {
   setupHold(); backInit();
   const raw = ls.get(STORE), pf = prefsPlugin();
-  if (tryOpen(readState(raw))) { mirror(JSON.stringify(S)); return start(); }
+  if (tryOpen(readState(raw))) { lastJSON = raw; mirror(JSON.stringify(S)); return start(); }
   keepRaw(raw);
   const next = (nat) => {
     if (nat && nat !== raw) {

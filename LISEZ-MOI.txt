@@ -1,3 +1,6 @@
+Ce fichier concerne l'ANCIENNE appli (v6, à la racine du site).
+L'appli actuelle est dans le dossier ensemble/ : voir README.md.
+
 INSTALLER « Je Parle Avec Toi » COMME UNE APPLI (PWA)
 
 Contenu du dossier

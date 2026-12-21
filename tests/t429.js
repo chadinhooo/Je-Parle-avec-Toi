@@ -32,6 +32,8 @@ async function page(b, o = {}) {
         Share: { share: async () => ({}) } } };
     });
   }
+  /* Chrome 153 enlève « ;codecs=opus » du type quand il relit une voix (Chrome 158 le garde) : on teste le cas le plus dur */
+  await ctx.addInitScript(() => { const f = window.fetch; window.fetch = async (u, o) => { const r = await f(u, o); if (typeof u !== 'string' || !u.startsWith('data:')) return r; const b = await r.blob(); return { blob: async () => b.slice(0, b.size, b.type.split(';')[0]) }; }; });
   const p = await ctx.newPage(); p.setDefaultTimeout(8000);
   p.on('pageerror', (e) => errs.push((o.nom || '') + ' ' + e.message)); p.on('console', (m) => { if (m.type() === 'error') errs.push((o.nom || '') + ' ' + m.text().slice(0, 200)); });
   await p.goto(URL_); await p.waitForTimeout(250);

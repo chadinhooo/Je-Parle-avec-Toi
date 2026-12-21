@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9KbrwO4YJN4KxYXrvyqdFkDejAayj2HjJRGAv8OiFJs=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-bHXXc+xZSWPWPlSb59/x5RNC1Sh9zc16nh/Ico9GQKM=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F2F3F5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F1114" media="(prefers-color-scheme: dark)">
@@ -94,6 +94,18 @@ h2 { font-size: 22px; } h3 { font-size: 18px; }
 .tab-ic { width: 56px; height: 30px; display: grid; place-items: center; border-radius: 999px; }
 .tab.on { color: var(--ink); }
 .tab.on .tab-ic { background: var(--ink); color: var(--surface); }
+
+/* Les 4 premiers mots essentiels, sur les onglets autres que Parler */
+#app { grid-template-rows: auto minmax(0, 1fr) auto auto; }
+.quick { display: grid; grid-template-columns: repeat(var(--qn, 4), minmax(0, 1fr)); gap: 6px; padding: 0 calc(env(safe-area-inset-right) + 14px) 8px calc(env(safe-area-inset-left) + 14px); }
+.quick[hidden] { display: none; }
+#quick .core { flex-direction: row; justify-content: center; gap: 6px; min-height: 52px; height: 52px; padding: 4px 8px 4px 6px; border-radius: 16px; transition: transform .15s; }
+#quick .core .pic { flex: none; width: 38px; height: 38px; min-height: 0; }
+#quick .core .lbl { flex: none; text-align: left; font-size: 15px; line-height: 1.05; max-width: calc(100% - 44px); overflow: hidden; }
+#quick .core.said { outline: 3px solid var(--ink); outline-offset: 1px; }
+/* téléphone à la verticale : image au-dessus du mot, sinon un mot long (« Toilettes ») serait coupé */
+@media (max-width: 480px) { #quick .core { flex-direction: column; gap: 0; height: 56px; padding: 3px 4px; } #quick .core .pic { width: 32px; height: 32px; } #quick .core .lbl { font-size: 13.5px; line-height: 16px; height: 16px; max-width: 100%; white-space: nowrap; text-align: center; } }
+@media (max-height: 500px) and (orientation: portrait) { .quick { display: none; } } /* clavier du téléphone ouvert */
 
 /* ---------- Boutons communs ---------- */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 700; font-size: 16px; text-decoration: none; }
@@ -323,6 +335,7 @@ h2 { font-size: 22px; } h3 { font-size: 18px; }
 .ava.big { width: 48px; height: 48px; font-size: 21px; }
 .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .grow small { color: var(--ink-2); }
+.btn.grow { flex-direction: row; }
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field > span { font-weight: 700; }
 .field small { color: var(--ink-2); }
@@ -424,12 +437,15 @@ input[type="range"] { width: 100%; accent-color: var(--ink); }
 }
 /* Téléphone à l'horizontale : onglets sur le côté, cases en ligne, mots essentiels sur deux colonnes */
 @media (max-height: 560px) and (orientation: landscape) {
-  #app { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  #app { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
+  .quick { grid-column: 2; grid-row: 3; padding: 0 calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 6px) 12px; }
+  #quick .core { min-height: 44px; height: 44px; }
+  #quick .core .pic { width: 34px; height: 34px; }
   .top { grid-column: 1; grid-row: 1; flex-direction: column; justify-content: flex-start; gap: 4px; min-height: 0; padding: calc(env(safe-area-inset-top) + 6px) 4px 0 calc(env(safe-area-inset-left) + 4px); border-right: 1px solid var(--line); background: var(--surface); }
   .who { padding: 4px; }
   .who-name, .top-title, .top-extra .chip span { display: none; }
   .main { grid-column: 2; grid-row: 1 / span 2; padding-top: calc(env(safe-area-inset-top) + 8px); padding-left: 12px; }
-  .tabs { grid-column: 1; grid-row: 2; flex-direction: column; justify-content: center; border-top: 0; border-right: 1px solid var(--line); padding: env(safe-area-inset-top) 4px env(safe-area-inset-bottom) calc(env(safe-area-inset-left) + 4px); }
+  .tabs { grid-column: 1; grid-row: 2 / span 2; flex-direction: column; justify-content: center; border-top: 0; border-right: 1px solid var(--line); padding: env(safe-area-inset-top) 4px env(safe-area-inset-bottom) calc(env(safe-area-inset-left) + 4px); }
   .tab { flex: none; width: 76px; min-height: 52px; }
   .tab-ic { width: 44px; height: 28px; }
   .board { grid-template-columns: minmax(0, 1fr) 150px; }
@@ -519,7 +535,7 @@ body.editing .main { box-shadow: inset 0 0 0 3px var(--focus); border-radius: 18
 .find-row b { font-size: 17px; }
 .find-row small { color: var(--ink-2); }
 .act.on { border: 3px solid var(--ink); }
-details.card summary { cursor: pointer; min-height: 32px; }
+details.card summary { cursor: pointer; min-height: 44px; }
 fieldset.card.sub { border: 1.5px dashed var(--line); }
 fieldset.card.sub legend { font-weight: 700; padding: 0 6px; }
 
@@ -928,6 +944,7 @@ input[type="range"] { min-height: 40px; }
 .tl-lbl { flex: 1; min-width: 0; font-weight: 700; font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tl-it.past .tl-main { opacity: .5; box-shadow: none; background: var(--surface-2); }
 .tl-it.past .tl-lbl { text-decoration: line-through; text-decoration-thickness: 2px; }
+.tl-it.miss .tl-main { box-shadow: none; background: var(--surface-2); }
 .tl-it.cur .tl-main { box-shadow: 0 0 0 3px var(--ink); }
 .tl-now { flex: none; padding: 4px 10px; border-radius: 999px; background: var(--ink); color: var(--surface); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
 .tl-ok { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--g-e); color: #fff; }
@@ -1708,9 +1725,10 @@ img { max-width: 100%; }
 .listen-mic { width: 100%; margin: 10px 0; gap: 10px; }
 .listen-mic .ui { width: 28px; height: 28px; }
 .listen-mic.on { animation: spot 1.2s ease-in-out infinite; }
-.mic-log { margin-top: 14px; color: var(--ink-2); }
-.mic-log summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; }
-.mic-log pre { white-space: pre-wrap; word-break: break-word; font-size: 13px; line-height: 1.4; margin: 0; padding: 10px; border-radius: 10px; background: var(--surface-2); color: var(--ink); }
+.mic-log, .err-log { margin-top: 14px; color: var(--ink-2); }
+.mic-log summary, .err-log summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; }
+.err-log .row { margin-top: 12px; }
+.mic-log pre, .err-log pre { white-space: pre-wrap; word-break: break-word; font-size: 13px; line-height: 1.4; margin: 0; padding: 10px; border-radius: 10px; background: var(--surface-2); color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .listen-mic.on { animation: none; } }
 
 /* Fiche « Ajouter un mot » : Annuler / Enregistrer toujours visibles en bas */
@@ -1751,12 +1769,30 @@ img { max-width: 100%; }
 .lnk { display: inline-flex; align-items: center; min-height: 48px; padding: 0 10px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .lnk[disabled] { opacity: .5; }
 .lock-in .btn { white-space: normal; }
+/* ---------- v4.32 : Émotions et Besoins sur un téléphone à l'horizontale ----------
+   Choix et phrase sur la même ligne, image à côté du mot (elle devenait minuscule), rien ne se chevauche : au pire, l'écran défile. */
+@media (max-height: 560px) and (orientation: landscape) {
+  .scr-feel { flex-flow: row wrap; align-content: flex-start; gap: 8px; overflow: auto; }
+  .scr-feel > * { flex: 1 0 100%; min-width: 0; }
+  .scr-feel > .seg { flex: 3 1 272px; width: auto; min-height: 48px; }
+  .scr-feel > .said { flex: 2 1 170px; width: auto; min-height: 48px; }
+  .scr-feel > .said { padding-block: 4px; font-size: 16px; }
+  .scr-feel > .seg button { padding: 0 4px; flex: 1 1 auto; }
+  .scr-feel > .intens { padding: 0; }
+  .emos, .needs { grid-auto-rows: minmax(52px, 15.5vh); }
+  .emos .emo, .needs .cell { flex-direction: row; justify-content: flex-start; gap: 8px; padding: 4px 8px 4px 5px; }
+  .emos .emo .pic, .needs .cell .pic { flex: none; width: max(42px, 13vh); height: max(42px, 13vh); }
+  .emos .emo .lbl, .needs .cell .lbl { flex: 1; min-width: 0; text-align: left; font-size: clamp(13px, 1.9vw, 17px); overflow-wrap: normal; }
+  .calm-start .breathe-btn .pic { width: 96px; height: 96px; }
+  .calm-start { gap: 8px; }
+}
 </style>
 </head>
 <body>
 <div id="app">
   <header class="top"><button class="who" id="who"></button><div class="top-title" id="topTitle"></div><div class="top-extra" id="topExtra"></div></header>
   <main id="main" class="main"></main>
+  <div class="quick" id="quick" role="group" hidden></div>
   <nav class="tabs" id="tabs" aria-label="Menu"></nav>
 </div>
 <div id="layer" hidden></div>
@@ -1782,9 +1818,9 @@ const I18N = {
     breathe_done: 'Bravo, c’est fini.', breathe_again: 'Encore une fois', breathe_sound: 'Voix et souffle', breathe_lent: 'Lent', breathe_court: 'Plus court',
     now: 'Maintenant', then: 'Après', finished: "C'est fini", day_empty: 'Aucune activité. Les parents peuvent préparer la journée.',
     day_all_done: 'Bravo ! La journée est finie.', day_restart: 'Recommencer', timer: 'Minuteur', min: 'min', stop: 'Arrêter', close: 'Fermer', timer_end: "C'est fini !",
-    tog_hint: "Ce que l'enfant dit s'affiche ici, en grand.", q_want: 'Qu\'est-ce que tu veux ?', q_yesno: 'Oui ou non ?', q_pain: 'Où as-tu mal ?', q_feel: 'Comment tu te sens ?', q_choose: 'Choisir entre…',
-    ask_ph: 'Posez votre question…', listen: 'Écouter ma question', ok: 'OK', flip: 'Changer de position', face_to_face: 'Face à face', side_by_side: 'Côte à côte',
-    cancel: 'Annuler', show_child: 'Montrer à {n} ({c})', mic_denied: 'Le micro est bloqué. Autorisez-le dans les réglages du téléphone.',
+    q_yesno: 'Oui ou non ?', q_pain: 'Où as-tu mal ?', q_feel: 'Comment tu te sens ?',
+    listen: 'Écouter ma question', ok: 'OK', flip: 'Changer de position',
+    cancel: 'Annuler', mic_denied: 'Le micro est bloqué. Autorisez-le dans les réglages du téléphone.',
     write_ph: 'Écrivez ici…', show: 'Montrer', tap_close: 'Touchez pour fermer',
     parents: 'Espace parents', pin_enter: 'Entrez le code parent', pin_wait: 'Trop d’essais. Attendez 30 secondes.', pin_digits: '{n} chiffres sur 4', pin_digits_1: '{n} chiffre sur 4',
     back_child: 'Retour enfant',
@@ -1792,19 +1828,18 @@ const I18N = {
     add_person: 'Ajouter une personne', edit_person: 'Modifier {n}', first_name: 'Prénom', grammar_g: 'Pour accorder les phrases', girl: 'Fille', boy: 'Garçon',
     grammar_help: '« Je suis contente » ou « Je suis content ».', who: "Qui utilise l'appli ?", child: 'Enfant', adult: 'Adulte',
     level: 'Étape de langage',
-    level_help: 'Règle les mots et les exercices. Aucun mot appris ne disparaît.',
     grid: 'Cases par page', tabs_shown: 'Onglets visibles', tabs_help: 'Le niveau coche les onglets conseillés. Vous pouvez tout changer.', th_food: 'À manger', th_animal: 'Les animaux', th_person: 'Les gens', th_clothes: 'Les habits', th_thing: 'Les objets',
     auto: 'Phrase complète en un appui (« eau » dit « Je veux de l’eau »)', speak_words: 'Dire chaque mot touché', color: 'Couleur',
     save: 'Enregistrer', saved: 'Enregistré', delete_person: 'Supprimer cette personne', delete_confirm: 'Supprimer {n} ? Ses réglages, son historique, ses photos et ses voix seront effacés.',
     cells: 'cases', in_use: 'en cours', use: 'Utiliser', edit: 'Modifier', now_using: "L'appli est maintenant à {n}.",
-    my_words: 'Mes mots', words_help: 'Masquez un mot, ajoutez une photo ou la voix d’un proche.',
+    words_help: 'Masquez un mot, ajoutez une photo ou la voix d’un proche.',
     show_word: 'Afficher le mot', hide_word: 'Masquer le mot (sa place reste vide)', photo: 'Photo', photo_del: 'Enlever la photo', record: 'Enregistrer la voix',
     play: 'Écouter', voice_del: 'Effacer la voix', delete: 'Supprimer', no_words: 'Aucun mot ici pour l’instant.', add_word: 'Ajouter un mot',
-    word_label: 'Le mot', word_verb: 'L’action (ex. : faire du vélo)', word_phrase: 'La phrase', category: 'Rubrique', how_say: 'Comment le dit-on ?', example: 'Exemple :',
+    word_label: 'Le mot', category: 'Rubrique', how_say: 'Comment le dit-on ?', example: 'Exemple :',
     photo_opt: 'Photo (facultatif)', add_word_help: 'Le mot se place à la fin de sa rubrique et dans « Mes mots ».', word_added: 'Mot ajouté', delete_word: 'Supprimer ce mot ?',
     photo_saved: 'Photo enregistrée', photo_bad: 'Cette photo ne peut pas être lue.', no_rec: 'Cet appareil ne peut pas enregistrer.',
     mic_why: 'Le micro sert à enregistrer ce mot. Rien ne quitte le téléphone. Continuer ?', rec_saved: 'Voix enregistrée',
-    day_help: 'Préparez la journée : l’enfant voit « Maintenant » et « Après ».', time: 'Heure', up: 'Monter', down: 'Descendre',
+    time: 'Heure', up: 'Monter', down: 'Descendre',
     choose_activity: 'Choisir une activité', add_activity: 'Ajouter une activité', day_model: 'Journée type', day_model_confirm: 'Remplacer par la journée type ?',
     voice: 'Voix', voice_auto: 'Automatique', no_voice: 'Aucune voix installée pour cette langue sur cet appareil.', no_voice_app: 'Aucune voix pour cette langue. Pour en ajouter une : réglages du téléphone, « Synthèse vocale ».', voice_n: 'Voix {n}', voice_net: 'avec Internet', rate: 'Vitesse', pitch: 'Hauteur',
     try_voice: 'Essayer', voice_sample: 'Bonjour, je suis la voix de {n}.', loved_voice: 'La voix d’un proche',
@@ -1845,9 +1880,9 @@ const I18N = {
     add_need: 'Ajouter un besoin',
     added: 'Ajouté',
     answered: '{n} a répondu',
-    ask_free: 'Ou posez votre propre question',
-    ask_free_help: 'Dites-la ou écrivez-la : l\'appli montre les mots reconnus en images.',
     ask_title: 'Posez une question à {n}',
+    quick_set: '{w} sur tous les écrans',
+    err_t: 'Problèmes techniques', err_d: 'Erreurs notées sur cet appareil. Rien n’est envoyé. Si vous demandez de l’aide, vous pouvez joindre ce texte.', err_copy: 'Copier', err_share: 'Partager', err_del: 'Effacer', err_copied: 'Copié.', err_nocopy: 'Impossible de copier.', err_deleted: 'Effacé.',
     auto_home: 'Revenir à l\'accueil après avoir parlé',
     back: 'Retour',
     change_activity: 'Changer d\'activité',
@@ -1882,7 +1917,6 @@ const I18N = {
     photo_change: 'Changer la photo',
     pick_max: '6 images au maximum',
     pick_title: 'Que proposer à {n} ?',
-    q_words: 'Choisis',
     rec_again: 'Réenregistrer',
     rec_stop: 'Arrêter',
     remove_from_screen: 'Retirer de l\'écran',
@@ -1917,11 +1951,6 @@ const I18N = {
     picto_type: "Écrivez le mot : des pictogrammes proches s'affichent ici.",
     picto_none: "Aucun pictogramme proche. Choisissez-en un dans la liste, ou ajoutez une photo.",
     photo_over: "Une photo remplace le pictogramme.",
-    ask_create: "Créer une question",
-    ask_q_ph: "Votre question (facultatif), ex. : Tu veux aller où ?",
-    ask_save: "Enregistrer la question",
-    ask_save_later: "Garder pour plus tard",
-    ask_save_help: 'Elle reste dans Questions. Sans image : réponse oui ou non.',
     ask_need: "Écrivez une question ou choisissez au moins une image.",
     ask_saved: "Question enregistrée",
     avatar: "Photo de profil",
@@ -2022,7 +2051,6 @@ const I18N = {
     for_you: "Pour toi",
     often: "Souvent",
     appearance: "Apparence",
-    ap_help: 'Touchez un réglage : l’écran au-dessus change tout de suite.',
     ap_open: "Régler l’apparence (aperçu en direct)",
     ap_link_help: 'Se règle sur l’écran de la personne, en voyant le résultat.',
     amb: "Ambiance de l’écran",
@@ -2086,7 +2114,6 @@ const I18N = {
     lvl_goal_4: "Préciser ses phrases : comment, où, quand, et relier deux idées (« Le petit garçon mange une pomme rouge dans la cuisine »).",
     lvl_goal_5: "Décrire, raconter, corriger et reformuler seul, avec des phrases longues et reliées.",
     level_help: 'Règle les mots et les exercices. Aucun mot appris ne disparaît.',
-    l_title: "On apprend, {n} ?",
     l_step: "Étape {n} · {s}",
     l_today: "{n} séances aujourd’hui",
     l_today_1: "{n} séance aujourd’hui",
@@ -2106,7 +2133,6 @@ const I18N = {
     l_book_doing: "En train d’apprendre",
     l_show: "Montre : {w}",
     l_find: "Trouve « {w} » dans ton tableau.",
-    l_story: "Mets les images dans l’ordre.",
     l_ok1: "Oui !",
     l_ok2: "Bien vu !",
     l_ok3: "C’est ça !",
@@ -2138,22 +2164,6 @@ const I18N = {
     l_tip_build: "Quand l’enfant dit un mot, ajoutez-en un seul : « pomme » → « je veux pomme ». Montrez-le sur le tableau.",
     l_tip_listen: "Donnez des consignes à deux éléments : « donne-moi la petite voiture rouge », « c’est elle qui mange ? ».",
     l_tip_story: "Le soir, racontez la journée avec trois images : d’abord, ensuite, enfin.",
-    l_sort_food: "Qu’est-ce qui se mange ?",
-    l_sort_drink: "Qu’est-ce qui se boit ?",
-    l_sort_animal: "Lequel est un animal ?",
-    l_sort_person: "Qui est une personne ?",
-    l_sort_place: "Où peut-on aller ?",
-    l_sort_clothes: "Qu’est-ce qu’on met sur soi ?",
-    l_sort_color: "Laquelle est une couleur ?",
-    l_sort_action: "Laquelle est une action ?",
-    l_odd_food: "Lequel ne se mange pas ?",
-    l_odd_drink: "Lequel ne se boit pas ?",
-    l_odd_animal: "Lequel n’est pas un animal ?",
-    l_odd_person: "Lequel n’est pas une personne ?",
-    l_odd_place: "Lequel n’est pas un lieu ?",
-    l_odd_clothes: "Lequel ne se met pas sur soi ?",
-    l_odd_color: "Laquelle n’est pas une couleur ?",
-    l_odd_action: "Laquelle n’est pas une action ?",
     cd_words: "Reconnaît {n} mots quand on les dit",
     cd_build: "Construit des phrases de {n} mots avec un modèle",
     cd_adj: "Comprend une consigne à deux éléments (objet + couleur ou taille)",
@@ -2190,7 +2200,6 @@ const I18N = {
     ls_len: "Exercices par séance",
     ls_len_help: "Court si l’enfant se fatigue vite. On peut toujours arrêter avec la croix.",
     ls_acts: "Activités de l’étape {n}",
-    ls_from: "à partir de l’étape {n}",
     ls_text: "Mot écrit dans les consignes",
     ls_auto: "Auto",
     ls_always: "Toujours",
@@ -2409,8 +2418,6 @@ const I18N = {
     pay_keep: 'Rien n’est effacé : les profils, les mots, les photos et les voix restent sur l’appareil.',
     pay_fail: 'L’achat n’a pas abouti ({e}).', pay_ok: 'Merci ! Abonnement actif.', pay_pending: 'Paiement en attente : l’appli se débloquera dès qu’il sera validé.',
     pay_restored: 'Abonnement retrouvé.', pay_restore_none: 'Aucun abonnement en cours sur ce compte.',
-   
-   
     pay_demo: 'Démo : faux store, aucun paiement réel.', pay_demo_buy: 'Simulation du store : confirmer l’abonnement ? Aucun paiement réel.', pay_demo_ok: 'Confirmer',
     pay_demo_stop: 'Simulation : arrêter l’abonnement ?', pay_demo_stop_ok: 'Arrêter',
     pay_st_active: 'Abonnement actif', pay_st_trial: 'Essai gratuit en cours', pay_st_none: 'Pas d’abonnement en cours'
@@ -2431,9 +2438,9 @@ const I18N = {
     breathe_done: 'Well done, all finished.', breathe_again: 'Once more', breathe_sound: 'Voice and breath', breathe_lent: 'Slow', breathe_court: 'Shorter',
     now: 'Now', then: 'Next', finished: 'All done', day_empty: 'No activities yet. Parents can plan the day.',
     day_all_done: 'Well done! The day is finished.', day_restart: 'Start again', timer: 'Timer', min: 'min', stop: 'Stop', close: 'Close', timer_end: 'Time is up!',
-    tog_hint: 'What the child says shows here, in big letters.', q_want: 'What do you want?', q_yesno: 'Yes or no?', q_pain: 'Where does it hurt?', q_feel: 'How do you feel?', q_choose: 'Choose between…',
-    ask_ph: 'Type your question…', listen: 'Listen to my question', ok: 'OK', flip: 'Change position', face_to_face: 'Face to face', side_by_side: 'Side by side',
-    cancel: 'Cancel', show_child: 'Show {n} ({c})', mic_denied: 'The microphone is blocked. Allow it in the phone settings.',
+    q_yesno: 'Yes or no?', q_pain: 'Where does it hurt?', q_feel: 'How do you feel?',
+    listen: 'Listen to my question', ok: 'OK', flip: 'Change position',
+    cancel: 'Cancel', mic_denied: 'The microphone is blocked. Allow it in the phone settings.',
     write_ph: 'Type here…', show: 'Show', tap_close: 'Tap to close',
     parents: 'Parent area', pin_enter: 'Enter the parent code', pin_wait: 'Too many tries. Wait 30 seconds.', pin_digits: '{n} of 4 digits', pin_digits_1: '{n} of 4 digits',
     back_child: 'Back to child',
@@ -2441,19 +2448,18 @@ const I18N = {
     add_person: 'Add a person', edit_person: 'Edit {n}', first_name: 'First name', grammar_g: 'For French grammar', girl: 'Girl', boy: 'Boy',
     grammar_help: 'Used for agreement in French sentences.', who: 'Who uses the app?', child: 'Child', adult: 'Adult',
     level: 'Language stage',
-    level_help: 'Sets the words and activities. No learned word disappears.',
     grid: 'Cells per page', tabs_shown: 'Visible tabs', tabs_help: 'The level ticks the suggested tabs. You can change them all.', th_food: 'Food', th_animal: 'Animals', th_person: 'People', th_clothes: 'Clothes', th_thing: 'Things',
     auto: 'Full sentence in one tap ("water" says "I want some water")', speak_words: 'Speak each word tapped', color: 'Colour',
     save: 'Save', saved: 'Saved', delete_person: 'Delete this person', delete_confirm: 'Delete {n}? Their settings, history, photos and voices will be erased.',
     cells: 'cells', in_use: 'in use', use: 'Use', edit: 'Edit', now_using: 'The app is now set for {n}.',
-    my_words: 'My words', words_help: 'Hide a word, add a photo or a loved one’s voice.',
+    words_help: 'Hide a word, add a photo or a loved one’s voice.',
     show_word: 'Show the word', hide_word: 'Hide the word (its place stays empty)', photo: 'Photo', photo_del: 'Remove photo', record: 'Record voice',
     play: 'Play', voice_del: 'Delete voice', delete: 'Delete', no_words: 'No words here yet.', add_word: 'Add a word',
-    word_label: 'The word', word_verb: 'The action (e.g. ride my bike)', word_phrase: 'The phrase', category: 'Section', how_say: 'How do you say it?', example: 'Example:',
+    word_label: 'The word', category: 'Section', how_say: 'How do you say it?', example: 'Example:',
     photo_opt: 'Photo (optional)', add_word_help: 'The word goes at the end of its section and in "My words".', word_added: 'Word added', delete_word: 'Delete this word?',
     photo_saved: 'Photo saved', photo_bad: 'This photo cannot be read.', no_rec: 'This device cannot record.',
     mic_why: 'The microphone records this word. Nothing leaves the phone. Continue?', rec_saved: 'Voice saved',
-    day_help: 'Plan the day: the child sees "Now" and "Next".', time: 'Time', up: 'Move up', down: 'Move down',
+    time: 'Time', up: 'Move up', down: 'Move down',
     choose_activity: 'Choose an activity', add_activity: 'Add an activity', day_model: 'Typical day', day_model_confirm: 'Replace with the typical day?',
     voice: 'Voice', voice_auto: 'Automatic', no_voice: 'No voice installed for this language on this device.', no_voice_app: 'No voice for this language. To add one: phone settings, "Text-to-speech".', voice_n: 'Voice {n}', voice_net: 'needs internet', rate: 'Speed', pitch: 'Pitch',
     try_voice: 'Try it', voice_sample: 'Hello, I am {n}’s voice.', loved_voice: 'A loved one’s voice',
@@ -2494,9 +2500,9 @@ const I18N = {
     add_need: 'Add a need',
     added: 'Added',
     answered: '{n} answered',
-    ask_free: 'Or ask your own question',
-    ask_free_help: 'Say it or type it: the app shows the words it recognises as pictures.',
     ask_title: 'Ask {n} a question',
+    quick_set: '{w} on every screen',
+    err_t: 'Technical problems', err_d: 'Errors noted on this device. Nothing is sent. If you ask for help, you can include this text.', err_copy: 'Copy', err_share: 'Share', err_del: 'Clear', err_copied: 'Copied.', err_nocopy: 'Could not copy.', err_deleted: 'Cleared.',
     auto_home: 'Go back home after speaking',
     back: 'Back',
     change_activity: 'Change activity',
@@ -2531,7 +2537,6 @@ const I18N = {
     photo_change: 'Change photo',
     pick_max: '6 pictures at most',
     pick_title: 'What should {n} choose from?',
-    q_words: 'Choose',
     rec_again: 'Record again',
     rec_stop: 'Stop',
     remove_from_screen: 'Remove from screen',
@@ -2566,11 +2571,6 @@ const I18N = {
     picto_type: "Type the word: matching pictograms appear here.",
     picto_none: "No matching pictogram. Pick one from the list, or add a photo.",
     photo_over: "A photo replaces the pictogram.",
-    ask_create: "Create a question",
-    ask_q_ph: "Your question (optional), e.g. Where do you want to go?",
-    ask_save: "Save the question",
-    ask_save_later: "Keep for later",
-    ask_save_help: 'It stays in Questions. Without pictures: yes or no.',
     ask_need: "Type a question or choose at least one picture.",
     ask_saved: "Question saved",
     avatar: "Profile photo",
@@ -2671,7 +2671,6 @@ const I18N = {
     for_you: "For you",
     often: "Often",
     appearance: "Appearance",
-    ap_help: 'Tap a setting: the screen above changes right away.',
     ap_open: "Adjust appearance (live preview)",
     ap_link_help: 'Set on the person’s own screen, seeing the result.',
     amb: "Screen style",
@@ -2735,7 +2734,6 @@ const I18N = {
     lvl_goal_4: "Add detail: how, where, when, and link two ideas (\"The little boy is eating a red apple in the kitchen\").",
     lvl_goal_5: "Describe, tell, correct and rephrase independently, with long linked sentences.",
     level_help: 'Sets the words and activities. No learned word disappears.',
-    l_title: "Ready to learn, {n}?",
     l_step: "Stage {n} · {s}",
     l_today: "{n} sessions today",
     l_today_1: "{n} session today",
@@ -2755,7 +2753,6 @@ const I18N = {
     l_book_doing: "Learning now",
     l_show: "Show me: {w}",
     l_find: "Find \"{w}\" on your board.",
-    l_story: "Put the pictures in order.",
     l_ok1: "Yes!",
     l_ok2: "Well spotted!",
     l_ok3: "That's it!",
@@ -2787,22 +2784,6 @@ const I18N = {
     l_tip_build: "When the child says one word, add just one more: \"apple\" → \"I want apple\". Show it on the board.",
     l_tip_listen: "Give 2-part instructions: \"give me the little red car\", \"is she the one eating?\".",
     l_tip_story: "In the evening, tell the day with three pictures: first, then, finally.",
-    l_sort_food: "Which one can you eat?",
-    l_sort_drink: "Which one can you drink?",
-    l_sort_animal: "Which one is an animal?",
-    l_sort_person: "Who is a person?",
-    l_sort_place: "Where can you go?",
-    l_sort_clothes: "What do you wear?",
-    l_sort_color: "Which one is a color?",
-    l_sort_action: "Which one is an action?",
-    l_odd_food: "Which one can't you eat?",
-    l_odd_drink: "Which one can't you drink?",
-    l_odd_animal: "Which one is not an animal?",
-    l_odd_person: "Which one is not a person?",
-    l_odd_place: "Which one is not a place?",
-    l_odd_clothes: "Which one don't you wear?",
-    l_odd_color: "Which one is not a color?",
-    l_odd_action: "Which one is not an action?",
     cd_words: "Recognizes {n} words when they are said",
     cd_build: "Builds {n}-word sentences from a model",
     cd_adj: "Follows a 2-part instruction (object + color or size)",
@@ -2839,7 +2820,6 @@ const I18N = {
     ls_len: "Activities per session",
     ls_len_help: "Keep it short if the child tires quickly. The cross always stops.",
     ls_acts: "Stage {n} activities",
-    ls_from: "from stage {n}",
     ls_text: "Written word in instructions",
     ls_auto: "Auto",
     ls_always: "Always",
@@ -3058,8 +3038,6 @@ const I18N = {
     pay_keep: 'Nothing is deleted: profiles, words, photos and voices stay on the device.',
     pay_fail: 'The purchase did not go through ({e}).', pay_ok: 'Thank you! Subscription active.', pay_pending: 'Payment pending: the app will unlock as soon as it is approved.',
     pay_restored: 'Subscription found.', pay_restore_none: 'No current subscription on this account.',
-   
-   
     pay_demo: 'Demo: fake store, no real payment.', pay_demo_buy: 'Store simulation: confirm the subscription? No real payment.', pay_demo_ok: 'Confirm',
     pay_demo_stop: 'Simulation: stop the subscription?', pay_demo_stop_ok: 'Stop',
     pay_st_active: 'Subscription active', pay_st_trial: 'Free trial running', pay_st_none: 'No current subscription'
@@ -3070,13 +3048,13 @@ const I18N = {
 I18N.frv = {
   bar_empty: 'Touchez des images pour faire une phrase', where_hurt: 'Où avez-vous mal ? Touchez le corps.', how_feel: 'Comment vous sentez-vous ?',
   in: 'Inspirez…', out: 'Soufflez doucement…', day_all_done: 'La journée est terminée.',
-  q_want: 'Qu’est-ce que vous voulez ?', q_pain: 'Où avez-vous mal ?', q_feel: 'Comment vous sentez-vous ?', q_words: 'Choisissez', q_pick: 'Qu’est-ce que vous choisissez ?',
-  ask_q_ph: 'Votre question (facultatif), ex. : Vous voulez aller où ?', for_you: 'Pour vous', suggest_on: 'Rangée « Pour vous »',
+  q_pain: 'Où avez-vous mal ?', q_feel: 'Comment vous sentez-vous ?', q_pick: 'Qu’est-ce que vous choisissez ?',
+  for_you: 'Pour vous', suggest_on: 'Rangée « Pour vous »',
   l_choose: 'Ou choisissez une activité', l_sk_vocab: 'Montrez-moi', l_sk_see: 'Montrez-moi', l_sk_find: 'Trouvez dans votre tableau', l_sk_sort: 'Rangez',
   l_sk_build: 'Faites la phrase', l_sk_listen: 'Écoutez bien', l_sk_two: 'Écoutez bien', l_sk_pairs: 'Reliez le mot et l’image', l_sk_basket: 'Rangez dans les paniers',
   l_sk_order: 'Remettez dans l’ordre', l_sk_connect: 'Reliez les idées', l_sk_describe: 'Décrivez l’image', l_sk_fix: 'Corrigez la phrase', l_sk_tell: 'Racontez l’histoire',
   l_book_help: '{n} mots appris sur {b}. Touchez un mot pour l’entendre.', l_book_help_1: '{n} mot appris sur {b}. Touchez un mot pour l’entendre.', l_show: 'Montrez : {w}', l_find: 'Trouvez « {w} » dans votre tableau.',
-  l_story: 'Mettez les images dans l’ordre.', l_try: 'Regardez bien.', l_model: 'C’est celui-là : {w}. Touchez-le.', l_listen: 'Écoutez…',
+  l_try: 'Regardez bien.', l_model: 'C’est celui-là : {w}. Touchez-le.', l_listen: 'Écoutez…',
   l_end: 'Vous avez bien travaillé !', l_end_say: 'Vous avez bien travaillé !', l_new_words: 'Nouveau dans votre livre de mots :',
   l_pairs: 'Reliez chaque image à son mot.', l_link: 'Reliez chaque action à ce qui va avec.', l_basket: 'Rangez chaque image dans le bon panier.',
   l_order: 'Regardez l’image et remettez les mots dans l’ordre.', l_pron: 'Qui fait l’action ? Choisissez le bon mot.', l_verb: 'Que fait la personne ? Choisissez le bon verbe.',
@@ -5917,7 +5895,7 @@ const UI = (n, cls = '') => `<svg class="ui ${cls}" viewBox="0 0 24 24" aria-hid
 
 
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.31.0';
+const APP_VERSION = '4.32.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -5998,7 +5976,7 @@ function fillProfile(p) {
     speakWords: true, tabs: ['talk', 'body', 'feel', 'day', 'ask'], voice: '', rate: 1, pitch: 1, hidden: {}, custom: [], media: {}, favs: [], color: COLORS[0],
     day: DEFAULT_DAY.map(([a, t]) => ({ id: uid('d'), a, t })), dayDone: { d: '', ids: [] },
     emos: EMOTIONS.slice(), emoCustom: [], needs: NEEDS_DEFAULT.slice(), needCustom: [],
-    holdMs: 0, repeatMs: 0, autoHome: true, painScale: 3, search: true, listen: true, colorMode: 'full', icons: {}, askSaved: [], askHidden: {},
+    holdMs: 0, repeatMs: 0, autoHome: true, painScale: 3, search: true, listen: true, quick: true, colorMode: 'full', icons: {}, askSaved: [], askHidden: {},
     pron: {}, corePos: 'auto', haptics: true, motion: 'auto', barSize: 'auto', lblSize: 'normal', amb: 'douce', picSize: 'normal', sentMode: 'both', suggest: true, usage: {}, folders: [], catHidden: {}, catName: {}, homeOrder: null, catOverride: {}, order: {}, core: CORE.map((c) => c.id), coreCustom: [], coreSay: {}, timer: {}
   };
   Object.keys(d).forEach((k) => { if (!sameKind(p[k], d[k])) p[k] = d[k]; });
@@ -6076,6 +6054,22 @@ const ls = {
   del: (k) => { try { localStorage.removeItem(k); } catch (e) { /* rien */ } },
   keys: () => { try { return Object.keys(localStorage); } catch (e) { return []; } }
 };
+/* ---------- Journal des erreurs : gardé sur l'appareil, jamais envoyé ----------
+   Espace parents › À propos : l'adulte peut le lire, le copier ou le partager s'il demande de l'aide, et l'effacer.
+   Seulement la date, la version, l'erreur et l'endroit du code ; ni prénom, ni phrase, ni photo. */
+const ERR_KEY = 'jpat-errors';
+const errList = () => { try { const l = JSON.parse(ls.get(ERR_KEY) || '[]'); return Array.isArray(l) ? l.filter((x) => isObj(x) && typeof x.m === 'string') : []; } catch (e) { return []; } };
+function logErr(e, where) {
+  try {
+    const m = String((e && e.message) || e || '?').slice(0, 200), at = String((e && e.stack) || '').split('\n').slice(0, 4).map((x) => (x.match(/(?:at )?([\w$.<>]*)[^\n]*?:(\d+):(\d+)\)?\s*$/) || []).slice(1).join(':')).filter(Boolean).join(' < ').slice(0, 200);
+    if (/ResizeObserver loop/.test(m)) return;
+    const l = errList(), last = l.find((x) => x.m === m && x.at === at && x.v === APP_VERSION);
+    if (last) { last.n = (last.n || 1) + 1; last.t = Date.now(); } else l.push({ t: Date.now(), v: APP_VERSION, m, at, w: where || '', n: 1 });
+    ls.set(ERR_KEY, JSON.stringify(l.slice(-20)));
+  } catch (x) { /* le journal ne doit jamais gêner l'appli */ }
+}
+window.addEventListener('error', (e) => { if (e.error || e.message) logErr(e.error || e.message); });
+window.addEventListener('unhandledrejection', (e) => logErr(e.reason, 'promesse'));
 const CP_DAY = STORE + '-jour', CP_UNDO = STORE + '-avant-import', CP_SEC = STORE + '-secours-', DAY_MS = 864e5;
 const secKeys = () => ls.keys().filter((k) => k.startsWith(CP_SEC));
 const copyWrap = (json) => '{"at":' + Date.now() + ',"state":' + json + '}';
@@ -6110,9 +6104,25 @@ function mirror(json) { const pf = prefsPlugin(); if (pf) Promise.resolve().then
 function writeState() {
   const json = JSON.stringify(S);
   const ok = ls.set(STORE, json) || [CP_DAY, CP_UNDO].concat(secKeys()).some((k) => ls.get(k) !== null && (ls.del(k), ls.set(STORE, json)));
+  if (ok) lastJSON = json;
   mirror(json); return ok;
 }
-let saveT;
+let saveT, lastJSON = null;
+/* Appli ouverte dans deux onglets : ce que l'un enregistre est repris par l'autre, au lieu d'être écrasé à son prochain
+   enregistrement. Chaque onglet garde la personne et la phrase en cours affichées. */
+function syncTabs() {
+  const raw = ls.get(STORE);
+  if (!S || !raw || raw === lastJSON) return;
+  const st = readState(raw);
+  if (!st) return;
+  const cur = S.cur;
+  clearTimeout(saveT); saveT = 0; lastJSON = raw; S = st;
+  if (S.profiles.some((p) => p.id === cur)) S.cur = cur;
+  U.fit = null;
+  loadMedia().then(() => { if (U.layer) { if (U.layer === 'parent' && !U.editProfile && !U.editWord) renderParent(); } else if (U.tab !== 'write' && !U.L) render(); });
+}
+window.addEventListener('storage', (e) => { if (e.key === STORE) syncTabs(); });
+window.addEventListener('pageshow', (e) => { if (e.persisted) syncTabs(); });
 function save() { clearTimeout(saveT); saveT = setTimeout(() => { saveT = 0; if (!writeState()) toast(t('err_save'), true); if (typeof cloudDirty === 'function') cloudDirty(); }, 120); }
 /* Fermeture de l'appli ou passage en arrière-plan : on enregistre tout de suite (sans attendre) */
 function saveNow() { if (!saveT || !S) return; clearTimeout(saveT); saveT = 0; writeState(); if (typeof cloudDirty === 'function') cloudDirty(); }
@@ -6227,7 +6237,8 @@ const longW = (s, n = 8) => String(s).length > 13 || String(s).split(/\s+/).some
    pour faire de la place ; si la 1re disparaît, la photo ou la voix est reprise d'ici. */
 const MKEY_OK = (k) => typeof k === 'string' && /^[\w:-]{1,160}$/.test(k);
 const toDataURL = (b) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
-const fromDataURL = async (d) => (await fetch(d)).blob();
+/* Certains navigateurs (Chrome 153) perdent la fin du type (« ;codecs=opus ») : on la remet */
+const fromDataURL = async (d) => { const b = await (await fetch(d)).blob(), m = /^data:([^,]*?)(?:;base64)?,/.exec(d); return m && m[1] && m[1] !== b.type ? b.slice(0, b.size, m[1]) : b; };
 const MFILES = (() => {
   const fs = () => isNative() && window.Capacitor.Plugins.Filesystem, at = (k) => ({ path: 'media/' + k.replace(/:/g, '.'), directory: 'LIBRARY' });
   return {
@@ -6465,7 +6476,8 @@ function buzz(ms) {
     if (IS_IOS) iosTick();
   } catch (e) { /* pas de vibreur */ }
 }
-const today = () => new Date().toISOString().slice(0, 10);
+/* Date du jour à l'heure du téléphone (pas l'heure de Londres : la Journée se remettait à zéro en pleine soirée ou en matinée selon le pays) */
+const today = () => { const d = new Date(), z = (n) => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); };
 function applyTheme() {
   const th = S ? S.theme || 'auto' : 'auto';
   if (th === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = th;
@@ -6514,6 +6526,10 @@ function renderShell() {
   if (!tabs.includes(U.tab)) U.tab = tabs[0] || 'talk';
   $('#tabs').innerHTML = tabs.map((x) => `<button class="tab${U.tab === x ? ' on' : ''}" data-act="tab" data-tab="${x}" aria-current="${U.tab === x ? 'page' : 'false'}"><span class="tab-ic">${UI(TAB_IC[x])}</span><span class="tab-l">${t('tab_' + x)}</span></button>`).join('');
   $('#tabs').hidden = tabs.length < 2;
+  /* Les 4 premiers mots essentiels (Oui, Non, Stop, Aide) restent là sur les autres onglets, toujours à la même place */
+  const q = p.quick && U.tab !== 'talk' && !U.edit ? p.core.map(coreItem).filter(Boolean).slice(0, 4) : [], qb = $('#quick');
+  qb.hidden = !q.length; qb.setAttribute('aria-label', t('core_words')); qb.style.setProperty('--qn', q.length || 1);
+  qb.innerHTML = q.map((c) => `<button class="cell core c-${c.col}" data-act="core" data-id="${esc(c.id)}"><span class="pic">${c.html}</span><span class="lbl">${esc(c.label)}</span></button>`).join('');
   $('#tabs').classList.toggle('many', tabs.length > 5);
   document.body.classList.toggle('editing', U.edit);
   if (U.edit) {
@@ -6763,10 +6779,20 @@ function coreItem(id) {
   const cc = (p.coreCustom || []).find((x) => x.id === id);
   return cc ? { id, label: cc.w, say: own || cc.say, col: 'blue', html: picFor('core:' + id, cc.ic || 'etoile') } : null;
 }
+function painHome() { U.tab = 'body'; U.bodySeg = 'pain'; U.pain = { z: null, lr: null, l: P().painScale === 10 ? 4 : 2, k: null, s: null }; render(); }
 function tapCore(id) {
   const it = coreItem(id);
   if (!it) return;
   buzz(20);
+  if (U.tab !== 'talk') {
+    /* une question attend la réponse Oui ou Non : c'est la réponse */
+    if (U.tab === 'ask' && U.ask.step === 'answer' && askChoices().includes('core:' + id)) return askAnswer('core:' + id);
+    sayOut(it.say, 'core', { audio: media('core:' + id).voice });
+    if (id === 'mal') return painHome();
+    const b = $(`#quick [data-id="${CSS.escape(id)}"]`);
+    if (b) { b.classList.add('said'); setTimeout(() => b.classList.remove('said'), 1400); }
+    return;
+  }
   if (U.toks.length && !U.done && (id === 'aide' || id === 'toilettes' || id === 'encore')) {
     U.toks.push(id === 'encore' ? { t: 'more' } : { t: 'w', w: word(id) });
     if (P().speakWords) say(it.label);
@@ -6774,7 +6800,7 @@ function tapCore(id) {
   }
   const txt = it.say;
   sayOut(txt, 'core', { audio: media('core:' + id).voice });
-  if (id === 'mal') { U.tab = 'body'; U.bodySeg = 'pain'; U.pain = { z: null, lr: null, l: P().painScale === 10 ? 4 : 2, k: null, s: null }; return render(); }
+  if (id === 'mal') return painHome();
   U.flash = txt;
   refreshTalk();
   clearTimeout(U.flashT);
@@ -6821,7 +6847,7 @@ function fitLabels() {
   if (S && S.profiles && S.profiles.length) sizeCells();
   const over = (e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2;
   /* mots des cases et nom du dossier ouvert ; « important » pour passer devant les tailles fixes du téléphone à l'horizontale */
-  $$('#main .cell .lbl, #main .bt-n, #tabs .tab-l').forEach((e) => {
+  $$('#main .cell .lbl, #quick .lbl, #main .bt-n, #tabs .tab-l').forEach((e) => {
     if (e.style.fontSize) e.style.fontSize = '';
     if (!e.clientWidth || !over(e)) return;
     let fs = parseFloat(getComputedStyle(e).fontSize);
@@ -7476,27 +7502,32 @@ function dayItems(wd) { return P().day.filter((it) => !it.days || !it.days.lengt
 function dayState() {
   const p = P();
   if (p.dayDone.d !== today()) p.dayDone = { d: today(), ids: [] };
-  const items = dayItems(weekday()), cur = items.findIndex((it) => !p.dayDone.ids.includes(it.id));
-  return { p, items, cur };
+  const items = dayItems(weekday()), d = new Date(), at = d.getHours() * 60 + d.getMinutes() - 30;
+  /* Une activité commencée depuis une demi-heure ou plus est « maintenant » même si celles d'avant n'ont pas été cochées
+     (sinon « Se réveiller » restait affiché le soir). Sans heure : l'ordre de la liste. */
+  const from = items.reduce((k, it, i) => { const m = dayMin(it.t); return m !== null && m <= at && (k < 0 || m >= dayMin(items[k].t)) ? i : k; }, -1);
+  const todo = (it, i) => i >= from && !p.dayDone.ids.includes(it.id), cur = items.findIndex(todo);
+  return { p, items, cur, nxt: cur < 0 ? null : items.slice(cur + 1).find((it) => !p.dayDone.ids.includes(it.id)) || null };
 }
+const dayMin = (h) => { const m = /^(\d{1,2}):(\d{2})/.exec(h || ''); return m ? +m[1] * 60 + +m[2] : null; };
 const actLabel = (a) => { const x = ACTIVITIES[a] || {}; return (LANG() === 'en-GB' && x.gb) || x[UIL()] || a; };
 const actIc = (a) => (ACTIVITIES[a] && ACTIVITIES[a].ic) || (PICTO.has(a) ? a : 'etoile');
 const actPic = (a) => picFor('act:' + a, actIc(a));
 const DAYS = () => t('days_short').split(',');
 function viewDay() {
   if (U.edit) return viewDayEdit();
-  const { p, items, cur } = dayState();
+  const { p, items, cur, nxt } = dayState();
   if (!items.length) return `<p class="empty-note">${t('day_empty')}</p>`;
   const done = p.dayDone.ids.filter((id) => items.some((x) => x.id === id)).length, pct = Math.round((done / items.length) * 100);
   const dayName = t('days_full').split(',')[weekday()];
-  const now = cur >= 0 ? items[cur] : null, nxt = cur >= 0 ? items[cur + 1] : null;
+  const now = cur >= 0 ? items[cur] : null;
   const hero = now
     ? `<button class="now-card" data-act="sayDay"><span class="tag">${t('now')}${now.t ? ` · ${esc(now.t)}` : ''}</span><span class="pic">${actPic(now.a)}</span><span class="lbl">${esc(actLabel(now.a))}</span></button>
       <button class="btn primary big done-big" data-act="dayDone">${UI('check')}<span>${t('finished')}</span></button>
       ${nxt ? `<button class="next-row" data-act="sayDay"><span class="tag">${t('then')}</span><span class="pic">${actPic(nxt.a)}</span><b class="grow">${esc(actLabel(nxt.a))}</b><span class="time">${esc(nxt.t || '')}</span></button>` : ''}`
     : `<div class="day-done"><span class="pic big">${PICTO('bravo')}</span><p>${t('day_all_done')}</p><button class="btn" data-act="dayReset">${t('day_restart')}</button></div>`;
   const list = items.map((it, i) => {
-    const dn = p.dayDone.ids.includes(it.id), st = dn ? 'past' : i === cur ? 'cur' : 'todo';
+    const dn = p.dayDone.ids.includes(it.id), st = dn ? 'past' : i === cur ? 'cur' : cur < 0 || i < cur ? 'miss' : 'todo';
     return `<li class="tl-it ${st}"><button class="tl-main" data-act="dayItemSay" data-id="${it.id}"><span class="tl-time">${esc(it.t || '')}</span><span class="pic">${actPic(it.a)}</span><span class="tl-lbl">${esc(actLabel(it.a))}</span>${st === 'cur' ? `<span class="tl-now">${t('now')}</span>` : dn ? `<span class="tl-ok">${UI('check')}</span>` : ''}</button>${dn ? `<button class="tl-undo" data-act="dayUndo" data-id="${it.id}" aria-label="${t('not_done')}" title="${t('not_done')}">${UI('repeat')}</button>` : ''}</li>`;
   }).join('');
   return `<div class="day2">
@@ -7517,9 +7548,8 @@ function viewDayEdit() {
     <div class="row"><button class="btn" data-act="dayAdd">${UI('plus')}<span>${t('add_activity')}</span></button><button class="btn ghost" data-act="dreset">${t('day_model')}</button></div></div>`;
 }
 function sayDay() {
-  const { items, cur } = dayState();
+  const { items, cur, nxt } = dayState();
   if (cur < 0) return;
-  const nxt = items[cur + 1];
   sayOut(t('now') + ' : ' + actLabel(items[cur].a) + '.' + (nxt ? ' ' + t('then') + ' : ' + actLabel(nxt.a) + '.' : ''), 'day');
 }
 
@@ -7594,10 +7624,21 @@ function bell() {
 
 /* ---------- Questions : l'adulte demande, l'enfant répond en images ---------- */
 const norm = (s) => ' ' + normS(s) + ' ';
+/* Change quand l'historique de la personne change : évite de tout recompter à chaque affichage ou à chaque lettre tapée */
+const logKey = () => { const L = S.log, l = L[L.length - 1]; return [P().id, LANG(), L.length, l ? l.t : 0].join('|'); };
+let WANTS = { k: null, n: {} };
+function wantCounts() {
+  if (WANTS.k === logKey()) return WANTS.n;
+  const pid = P().id, said = new Map(), n = {};
+  S.log.forEach((l) => { if (l.p === pid && l.k === 'say' && l.x) said.set(l.x, (said.get(l.x) || 0) + 1); });
+  const ph = [...said].map(([x, c]) => [norm(x), c]), vu = [];
+  WORDS.forEach((w) => { if (!['food', 'drink', 'thing', 'verb', 'place'].includes(w.k)) return; const L = norm(label(w)); let c = 0, f = -1; ph.forEach(([x, k], i) => { if (x.includes(L)) { c += k; if (f < 0) f = i; } }); if (c) vu.push([w.id, c, f]); });
+  vu.sort((a, b) => a[2] - b[2]).forEach(([id, c]) => { n[id] = c; }); /* à égalité : le mot dit en premier, comme avant */
+  WANTS = { k: logKey(), n };
+  return n;
+}
 function frequentWants() {
-  const pid = P().id, n = {};
-  S.log.forEach((l) => { if (l.p === pid && l.k === 'say' && l.x) WORDS.forEach((w) => { if (['food', 'drink', 'thing', 'verb', 'place'].includes(w.k) && norm(l.x).includes(norm(label(w)))) n[w.id] = (n[w.id] || 0) + 1; }); });
-  const top = Object.keys(n).sort((a, b) => n[b] - n[a]).filter((i) => !P().hidden[i]).slice(0, 6);
+  const n = wantCounts(), top = Object.keys(n).sort((a, b) => n[b] - n[a]).filter((i) => !P().hidden[i]).slice(0, 6);
   ['eau', 'gouter', 'jouer', 'tablette', 'calin', 'dehors'].forEach((d) => { if (top.length < 6 && !top.includes(d)) top.push(d); });
   return top;
 }
@@ -7786,18 +7827,20 @@ const SEED = {
   en: "i want some water. i want to eat. it hurts. i need help. i'm tired. i don't know. thank you very much. please. i would like a drink. i'm happy. i don't like that. where is mom ? can i go out ? it's good. i love you. can we talk later ? i need a break. call the doctor. i want to go home. give me time. i don't understand. can you say that again ?"
 };
 function corpus() {
-  const pid = P().id;
-  return S.log.filter((l) => l.p === pid && l.x && (l.k === 'say' || l.k === 'write')).map((l) => l.x.toLowerCase()).concat(SEED[UIL()].split(/(?<=[.?!])\s+/));
-}
-function predict(text) {
-  const c = corpus(), low = text.toLowerCase(), words = low.split(/\s+/), partial = !/\s$/.test(text) && text.length > 0;
-  const frag = partial ? words[words.length - 1] : '';
-  const all = {}, split = c.map((s) => s.replace(/[.?!,]/g, ' ').split(/\s+/).filter(Boolean));
+  if (CORPUS.k === logKey()) return CORPUS;
+  const pid = P().id, c = S.log.filter((l) => l.p === pid && l.x && (l.k === 'say' || l.k === 'write')).map((l) => l.x.toLowerCase()).concat(SEED[UIL()].split(/(?<=[.?!])\s+/));
+  const all = Object.create(null), split = c.map((s) => s.replace(/[.?!,]/g, ' ').split(/\s+/).filter(Boolean));
   split.forEach((ws) => ws.forEach((w) => { all[w] = (all[w] || 0) + 1; }));
+  return (CORPUS = { k: logKey(), c, split, all });
+}
+let CORPUS = { k: null };
+function predict(text) {
+  const { c, split, all } = corpus(), low = text.toLowerCase(), words = low.split(/\s+/), partial = !/\s$/.test(text) && text.length > 0;
+  const frag = partial ? words[words.length - 1] : '';
   const by = (o) => (a, b) => (o[b] || 0) - (o[a] || 0);
   const comp = frag ? Object.keys(all).filter((w) => w.startsWith(frag) && w !== frag).sort(by(all)).slice(0, 4) : [];
   const after = partial ? (all[frag] ? frag : null) : words.filter(Boolean).pop() || '';
-  const nx = {};
+  const nx = Object.create(null);
   if (after !== null) split.forEach((ws) => ws.forEach((w, i) => { if ((i && ws[i - 1] === after) || (!i && !after)) nx[w] = (nx[w] || 0) + 1; }));
   const items = comp.map((w) => ({ w, f: frag })).concat(Object.keys(nx).filter((w) => !comp.includes(w)).sort(by(nx)).map((w) => ({ w, f: '' }))).slice(0, 6);
   const sents = low.trim().length > 1 ? [...new Set(c.filter((s) => s.startsWith(low.trim()) && s !== low.trim()))].slice(0, 3) : [];
@@ -8090,7 +8133,7 @@ function dayAddSheet() {
 /* ---------- Pictogrammes : suggestions par mot et liste complète ---------- */
 let PIDX = null;
 /* Pictogrammes sans mot dans le vocabulaire : mots-clés pour les proposer quand l'adulte crée un mot */
-const PICTO_KW = {"chevre": ["chèvre", "goat"], "poule": ["poule", "poulette", "hen", "chicken"], "ane": ["âne", "donkey"], "souris": ["souris", "mouse"], "tortue": ["tortue", "turtle", "tortoise"], "ours": ["ours", "nounours", "bear", "teddy"], "singe": ["singe", "monkey"], "elephant": ["éléphant", "elephant"], "girafe": ["girafe", "giraffe"], "serpent": ["serpent", "snake"], "grenouille": ["grenouille", "frog"], "abeille": ["abeille", "bee"], "papillon": ["papillon", "butterfly"], "escargot": ["escargot", "snail"], "tomate": ["tomate", "tomato"], "poire": ["poire", "pear"], "raisin": ["raisin", "raisins", "grapes"], "cerise": ["cerise", "cerises", "cherry", "cherries"], "orangef": ["orange fruit", "clémentine", "mandarine", "clementine"], "salade": ["salade", "légumes", "salad", "lettuce"], "glace": ["glace", "ice cream"], "jambon": ["jambon", "ham"], "viande": ["viande", "steak", "meat"], "saucisse": ["saucisse", "saucisson", "sausage", "hot dog"], "sandwich": ["sandwich", "tartine"], "crepe": ["crêpe", "crêpes", "pancake", "pancakes"], "compote": ["compote", "purée", "applesauce", "puree"], "lit": ["lit", "bed"], "table": ["table"], "chaise": ["chaise", "chair"], "porte": ["porte", "door"], "fenetre": ["fenêtre", "window"], "cle": ["clé", "clef", "key"], "sac": ["sac", "cartable", "sac à dos", "bag", "backpack", "schoolbag"], "ciseaux": ["ciseaux", "scissors"], "colle": ["colle", "glue"], "ordinateur": ["ordinateur", "ordi", "computer", "laptop"], "savon": ["savon", "soap"], "serviette": ["serviette", "towel"], "couche": ["couche", "nappy", "diaper"], "biberon": ["biberon", "bottle", "baby bottle"], "tetine": ["tétine", "sucette", "pacifier", "dummy"], "robe": ["robe", "dress"], "jupe": ["jupe", "skirt"], "bottes": ["bottes", "botte", "boots"], "gants": ["gants", "moufles", "gloves", "mittens"], "echarpe": ["écharpe", "scarf"], "chapeau": ["chapeau", "casquette", "hat", "cap"], "parapluie": ["parapluie", "umbrella"], "fleur": ["fleur", "fleurs", "flower"], "arbre": ["arbre", "tree"], "lune": ["lune", "nuit", "moon", "night"], "nuage": ["nuage", "cloud"], "neige": ["neige", "flocon", "snow"], "train": ["train"], "avion": ["avion", "plane", "airplane"], "bus": ["bus", "car scolaire", "autobus", "school bus"], "bateau": ["bateau", "boat"], "trottinette": ["trottinette", "scooter"], "toboggan": ["toboggan", "slide"], "balancoire": ["balançoire", "swing"], "cadeau": ["cadeau", "gift", "present"], "anniversaire": ["anniversaire", "fête", "birthday", "party"], "foot": ["foot", "football", "match", "soccer", "ballon de foot"], "police": ["police", "policier", "policière", "gendarme", "police officer"], "pompier": ["pompier", "pompiers", "firefighter", "fireman"], "moto": ["moto", "scooter", "motorbike", "motorcycle"], "burger": ["mcdo", "macdo", "fast-food", "fast food", "burger king", "quick"], "cinema": ["cinéma", "ciné", "popcorn", "film"], "soda": ["coca", "limonade", "soda"], "ciseaux": ["coiffeur", "coiffeuse", "hairdresser"]};
+const PICTO_KW = {"chevre": ["chèvre", "goat"], "poule": ["poule", "poulette", "hen", "chicken"], "ane": ["âne", "donkey"], "souris": ["souris", "mouse"], "tortue": ["tortue", "turtle", "tortoise"], "ours": ["ours", "nounours", "bear", "teddy"], "singe": ["singe", "monkey"], "elephant": ["éléphant", "elephant"], "girafe": ["girafe", "giraffe"], "serpent": ["serpent", "snake"], "grenouille": ["grenouille", "frog"], "abeille": ["abeille", "bee"], "papillon": ["papillon", "butterfly"], "escargot": ["escargot", "snail"], "tomate": ["tomate", "tomato"], "poire": ["poire", "pear"], "raisin": ["raisin", "raisins", "grapes"], "cerise": ["cerise", "cerises", "cherry", "cherries"], "orangef": ["orange fruit", "clémentine", "mandarine", "clementine"], "salade": ["salade", "légumes", "salad", "lettuce"], "glace": ["glace", "ice cream"], "jambon": ["jambon", "ham"], "viande": ["viande", "steak", "meat"], "saucisse": ["saucisse", "saucisson", "sausage", "hot dog"], "sandwich": ["sandwich", "tartine"], "crepe": ["crêpe", "crêpes", "pancake", "pancakes"], "compote": ["compote", "purée", "applesauce", "puree"], "lit": ["lit", "bed"], "table": ["table"], "chaise": ["chaise", "chair"], "porte": ["porte", "door"], "fenetre": ["fenêtre", "window"], "cle": ["clé", "clef", "key"], "sac": ["sac", "cartable", "sac à dos", "bag", "backpack", "schoolbag"], "colle": ["colle", "glue"], "ordinateur": ["ordinateur", "ordi", "computer", "laptop"], "savon": ["savon", "soap"], "serviette": ["serviette", "towel"], "couche": ["couche", "nappy", "diaper"], "biberon": ["biberon", "bottle", "baby bottle"], "tetine": ["tétine", "sucette", "pacifier", "dummy"], "robe": ["robe", "dress"], "jupe": ["jupe", "skirt"], "bottes": ["bottes", "botte", "boots"], "gants": ["gants", "moufles", "gloves", "mittens"], "echarpe": ["écharpe", "scarf"], "chapeau": ["chapeau", "casquette", "hat", "cap"], "parapluie": ["parapluie", "umbrella"], "fleur": ["fleur", "fleurs", "flower"], "arbre": ["arbre", "tree"], "lune": ["lune", "nuit", "moon", "night"], "nuage": ["nuage", "cloud"], "neige": ["neige", "flocon", "snow"], "train": ["train"], "avion": ["avion", "plane", "airplane"], "bus": ["bus", "car scolaire", "autobus", "school bus"], "bateau": ["bateau", "boat"], "trottinette": ["trottinette", "scooter"], "toboggan": ["toboggan", "slide"], "balancoire": ["balançoire", "swing"], "cadeau": ["cadeau", "gift", "present"], "anniversaire": ["anniversaire", "fête", "birthday", "party"], "foot": ["foot", "football", "match", "soccer", "ballon de foot"], "police": ["police", "policier", "policière", "gendarme", "police officer"], "pompier": ["pompier", "pompiers", "firefighter", "fireman"], "moto": ["moto", "scooter", "motorbike", "motorcycle"], "burger": ["mcdo", "macdo", "fast-food", "fast food", "burger king", "quick"], "cinema": ["cinéma", "ciné", "popcorn", "film"], "soda": ["coca", "limonade", "soda"], "ciseaux": ["ciseaux", "scissors", "coiffeur", "coiffeuse", "hairdresser"]};
 /* Autres façons de dire un mot (recherche et choix d'image) : « mcdo » trouve fast-food et hamburger */
 const WSYN = {
   fastfood: ['mcdo', 'macdo', 'mc do', 'mcdonald', 'mcdonalds', 'burger king', 'quick', 'kfc', 'fast food'], hamburger: ['burger', 'cheeseburger', 'mcdo', 'macdo', 'big mac'],
@@ -8243,7 +8286,7 @@ const ACT = {
   buzzTest: () => { if (P().haptics === false) return toast(t('haptics_is_off')); buzz(80); toast(t('haptics_sent')); },
   sayDay: () => sayDay(),
   dayItemSay: (el) => { const it = P().day.find((x) => x.id === el.dataset.id); if (it) { buzz(); say(actLabel(it.a) + (it.t ? ', ' + it.t.replace(':', (UIL() === 'fr' ? ' h ' : ':')).replace(/ h 00$/, ' h') : '')); } },
-  dayDone: () => { const { p, items, cur } = dayState(); if (cur < 0) return; p.dayDone.ids.push(items[cur].id); save(); buzz(30); const nx = items[cur + 1]; sayOut(nx ? t('now') + ' : ' + actLabel(nx.a) + '.' : t('day_all_done'), 'day'); render(); },
+  dayDone: () => { const { p, items, cur } = dayState(); if (cur < 0) return; p.dayDone.ids.push(items[cur].id); save(); buzz(30); const nx = dayState().cur < 0 ? null : items[dayState().cur]; sayOut(nx ? t('now') + ' : ' + actLabel(nx.a) + '.' : t('day_all_done'), 'day'); render(); },
   dayUndo: (el) => { const { p, items } = dayState(), i = items.findIndex((x) => x.id === el.dataset.id); if (i < 0 || !p.dayDone.ids.includes(el.dataset.id)) return; p.dayDone.ids = p.dayDone.ids.filter((id) => !items.slice(i).some((x) => x.id === id)); save(); render(); },
   dayReset: () => { P().dayDone = { d: today(), ids: [] }; save(); render(); },
   dayView: (el) => { U.editDay = +el.dataset.d; render(); },
@@ -8369,12 +8412,12 @@ document.addEventListener('submit', (e) => {
    Une version qui ne s'ouvre pas est mise de côté et on essaie la suivante : jamais de page blanche, jamais de données écrasées en silence. */
 function tryOpen(s) {
   if (!s) return false;
-  try { S = s; applyTheme(); render(); return true; } catch (e) { S = null; return false; }
+  try { S = s; applyTheme(); render(); return true; } catch (e) { logErr(e, 'ouverture'); S = null; return false; }
 }
 function boot() {
   setupHold(); backInit();
   const raw = ls.get(STORE), pf = prefsPlugin();
-  if (tryOpen(readState(raw))) { mirror(JSON.stringify(S)); return start(); }
+  if (tryOpen(readState(raw))) { lastJSON = raw; mirror(JSON.stringify(S)); return start(); }
   keepRaw(raw);
   const next = (nat) => {
     if (nat && nat !== raw) {
@@ -9532,7 +9575,7 @@ const PSEC_GROUPS = [['kids', 'learn', 'words', 'day'], ['voice', 'lang'], ['acc
 const wide = () => matchMedia('(min-width: 900px) and (orientation: landscape)').matches;
 function parentHTML() {
   const sec = U.psec || (wide() ? 'kids' : null), ic = Object.fromEntries(PSEC);
-  const nav = `<nav class="p-list">${PSEC_GROUPS.map((gr) => `<div class="p-group">${gr.filter((k) => k !== 'sub' || (typeof payNeeded === 'function' && payNeeded())).map((k) => `<button class="p-row${sec === k ? ' on' : ''}" data-act="psec" data-k="${k}"><span class="p-ic">${UI(ic[k])}</span><span class="grow">${t('ps_' + k)}${k === 'backup' && bkDue() ? `<small class="p-due">${t('bk_due')}</small>` : ''}</span>${UI('next')}</button>`).join('')}</div>`).join('')}</nav>`;
+  const nav = `<nav class="p-list">${PSEC_GROUPS.map((gr) => `<div class="p-group">${gr.filter((k) => (k !== 'sub' || (typeof payNeeded === 'function' && payNeeded())) && (k !== 'account' || cloudCfg())).map((k) => `<button class="p-row${sec === k ? ' on' : ''}" data-act="psec" data-k="${k}"><span class="p-ic">${UI(ic[k])}</span><span class="grow">${t('ps_' + k)}${k === 'backup' && bkDue() ? `<small class="p-due">${t('bk_due')}</small>` : ''}</span>${UI('next')}</button>`).join('')}</div>`).join('')}</nav>`;
   const head = sec && !wide()
     ? `<header class="p-head"><button class="btn ghost sm" data-act="psec" data-k="">${UI('left')}<span>${t('parents')}</span></button><button class="btn primary sm" data-act="closeLayer">${UI('home')}<span>${t('back_child')}</span></button></header><h2 class="p-title">${t('ps_' + sec)}</h2>`
     : `<header class="p-head"><h2 class="p-big">${t('parents')}</h2><button class="btn primary sm" data-act="closeLayer">${UI('home')}<span>${t('back_child')}</span></button></header>`;
@@ -9594,7 +9637,7 @@ const PVIEW = {
         <div class="field"><span>${t('help_title')}</span>${seg('help', p.help, HELPS.map((h) => [h, t('help_' + h)]))}<small id="helpDesc">${t('help_desc_' + p.help)}</small><small class="muted">${t('help_more')}</small><div id="freeRow" class="free-row"${p.help === 'full' ? ' hidden' : ''}>${sw('free', p.free, t('help_free'))}<small class="muted">${t('help_free_d')}</small></div></div>
         <div class="field"><span>${t('grid')}</span>${seg('grid', p.grid, [[4, '4'], [9, '9'], [16, '16'], [25, '25']])}</div>
         <div class="field"><span>${t('tabs_shown')}</span><div class="checks">${TABS.map((x) => `<label class="chk"><input type="checkbox" name="tabs" value="${x}" ${p.tabs.includes(x) ? 'checked' : ''}>${UI(TAB_IC[x])}<span>${t('tab_' + x)}</span></label>`).join('')}</div><small>${t('tabs_help')}</small></div>
-        ${sw('auto', p.auto, t('auto'))}${sw('speakWords', p.speakWords, t('speak_words'))}${sw('autoHome', p.autoHome, t('auto_home'))}${sw('search', p.search, t('search_on'))}${sw('listen', p.listen, t(canListen() ? 'listen_on_set' : 'listen_on_set_w'))}
+        ${sw('auto', p.auto, t('auto'))}${sw('speakWords', p.speakWords, t('speak_words'))}${sw('autoHome', p.autoHome, t('auto_home'))}${sw('search', p.search, t('search_on'))}${sw('listen', p.listen, t(canListen() ? 'listen_on_set' : 'listen_on_set_w'))}${sw('quick', p.quick, t('quick_set', { w: p.core.map(coreItem).filter(Boolean).slice(0, 4).map((c) => esc(c.label)).join(', ') }))}
         ${e !== 'new' ? `<div class="card sub ap-link"><b>${t('disp_talk')}</b><small class="muted">${t('ap_link_help')}</small><button type="button" class="btn" data-act="goAppearance" data-id="${p.id}">${UI('eye')}<span>${t('ap_open')}</span></button></div>` : ''}
         <div class="field"><span>${t('pain_scale')}</span>${seg('painScale', p.painScale, [[3, t('scale3')], [10, t('scale10')]])}</div>
         <fieldset class="card sub"><legend>${t('access')}</legend><small class="muted">${t('access_help')}</small>
@@ -9682,9 +9725,16 @@ const PVIEW = {
   },
   about() {
     return `<div class="card about"><h3>${t('app_name')}</h3><p>${t('version')} ${APP_VERSION}</p><p>${t('about_text')}</p>
-      <h3>${t('privacy')}</h3><p>${t(typeof cloudCfg === 'function' && cloudCfg() ? 'privacy_text_cloud' : 'privacy_text')}</p><div class="legal-links"><a class="btn" href="${UIL() === 'fr' ? 'confidentialite' : 'privacy'}.html">${UI('shield')}<span>${t('privacy_page')}</span></a><a class="btn" href="${UIL() === 'fr' ? 'conditions' : 'terms'}.html">${UI('info')}<span>${t('terms_page')}</span></a></div><h3>${t('credits')}</h3><p>${t('credits_text')}</p></div>`;
+      <h3>${t('privacy')}</h3><p>${t(typeof cloudCfg === 'function' && cloudCfg() ? 'privacy_text_cloud' : 'privacy_text')}</p><div class="legal-links"><a class="btn" href="${UIL() === 'fr' ? 'confidentialite' : 'privacy'}.html">${UI('shield')}<span>${t('privacy_page')}</span></a><a class="btn" href="${UIL() === 'fr' ? 'conditions' : 'terms'}.html">${UI('info')}<span>${t('terms_page')}</span></a></div><h3>${t('credits')}</h3><p>${t('credits_text')}</p></div>${errHTML()}`;
   }
 };
+
+/* Journal des erreurs : visible seulement s'il y en a eu */
+const errText = () => [t('app_name') + ' ' + APP_VERSION, micEnv()].concat(errList().map((x) => `${new Date(x.t).toLocaleString(UIL() === 'fr' ? 'fr-FR' : 'en-GB')} · ${x.v} · ${x.m}${x.n > 1 ? ' (×' + x.n + ')' : ''}${x.w ? ' · ' + x.w : ''}${x.at ? '\n  ' + x.at : ''}`)).join('\n');
+function errHTML() {
+  if (!errList().length) return '';
+  return `<details class="card err-log"><summary>${t('err_t')}</summary><p class="muted">${t('err_d')}</p><pre>${esc(errText())}</pre><div class="row"><button class="btn" data-act="errShare">${UI(isNative() ? 'load' : 'check')}<span>${t(isNative() ? 'err_share' : 'err_copy')}</span></button><button class="btn ghost" data-act="errDel">${UI('trash')}<span>${t('err_del')}</span></button></div></details>`;
+}
 
 /* ---------- Mot ajouté par les parents ---------- */
 const DET_FR = {
@@ -9931,7 +9981,7 @@ async function importAll(file) {
       if (!names[k]) {
         const have = await IDB.get(k).catch(() => null);
         names[k] = have ? k : '-';
-        if (MDATA_OK(media[k]) && !(have && (await toDataURL(have)) === media[k])) try {
+        if (MDATA_OK(media[k]) && !(have && (await toDataURL(have)).split(',')[1] === media[k].split(',')[1])) try {
           const nk = have ? k.slice(0, 140) + ':' + uid('') : k;
           await IDB.put(nk, await fromDataURL(media[k])); names[k] = nk;
         } catch (e) { /* fichier abîmé */ }
@@ -10064,6 +10114,14 @@ window.PACT = {
   },
   rclear: async () => { if (!(await ask(t('clear_confirm'), t('clear_history')))) return; const pid = P().id; S.log = S.log.filter((l) => l.p !== pid); save(); forgetCopies(); renderParent(); },
   bexport: () => exportAll(),
+  errShare: async () => {
+    const txt = errText();
+    try {
+      if (isNative() && window.Capacitor.Plugins.Share) await window.Capacitor.Plugins.Share.share({ title: t('err_t'), text: txt, dialogTitle: t('err_t') });
+      else { await navigator.clipboard.writeText(txt); toast(t('err_copied')); }
+    } catch (e) { if (!/cancel/i.test(String((e && e.message) || e))) toast(t('err_nocopy'), true); }
+  },
+  errDel: () => { ls.del(ERR_KEY); renderParent(); toast(t('err_deleted')); },
   onb: (el) => onbAct(el),
   icChoose: (el) => { const f = el.closest('form'); f.ic.value = el.dataset.ic; f.dataset.icManual = 1; $$('.ic-b', f).forEach((b) => b.classList.toggle('on', b.dataset.ic === el.dataset.ic)); }
 };
@@ -10072,7 +10130,7 @@ window.PFORM = {
   async profile(f) {
     const fd = new FormData(f), e = U.editProfile, file = f.avatar && f.avatar.files[0];
     const tabs = fd.getAll('tabs');
-    const o = { name: String(fd.get('name')).trim(), g: fd.get('g'), who: fd.get('who'), lvl: +fd.get('lvl'), grid: +fd.get('grid'), tabs: tabs.length ? tabs : ['talk'], help: HELPS.includes(fd.get('help')) ? fd.get('help') : 'full', auto: !!fd.get('auto'), speakWords: !!fd.get('speakWords'), autoHome: !!fd.get('autoHome'), search: !!fd.get('search'), listen: !!fd.get('listen'), free: !!fd.get('free'), painScale: +fd.get('painScale') || 3, holdMs: +fd.get('holdMs') || 0, repeatMs: +fd.get('repeatMs') || 0 };
+    const o = { name: String(fd.get('name')).trim(), g: fd.get('g'), who: fd.get('who'), lvl: +fd.get('lvl'), grid: +fd.get('grid'), tabs: tabs.length ? tabs : ['talk'], help: HELPS.includes(fd.get('help')) ? fd.get('help') : 'full', auto: !!fd.get('auto'), speakWords: !!fd.get('speakWords'), autoHome: !!fd.get('autoHome'), search: !!fd.get('search'), listen: !!fd.get('listen'), quick: !!fd.get('quick'), free: !!fd.get('free'), painScale: +fd.get('painScale') || 3, holdMs: +fd.get('holdMs') || 0, repeatMs: +fd.get('repeatMs') || 0 };
     if (fd.has('vous')) o.vous = fd.get('vous') === '1';
     if (!o.name) return;
     let target;
@@ -10538,12 +10596,14 @@ Object.assign(PFORM, {
    - Appli de test fabriquée par GitHub (APK, simulateur iPhone) : faux store (ABONNEMENT=demo dans copier.mjs met
      window.JPAT_PAY_DEMO). La version des stores se construit sans ce réglage : vrai store.
    - Règle unique, stricte : l'appli s'ouvre seulement si le store dit « abonnement en cours ». Store injoignable
-     (hors ligne) : la dernière réponse « oui » vaut encore 3 jours (Android) ou jusqu'à la fin de la période payée + 1 jour
-     (iPhone), et plus du tout si l'horloge du téléphone a été reculée. Sinon : écran d'abonnement.
+     (hors ligne) : la dernière réponse « oui » vaut encore 30 jours (iPhone : au moins jusqu'à la fin de la période payée
+     + 1 jour), et plus du tout si l'horloge du téléphone a été reculée. Sinon : écran d'abonnement.
    - Pas de code sur l'écran d'abonnement : Google et Apple demandent déjà le mot de passe ou Face ID du compte pour payer.
    - Rien n'est jamais effacé ; l'écran d'abonnement garde « Exporter une sauvegarde ».
    - Aucun serveur : l'état de l'abonnement est lu sur l'appareil auprès du store, rien n'est envoyé à l'éditeur. */
 const PAY = { PRODUCT: 'abonnement_mensuel', state: 'unknown', fresh: false, offer: null, err: '', loading: false, busy: false, at: 0, p: null, listening: false, trial: false };
+/* Sans Internet, un abonné garde l'appli 30 jours après la dernière vérification : un enfant ne perd pas sa voix en vacances */
+const OFFLINE_MS = 30 * 864e5;
 const PAY_KEY = 'jpat-sub', PAY_FAKE = 'jpat-fakestore', PAY_DEMO = 'jpat-paydemo';
 try {
   if (/[?&]abonnement=demo\b/.test(location.search)) sessionStorage.setItem(PAY_DEMO, '1');
@@ -10593,10 +10653,10 @@ function payNative(np) {
         if (payIOS()) {
           const exp = x.expirationDate ? Date.parse(x.expirationDate) || 0 : 0;
           good = x.isActive === true || exp > now || x.isInGracePeriod === true || ['subscribed', 'inGracePeriod'].includes(x.subscriptionState);
-          if (good) until = Math.max(until, Math.max(exp, now) + 864e5);
+          if (good) until = Math.max(until, exp + 864e5, now + OFFLINE_MS);
         } else {
           good = ['PURCHASED', '1', 1].includes(x.purchaseState) || x.isActive === true;
-          if (good) until = Math.max(until, now + 3 * 864e5);
+          if (good) until = Math.max(until, now + OFFLINE_MS);
         }
         if (good) { ok = true; if (x.isTrialPeriod) trial = true; }
       });
@@ -10625,7 +10685,7 @@ function payFake() {
       if (!(await ask(t('pay_demo_buy'), t('pay_demo_ok')))) throw new Error('User cancelled');
       const f = get(); f.sub = true; if (o.trial) { f.trialUsed = true; f.trial = true; } else f.trial = false; put(f);
     },
-    async owned() { net(); const f = get(); return { ok: !!f.sub, until: Date.now() + 3 * 864e5, trial: !!(f.sub && f.trial) }; },
+    async owned() { net(); const f = get(); return { ok: !!f.sub, until: Date.now() + OFFLINE_MS, trial: !!(f.sub && f.trial) }; },
     async restore() { net(); },
     async manage() {
       if (!(await ask(t('pay_demo_stop'), t('pay_demo_stop_ok')))) return;

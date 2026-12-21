@@ -239,6 +239,17 @@ SIRET dans les pages, version « avec » abonnement essayée sur son téléphone
   Confidentialité. Barres du téléphone accordées à « Clair ou sombre » (SystemBars). Données d'Apprendre abîmées réparées à la lecture.
   Test t430 (modules imités, 207 sauvegardes piégées sans CSP). GitHub essaie aussi l'APK sur un vrai Android 15 émulé
   (app-mobile/essai-android.mjs, travail « essai » de android.yml, artefact captures-android). Pas de vrai téléphone, ni TalkBack.
+- 4.32.0 (21/12, lot 3 « vitesse, dates, finitions ») : Questions rapide même avec 4 000 phrases en mémoire (wantCounts et corpus gardés en
+  mémoire, logKey) ; today() = date du téléphone (avant : heure de Londres, la Journée se remettait à zéro au mauvais moment) ; « Maintenant »
+  suit l'heure (activité commencée depuis 30 min) même si rien n'est coché, activités passées non cochées en gris (.miss) ;
+  4 premiers mots essentiels (Oui, Non, Stop, Aide) en bas de tous les onglets (#quick, réglage par personne p.quick, coché d'office ; dans
+  Questions ils répondent à la question) ; abonné hors ligne : 30 jours (OFFLINE_MS) ; journal des erreurs sur l'appareil (logErr, jpat-errors,
+  20 au plus, jamais envoyé, À propos › « Problèmes techniques » s'il y en a) ; deux onglets ouverts ne s'écrasent plus (syncTabs) ; Émotions et
+  Besoins à l'horizontale ; rubrique « Compte et synchronisation » cachée tant que cloudCfg() est vide, cloud-sdk.js pas copié dans l'appli ;
+  textes inutilisés retirés ; phrases d'autorisation iPhone FR et EN (InfoPlist.strings) ; ancien site qui n'efface plus la mémoire hors ligne
+  de la nouvelle appli ; outils de GitHub figés à une version, tests/package-lock.json. Voix restaurée : type complet gardé (Chrome 153 perd
+  « codecs=opus », deux restaurations du même fichier gardaient la voix en double ; trouvé parce que GitHub a un Chrome plus ancien qu'ici :
+  TOUJOURS regarder aussi le résultat des tests sur GitHub après un envoi, 4.30.0 y avait échoué sans que je le voie). Test t432.
 - Tests : `node tests/tout.js` (tout le projet, 3 en même temps, ~5 min 30) ; GitHub les lance à chaque envoi (onglet Actions). GitHub fabrique aussi
   l'APK de test : Releases › « Appli Android de test » (clé de test fixe dans app-mobile/android/app/).
   iOS : projet dans app-mobile/ios ; GitHub (Mac) construit pour le simulateur et fait des captures iPhone/iPad

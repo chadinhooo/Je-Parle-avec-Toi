@@ -17,8 +17,8 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
       - name: Copier l'appli dans le projet iPhone (+ visite de démonstration)
@@ -70,7 +70,7 @@ jobs:
           gh release create captures-ios captures-ios/*.png --prerelease --target "$GITHUB_SHA" \
             --title "Captures iPhone et iPad (simulateur Apple)" \
             --notes "Rendu de l'appli dans le simulateur d'Apple (pas un vrai appareil). Branche : ${GITHUB_REF_NAME}. Fait le $(date -u +%d/%m/%Y) à $(date -u +%H:%M) (UTC)."
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: captures-ios

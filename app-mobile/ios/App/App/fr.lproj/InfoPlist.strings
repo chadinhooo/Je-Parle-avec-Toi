@@ -1,0 +1,3 @@
+NSMicrophoneUsageDescription = "Le micro sert à enregistrer une voix pour un mot.";
+NSCameraUsageDescription = "L’appareil photo sert à prendre la photo d’un mot ou d’une personne. Elle reste sur l’appareil.";
+NSPhotoLibraryUsageDescription = "Vos photos servent à illustrer un mot. Elles restent sur l’appareil.";

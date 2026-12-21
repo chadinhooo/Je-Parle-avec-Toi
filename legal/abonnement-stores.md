@@ -26,8 +26,8 @@ Rien de tout ça n'a encore été essayé avec un vrai store : il faudra le test
   achats (obligatoire chez Apple : nouveau téléphone, appli réinstallée), Exporter une sauvegarde (rien n'est effacé),
   Confidentialité, Conditions. Pas de code : Google et Apple demandent déjà le mot de passe ou Face ID pour payer.
 - « Gérer l'abonnement » (arrêter, changer de carte) : Espace parents › Abonnement.
-- Règle stricte : le store dit « non » → écran d'abonnement tout de suite. Sans réseau : le dernier « oui » vaut 3 jours
-  (Android) ou jusqu'à la fin de la période payée + 1 jour (iPhone), et plus du tout si l'horloge du téléphone est reculée.
+- Règle stricte : le store dit « non » → écran d'abonnement tout de suite. Sans réseau : le dernier « oui » vaut 30 jours
+  (iPhone : au moins jusqu'à la fin de la période payée + 1 jour), et plus du tout si l'horloge du téléphone est reculée.
   Jamais de réponse du store → écran d'abonnement.
 - Limite honnête : sans serveur, une version piratée de l'appli (modifiée par quelqu'un qui s'y connaît) peut contourner
   la vérification, comme pour presque toutes les applis. Un utilisateur normal ne peut pas.

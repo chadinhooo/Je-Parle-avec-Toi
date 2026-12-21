@@ -37,7 +37,9 @@ const start = async () => { sh(`am start -W -n ${PKG}/.MainActivity`); await con
 const restart = async () => { sh('am force-stop ' + PKG); await wait(800); await start(); };
 const back = async () => { sh('input keyevent 4'); await wait(700); };
 const front = () => /ResumedActivity[^\n]*app\.jeparleavectoi/.test(sh('dumpsys activity activities | grep ResumedActivity'));
-const premier = async () => { await ev(`(async () => { const w = (x) => new Promise((r) => setTimeout(r, x)); const c = (s) => { const e = document.querySelector(s); if (!e) throw new Error('absent : ' + s); e.click(); }; c('[data-do=next]'); await w(200); document.querySelector('input[name=name]').value = 'Léa'; c('input[name=lvl][value="3"]'); c('button[type=submit]'); await w(300); c('[data-do=nopin]'); await w(1500); const b = document.querySelector('[data-act=payBuy]'); if (b) { b.click(); await w(1500); } })()`); };
+const premier = async () => { await ev(`(async () => { const w = (x) => new Promise((r) => setTimeout(r, x)); const c = (s) => { const e = document.querySelector(s); if (!e) throw new Error('absent : ' + s); e.click(); }; c('[data-do=next]'); await w(200); document.querySelector('input[name=name]').value = 'Léa'; c('input[name=lvl][value="3"]'); c('button[type=submit]'); await w(300); c('[data-do=nopin]'); await w(800); })()`); await abonne(); };
+/* Écran d'abonnement de la démo : acheter, confirmer, attendre que l'appli s'affiche vraiment */
+const abonne = () => ev(`(async () => { const w = (x) => new Promise((r) => setTimeout(r, x)), app = document.querySelector('#app'); for (let i = 0; i < 40 && app.hidden; i++) { const d = document.querySelector('.dlg [data-r="1"]'), b = document.querySelector('[data-act=payBuy]:not([disabled])'); if (d) d.click(); else if (b) b.click(); await w(250); } return !app.hidden; })()`);
 
 async function essai() {
   sh('settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0');
@@ -50,7 +52,7 @@ async function essai() {
   ok(await ev('!!S && P().name === "Léa" && !document.querySelector("#app").hidden'), 'premier lancement terminé, appli ouverte (abonnement de démonstration)');
   shot('2-parler');
   const zones = await ev('(() => { const r = (s) => { const b = document.querySelector(s).getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom)]; }; const cs = getComputedStyle(document.querySelector(".top")); return { h: innerHeight, w: innerWidth, haut: r(".top"), bas: r("#tabs"), margeHaut: cs.paddingTop, vh: document.documentElement.scrollHeight }; })()');
-  ok(zones.bas[1] <= zones.h + 1 && zones.vh <= zones.h + 1, 'l’écran tient entièrement (rien sous la barre du bas)', zones);
+  ok(zones.haut[1] > 20 && zones.bas[1] - zones.bas[0] > 40 && zones.bas[1] <= zones.h + 1 && zones.vh <= zones.h + 1, 'l’écran tient entièrement (rien sous la barre du bas)', zones);
   flush('Ouverture');
 
   await ev('document.querySelector("[data-act=folder][data-id=food]").click()'); await back();
@@ -80,13 +82,13 @@ async function essai() {
   await ev('(async () => { clearTimeout(saveT); localStorage.clear(); await new Promise((r) => { const q = indexedDB.open("ensemble-media", 1); q.onsuccess = () => { const x = q.result.transaction("m", "readwrite"); x.objectStore("m").clear(); x.oncomplete = r; }; }); })()'); await wait(300);
   await ev('location.reload()'); await wait(3000); await connect(); r = await ev(`(async () => ({ vide: false, ...(await ${lu}) }))()`);
   ok(r.nom === 'Léa' && r.fav && r.photo === photo.t, 'mémoire du navigateur vidée par le système : mots et photo repris de la 2e copie', r);
-  sh('cmd connectivity airplane-mode enable'); await wait(2000); await restart(); await ev('ACT.payBuy && document.querySelector("[data-act=payBuy]") && document.querySelector("[data-act=payBuy]").click()'); await wait(1200);
-  r = await ev(`(async () => ({ net: navigator.onLine, ...(await ${lu}), cases: document.querySelectorAll('.cell').length, vides: [...document.querySelectorAll('.cell svg, .cell img')].length }))()`);
-  ok(r.nom === 'Léa' && r.cases > 3 && r.vides > 3, 'mode avion : l’appli s’ouvre et montre ses images', r); sh('cmd connectivity airplane-mode disable'); flush('Données et hors ligne');
+  sh('cmd connectivity airplane-mode enable'); await wait(2000); await restart(); await abonne();
+  r = await ev(`(async () => ({ net: navigator.onLine, ...(await ${lu}), visible: !document.querySelector('#app').hidden, cases: document.querySelectorAll('.cell').length, images: [...document.querySelectorAll('.cell svg, .cell img')].filter((x) => x.getBoundingClientRect().width > 10).length }))()`);
+  ok(r.nom === 'Léa' && r.visible && r.cases > 3 && r.images > 3, 'mode avion : l’appli s’ouvre et montre ses images', r); sh('cmd connectivity airplane-mode disable'); flush('Données et hors ligne');
 
   await ev('S.theme = "dark"; save(); applyTheme(); render()'); await wait(700); shot('4-sombre');
   sh('settings put system accelerometer_rotation 0; settings put system user_rotation 1'); await wait(2500); shot('5-horizontal');
-  const hz = await ev('({ w: innerWidth, h: innerHeight, vh: document.documentElement.scrollHeight })'); ok(hz.w > hz.h && hz.vh <= hz.h + 1, 'téléphone tourné : l’écran tient', hz); sh('settings put system user_rotation 0'); await wait(1500);
+  const hz = await ev('({ w: innerWidth, h: innerHeight, vh: document.documentElement.scrollHeight, visible: !document.querySelector("#app").hidden })'); ok(hz.visible && hz.w > hz.h && hz.vh <= hz.h + 1, 'téléphone tourné : l’écran tient', hz); sh('settings put system user_rotation 0'); await wait(1500);
   await ev('S.theme = "auto"; save(); applyTheme(); render()');
   const t = await ev('(async () => { const m = async (f) => { const a = performance.now(); f(); await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))); return Math.round(performance.now() - a); }; const o = {}; for (const x of P().tabs) o[x] = await m(() => { U.tab = x; U.cat = "home"; render(); }); U.tab = P().tabs[0]; render(); return o; })()');
   info('temps d’affichage de chaque onglet (ms, émulateur) : ' + JSON.stringify(t) + ' ; ouverture : ' + (sh(`am force-stop ${PKG}; am start -W -n ${PKG}/.MainActivity`).match(/TotalTime: (\d+)/) || [])[1] + ' ms'); await connect(); flush('Écran');
@@ -96,7 +98,7 @@ async function essai() {
   const remet = async () => { adb('uninstall', PKG); adb('install', '-g', apk); const x = sh('bmgr restore 1 ' + PKG); await wait(1500); await start(); return { recu: /restoreFinished: 0/.test(x), nom: await ev('S ? P().name : null') }; };
   info('service de sauvegarde : ' + sh('bmgr enable true') + ' ' + sh('bmgr transport com.android.localtransport/.LocalTransport'));
   const s1 = await sauve(false), a1 = await remet(); ok(a1.nom === null, 'sauvegarde Google non chiffrée : rien n’est envoyé', { s1, a1 });
-  await premier(); await wait(500); sh('am force-stop ' + PKG); const s2 = await sauve(true), a2 = await remet(); ok(a2.nom === 'Léa', 'sauvegarde Google chiffrée : données retrouvées sur un appareil neuf', { s2, a2 });
+  await premier(); await wait(1500); sh('input keyevent 3'); await wait(1500); /* bouton Accueil : une appli arrêtée de force n'est jamais sauvegardée */ const s2 = await sauve(true), a2 = await remet(); ok(a2.nom === 'Léa', 'sauvegarde Google chiffrée : données retrouvées sur un appareil neuf', { s2, a2 });
   ok(!errs.length, 'aucune erreur dans l’appli', errs.slice(0, 5)); flush('Sauvegarde du téléphone');
 }
 essai().catch((e) => { ok(false, 'essai interrompu : ' + String(e.stack || e.message).slice(0, 600)); shot('erreur'); }).finally(() => { flush('Fin'); process.exit(bad ? 1 : 0); });

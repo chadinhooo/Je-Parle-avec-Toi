@@ -6,6 +6,8 @@ import { rmSync, cpSync, readFileSync, writeFileSync } from 'node:fs';
 rmSync('www', { recursive: true, force: true });
 cpSync('../ensemble', 'www', { recursive: true });
 rmSync('www/service-worker.js', { force: true });
+/* Comptes éteints (cloud-config.js = null) : leur module (360 Ko) n'est pas mis dans l'appli */
+if (/ENSEMBLE_CLOUD = null;/.test(readFileSync('www/cloud-config.js', 'utf8'))) rmSync('www/cloud-sdk.js', { force: true });
 const f = 'www/index.html';
 let html = readFileSync(f, 'utf8').replace(/<meta http-equiv="Content-Security-Policy"[^>]*>\n?/, '');
 /* Appli de TEST (APK de GitHub, simulateur iPhone) : ABONNEMENT=demo → faux store, marqué « Démo », aucun paiement.
