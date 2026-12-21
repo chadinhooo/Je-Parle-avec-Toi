@@ -1,0 +1,55 @@
+# Fabrique la version à envoyer sur Google Play (fichier .aab), avec le VRAI abonnement (pas de démo).
+# Se lance à la main : onglet Actions › « Version Play Store » › Run workflow.
+# Il faut d'abord deux secrets dans Settings › Secrets and variables › Actions :
+#   UPLOAD_KEYSTORE (la clé d'envoi, en texte) et UPLOAD_PASSWORD (son mot de passe).
+name: Version Play Store
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Vérifier que la clé est là
+        env:
+          K: ${{ secrets.UPLOAD_KEYSTORE }}
+          P: ${{ secrets.UPLOAD_PASSWORD }}
+        run: |
+          if [ -z "$K" ] || [ -z "$P" ]; then echo "::error::Il manque le secret UPLOAD_KEYSTORE ou UPLOAD_PASSWORD (Settings › Secrets and variables › Actions)."; exit 1; fi
+      - name: Version de l'appli
+        run: echo "APP_VERSION=$(grep -oP "APP_VERSION = '\K[^']+" sources-ensemble/app.js)" >> "$GITHUB_ENV"
+      - name: Copier l'appli (vrai abonnement, sans démo)
+        working-directory: app-mobile
+        run: |
+          npm ci --no-audit --no-fund
+          npm run copier
+          if grep -q "JPAT_PAY_DEMO" www/index.html; then echo "::error::Le mode démo est présent : arrêt."; exit 1; fi
+          npx cap sync android
+      - name: Fabriquer le fichier .aab signé
+        working-directory: app-mobile/android
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+          UPLOAD_PASSWORD: ${{ secrets.UPLOAD_PASSWORD }}
+          K: ${{ secrets.UPLOAD_KEYSTORE }}
+        run: |
+          echo "$K" | base64 -d > "$RUNNER_TEMP/upload.p12"
+          export UPLOAD_KEYSTORE_FILE="$RUNNER_TEMP/upload.p12"
+          chmod +x gradlew
+          ./gradlew bundleRelease --no-daemon
+          rm -f "$RUNNER_TEMP/upload.p12"
+          cp app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/je-parle-avec-toi-$APP_VERSION-$BUILD_NUMBER.aab"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: version-play-store
+          path: je-parle-avec-toi-*.aab
+          retention-days: 30

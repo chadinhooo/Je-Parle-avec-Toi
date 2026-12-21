@@ -35,7 +35,16 @@ Réglages du téléphone → Synthèse vocale : choisir le moteur Google (ou Sam
   (Android : `res/values/strings.xml` et `res/values-en/strings.xml`).
 - iPhone (après `npx cap add ios`) : faire de même avec un fichier `InfoPlist.strings` par langue
   (`CFBundleDisplayName`), puis le nom de la fiche dans chaque langue de l'App Store.
-- L'identifiant technique `app.ensemble.aac` et les données enregistrées ne changent pas.
+- Identifiant technique : `app.jeparleavectoi` (changé le 21/12/2026, avant tout envoi sur les stores ; il ne pourra plus
+  changer ensuite). L'ancienne appli de test (`app.ensemble.aac`) devient une appli à part : Sauvegarde › Exporter dans
+  l'ancienne, puis Importer dans la nouvelle.
+
+## Version pour Google Play (fichier .aab)
+- GitHub › Actions › « Version Play Store » › Run workflow. Le fichier est dans l'artefact « version-play-store ».
+- Construite SANS le mode démo : vrai abonnement Google Play (le workflow s'arrête si la démo est présente).
+- Signée avec la clé d'envoi secrète (secrets GitHub `UPLOAD_KEYSTORE` et `UPLOAD_PASSWORD`, alias `upload`).
+  Google garde la vraie clé de l'appli (« Play App Signing ») : si la clé d'envoi est perdue, Google peut la remplacer.
+- Numéro de version (versionCode) = numéro de lancement du workflow, toujours croissant.
 
 ## Essayer l'appli Android sans rien installer sur un ordinateur
 À chaque envoi sur GitHub (branche `main` ou branche de travail), GitHub fabrique le fichier d'installation.

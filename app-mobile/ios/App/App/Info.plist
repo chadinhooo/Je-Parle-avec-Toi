@@ -66,5 +66,13 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Le micro sert à enregistrer une voix pour un mot, et à « Je parle, l’appli montre » quand vous le touchez.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>L’appareil photo sert à prendre la photo d’un mot ou d’une personne. Elle reste sur l’appareil.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Vos photos servent à illustrer un mot. Elles restent sur l’appareil.</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 </dict>
 </plist>

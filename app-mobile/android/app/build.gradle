@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace = "app.ensemble.aac"
+    namespace = "app.jeparleavectoi"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "app.ensemble.aac"
+        applicationId "app.jeparleavectoi"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // Numéro de version : fourni par GitHub lors de la fabrication automatique, sinon 1 / 1.0
@@ -26,12 +26,23 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        // Version du Play Store : clé d'envoi SECRÈTE, jamais dans le dépôt. GitHub la donne au moment de fabriquer
+        // (secrets UPLOAD_KEYSTORE et UPLOAD_PASSWORD, voir .github/workflows/play-store.yml).
+        if (System.getenv('UPLOAD_KEYSTORE_FILE')) {
+            release {
+                storeFile file(System.getenv('UPLOAD_KEYSTORE_FILE'))
+                storePassword System.getenv('UPLOAD_PASSWORD')
+                keyAlias 'upload'
+                keyPassword System.getenv('UPLOAD_PASSWORD')
+            }
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
+            if (System.getenv('UPLOAD_KEYSTORE_FILE')) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

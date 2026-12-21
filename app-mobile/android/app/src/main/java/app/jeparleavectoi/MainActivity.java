@@ -1,4 +1,4 @@
-package app.ensemble.aac;
+package app.jeparleavectoi;
 
 import com.getcapacitor.BridgeActivity;
 

@@ -1,2 +1,8 @@
 sources-ensemble/cloud-sdk/node_modules/
 firebase/*.log
+
+# Clés secrètes : jamais dans le dépôt (public)
+*.p12
+*.jks
+upload*.keystore
+UPLOAD_*.txt
