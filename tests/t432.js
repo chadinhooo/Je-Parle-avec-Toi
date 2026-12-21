@@ -1,5 +1,5 @@
 /* 4.32 (audit, lot 3) : date du téléphone, « Maintenant » selon l'heure, Questions rapide avec un gros historique,
-   Oui / Non / Stop / Aide sur tous les onglets, rubrique des comptes cachée, journal des erreurs, deux onglets ouverts,
+   barre du bas retirée (4.33), rubrique des comptes cachée, journal des erreurs, deux onglets ouverts,
    Émotions à l'horizontale, ancien site qui n'efface plus la mémoire hors ligne.
    Les parties sont indépendantes et se lancent en même temps. */
 const { chromium } = require('playwright');
@@ -78,59 +78,15 @@ const PARTIES = {
     await ctx.close();
   },
 
-  /* ---------- 3. Oui / Non / Stop / Aide partout ---------- */
-  async rapide(b, ok) {
-    const { ctx, p } = await page(b); await onb(p); await ecoute(p);
-    await p.evaluate(() => { P().tabs = ['talk', 'learn', 'body', 'feel', 'day', 'ask', 'write'].filter((x) => TABS_OK(x)); }).catch(() => {});
-    const tabs = await p.evaluate(() => { const T = [...new Set([...P().tabs, 'learn', 'body', 'feel', 'day', 'ask', 'write'])]; P().tabs = T; render(); return T; });
-    const quatre = await p.evaluate(() => P().core.slice(0, 4)); const pb = [], pos = {};
-    for (const [w, h] of [[390, 844], [320, 568], [360, 640], [844, 390], [640, 360], [1024, 768], [768, 1024], [1440, 900]]) {
-      await p.setViewportSize({ width: w, height: h });
-      for (const t of tabs) {
-        const r = await p.evaluate((t) => { U.tab = t; U.cat = 'home'; U.L = null; render(); const q = document.getElementById('quick'), bs = [...q.querySelectorAll('.core')], B = (e) => e.getBoundingClientRect(), tb = B(document.getElementById('tabs')); return { vu: !q.hidden && B(q).height > 0, ids: bs.map((x) => x.dataset.id), pos: bs.map((x) => { const z = B(x); return [z.left, z.top].map(Math.round).join(); }).join(' '), petit: bs.filter((x) => B(x).height < 44 || B(x).width < 44).length, coupe: bs.filter((x) => { const l = x.querySelector('.lbl'); return l.scrollWidth > l.clientWidth + 1 || B(x).right > innerWidth + 1; }).map((x) => x.innerText), onglets: tb.bottom <= innerHeight + 1 && tb.right <= innerWidth + 1, bas: bs.every((x) => B(x).bottom <= innerHeight + 1), rail: document.querySelectorAll('.core-rail .core').length }; }, t);
-        if (t === 'talk') { if (r.vu || r.rail < 8) pb.push([w, h, t, 'barre en double']); continue; }
-        if (!r.vu || r.ids.join() !== quatre.join() || r.petit || r.coupe.length || !r.onglets || !r.bas) pb.push([w, h, t, r]);
-        pos[w + 'x' + h] = pos[w + 'x' + h] || r.pos; if (pos[w + 'x' + h] !== r.pos) pb.push([w, h, t, 'place différente', r.pos, pos[w + 'x' + h]]);
-      }
-    }
-    ok(!pb.length, `Oui, Non, Stop, Aide : visibles, entiers, 44 px au moins, toujours à la même place (${tabs.length - 1} onglets, 8 tailles d’écran)`, pb.slice(0, 3));
-    await p.setViewportSize({ width: 390, height: 844 });
-    /* un appui parle, sans changer d'écran ni toucher à la phrase en cours */
-    await p.evaluate(() => { U.toks = [{ id: 'jeveux' }].filter(() => false); U.tab = 'day'; render(); DIT.length = 0; });
-    await p.click('#quick [data-id=stop]'); let r = await p.evaluate(() => ({ d: DIT.slice(), t: U.tab, n: U.toks.length, dit: !!document.querySelector('#quick .said') }));
-    ok(/^Stop/i.test(r.d[0]) && r.d.length === 1 && r.t === 'day' && r.n === 0 && r.dit, 'Journée : « Stop » est dit tout de suite, on reste sur l’écran', r);
-    await p.evaluate(() => { U.tab = 'feel'; render(); DIT.length = 0; }); await p.click('#quick [data-id=aide]'); r = await p.evaluate(() => ({ d: DIT.slice(), t: U.tab, n: U.toks.length }));
-    ok(/aide/i.test(r.d[0]) && r.t === 'feel' && r.n === 0, 'Émotions : « Aide » est dit, rien n’est ajouté à la phrase', r);
-    await p.click('#quick [data-id=oui]'); await p.click('#quick [data-id=non]'); r = await p.evaluate(() => DIT.slice(-2)); ok(/^Oui/i.test(r[0]) && /^Non/i.test(r[1]), '« Oui » puis « Non »', r);
-    /* une question qui attend Oui ou Non */
-    r = await p.evaluate(() => { U.tab = 'ask'; U.ask = Object.assign(U.ask, { step: 'answer', set: 'yesno', q: 'Tu as faim ?' }); try { render(); } catch (e) { return String(e); } return askChoices(); });
-    const oui = Array.isArray(r) && r.includes('core:oui');
-    if (oui) { await p.evaluate(() => { DIT.length = 0; }); await p.click('#quick [data-id=oui]'); r = await p.evaluate(() => ({ step: U.ask.step, d: DIT.slice() })); }
-    ok(oui && r.step !== 'answer' && r.d.length === 1, 'Questions : « Oui » en bas répond à la question', r);
-    /* mode modification, réglage */
-    await p.evaluate(() => { U.tab = 'feel'; U.edit = true; render(); }); ok(await p.evaluate(() => document.getElementById('quick').hidden), 'mode modification : la barre se cache'); await p.evaluate(() => { U.edit = false; render(); });
-    await secu(p, 'people'); await p.evaluate(() => { U.editProfile = P().id; renderParent(); }); ok(await p.evaluate(() => { const i = document.querySelector('input[name=quick]'); return i && i.checked && /Oui, Non, Stop, Aide/.test(i.closest('label').innerText); }), 'fiche de la personne : réglage coché d’office, avec les 4 mots');
-    await p.evaluate(() => { document.querySelector('input[name=quick]').click(); const f = document.querySelector('input[name=quick]').form; f.requestSubmit(); }); await wait(p, 250); await p.evaluate(() => { closeLayer(); U.tab = 'feel'; render(); });
-    ok(await p.evaluate(() => P().quick === false && document.getElementById('quick').hidden), 'réglage décoché : la barre disparaît');
-    /* anciennes données (sans le réglage) : la barre est là ; anglais ; mots essentiels changés */
-    await p.evaluate(() => { delete P().quick; S.uiLang = undefined; writeState(); }); await p.reload(); await wait(p, 300); await p.evaluate(() => { U.tab = 'feel'; render(); });
-    ok(await p.evaluate(() => P().quick === true && document.querySelectorAll('#quick .core').length === 4), 'données d’une version d’avant : la barre s’affiche');
-    r = await p.evaluate(() => { P().lang = 'en-US'; const c = P().core; [c[0], c[4]] = [c[4], c[0]]; render(); return [...document.querySelectorAll('#quick .core')].map((x) => [x.dataset.id, x.innerText.trim()]); });
-    ok(r[0][0] !== 'oui' && r[1][1] === 'No', 'elle suit les mots choisis par l’adulte, et la langue', r);
-    /* n'importe quel mot essentiel choisi par l'adulte tient dans la barre */
-    const cut = [];
-    for (const lang of ['fr', 'en-US', 'en-GB']) for (const w of [390, 320, 1024]) {
-      await p.setViewportSize({ width: w, height: 800 });
-      cut.push(...await p.evaluate(([lang, w]) => {
-        P().lang = lang; const o = [], ids = CORE.map((c) => c.id);
-        for (let i = 0; i < ids.length; i += 4) { P().core = ids.slice(i, i + 4); render(); document.querySelectorAll('#quick .lbl').forEach((l) => { const fs = parseFloat(getComputedStyle(l).fontSize); if (l.scrollWidth > l.clientWidth + 1 || l.scrollHeight > l.clientHeight + 2 || fs < 11) o.push([lang, w, l.innerText, fs]); }); }
-        return o;
-      }, [lang, w]));
-    }
-    ok(!cut.length, 'tous les mots essentiels possibles tiennent entiers dans la barre, 11 px au moins (FR, EN)', cut);
-    await p.setViewportSize({ width: 390, height: 844 });
-    /* vide (mots essentiels retirés) : pas de barre vide */
-    ok(await p.evaluate(() => { P().core = []; render(); return document.getElementById('quick').hidden; }), 'aucun mot essentiel : pas de barre vide');
+  /* ---------- 3. Barre du bas retirée (4.33, demande du propriétaire) ---------- */
+  async sansbarre(b, ok) {
+    const { ctx, p } = await page(b); await onb(p);
+    /* données de la 4.32, où le réglage « quick » était enregistré */
+    await p.evaluate(() => { P().quick = true; P().tabs = ['talk', 'learn', 'body', 'feel', 'day', 'ask', 'write']; writeState(); }); await p.reload(); await wait(p, 300);
+    const pb = [];
+    for (const [w, h] of [[390, 844], [844, 390], [1024, 768]]) { await p.setViewportSize({ width: w, height: h }); for (const t of ['talk', 'learn', 'body', 'feel', 'day', 'ask', 'write']) { const r = await p.evaluate((t) => { U.tab = t; U.cat = 'home'; U.L = null; render(); const m = document.getElementById('main').getBoundingClientRect(), o = document.getElementById('tabs').getBoundingClientRect(); return { barre: !!document.getElementById('quick'), oui: document.querySelectorAll('[data-act=core]').length, colle: innerWidth > innerHeight && innerHeight < 560 ? Math.abs(m.bottom - innerHeight) < 2 : Math.abs(m.bottom - o.top) < 2 }; }, t); if (r.barre || !r.colle || (t === 'talk') !== r.oui > 0) pb.push([w, h, t, r]); } }
+    ok(!pb.length, 'mots essentiels seulement dans « Parler », aucune place perdue sur les autres onglets (données de la 4.32 comprises)', pb.slice(0, 3));
+    await secu(p, 'people'); await p.evaluate(() => { U.editProfile = P().id; renderParent(); }); ok(await p.evaluate(() => !document.querySelector('input[name=quick]')), 'fiche de la personne : le réglage n’y est plus');
     await ctx.close();
   },
 

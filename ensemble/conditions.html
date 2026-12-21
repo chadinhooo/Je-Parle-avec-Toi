@@ -8,8 +8,8 @@
 <style>
 @font-face { font-family: 'Atkinson'; src: url('fonts/Atkinson-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'Atkinson'; src: url('fonts/Atkinson-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
-:root { --bg: #F4F5F7; --card: #FFFFFF; --ink: #16181D; --ink-2: #4A4F5A; --line: #DADDE3; --accent: #1F5FBF; --mark: #FFF1B8; --mark-ink: #4A3B00; }
-@media (prefers-color-scheme: dark) { :root { --bg: #121417; --card: #1C1F24; --ink: #F1F2F4; --ink-2: #B9BEC8; --line: #343941; --accent: #8DB6FF; --mark: #4A3B00; --mark-ink: #FFF1B8; } }
+:root { --bg: #F4F5F7; --card: #FFFFFF; --ink: #16181D; --ink-2: #4A4F5A; --line: #DADDE3; --accent: #1F5FBF; }
+@media (prefers-color-scheme: dark) { :root { --bg: #121417; --card: #1C1F24; --ink: #F1F2F4; --ink-2: #B9BEC8; --line: #343941; --accent: #8DB6FF; } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 'Atkinson', system-ui, sans-serif; }
 main { max-width: 760px; margin: 0 auto; padding: 16px 16px 64px; }
@@ -21,14 +21,13 @@ h2 { font-size: 22px; line-height: 1.3; margin: 32px 0 8px; }
 .meta { color: var(--ink-2); margin: 0 0 16px; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 4px 18px; }
 ul { padding-left: 22px; } li { margin: 6px 0; }
-mark { background: var(--mark); color: var(--mark-ink); padding: 0 4px; border-radius: 4px; }
 </style>
 </head>
 <body>
 <main>
 <div class="top"><a class="back" href="./">← Retour à l’appli</a><a href="terms.html" lang="en" hreflang="en">English</a></div>
 <h1>Conditions d’utilisation et mentions légales</h1>
-<p class="meta">Je Parle avec Toi · Mise à jour le 21 décembre 2026 (version 4.32.0 de l’appli)</p>
+<p class="meta">Je Parle avec Toi · Mise à jour le 21 décembre 2026 (version 4.33.0 de l’appli)</p>
 
 <div class="card">
 <h2 style="margin-top:14px">Important</h2>
@@ -40,10 +39,9 @@ mark { background: var(--mark); color: var(--mark-ink); padding: 0 4px; border-r
 </div>
 
 <h2>1. Mentions légales</h2>
-<p><b>Éditeur</b> : <mark>[Nom et prénom, ou dénomination de l’entreprise]</mark>, <mark>[statut : par exemple entrepreneur individuel (micro-entreprise)]</mark><br>
-SIREN / SIRET : <mark>[numéro]</mark> · Adresse : <mark>[adresse postale]</mark><br>
-E-mail : <mark>[adresse e-mail de contact]</mark> · Téléphone : <mark>[numéro]</mark><br>
-Directeur de la publication : <mark>[Nom et prénom]</mark></p>
+<p><b>Éditeur</b> : Je Parle avec Toi. L’appli est éditée par un particulier, à titre non professionnel, pendant une période de test gratuite.<br>
+<b>Contact</b> : <a href="mailto:contact.jeparleavectoi@gmail.com">contact.jeparleavectoi@gmail.com</a></p>
+<p>Comme la loi le permet à un particulier qui ne vend rien (article 1-1, II de la loi n° 2004-575 du 21 juin 2004), son nom et son adresse ne sont pas affichés sur cette page. Ils le seront, avec le numéro d’entreprise, avant toute vente de l’appli.</p>
 <p><b>Hébergement de la version Web</b> : GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis (github.com), contact : github.com/contact.<br>
 <b>Distribution de l’appli</b> : Google Play (Google) et App Store (Apple).</p>
 
@@ -51,17 +49,14 @@ Directeur de la publication : <mark>[Nom et prénom]</mark></p>
 <p>Je Parle avec Toi permet à une personne qui parle peu ou pas (enfant ou adulte) de communiquer en touchant des images, que l’appli transforme en phrases dites à voix haute. Elle est utilisée avec un adulte (parent, proche, professionnel) qui la règle depuis l’espace parents.</p>
 <p>L’appli peut se tromper (phrase mal construite, mot mal prononcé, voix indisponible). L’adulte reste attentif à ce que la personne veut vraiment dire.</p>
 
-<h2>3. Accès, essai gratuit et abonnement</h2>
-<p>L’appli installée depuis Google Play ou l’App Store fonctionne avec un <b>abonnement mensuel de 3,99 €</b> (prix TTC en France ; le prix exact dans votre pays est celui affiché par le store avant de valider). Il donne accès à toutes les fonctions, pour toutes les personnes enregistrées sur l’appareil.</p>
+<h2>3. Accès pendant la période de test</h2>
+<p>L’appli est <b>gratuite</b> pendant la période de test, avec toutes ses fonctions.</p>
 <ul>
-<li><b>Essai gratuit de 2 mois</b>, avec toutes les fonctions. Il se lance depuis l’appli ; le store demande un moyen de paiement mais ne prélève rien pendant l’essai. L’essai n’est proposé qu’une fois par compte Google ou Apple (c’est le store qui en décide).</li>
-<li>À la fin de l’essai, l’abonnement <b>commence automatiquement</b>, puis <b>se renouvelle chaque mois</b>, sauf s’il est arrêté au moins 24 heures avant la fin de la période en cours. On peut l’arrêter à tout moment (Espace parents › Abonnement › Gérer l’abonnement, ou dans les réglages du store) ; l’accès reste ouvert jusqu’à la fin de la période en cours.</li>
-<li>L’appli vérifie l’abonnement auprès du store à chaque ouverture. Sans connexion, elle reste ouverte 30 jours après la dernière vérification ; ensuite, il faut se reconnecter une fois.</li>
-<li>Sans abonnement en cours, seul l’écran d’abonnement s’affiche : l’appli ne peut plus être utilisée, mais <b>rien n’est effacé</b>. L’écran d’abonnement permet toujours d’exporter une sauvegarde, et tout revient en reprenant l’abonnement (« Restaurer mes achats » sur un nouvel appareil).</li>
-<li>Le paiement, les reçus et les remboursements sont gérés par Google Play ou l’App Store, selon leurs conditions de vente. L’éditeur ne voit pas et ne garde pas vos coordonnées bancaires.</li>
-<li>Si le prix change, le store vous prévient avant, selon ses règles.</li>
+<li>Aucun moyen de paiement n’est demandé, aucun abonnement n’est lancé, et <b>rien ne sera prélevé à la fin du test</b>.</li>
+<li>C’est une version d’essai : elle peut contenir des erreurs, changer ou s’arrêter. Faites régulièrement une sauvegarde (Espace parents › Sauvegarde).</li>
+<li>Un abonnement payant est prévu plus tard. Son prix et ses conditions seront publiés sur cette page avant son lancement, et personne ne sera abonné automatiquement : ce sera à vous de choisir.</li>
+<li>Les avis et remarques envoyés par les testeurs sont bienvenus et peuvent servir à améliorer l’appli.</li>
 </ul>
-<p><b>Droit de rétractation.</b> L’abonnement donne accès tout de suite à un contenu numérique. En vous abonnant, vous demandez que l’accès commence immédiatement et vous reconnaissez que le droit de rétractation de 14 jours ne s’applique plus une fois l’accès commencé (article L221-28, 13° du Code de la consommation). Pendant l’essai gratuit, vous pouvez résilier à tout moment sans rien payer. Les demandes de remboursement suivent les règles de Google Play ou de l’App Store.</p>
 <p>La version Web sert d’aperçu ; elle peut changer ou s’arrêter à tout moment.</p>
 
 <h2>4. Droit d’utilisation</h2>
@@ -77,13 +72,13 @@ Directeur de la publication : <mark>[Nom et prénom]</mark></p>
 <p>L’éditeur fait de son mieux pour que l’appli fonctionne bien et sans interruption, mais ne peut pas le garantir sur tous les appareils. Les données étant gardées uniquement sur votre appareil, pensez à faire des sauvegardes (Espace parents › Sauvegarde) : l’éditeur ne peut pas récupérer des données perdues. Ces limites s’appliquent dans le respect de la loi, notamment de vos droits de consommateur, qui restent entiers.</p>
 
 <h2>8. Données personnelles</h2>
-<p>Voir la <a href="confidentialite.html">politique de confidentialité</a>. En résumé : aucune publicité, aucun traceur, aucun compte, tout reste sur votre appareil. L’abonnement est géré par Google Play ou l’App Store ; l’appli vérifie seulement auprès d’eux, depuis l’appareil, s’il est en cours.</p>
+<p>Voir la <a href="confidentialite.html">politique de confidentialité</a>. En résumé : aucune publicité, aucun traceur, aucun compte, tout reste sur votre appareil.</p>
 
 <h2>9. Accessibilité</h2>
-<p>L’appli est conçue pour être utilisable par le plus grand nombre (grandes cibles, contrastes, lecteur d’écran, animations réduites). Si quelque chose vous gêne, écrivez à <mark>[adresse e-mail de contact]</mark>.</p>
+<p>L’appli est conçue pour être utilisable par le plus grand nombre (grandes cibles, contrastes, lecteur d’écran, animations réduites). Si quelque chose vous gêne, écrivez à <a href="mailto:contact.jeparleavectoi@gmail.com">contact.jeparleavectoi@gmail.com</a>.</p>
 
 <h2>10. Changements, droit applicable et litiges</h2>
-<p>Ces conditions peuvent évoluer avec l’appli ; la date en haut de la page indique la dernière version. Elles sont soumises au droit français. En cas de désaccord, écrivez d’abord à l’éditeur pour trouver une solution amiable. Le nom et le site du médiateur de la consommation, que vous pourrez saisir gratuitement, seront indiqués ici avant le lancement de l’abonnement payant. À défaut d’accord, les tribunaux compétents sont ceux prévus par la loi.</p>
+<p>Ces conditions peuvent évoluer avec l’appli ; la date en haut de la page indique la dernière version. Elles sont soumises au droit français. En cas de désaccord, écrivez d’abord à l’éditeur pour trouver une solution amiable. À défaut d’accord, les tribunaux compétents sont ceux prévus par la loi.</p>
 <p style="margin-top:32px"><a href="confidentialite.html">Politique de confidentialité</a></p>
 </main>
 </body>

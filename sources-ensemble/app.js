@@ -1,5 +1,5 @@
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.32.0';
+const APP_VERSION = '4.33.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -80,7 +80,7 @@ function fillProfile(p) {
     speakWords: true, tabs: ['talk', 'body', 'feel', 'day', 'ask'], voice: '', rate: 1, pitch: 1, hidden: {}, custom: [], media: {}, favs: [], color: COLORS[0],
     day: DEFAULT_DAY.map(([a, t]) => ({ id: uid('d'), a, t })), dayDone: { d: '', ids: [] },
     emos: EMOTIONS.slice(), emoCustom: [], needs: NEEDS_DEFAULT.slice(), needCustom: [],
-    holdMs: 0, repeatMs: 0, autoHome: true, painScale: 3, search: true, listen: true, quick: true, colorMode: 'full', icons: {}, askSaved: [], askHidden: {},
+    holdMs: 0, repeatMs: 0, autoHome: true, painScale: 3, search: true, listen: true, colorMode: 'full', icons: {}, askSaved: [], askHidden: {},
     pron: {}, corePos: 'auto', haptics: true, motion: 'auto', barSize: 'auto', lblSize: 'normal', amb: 'douce', picSize: 'normal', sentMode: 'both', suggest: true, usage: {}, folders: [], catHidden: {}, catName: {}, homeOrder: null, catOverride: {}, order: {}, core: CORE.map((c) => c.id), coreCustom: [], coreSay: {}, timer: {}
   };
   Object.keys(d).forEach((k) => { if (!sameKind(p[k], d[k])) p[k] = d[k]; });
@@ -630,10 +630,6 @@ function renderShell() {
   if (!tabs.includes(U.tab)) U.tab = tabs[0] || 'talk';
   $('#tabs').innerHTML = tabs.map((x) => `<button class="tab${U.tab === x ? ' on' : ''}" data-act="tab" data-tab="${x}" aria-current="${U.tab === x ? 'page' : 'false'}"><span class="tab-ic">${UI(TAB_IC[x])}</span><span class="tab-l">${t('tab_' + x)}</span></button>`).join('');
   $('#tabs').hidden = tabs.length < 2;
-  /* Les 4 premiers mots essentiels (Oui, Non, Stop, Aide) restent là sur les autres onglets, toujours à la même place */
-  const q = p.quick && U.tab !== 'talk' && !U.edit ? p.core.map(coreItem).filter(Boolean).slice(0, 4) : [], qb = $('#quick');
-  qb.hidden = !q.length; qb.setAttribute('aria-label', t('core_words')); qb.style.setProperty('--qn', q.length || 1);
-  qb.innerHTML = q.map((c) => `<button class="cell core c-${c.col}" data-act="core" data-id="${esc(c.id)}"><span class="pic">${c.html}</span><span class="lbl">${esc(c.label)}</span></button>`).join('');
   $('#tabs').classList.toggle('many', tabs.length > 5);
   document.body.classList.toggle('editing', U.edit);
   if (U.edit) {
@@ -888,15 +884,6 @@ function tapCore(id) {
   const it = coreItem(id);
   if (!it) return;
   buzz(20);
-  if (U.tab !== 'talk') {
-    /* une question attend la réponse Oui ou Non : c'est la réponse */
-    if (U.tab === 'ask' && U.ask.step === 'answer' && askChoices().includes('core:' + id)) return askAnswer('core:' + id);
-    sayOut(it.say, 'core', { audio: media('core:' + id).voice });
-    if (id === 'mal') return painHome();
-    const b = $(`#quick [data-id="${CSS.escape(id)}"]`);
-    if (b) { b.classList.add('said'); setTimeout(() => b.classList.remove('said'), 1400); }
-    return;
-  }
   if (U.toks.length && !U.done && (id === 'aide' || id === 'toilettes' || id === 'encore')) {
     U.toks.push(id === 'encore' ? { t: 'more' } : { t: 'w', w: word(id) });
     if (P().speakWords) say(it.label);
@@ -951,7 +938,7 @@ function fitLabels() {
   if (S && S.profiles && S.profiles.length) sizeCells();
   const over = (e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2;
   /* mots des cases et nom du dossier ouvert ; « important » pour passer devant les tailles fixes du téléphone à l'horizontale */
-  $$('#main .cell .lbl, #quick .lbl, #main .bt-n, #tabs .tab-l').forEach((e) => {
+  $$('#main .cell .lbl, #main .bt-n, #tabs .tab-l').forEach((e) => {
     if (e.style.fontSize) e.style.fontSize = '';
     if (!e.clientWidth || !over(e)) return;
     let fs = parseFloat(getComputedStyle(e).fontSize);
@@ -1858,7 +1845,7 @@ function viewAsk() {
   return `<div class="ask home">
     <h2 class="ask-title">${t('ask_title', { n: name })}</h2>
     <form class="composer" data-form="ask">
-      <div class="row nowrap">${recog() && P().listen !== false ? `<button type="button" class="mic${U.listening ? ' on' : ''}" data-act="listen" aria-label="${t('listen')}">${UI('mic')}</button>` : ''}<input id="askQ" name="q" autocomplete="off" placeholder="${t('ask_ph2')}" value="${esc(A.q || '')}"></div>
+      <div class="row nowrap">${recog() && P().listen !== false ? `<button type="button" class="mic${U.listening ? ' on' : ''}" data-act="listen" aria-label="${t('listen')}">${UI('mic')}</button>` : ''}<input id="askQ" name="q" autocomplete="off" placeholder="${t(recog() && P().listen !== false ? 'ask_ph2' : 'ask_ph3')}" value="${esc(A.q || '')}"></div>
       <span class="comp-l">${t('a_title', { n: name })}</span>
       <div id="askPrev">${askPreviewHTML()}</div>
       <div class="row"><button class="btn primary big grow" type="submit">${UI('ask')}<span>${t('ask_go')}</span></button><button type="button" class="btn" data-act="askKeep" aria-label="${t('ask_keep')}">${UI('star')}<span>${t('ask_keep')}</span></button></div>

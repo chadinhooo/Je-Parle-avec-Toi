@@ -8,8 +8,8 @@
 <style>
 @font-face { font-family: 'Atkinson'; src: url('fonts/Atkinson-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'Atkinson'; src: url('fonts/Atkinson-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
-:root { --bg: #F4F5F7; --card: #FFFFFF; --ink: #16181D; --ink-2: #4A4F5A; --line: #DADDE3; --accent: #1F5FBF; --mark: #FFF1B8; --mark-ink: #4A3B00; }
-@media (prefers-color-scheme: dark) { :root { --bg: #121417; --card: #1C1F24; --ink: #F1F2F4; --ink-2: #B9BEC8; --line: #343941; --accent: #8DB6FF; --mark: #4A3B00; --mark-ink: #FFF1B8; } }
+:root { --bg: #F4F5F7; --card: #FFFFFF; --ink: #16181D; --ink-2: #4A4F5A; --line: #DADDE3; --accent: #1F5FBF; }
+@media (prefers-color-scheme: dark) { :root { --bg: #121417; --card: #1C1F24; --ink: #F1F2F4; --ink-2: #B9BEC8; --line: #343941; --accent: #8DB6FF; } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 'Atkinson', system-ui, sans-serif; }
 main { max-width: 760px; margin: 0 auto; padding: 16px 16px 64px; }
@@ -21,14 +21,13 @@ h2 { font-size: 22px; line-height: 1.3; margin: 32px 0 8px; }
 .meta { color: var(--ink-2); margin: 0 0 16px; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 4px 18px; }
 ul { padding-left: 22px; } li { margin: 6px 0; }
-mark { background: var(--mark); color: var(--mark-ink); padding: 0 4px; border-radius: 4px; }
 </style>
 </head>
 <body>
 <main>
 <div class="top"><a class="back" href="./">← Back to the app</a><a href="conditions.html" lang="fr" hreflang="fr">Français</a></div>
 <h1>Terms of use and legal notice</h1>
-<p class="meta">I Talk With You (Je Parle avec Toi) · Updated 21 December 2026 (app version 4.32.0)</p>
+<p class="meta">I Talk With You (Je Parle avec Toi) · Updated 21 December 2026 (app version 4.33.0)</p>
 
 <div class="card">
 <h2 style="margin-top:14px">Important</h2>
@@ -40,10 +39,9 @@ mark { background: var(--mark); color: var(--mark-ink); padding: 0 4px; border-r
 </div>
 
 <h2>1. Legal notice</h2>
-<p><b>Publisher</b>: <mark>[Full name, or company name]</mark>, <mark>[legal status]</mark><br>
-Registration number: <mark>[number]</mark> · Address: <mark>[postal address, France]</mark><br>
-E-mail: <mark>[contact e-mail address]</mark> · Phone: <mark>[number]</mark><br>
-Publication director: <mark>[Full name]</mark></p>
+<p><b>Publisher</b>: I Talk With You (Je Parle avec Toi). The app is published by a private individual, on a non-professional basis, during a free test period.<br>
+<b>Contact</b>: <a href="mailto:contact.jeparleavectoi@gmail.com">contact.jeparleavectoi@gmail.com</a></p>
+<p>As French law allows for an individual who sells nothing (article 1-1, II of Law no. 2004-575 of 21 June 2004), their name and address are not shown on this page. They will be, together with the business registration number, before the app is ever sold.</p>
 <p><b>Web version hosting</b>: GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, United States (github.com).<br>
 <b>App distribution</b>: Google Play (Google) and the App Store (Apple).</p>
 
@@ -51,17 +49,14 @@ Publication director: <mark>[Full name]</mark></p>
 <p>I Talk With You lets a person who speaks little or not at all (child or adult) communicate by tapping pictures, which the app turns into sentences read aloud. It is used together with an adult (parent, relative, professional) who sets it up from the parent area.</p>
 <p>The app can make mistakes (badly built sentence, mispronounced word, voice unavailable). The adult stays attentive to what the person really means.</p>
 
-<h2>3. Access, free trial and subscription</h2>
-<p>The app installed from Google Play or the App Store works with a <b>monthly subscription of €3.99</b> (price including VAT in France; the exact price in your country is the one shown by the store before you confirm). It gives access to every feature, for everyone set up on the device.</p>
+<h2>3. Access during the test period</h2>
+<p>The app is <b>free</b> during the test period, with every feature.</p>
 <ul>
-<li><b>2-month free trial</b>, with every feature. It starts from the app; the store asks for a payment method but charges nothing during the trial. The trial is offered only once per Google or Apple account (the store decides).</li>
-<li>When the trial ends, the subscription <b>starts automatically</b>, then <b>renews every month</b>, unless it is turned off at least 24 hours before the end of the current period. You can stop it at any time (Parents’ area › Subscription › Manage subscription, or in the store’s settings); access stays open until the end of the current period.</li>
-<li>The app checks the subscription with the store each time it opens. Without a connection, it stays open for 30 days after the last check; after that, it needs to go online once.</li>
-<li>Without a current subscription, only the subscription screen is shown: the app can no longer be used, but <b>nothing is deleted</b>. The subscription screen still lets you export a backup, and everything comes back when the subscription resumes (“Restore purchases” on a new device).</li>
-<li>Payment, receipts and refunds are handled by Google Play or the App Store, under their terms of sale. The publisher does not see or keep your bank details.</li>
-<li>If the price changes, the store tells you beforehand, under its own rules.</li>
+<li>No payment method is requested, no subscription is started, and <b>nothing will be charged when the test ends</b>.</li>
+<li>This is a trial version: it may contain errors, change or stop. Please make regular backups (Parents’ area › Backup).</li>
+<li>A paid subscription is planned for later. Its price and terms will be published on this page before it starts, and nobody will be subscribed automatically: the choice will be yours.</li>
+<li>Feedback sent by testers is welcome and may be used to improve the app.</li>
 </ul>
-<p><b>Right of withdrawal.</b> The subscription gives immediate access to digital content. By subscribing, you ask for access to start straight away and you acknowledge that the 14-day right of withdrawal no longer applies once access has started (EU/UK consumer law). During the free trial, you can cancel at any time without paying anything. Refund requests follow the rules of Google Play or the App Store.</p>
 <p>The web version is a preview; it may change or stop at any time.</p>
 
 <h2>4. Licence</h2>
@@ -77,10 +72,10 @@ Publication director: <mark>[Full name]</mark></p>
 <p>The publisher does its best to make the app work well and without interruption, but cannot guarantee it on every device. As data is kept only on your device, make backups (Parent area › Backup): the publisher cannot recover lost data. These limits apply within the law, in particular your consumer rights, which remain fully in force.</p>
 
 <h2>8. Personal data</h2>
-<p>See the <a href="privacy.html">privacy policy</a>. In short: no ads, no trackers, no account, everything stays on your device. The subscription is handled by Google Play or the App Store; the app only asks them, from the device, whether it is current.</p>
+<p>See the <a href="privacy.html">privacy policy</a>. In short: no ads, no trackers, no account, everything stays on your device.</p>
 
 <h2>9. Accessibility</h2>
-<p>The app is designed to be usable by as many people as possible (large targets, contrast, screen readers, reduced motion). If something gets in your way, write to <mark>[contact e-mail address]</mark>.</p>
+<p>The app is designed to be usable by as many people as possible (large targets, contrast, screen readers, reduced motion). If something gets in your way, write to <a href="mailto:contact.jeparleavectoi@gmail.com">contact.jeparleavectoi@gmail.com</a>.</p>
 
 <h2>10. Changes, governing law and disputes</h2>
 <p>These terms may change with the app; the date at the top shows the latest version. They are governed by French law, without depriving you of the protection of the mandatory rules of your country of residence. If you disagree with something, please write to the publisher first to find an amicable solution. Otherwise, the competent courts are those provided for by law.</p>

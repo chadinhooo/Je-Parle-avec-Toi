@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Gi2UEwR3Oke50iY8hIqcJZfD7t4dOi1+pZczuZd0yUM=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GUqeUh9ZwMaPUvbnwS/GRowBf6rxa+ytzMjB9DZufC4=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F2F3F5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F1114" media="(prefers-color-scheme: dark)">
@@ -94,18 +94,6 @@ h2 { font-size: 22px; } h3 { font-size: 18px; }
 .tab-ic { width: 56px; height: 30px; display: grid; place-items: center; border-radius: 999px; }
 .tab.on { color: var(--ink); }
 .tab.on .tab-ic { background: var(--ink); color: var(--surface); }
-
-/* Les 4 premiers mots essentiels, sur les onglets autres que Parler */
-#app { grid-template-rows: auto minmax(0, 1fr) auto auto; }
-.quick { display: grid; grid-template-columns: repeat(var(--qn, 4), minmax(0, 1fr)); gap: 6px; padding: 0 calc(env(safe-area-inset-right) + 14px) 8px calc(env(safe-area-inset-left) + 14px); }
-.quick[hidden] { display: none; }
-#quick .core { flex-direction: row; justify-content: center; gap: 6px; min-height: 52px; height: 52px; padding: 4px 8px 4px 6px; border-radius: 16px; transition: transform .15s; }
-#quick .core .pic { flex: none; width: 38px; height: 38px; min-height: 0; }
-#quick .core .lbl { flex: none; text-align: left; font-size: 15px; line-height: 1.05; max-width: calc(100% - 44px); overflow: hidden; }
-#quick .core.said { outline: 3px solid var(--ink); outline-offset: 1px; }
-/* téléphone à la verticale : image au-dessus du mot, sinon un mot long (« Toilettes ») serait coupé */
-@media (max-width: 480px) { #quick .core { flex-direction: column; gap: 0; height: 56px; padding: 3px 4px; } #quick .core .pic { width: 32px; height: 32px; } #quick .core .lbl { font-size: 13.5px; line-height: 16px; height: 16px; max-width: 100%; white-space: nowrap; text-align: center; } }
-@media (max-height: 500px) and (orientation: portrait) { .quick { display: none; } } /* clavier du téléphone ouvert */
 
 /* ---------- Boutons communs ---------- */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 700; font-size: 16px; text-decoration: none; }
@@ -437,15 +425,12 @@ input[type="range"] { width: 100%; accent-color: var(--ink); }
 }
 /* Téléphone à l'horizontale : onglets sur le côté, cases en ligne, mots essentiels sur deux colonnes */
 @media (max-height: 560px) and (orientation: landscape) {
-  #app { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
-  .quick { grid-column: 2; grid-row: 3; padding: 0 calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 6px) 12px; }
-  #quick .core { min-height: 44px; height: 44px; }
-  #quick .core .pic { width: 34px; height: 34px; }
+  #app { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
   .top { grid-column: 1; grid-row: 1; flex-direction: column; justify-content: flex-start; gap: 4px; min-height: 0; padding: calc(env(safe-area-inset-top) + 6px) 4px 0 calc(env(safe-area-inset-left) + 4px); border-right: 1px solid var(--line); background: var(--surface); }
   .who { padding: 4px; }
   .who-name, .top-title, .top-extra .chip span { display: none; }
   .main { grid-column: 2; grid-row: 1 / span 2; padding-top: calc(env(safe-area-inset-top) + 8px); padding-left: 12px; }
-  .tabs { grid-column: 1; grid-row: 2 / span 2; flex-direction: column; justify-content: center; border-top: 0; border-right: 1px solid var(--line); padding: env(safe-area-inset-top) 4px env(safe-area-inset-bottom) calc(env(safe-area-inset-left) + 4px); }
+  .tabs { grid-column: 1; grid-row: 2; flex-direction: column; justify-content: center; border-top: 0; border-right: 1px solid var(--line); padding: env(safe-area-inset-top) 4px env(safe-area-inset-bottom) calc(env(safe-area-inset-left) + 4px); }
   .tab { flex: none; width: 76px; min-height: 52px; }
   .tab-ic { width: 44px; height: 28px; }
   .board { grid-template-columns: minmax(0, 1fr) 150px; }
@@ -1792,7 +1777,6 @@ img { max-width: 100%; }
 <div id="app">
   <header class="top"><button class="who" id="who"></button><div class="top-title" id="topTitle"></div><div class="top-extra" id="topExtra"></div></header>
   <main id="main" class="main"></main>
-  <div class="quick" id="quick" role="group" hidden></div>
   <nav class="tabs" id="tabs" aria-label="Menu"></nav>
 </div>
 <div id="layer" hidden></div>
@@ -1867,7 +1851,7 @@ const I18N = {
     import_confirm: 'Remplacer toutes les données de ce téléphone ?', imported: 'Sauvegarde restaurée', import_bad: 'Ce fichier n’est pas une sauvegarde de l’appli.', exported: 'Sauvegarde créée',
     app_name: 'Je Parle avec Toi', bk_file: 'je-parle-avec-toi-sauvegarde',
     version: 'Version', about_text: 'Une appli de communication par images pour les enfants et les adultes qui parlent peu ou pas.',
-    privacy: 'Confidentialité', privacy_text: 'Aucune publicité, aucun compte, aucun traceur. Tout reste sur l’appareil. Seul le micro, quand un adulte le touche, passe par le service de reconnaissance vocale du téléphone ou du navigateur.', privacy_page: 'Politique de confidentialité', terms_page: 'Conditions d’utilisation et mentions légales',
+    privacy: 'Confidentialité', privacy_text: 'Aucune publicité, aucun compte, aucun traceur. Tout reste sur l’appareil. Seul le micro, quand un adulte le touche, passe par le service de reconnaissance vocale du téléphone ou du navigateur.', privacy_text_app: 'Aucune publicité, aucun compte, aucun traceur. Tout reste sur l’appareil.', privacy_page: 'Politique de confidentialité', terms_page: 'Conditions d’utilisation et mentions légales',
     address: 'Dans l’appli, on dit', address_help: '« vous » convient souvent mieux à un adulte ou un adolescent.',
     privacy_text_cloud: 'Aucune publicité, aucun traceur. Sans compte, tout reste sur l’appareil. Avec un compte (facultatif, pour l’adulte), les profils sont aussi copiés en ligne dans un espace privé ; le Bilan de santé, les photos et les voix enregistrées restent sur l’appareil.',
     credits: 'Crédits', credits_text: 'Pictogrammes dessinés pour l’appli. Police Atkinson Hyperlegible (Braille Institute, licence SIL OFL).',
@@ -1881,7 +1865,6 @@ const I18N = {
     added: 'Ajouté',
     answered: '{n} a répondu',
     ask_title: 'Posez une question à {n}',
-    quick_set: '{w} sur tous les écrans',
     err_t: 'Problèmes techniques', err_d: 'Erreurs notées sur cet appareil. Rien n’est envoyé. Si vous demandez de l’aide, vous pouvez joindre ce texte.', err_copy: 'Copier', err_share: 'Partager', err_del: 'Effacer', err_copied: 'Copié.', err_nocopy: 'Impossible de copier.', err_deleted: 'Effacé.',
     auto_home: 'Revenir à l\'accueil après avoir parlé',
     back: 'Retour',
@@ -2010,7 +1993,7 @@ const I18N = {
     t_pause: "Pause",
     t_resume: "Reprendre",
     t_one_min: "Encore une minute.",
-    ask_ph2: "Écrivez ou parlez",
+    ask_ph2: "Écrivez ou parlez", ask_ph3: "Écrivez la question",
     nope_sr: "Ce mot ne va pas ici.",
     a_title: "Ce que {n} pourra répondre",
     a_yesno: "Oui / non",
@@ -2487,7 +2470,7 @@ const I18N = {
     import_confirm: 'Replace all data on this phone?', imported: 'Backup restored', import_bad: 'This file is not a backup from this app.', exported: 'Backup created',
     app_name: 'I Talk With You', bk_file: 'i-talk-with-you-backup',
     version: 'Version', about_text: 'A picture-based communication app for children and adults who speak little or not at all.',
-    privacy: 'Privacy', privacy_text: 'No ads, no account, no tracking. Everything stays on the device. Only the microphone, when an adult taps it, goes through the phone’s or browser’s speech recognition service.', privacy_page: 'Privacy policy', terms_page: 'Terms of use and legal notice',
+    privacy: 'Privacy', privacy_text: 'No ads, no account, no tracking. Everything stays on the device. Only the microphone, when an adult taps it, goes through the phone’s or browser’s speech recognition service.', privacy_text_app: 'No ads, no account, no tracking. Everything stays on the device.', privacy_page: 'Privacy policy', terms_page: 'Terms of use and legal notice',
     address: 'The app says', address_help: 'French only: choose between « tu » and « vous ».',
     privacy_text_cloud: 'No ads, no tracking. Without an account, everything stays on the device. With an account (optional, for the adult), profiles are also copied online to a private space; health reports, photos and recorded voices stay on the device.',
     credits: 'Credits', credits_text: 'Pictograms drawn for this app. Atkinson Hyperlegible font (Braille Institute, SIL OFL licence).',
@@ -2501,7 +2484,6 @@ const I18N = {
     added: 'Added',
     answered: '{n} answered',
     ask_title: 'Ask {n} a question',
-    quick_set: '{w} on every screen',
     err_t: 'Technical problems', err_d: 'Errors noted on this device. Nothing is sent. If you ask for help, you can include this text.', err_copy: 'Copy', err_share: 'Share', err_del: 'Clear', err_copied: 'Copied.', err_nocopy: 'Could not copy.', err_deleted: 'Cleared.',
     auto_home: 'Go back home after speaking',
     back: 'Back',
@@ -2630,7 +2612,7 @@ const I18N = {
     t_pause: "Pause",
     t_resume: "Resume",
     t_one_min: "One more minute.",
-    ask_ph2: "Type or speak",
+    ask_ph2: "Type or speak", ask_ph3: "Type the question",
     nope_sr: "This word doesn’t fit here.",
     a_title: "What {n} can answer",
     a_yesno: "Yes / no",
@@ -5895,7 +5877,7 @@ const UI = (n, cls = '') => `<svg class="ui ${cls}" viewBox="0 0 24 24" aria-hid
 
 
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.32.0';
+const APP_VERSION = '4.33.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -5976,7 +5958,7 @@ function fillProfile(p) {
     speakWords: true, tabs: ['talk', 'body', 'feel', 'day', 'ask'], voice: '', rate: 1, pitch: 1, hidden: {}, custom: [], media: {}, favs: [], color: COLORS[0],
     day: DEFAULT_DAY.map(([a, t]) => ({ id: uid('d'), a, t })), dayDone: { d: '', ids: [] },
     emos: EMOTIONS.slice(), emoCustom: [], needs: NEEDS_DEFAULT.slice(), needCustom: [],
-    holdMs: 0, repeatMs: 0, autoHome: true, painScale: 3, search: true, listen: true, quick: true, colorMode: 'full', icons: {}, askSaved: [], askHidden: {},
+    holdMs: 0, repeatMs: 0, autoHome: true, painScale: 3, search: true, listen: true, colorMode: 'full', icons: {}, askSaved: [], askHidden: {},
     pron: {}, corePos: 'auto', haptics: true, motion: 'auto', barSize: 'auto', lblSize: 'normal', amb: 'douce', picSize: 'normal', sentMode: 'both', suggest: true, usage: {}, folders: [], catHidden: {}, catName: {}, homeOrder: null, catOverride: {}, order: {}, core: CORE.map((c) => c.id), coreCustom: [], coreSay: {}, timer: {}
   };
   Object.keys(d).forEach((k) => { if (!sameKind(p[k], d[k])) p[k] = d[k]; });
@@ -6526,10 +6508,6 @@ function renderShell() {
   if (!tabs.includes(U.tab)) U.tab = tabs[0] || 'talk';
   $('#tabs').innerHTML = tabs.map((x) => `<button class="tab${U.tab === x ? ' on' : ''}" data-act="tab" data-tab="${x}" aria-current="${U.tab === x ? 'page' : 'false'}"><span class="tab-ic">${UI(TAB_IC[x])}</span><span class="tab-l">${t('tab_' + x)}</span></button>`).join('');
   $('#tabs').hidden = tabs.length < 2;
-  /* Les 4 premiers mots essentiels (Oui, Non, Stop, Aide) restent là sur les autres onglets, toujours à la même place */
-  const q = p.quick && U.tab !== 'talk' && !U.edit ? p.core.map(coreItem).filter(Boolean).slice(0, 4) : [], qb = $('#quick');
-  qb.hidden = !q.length; qb.setAttribute('aria-label', t('core_words')); qb.style.setProperty('--qn', q.length || 1);
-  qb.innerHTML = q.map((c) => `<button class="cell core c-${c.col}" data-act="core" data-id="${esc(c.id)}"><span class="pic">${c.html}</span><span class="lbl">${esc(c.label)}</span></button>`).join('');
   $('#tabs').classList.toggle('many', tabs.length > 5);
   document.body.classList.toggle('editing', U.edit);
   if (U.edit) {
@@ -6784,15 +6762,6 @@ function tapCore(id) {
   const it = coreItem(id);
   if (!it) return;
   buzz(20);
-  if (U.tab !== 'talk') {
-    /* une question attend la réponse Oui ou Non : c'est la réponse */
-    if (U.tab === 'ask' && U.ask.step === 'answer' && askChoices().includes('core:' + id)) return askAnswer('core:' + id);
-    sayOut(it.say, 'core', { audio: media('core:' + id).voice });
-    if (id === 'mal') return painHome();
-    const b = $(`#quick [data-id="${CSS.escape(id)}"]`);
-    if (b) { b.classList.add('said'); setTimeout(() => b.classList.remove('said'), 1400); }
-    return;
-  }
   if (U.toks.length && !U.done && (id === 'aide' || id === 'toilettes' || id === 'encore')) {
     U.toks.push(id === 'encore' ? { t: 'more' } : { t: 'w', w: word(id) });
     if (P().speakWords) say(it.label);
@@ -6847,7 +6816,7 @@ function fitLabels() {
   if (S && S.profiles && S.profiles.length) sizeCells();
   const over = (e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2;
   /* mots des cases et nom du dossier ouvert ; « important » pour passer devant les tailles fixes du téléphone à l'horizontale */
-  $$('#main .cell .lbl, #quick .lbl, #main .bt-n, #tabs .tab-l').forEach((e) => {
+  $$('#main .cell .lbl, #main .bt-n, #tabs .tab-l').forEach((e) => {
     if (e.style.fontSize) e.style.fontSize = '';
     if (!e.clientWidth || !over(e)) return;
     let fs = parseFloat(getComputedStyle(e).fontSize);
@@ -7754,7 +7723,7 @@ function viewAsk() {
   return `<div class="ask home">
     <h2 class="ask-title">${t('ask_title', { n: name })}</h2>
     <form class="composer" data-form="ask">
-      <div class="row nowrap">${recog() && P().listen !== false ? `<button type="button" class="mic${U.listening ? ' on' : ''}" data-act="listen" aria-label="${t('listen')}">${UI('mic')}</button>` : ''}<input id="askQ" name="q" autocomplete="off" placeholder="${t('ask_ph2')}" value="${esc(A.q || '')}"></div>
+      <div class="row nowrap">${recog() && P().listen !== false ? `<button type="button" class="mic${U.listening ? ' on' : ''}" data-act="listen" aria-label="${t('listen')}">${UI('mic')}</button>` : ''}<input id="askQ" name="q" autocomplete="off" placeholder="${t(recog() && P().listen !== false ? 'ask_ph2' : 'ask_ph3')}" value="${esc(A.q || '')}"></div>
       <span class="comp-l">${t('a_title', { n: name })}</span>
       <div id="askPrev">${askPreviewHTML()}</div>
       <div class="row"><button class="btn primary big grow" type="submit">${UI('ask')}<span>${t('ask_go')}</span></button><button type="button" class="btn" data-act="askKeep" aria-label="${t('ask_keep')}">${UI('star')}<span>${t('ask_keep')}</span></button></div>
@@ -9657,7 +9626,7 @@ const PVIEW = {
         <div class="field"><span>${t('help_title')}</span>${seg('help', p.help, HELPS.map((h) => [h, t('help_' + h)]))}<small id="helpDesc">${t('help_desc_' + p.help)}</small><small class="muted">${t('help_more')}</small><div id="freeRow" class="free-row"${p.help === 'full' ? ' hidden' : ''}>${sw('free', p.free, t('help_free'))}<small class="muted">${t('help_free_d')}</small></div></div>
         <div class="field"><span>${t('grid')}</span>${seg('grid', p.grid, [[4, '4'], [9, '9'], [16, '16'], [25, '25']])}</div>
         <div class="field"><span>${t('tabs_shown')}</span><div class="checks">${TABS.map((x) => `<label class="chk"><input type="checkbox" name="tabs" value="${x}" ${p.tabs.includes(x) ? 'checked' : ''}>${UI(TAB_IC[x])}<span>${t('tab_' + x)}</span></label>`).join('')}</div><small>${t('tabs_help')}</small></div>
-        ${sw('auto', p.auto, t('auto'))}${sw('speakWords', p.speakWords, t('speak_words'))}${sw('autoHome', p.autoHome, t('auto_home'))}${sw('search', p.search, t('search_on'))}${sw('listen', p.listen, t(canListen() ? 'listen_on_set' : 'listen_on_set_w'))}${sw('quick', p.quick, t('quick_set', { w: p.core.map(coreItem).filter(Boolean).slice(0, 4).map((c) => esc(c.label)).join(', ') }))}
+        ${sw('auto', p.auto, t('auto'))}${sw('speakWords', p.speakWords, t('speak_words'))}${sw('autoHome', p.autoHome, t('auto_home'))}${sw('search', p.search, t('search_on'))}${sw('listen', p.listen, t(canListen() ? 'listen_on_set' : 'listen_on_set_w'))}
         ${e !== 'new' ? `<div class="card sub ap-link"><b>${t('disp_talk')}</b><small class="muted">${t('ap_link_help')}</small><button type="button" class="btn" data-act="goAppearance" data-id="${p.id}">${UI('eye')}<span>${t('ap_open')}</span></button></div>` : ''}
         <div class="field"><span>${t('pain_scale')}</span>${seg('painScale', p.painScale, [[3, t('scale3')], [10, t('scale10')]])}</div>
         <fieldset class="card sub"><legend>${t('access')}</legend><small class="muted">${t('access_help')}</small>
@@ -9745,7 +9714,7 @@ const PVIEW = {
   },
   about() {
     return `<div class="card about"><h3>${t('app_name')}</h3><p>${t('version')} ${APP_VERSION}</p><p>${t('about_text')}</p>
-      <h3>${t('privacy')}</h3><p>${t(typeof cloudCfg === 'function' && cloudCfg() ? 'privacy_text_cloud' : 'privacy_text')}</p><div class="legal-links"><a class="btn" href="${UIL() === 'fr' ? 'confidentialite' : 'privacy'}.html">${UI('shield')}<span>${t('privacy_page')}</span></a><a class="btn" href="${UIL() === 'fr' ? 'conditions' : 'terms'}.html">${UI('info')}<span>${t('terms_page')}</span></a></div><h3>${t('credits')}</h3><p>${t('credits_text')}</p></div>${errHTML()}`;
+      <h3>${t('privacy')}</h3><p>${t(typeof cloudCfg === 'function' && cloudCfg() ? 'privacy_text_cloud' : canListen() ? 'privacy_text' : 'privacy_text_app')}</p><div class="legal-links"><a class="btn" href="${UIL() === 'fr' ? 'confidentialite' : 'privacy'}.html">${UI('shield')}<span>${t('privacy_page')}</span></a><a class="btn" href="${UIL() === 'fr' ? 'conditions' : 'terms'}.html">${UI('info')}<span>${t('terms_page')}</span></a></div><h3>${t('credits')}</h3><p>${t('credits_text')}</p></div>${errHTML()}`;
   }
 };
 
@@ -10150,7 +10119,7 @@ window.PFORM = {
   async profile(f) {
     const fd = new FormData(f), e = U.editProfile, file = f.avatar && f.avatar.files[0];
     const tabs = fd.getAll('tabs');
-    const o = { name: String(fd.get('name')).trim(), g: fd.get('g'), who: fd.get('who'), lvl: +fd.get('lvl'), grid: +fd.get('grid'), tabs: tabs.length ? tabs : ['talk'], help: HELPS.includes(fd.get('help')) ? fd.get('help') : 'full', auto: !!fd.get('auto'), speakWords: !!fd.get('speakWords'), autoHome: !!fd.get('autoHome'), search: !!fd.get('search'), listen: !!fd.get('listen'), quick: !!fd.get('quick'), free: !!fd.get('free'), painScale: +fd.get('painScale') || 3, holdMs: +fd.get('holdMs') || 0, repeatMs: +fd.get('repeatMs') || 0 };
+    const o = { name: String(fd.get('name')).trim(), g: fd.get('g'), who: fd.get('who'), lvl: +fd.get('lvl'), grid: +fd.get('grid'), tabs: tabs.length ? tabs : ['talk'], help: HELPS.includes(fd.get('help')) ? fd.get('help') : 'full', auto: !!fd.get('auto'), speakWords: !!fd.get('speakWords'), autoHome: !!fd.get('autoHome'), search: !!fd.get('search'), listen: !!fd.get('listen'), free: !!fd.get('free'), painScale: +fd.get('painScale') || 3, holdMs: +fd.get('holdMs') || 0, repeatMs: +fd.get('repeatMs') || 0 };
     if (fd.has('vous')) o.vous = fd.get('vous') === '1';
     if (!o.name) return;
     let target;

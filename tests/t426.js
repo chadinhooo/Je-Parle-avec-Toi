@@ -48,14 +48,14 @@ const openAbout = async (p) => { await p.evaluate(() => openParent()); await p.w
         const back = document.querySelector('a.back'), other = document.querySelector('.top a[hreflang]');
         return { lang: document.documentElement.lang, h1: (document.querySelector('h1') || {}).textContent, over: document.documentElement.scrollWidth > innerWidth + 1,
           worst: Math.round(worst * 100) / 100, back: back && back.getAttribute('href'), backH: back ? Math.round(back.getBoundingClientRect().height) : 0, other: other && other.getAttribute('href'),
-          marks: document.querySelectorAll('mark').length, font: getComputedStyle(document.body).fontFamily, size: parseFloat(getComputedStyle(document.body).fontSize) };
+          marks: document.querySelectorAll('mark').length, mail: document.querySelectorAll('a[href="mailto:contact.jeparleavectoi@gmail.com"]').length, trou: (document.querySelector('main').innerText.match(/\[[^\]]*\]|compléter|to complete/i) || [])[0] || null, prix: /3[,.]99/.test(document.body.innerText), font: getComputedStyle(document.body).fontFamily, size: parseFloat(getComputedStyle(document.body).fontSize) };
       });
       const tag = `[${vp.width} ${cs}] ${pg}`;
       ok(res.ok() && !!r.h1 && r.lang === (/confid|conditions/.test(pg) ? 'fr' : 'en'), `${tag} : page servie, titre, langue ${r.lang}`, r.h1);
       ok(!r.over && r.size >= 16, `${tag} : pas de défilement de côté, texte ≥ 16 px`, { over: r.over, size: r.size });
       ok(r.worst >= 4.5, `${tag} : contraste ≥ 4,5:1 partout (pire ${r.worst})`);
       ok(r.back === './' && r.backH >= 48 && PAGES.includes(r.other), `${tag} : lien « Retour à l’appli » (≥ 48 px) et lien vers l’autre langue`, r);
-      ok(r.marks > 0, `${tag} : passages à compléter bien visibles (${r.marks})`);
+      ok(!r.marks && r.mail >= 1 && !r.trou && !r.prix, `${tag} : complète (e-mail de contact, aucun passage à remplir, aucun prix pendant le test gratuit)`, { marks: r.marks, mail: r.mail, trou: r.trou, prix: r.prix });
       ok(!w.foreign.length && !w.errs.length, `${tag} : aucune requête vers un autre site, aucune erreur`, { foreign: w.foreign, errs: w.errs });
       if (vp.width === 390) await p.screenshot({ path: OUT + `t426-${pg.replace('.html', '')}-${cs}.png` });
       await p.close();
@@ -72,6 +72,7 @@ const openAbout = async (p) => { await p.evaluate(() => openParent()); await p.w
     ok(links.length === 2 && links[0].href === (fr ? 'confidentialite.html' : 'privacy.html') && links[1].href === (fr ? 'conditions.html' : 'terms.html') && links.every((l) => l.h >= 48),
       `[${loc}] À propos : liens vers la politique et les conditions, dans la langue de l’appli`, links);
     ok(await p.evaluate((fr) => document.querySelector('.about').textContent.includes(fr ? 'Seul le micro' : 'Only the microphone'), fr), `[${loc}] À propos : texte de confidentialité exact (le micro est mentionné)`);
+    ok(await p.evaluate((fr) => { const a = window.SpeechRecognition, w = window.webkitSpeechRecognition; window.SpeechRecognition = window.webkitSpeechRecognition = undefined; renderParent(); const t = document.querySelector('.about').textContent; window.SpeechRecognition = a; window.webkitSpeechRecognition = w; renderParent(); return !t.includes(fr ? 'Seul le micro' : 'Only the microphone') && t.includes(fr ? 'Tout reste sur l’appareil.' : 'Everything stays on the device.'); }, fr), `[${loc}] À propos : sans reconnaissance vocale (appli installée), le micro n’est pas cité`);
     await p.screenshot({ path: OUT + `t426-apropos-${loc}.png` });
     await p.click('.about .legal-links a >> nth=0'); await p.waitForLoadState('load'); await p.waitForTimeout(200);
     ok(new globalThis.URL(p.url()).pathname.endsWith(fr ? 'confidentialite.html' : 'privacy.html'), `[${loc}] le lien ouvre la page`, p.url());
@@ -120,7 +121,7 @@ const openAbout = async (p) => { await p.evaluate(() => openParent()); await p.w
     ok(await mic(), 'Questions : micro présent quand le réglage est coché (par défaut)');
     await p.evaluate(() => { P().listen = false; save(); });
     ok(!(await mic()), 'Questions : micro masqué quand « Bouton micro » est décoché');
-    ok(await p.evaluate(() => !!document.getElementById('askQ')), 'on peut toujours écrire la question au clavier');
+    ok(await p.evaluate(() => !!document.getElementById('askQ')) && await p.getAttribute('#askQ', 'placeholder') === 'Écrivez la question', 'on peut toujours écrire la question au clavier');
     await p.evaluate(() => { U.tab = 'talk'; U.cat = 'home'; render(); });
     ok(await p.evaluate(() => !document.querySelector('#main [data-act="listen"]')), 'Parler : pas de micro non plus');
     ok(!errs.length, 'aucune erreur dans la console', errs);

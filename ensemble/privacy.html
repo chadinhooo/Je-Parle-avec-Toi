@@ -8,8 +8,8 @@
 <style>
 @font-face { font-family: 'Atkinson'; src: url('fonts/Atkinson-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'Atkinson'; src: url('fonts/Atkinson-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
-:root { --bg: #F4F5F7; --card: #FFFFFF; --ink: #16181D; --ink-2: #4A4F5A; --line: #DADDE3; --accent: #1F5FBF; --mark: #FFF1B8; --mark-ink: #4A3B00; }
-@media (prefers-color-scheme: dark) { :root { --bg: #121417; --card: #1C1F24; --ink: #F1F2F4; --ink-2: #B9BEC8; --line: #343941; --accent: #8DB6FF; --mark: #4A3B00; --mark-ink: #FFF1B8; } }
+:root { --bg: #F4F5F7; --card: #FFFFFF; --ink: #16181D; --ink-2: #4A4F5A; --line: #DADDE3; --accent: #1F5FBF; }
+@media (prefers-color-scheme: dark) { :root { --bg: #121417; --card: #1C1F24; --ink: #F1F2F4; --ink-2: #B9BEC8; --line: #343941; --accent: #8DB6FF; } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 'Atkinson', system-ui, sans-serif; }
 main { max-width: 760px; margin: 0 auto; padding: 16px 16px 64px; }
@@ -26,29 +26,28 @@ table { width: 100%; border-collapse: collapse; background: var(--card); border-
 th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
 th { font-size: 15px; color: var(--ink-2); }
 .tw { overflow-x: auto; }
-mark { background: var(--mark); color: var(--mark-ink); padding: 0 4px; border-radius: 4px; }
 </style>
 </head>
 <body>
 <main>
 <div class="top"><a class="back" href="./">← Back to the app</a><a href="confidentialite.html" lang="fr" hreflang="fr">Français</a></div>
 <h1>Privacy policy</h1>
-<p class="meta">I Talk With You (Je Parle avec Toi) · Updated 21 December 2026 (app version 4.32.0)</p>
+<p class="meta">I Talk With You (Je Parle avec Toi) · Updated 21 December 2026 (app version 4.33.0)</p>
 
 <div class="card">
 <h2 style="margin-top:14px">In short</h2>
 <ul>
 <li><b>No ads, no trackers, no analytics, no account.</b></li>
 <li>Everything you create in the app (profiles, words, photos, voices, history) <b>stays on your device</b>. The publisher has no access to it and receives nothing.</li>
-<li>Only one feature sends what is said: <b>the microphone</b> (“I talk, the app shows” and “Questions”), and only when an adult taps it. Speech is then recognised by your phone’s or browser’s own service (Google, Apple or Microsoft).</li>
-<li>In the installed app, <b>the subscription</b> (free trial, payment, checking that it is current) goes through Google Play or the App Store. The publisher receives neither your bank details nor what you do in the app.</li>
+<li>Only one feature can send what is said, and only <b>in the web version</b>: the microphone in “I talk, the app shows” and “Questions”, when an adult taps it. Speech is then recognised by your browser’s own service (Google, Apple or Microsoft). <b>The installed app does not have this microphone</b>: the adult types the sentence.</li>
+<li>During the test period, the app is <b>free</b>: no payment, no bank details requested.</li>
 <li>You can export and delete everything, at any time, from within the app.</li>
 </ul>
 </div>
 
 <h2>1. Who publishes the app</h2>
-<p>Publisher: <mark>[Full name, or company name]</mark>, <mark>[legal status]</mark>, <mark>[postal address]</mark>.<br>
-Contact for any question about your data: <mark>[contact e-mail address]</mark>.</p>
+<p>Publisher: I Talk With You (Je Parle avec Toi), an app published by a private individual during a free test period.<br>
+Contact for any question about your data: <a href="mailto:contact.jeparleavectoi@gmail.com">contact.jeparleavectoi@gmail.com</a>.</p>
 <p>The information you create in the app is stored and used only on your device: the publisher does not collect it, cannot see it and cannot change it. This page explains what the app keeps, where, and how to delete it.</p>
 
 <h2>2. What the app stores on your device</h2>
@@ -63,15 +62,15 @@ Contact for any question about your data: <mark>[contact e-mail address]</mark>.
 <tr><td>Safety copies: a daily copy of the information above; the data from before a restore; damaged data set aside. In the installed app, a second copy of settings, photos and voices</td><td>Losing nothing if storage is damaged or cleared, going back after a restore</td><td>Daily copy: replaced each day of use. Before a restore: 7 days. Damaged data: 30 days. All are erased when you delete a person or a history</td></tr>
 <tr><td>Parent code</td><td>Stopping the child from opening the settings. It is not stored in plain text.</td><td>Until you change or remove it</td></tr>
 <tr><td>Technical information: a random identifier created by the app, a technical microphone log and a log of app errors (error text, version, type of device; for troubleshooting, never sent, readable in the Parents’ area)</td><td>Operation and troubleshooting</td><td>Identifier: until the app is deleted. Microphone log: erased when the app or tab is closed. Error log: the last 20 errors, can be deleted in About</td></tr>
-<tr><td>Subscription status (installed app): the store’s last answer, “current” or not, with a date</td><td>Knowing whether the app is open, even offline</td><td>Until the app is deleted; updated each time the app opens</td></tr>
 </tbody></table></div>
 <p><b>Pains and feelings</b> are health information. They stay only on your device and are never sent to the publisher. The Report is a simple summary for the adult: <b>it is not a medical diagnosis</b>.</p>
 <p><b>No cookie banner</b>: the app uses no advertising cookies and no analytics tools. Device storage is used only to make the app work, at your request.</p>
 
 <h2>3. What can leave your device</h2>
-<h3>The microphone (speech recognition)</h3>
-<p>When an adult taps the microphone button in “I talk, the app shows” or “Questions”, your browser or phone sends the sound to its own speech recognition service, which returns the text: Google (Chrome, Android), Apple (Safari, iPhone, iPad) or Microsoft (Edge). The app only receives the text and does not record the sound. That service applies its own privacy policy. The microphone is meant for the adult’s voice.</p>
+<h3>The microphone in the web version (speech recognition)</h3>
+<p>When an adult taps the microphone button in “I talk, the app shows” or “Questions”, the browser sends the sound to its own speech recognition service, which returns the text: Google (Chrome), Apple (Safari) or Microsoft (Edge). The app only receives the text and does not record the sound. That service applies its own privacy policy. The microphone is meant for the adult’s voice.</p>
 <p>To never use it: Parent area › People › the person’s page › untick “Microphone button”.</p>
+<p><b>In the installed app</b>, the microphone does one thing only: recording a voice for a word, if you ask for it. The recording stays on the device. In the same way, the camera and your photos are used only to illustrate a word or a person, when you choose to.</p>
 <h3>Reading voices</h3>
 <p>The app reads sentences aloud with the voices installed on your device. Some “online” voices (for example some Google voices in Chrome on a computer) send the text to be read to their provider. You can choose another voice in Parent area › Voice.</p>
 <h3>Backups you make</h3>
@@ -84,8 +83,6 @@ Contact for any question about your data: <mark>[contact e-mail address]</mark>.
 <p>The web version is hosted by GitHub (GitHub, Inc., United States). Like any host, GitHub receives technical information (IP address, browser type) when the page loads, to keep the service secure; the publisher has no access to it. See GitHub’s privacy statement. The app installed from a store does not need it.</p>
 <h3>App stores (Google Play, App Store)</h3>
 <p>When you download the app, Google or Apple process your account data under their own rules. The publisher only receives overall statistics from them (number of downloads, crash reports if you agreed to share them), without your identity.</p>
-<h3>The subscription (installed app)</h3>
-<p>The free trial, payment, renewal and refunds are handled by Google (Google Play) or Apple (App Store), with your account and payment method, under their own privacy rules. The app asks the store, from the device, whether a subscription is current, and keeps only the answer (see part 2): it sends nothing to the publisher. The stores give the publisher sales reports (amounts, countries, dates) and the information needed to follow up an order (for example its number), never your bank details.</p>
 <h3>If you write to the publisher</h3>
 <p>Your e-mail address and message are used only to reply to you. They are kept for at most one year after the last exchange.</p>
 
@@ -112,7 +109,7 @@ Contact for any question about your data: <mark>[contact e-mail address]</mark>.
 <li><b>Delete a person</b>: Parent area › People › their page › Delete this person (their history, photos, voices and the safety copies are erased too).</li>
 <li><b>Delete everything</b>: uninstall the app or, in the browser, clear the site’s data.</li>
 </ul>
-<p>For the sound sent to the speech recognition service, contact Google, Apple or Microsoft. For any question: <mark>[contact e-mail address]</mark>; we reply within one month. You can also complain to your data protection authority (in France: CNIL, www.cnil.fr; in the UK: ICO, ico.org.uk).</p>
+<p>For the sound sent to the speech recognition service (web version), contact Google, Apple or Microsoft. For any question: <a href="mailto:contact.jeparleavectoi@gmail.com">contact.jeparleavectoi@gmail.com</a>; we reply within one month. You can also complain to your data protection authority (in France: CNIL, www.cnil.fr; in the UK: ICO, ico.org.uk).</p>
 
 <h2>8. Changes</h2>
 <p>If the app changes, this page will be updated and its date changed. If a feature that sends data online is ever added (for example accounts to find profiles on several devices), this policy will be updated before the feature is turned on, and the feature will remain optional.</p>

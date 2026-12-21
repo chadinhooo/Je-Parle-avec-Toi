@@ -1,0 +1,37 @@
+/* Essai de la version du Play Store (celle qui sera envoyée, sans abonnement) sur un Android émulé, lancé par GitHub (android.yml, « store »).
+   node essai-store.mjs fichier.apk dossier-captures
+   Cette version n'a pas de port de débogage : on lit l'écran comme le fait un lecteur d'écran (uiautomator) et on appuie aux mêmes endroits. */
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+const [apk, dir = 'captures-store'] = process.argv.slice(2), PKG = 'app.jeparleavectoi';
+mkdirSync(dir, { recursive: true });
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 1e8, timeout: 120000 });
+const sh = (c) => { try { return adb('shell', c).trim(); } catch (e) { return 'ERREUR ' + String(e.stderr || e.message).slice(0, 200); } };
+const shot = (n) => { try { writeFileSync(`${dir}/${n}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1e8, timeout: 60000 })); } catch (e) { console.log('capture : ' + e.message); } };
+const L = []; let bad = 0;
+const ok = (c, m, x) => { const l = (c ? 'OK ' : 'ÉCHEC ') + m + (x === undefined ? '' : ' → ' + JSON.stringify(x).slice(0, 700)); console.log(l); L.push(l); if (!c) bad++; };
+const ent = (s) => s.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+function ecran() {
+  sh('uiautomator dump /sdcard/e.xml');
+  return [...sh('cat /sdcard/e.xml').matchAll(/<node ([^>]*)>/g)].map((m) => { const g = (k) => ent((m[1].match(new RegExp(`(?:^| )${k}="([^"]*)"`)) || [])[1] || ''); const b = g('bounds').match(/\d+/g); return { t: (g('text') + ' ' + g('content-desc')).trim(), c: g('class'), b: b && b.map(Number) }; });
+}
+const textes = (l) => l.map((x) => x.t).filter(Boolean);
+async function trouve(re, cls, ms = 45000) { const a = Date.now(); while (Date.now() - a < ms) { const n = ecran().filter((x) => x.b && x.b[3] > x.b[1] && (re ? re.test(x.t) : true) && (!cls || cls.test(x.c))).pop(); if (n) return n; await wait(700); } throw new Error('pas trouvé à l’écran : ' + (re || cls) + ' ; vu : ' + textes(ecran()).join(' | ').slice(0, 500)); }
+const appuie = async (re, cls) => { const n = await trouve(re, cls); sh(`input tap ${(n.b[0] + n.b[2]) >> 1} ${(n.b[1] + n.b[3]) >> 1}`); await wait(900); return n; };
+const PAYE = /subscri|abonnement|3[.,]99|free trial|essai gratuit|demo|démo/i;
+(async () => {
+  adb('install', '-r', apk);
+  const info = sh(`dumpsys package ${PKG} | grep -E "versionCode|versionName|targetSdk"`).replace(/\s+/g, ' ');
+  ok(/versionCode=\d{5}/.test(info) && /targetSdk=3[6-9]/.test(info), 'version installée', info);
+  sh(`am start -W -n ${PKG}/.MainActivity`); await trouve(/^(Start|Commencer)$/); shot('1-accueil');
+  ok(!textes(ecran()).some((x) => PAYE.test(x)), 'premier écran : ni abonnement, ni prix, ni mode démo');
+  await appuie(/^(Start|Commencer)$/); await appuie(null, /EditText/); sh('input text Lea'); await wait(500); sh('input keyevent 111'); await wait(700);
+  for (let i = 0; i < 6 && !ecran().some((x) => /^(Continue|Continuer)$/.test(x.t) && x.b[3] - x.b[1] > 20); i++) { sh('input swipe 500 1700 500 700 250'); await wait(600); }
+  shot('2-personne'); await appuie(/^(Continue|Continuer)$/); await appuie(/Continue without a code|Continuer sans code/); await wait(2500);
+  const v = textes(ecran()); shot('3-parler');
+  ok(v.some((x) => /^(Yes|Oui)\b/.test(x)) && !v.some((x) => PAYE.test(x)), 'après le premier lancement : l’appli est ouverte, sans rien demander à payer', v.slice(0, 25));
+  sh('am force-stop ' + PKG); await wait(800); sh('cmd connectivity airplane-mode enable'); await wait(1500); sh(`am start -W -n ${PKG}/.MainActivity`); await trouve(/^(Yes|Oui)\b/);
+  ok(textes(ecran()).some((x) => /Lea/.test(x)) , 'arrêtée puis rouverte en mode avion : la personne est toujours là'); shot('4-rouverte'); sh('cmd connectivity airplane-mode disable');
+  const mort = sh('logcat -d -b crash').split('\n').filter((x) => /FATAL|jeparleavectoi/.test(x)); ok(!mort.length, 'aucun plantage', mort.slice(0, 5));
+})().catch((e) => { ok(false, 'essai interrompu : ' + e.message); shot('erreur'); }).finally(() => { console.log(`::${bad ? 'error' : 'notice'} title=Version Play Store::${L.join('\n').slice(0, 3800).replace(/%/g, '%25').replace(/\r?\n/g, '%0A')}`); process.exit(bad ? 1 : 0); });

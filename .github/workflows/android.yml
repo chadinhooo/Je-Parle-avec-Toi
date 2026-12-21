@@ -52,6 +52,70 @@ jobs:
           name: apk-test
           path: je-parle-avec-toi-test.apk
           retention-days: 14
+  # Version du Play Store pour le test gratuit : SANS abonnement, jamais la démo. Le fichier .aab publié ici n'est PAS signé :
+  # la clé d'envoi reste secrète, il est signé à part avant l'envoi à Google.
+  store:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Version de l'appli (4.33.0 → numéro 43300 pour Google)
+        run: |
+          V=$(grep -oP "APP_VERSION = '\K[^']+" sources-ensemble/app.js); IFS=. read -r A B C <<< "$V"
+          echo "APP_VERSION=$V" >> "$GITHUB_ENV"; echo "BUILD_NUMBER=$((A * 10000 + B * 100 + C))" >> "$GITHUB_ENV"
+      - name: Copier l'appli (sans abonnement, jamais la démo)
+        working-directory: app-mobile
+        run: |
+          npm ci --no-audit --no-fund
+          ABONNEMENT=off npm run copier
+          if grep -q "JPAT_PAY_DEMO = true" www/index.html || ! grep -q "JPAT_PAY_OFF = true" www/index.html; then echo "::error::Mauvais réglage de l'abonnement : arrêt."; exit 1; fi
+          if grep -l "<mark" www/*.html | grep -v index.html; then echo "::error::Une page légale n'est pas complète : arrêt."; exit 1; fi
+          npx cap sync android
+      - name: Fabriquer le fichier .aab (pas signé)
+        working-directory: app-mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew bundleRelease --no-daemon
+          cp app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/je-parle-avec-toi-$APP_VERSION-non-signe.aab"
+      - name: Le contrôler avec l'outil de Google et en tirer un APK à essayer
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/bundletool.jar" https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar
+          echo "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29  $RUNNER_TEMP/bundletool.jar" | sha256sum -c -
+          java -jar "$RUNNER_TEMP/bundletool.jar" validate --bundle je-parle-avec-toi-*-non-signe.aab | head -40
+          java -jar "$RUNNER_TEMP/bundletool.jar" build-apks --bundle "$(ls je-parle-avec-toi-*-non-signe.aab)" --output app.apks --mode universal \
+            --ks app-mobile/android/app/test-debug.keystore --ks-pass pass:android --ks-key-alias androiddebugkey --key-pass pass:android
+          unzip -o app.apks universal.apk
+      - name: Accélérer l'émulateur
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: L'essayer sur Android 16
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: node app-mobile/essai-store.mjs universal.apk captures-store
+      - name: Publier dans « Releases »
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete play-store-non-signe --yes --cleanup-tag || true
+          gh release create play-store-non-signe je-parle-avec-toi-*-non-signe.aab $(ls captures-store/*.png 2>/dev/null) --prerelease --target "$GITHUB_SHA" \
+            --title "Fichier Play Store, pas encore signé (version $APP_VERSION)" \
+            --notes "Fichier technique : il ne s'installe pas et Google le refuse tant qu'il n'est pas signé. Pour essayer l'appli, prendre « Appli Android de test »."
   # Essaie l'APK sur un vrai Android (émulateur) : bouton Retour, voix, données gardées, mode avion, captures.
   essai:
     needs: apk

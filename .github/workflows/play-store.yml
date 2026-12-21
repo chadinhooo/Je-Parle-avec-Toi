@@ -2,6 +2,7 @@
 # Se lance à la main : onglet Actions › « Version Play Store » › Run workflow.
 # Il faut d'abord deux secrets dans Settings › Secrets and variables › Actions :
 #   UPLOAD_KEYSTORE (la clé d'envoi, en texte) et UPLOAD_PASSWORD (son mot de passe).
+# Google refuse deux fois le même numéro : augmenter APP_VERSION avant chaque nouvel envoi.
 name: Version Play Store
 on:
   workflow_dispatch:
@@ -32,8 +33,10 @@ jobs:
           P: ${{ secrets.UPLOAD_PASSWORD }}
         run: |
           if [ -z "$K" ] || [ -z "$P" ]; then echo "::error::Il manque le secret UPLOAD_KEYSTORE ou UPLOAD_PASSWORD (Settings › Secrets and variables › Actions)."; exit 1; fi
-      - name: Version de l'appli
-        run: echo "APP_VERSION=$(grep -oP "APP_VERSION = '\K[^']+" sources-ensemble/app.js)" >> "$GITHUB_ENV"
+      - name: Version de l'appli (4.33.0 → numéro 43300 pour Google)
+        run: |
+          V=$(grep -oP "APP_VERSION = '\K[^']+" sources-ensemble/app.js); IFS=. read -r A B C <<< "$V"
+          echo "APP_VERSION=$V" >> "$GITHUB_ENV"; echo "BUILD_NUMBER=$((A * 10000 + B * 100 + C))" >> "$GITHUB_ENV"
       - name: Copier l'appli (jamais la démo)
         working-directory: app-mobile
         env:
@@ -43,12 +46,12 @@ jobs:
           if [ "$CHOIX" = "sans" ]; then ABONNEMENT=off npm run copier; else npm run copier; fi
           if grep -q "JPAT_PAY_DEMO = true" www/index.html; then echo "::error::Le mode démo est présent : arrêt."; exit 1; fi
           if [ "$CHOIX" = "avec" ] && grep -q "JPAT_PAY_OFF = true" www/index.html; then echo "::error::Abonnement coupé alors que « avec » est choisi : arrêt."; exit 1; fi
+          if [ "$CHOIX" = "avec" ] && ! grep -q "abonnement mensuel" www/conditions.html; then echo "::error::Les pages légales parlent encore du test gratuit : remettre d'abord legal/textes-abonnement.md."; exit 1; fi
           if [ "$CHOIX" = "sans" ]; then echo "SUFFIXE=-SANS-ABONNEMENT" >> "$GITHUB_ENV"; else echo "SUFFIXE=-avec-abonnement" >> "$GITHUB_ENV"; fi
           npx cap sync android
       - name: Fabriquer le fichier .aab signé
         working-directory: app-mobile/android
         env:
-          BUILD_NUMBER: ${{ github.run_number }}
           UPLOAD_PASSWORD: ${{ secrets.UPLOAD_PASSWORD }}
           K: ${{ secrets.UPLOAD_KEYSTORE }}
         run: |
@@ -57,7 +60,7 @@ jobs:
           chmod +x gradlew
           ./gradlew bundleRelease --no-daemon
           rm -f "$RUNNER_TEMP/upload.p12"
-          cp app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/je-parle-avec-toi-$APP_VERSION-$BUILD_NUMBER$SUFFIXE.aab"
+          cp app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/je-parle-avec-toi-$APP_VERSION$SUFFIXE.aab"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: version-play-store
