@@ -250,6 +250,9 @@ SIRET dans les pages, version « avec » abonnement essayée sur son téléphone
   de la nouvelle appli ; outils de GitHub figés à une version, tests/package-lock.json. Voix restaurée : type complet gardé (Chrome 153 perd
   « codecs=opus », deux restaurations du même fichier gardaient la voix en double ; trouvé parce que GitHub a un Chrome plus ancien qu'ici :
   TOUJOURS regarder aussi le résultat des tests sur GitHub après un envoi, 4.30.0 y avait échoué sans que je le voie). Test t432.
+  Trouvés en plus grâce à GitHub (appareils lents) : copie native muette = écran vide sans fin (boot : accueil au bout de 5 s, copie reprise
+  si elle arrive ensuite, t_store) ; fenêtres ouvertes et fermées très vite = appli quittée (historique : histSync, un seul mouvement à la fois).
+  Essai sur Android 15 émulé (essai-android.mjs) : bouton Retour, mode avion, arrêt forcé, 2e copie, sauvegarde Google chiffrée vérifiés.
 - Tests : `node tests/tout.js` (tout le projet, 3 en même temps, ~5 min 30) ; GitHub les lance à chaque envoi (onglet Actions). GitHub fabrique aussi
   l'APK de test : Releases › « Appli Android de test » (clé de test fixe dans app-mobile/android/app/).
   iOS : projet dans app-mobile/ios ; GitHub (Mac) construit pour le simulateur et fait des captures iPhone/iPad

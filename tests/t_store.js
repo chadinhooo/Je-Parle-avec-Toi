@@ -5,9 +5,9 @@ const KEY = 'ensemble-state-v1';
 (async () => {
   const b = await chromium.launch(), natif = {}, errs = [];
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'fr-FR' });
-  let panne = false;
+  let panne = false, lent = 0;
   await ctx.exposeFunction('__prefSet', (k, v) => { if (panne) throw new Error('stockage indisponible'); natif[k] = v; });
-  await ctx.exposeFunction('__prefGet', (k) => (k in natif ? natif[k] : null));
+  await ctx.exposeFunction('__prefGet', async (k) => { const v = k in natif ? natif[k] : null; if (lent) await new Promise((r) => setTimeout(r, Math.min(lent, 2e4))); return v; });
   await ctx.addInitScript(() => {
     const synth = { getVoices: () => [], speaking: false, pending: false, speak(u) { setTimeout(() => u.onend && u.onend({}), 20); }, cancel() {} };
     Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
@@ -40,6 +40,16 @@ const KEY = 'ensemble-state-v1';
   /* stockage natif en panne : l'appli continue avec la copie du navigateur */
   panne = true; await onb(); await p.evaluate(() => { P().favs.push('Encore'); save(); }); await p.waitForTimeout(400); await p.reload(); await p.waitForTimeout(500);
   ok(await p.evaluate(() => !!S && P().favs.includes('Encore')), 'stockage natif en panne : rien n’est perdu, l’appli continue');
+  /* copie native lente ou muette : l'accueil s'affiche quand même (pas d'écran vide), et la copie est reprise si elle arrive */
+  panne = false; natif[KEY] = JSON.stringify(await p.evaluate(() => S)); await p.evaluate(() => localStorage.clear());
+  lent = 6500; await p.reload(); await p.waitForTimeout(5400);
+  ok(!!(await p.$('.onb [data-do=next]')) && await p.evaluate(() => !S), 'copie native lente : l’accueil s’affiche au bout de 5 s, pas d’écran vide');
+  await p.waitForTimeout(1700);
+  ok(await p.evaluate(() => !!S && P().name === 'Léa' && P().favs.includes('Encore') && !document.querySelector('.onb') && !document.getElementById('app').hidden), 'la copie arrive ensuite : tout est repris, l’accueil disparaît');
+  await p.evaluate(() => localStorage.clear()); lent = 9000; await p.reload(); await p.waitForTimeout(5300); await p.click('[data-do=next]'); await p.fill('input[name=name]', 'Nouveau'); await p.click('label:has(input[name=lvl][value="2"])'); await p.click('button[type=submit]'); await p.click('[data-do=nopin]'); await p.waitForTimeout(4200);
+  ok(await p.evaluate(() => P().name === 'Nouveau' && Object.keys(localStorage).some((k) => /-secours-/.test(k) && /Léa/.test(localStorage.getItem(k)))), 'elle arrive après la création d’une personne : rien n’est écrasé à l’écran, l’ancienne copie est mise de côté');
+  await p.evaluate(() => { localStorage.clear(); }); lent = 1e9; await p.reload(); await p.waitForTimeout(5400);
+  ok(!!(await p.$('.onb [data-do=next]')), 'copie native qui ne répond jamais : l’accueil s’affiche');
   ok(!errs.filter((e) => !/stockage indisponible/.test(e)).length, 'aucune erreur console', errs);
   await b.close();
 })();

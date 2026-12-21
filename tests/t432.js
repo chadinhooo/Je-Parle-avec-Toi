@@ -195,6 +195,21 @@ const PARTIES = {
     await ctx.close();
   },
 
+  /* ---------- 8. Fenêtres ouvertes et fermées très vite : l'appli ne se quitte jamais toute seule ---------- */
+  async fenetres(b, ok) {
+    const r = await Promise.all([1, 4, 16].map(async (rate) => {
+      const { ctx, p } = await page(b); await onb(p); const c = await ctx.newCDPSession(p); await c.send('Emulation.setCPUThrottlingRate', { rate });
+      const x = await p.evaluate(async (g) => {
+        let s = g; const r = () => (s = (s * 48271) % 2147483647) / 2147483647, w = (ms) => new Promise((x) => setTimeout(x, ms)), H = () => (history.state && history.state.layer) || null;
+        for (let i = 0; i < 150; i++) { if (U.layer) closeLayer(); else openSheet(listenSheet); await w(Math.floor(r() * 7)); }
+        closeLayer(); await w(2000); const ferme = H(); openSheet(listenSheet); await w(200); const ouvert = H(); history.back(); await w(300);
+        return { ferme, ouvert, apres: U.layer, ici: !document.getElementById('app').hidden };
+      }, 40 + rate).catch((e) => String(e.message).slice(0, 100));
+      await ctx.close(); return x;
+    }));
+    ok(r.every((x) => x.ferme === null && x.ouvert === 'sheet' && x.apres === null && x.ici), '150 fenêtres ouvertes et fermées très vite (processeur normal, 4 et 16 fois plus lent) : on reste dans l’appli, Retour ferme bien la fenêtre', r);
+  },
+
   /* ---------- 7. Ancien site (adresse courte) : n'efface plus la mémoire hors ligne de la nouvelle appli ---------- */
   async ancien(b, ok) {
     const RAC = URL_.replace(/ensemble\/$/, ''), ctx = await b.newContext({ serviceWorkers: 'allow', locale: 'fr-FR' }), p = await ctx.newPage(); await p.goto(URL_);

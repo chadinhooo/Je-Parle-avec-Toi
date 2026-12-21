@@ -1346,7 +1346,6 @@ function micResume() {
   if (g.kind === 'ask') { U.tab = 'ask'; if (g.q) U.ask.q = g.q; render(); return listen(true); }
   U.listen = { text: g.text || '', on: false };
   /* la page rechargée est déjà sur l'étape « fenêtre ouverte » de l'historique : ne pas en ajouter une (bouton retour) */
-  U.noPush = !!(history.state && history.state.layer);
   openSheet(listenSheet);
   listenStart(true);
 }
@@ -2015,10 +2014,23 @@ function openLayer(name, html) {
   $('#app').inert = true;
   const root = layerA11y(name);
   if (root && !was) root.focus({ preventScroll: true });
-  if (U.backPending) { U.backPending = false; history.replaceState({ layer: name }, ''); }
-  else if (!was && !U.noPush) history.pushState({ layer: name }, '');
-  U.noPush = false;
+  histSync();
 }
+/* Historique du navigateur : au plus UNE entrée « fenêtre » au-dessus de l'appli, et un seul mouvement à la fois.
+   (Avant : fenêtres ouvertes et fermées très vite sur un appareil lent = deux retours de suite, et on quittait l'appli.) */
+let histWait = 0, histOn = false;
+function histSync() {
+  if (histWait) return;
+  const st = history.state && history.state.layer;
+  try {
+    if (U.layer) { if (!st) history.pushState({ layer: U.layer }, ''); else if (st !== U.layer) history.replaceState({ layer: U.layer }, ''); histOn = true; }
+    else { histOn = false; if (st) { histWait = setTimeout(() => { histWait = 0; if (U.layer) histSync(); }, 1500); history.back(); } }
+  } catch (e) { /* Safari limite le nombre de changements par minute : la fenêtre s'ouvre quand même */ }
+}
+window.addEventListener('popstate', () => {
+  if (histWait || (U.layer && !histOn)) { clearTimeout(histWait); histWait = 0; return histSync(); } /* notre propre retour est arrivé */
+  if (U.layer) closeLayer(true); else histSync();
+});
 function openSheet(fn) {
   U.sheet = fn;
   openLayer('sheet', `<div class="sheet-card" role="dialog" aria-modal="true">${fn()}</div>`);
@@ -2037,10 +2049,8 @@ function closeLayer(fromPop) {
   $('#app').inert = false;
   document.body.classList.remove('has-layer');
   if (apOpen()) { document.body.classList.remove('ap-open'); U.fit = null; U.row1 = false; U.coreOk = false; document.body.classList.remove('core-1row'); }
-  if (fromPop !== true) {
-    U.backPending = true;
-    setTimeout(() => { if (!U.backPending) return; U.backPending = false; U.popSkip = (U.popSkip || 0) + 1; clearTimeout(U.popSkipT); U.popSkipT = setTimeout(() => { U.popSkip = 0; }, 1000); history.back(); }, 0);
-  }
+  histOn = false;
+  if (fromPop !== true) setTimeout(histSync, 0); /* une fenêtre qui en remplace une autre tout de suite garde la même entrée */
   render();
   /* l'écran a pu être redessiné : on retrouve le même bouton par son id ou ses data-… */
   let op = U.opener; const sel = U.openerSel; U.opener = null; U.openerSel = '';
@@ -2054,7 +2064,6 @@ function openerSel(el) {
   const at = ['data-act', 'data-do', 'data-id', 'data-v', 'data-tab', 'data-hold'].filter((a) => el.hasAttribute(a));
   return at.length ? el.tagName.toLowerCase() + at.map((a) => `[${a}="${CSS.escape(el.getAttribute(a))}"]`).join('') : '';
 }
-window.addEventListener('popstate', () => { if (U.popSkip > 0) { U.popSkip--; return; } if (U.layer) closeLayer(true); });
 /* Bouton ou geste « Retour » d'Android (appli installée, module App) : un pas en arrière dans l'appli.
    Fenêtre → modification → exercice, livre ou question → dossier → 1er onglet → « Appuyez encore pour quitter ».
    Renvoie ce qui a été fait (pour les tests). */
@@ -2537,7 +2546,18 @@ function boot() {
     applyTheme(); startOnboarding();
   };
   if (!pf) return next(null);
-  Promise.resolve().then(() => pf.get({ key: STORE })).then((r) => (r && r.value) || null, () => null).then(next);
+  /* Copie native qui tarde ou ne répond pas : jamais d'écran vide, l'accueil s'affiche au bout de 5 s. Si elle arrive ensuite,
+     elle est reprise ; et si quelqu'un a déjà été créé entre-temps, elle est mise de côté, pas perdue. */
+  let tard = false;
+  const T = setTimeout(() => { tard = true; logErr('copie native lente', 'ouverture'); applyTheme(); startOnboarding(); }, 5000);
+  Promise.resolve().then(() => pf.get({ key: STORE })).then((r) => (r && r.value) || null, () => null).then((nat) => {
+    clearTimeout(T);
+    if (!tard) return next(nat);
+    if (S) return keepRaw(nat);
+    if (!nat && !ls.get(CP_DAY)) return;
+    $('#layer').innerHTML = ''; $('#layer').hidden = true; $('#app').hidden = false; /* l'accueil affiché en attendant s'en va */
+    next(nat);
+  });
 }
 const dateLong = (ms) => new Date(ms).toLocaleDateString(LANG(), { day: 'numeric', month: 'long', year: 'numeric' });
 function start() {

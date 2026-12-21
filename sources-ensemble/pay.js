@@ -154,7 +154,7 @@ function payLock() {
   const l = $('#lock');
   if (!l) return;
   if (payOn()) return payRender();
-  if (U.layer) closeLayer(true);
+  if (U.layer) closeLayer();
   if (typeof micOff === 'function') micOff();
   try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* rien */ }
   $('#app').hidden = true;

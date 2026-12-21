@@ -33,6 +33,8 @@ async function connect(max = 90) {
 }
 const cdp = (method, params = {}) => new Promise((res, rej) => { const id = ++n, T = setTimeout(() => { att.delete(id); rej(new Error('pas de réponse : ' + method)); }, 30000); att.set(id, (m) => { clearTimeout(T); m.error ? rej(new Error(m.error.message)) : res(m.result); }); ws.send(JSON.stringify({ id, method, params })); });
 async function ev(expression) { const r = await cdp('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true }); if (r.exceptionDetails) throw new Error((r.exceptionDetails.exception || {}).description || r.exceptionDetails.text); return r.result.value; }
+/* accueil ou appli affichés (téléphone émulé : parfois plusieurs secondes) */
+const affiche = async () => { const a = Date.now(); while (Date.now() - a < 30000) { if (await ev('!!document.querySelector(".onb [data-do=next]") || (!!S && (!document.querySelector("#app").hidden || !document.querySelector("#lock").hidden))').catch(() => false)) return Date.now() - a; await wait(250); } return -1; };
 const start = async () => { sh(`am start -W -n ${PKG}/.MainActivity`); await connect(); await wait(1500); };
 const restart = async () => { sh('am force-stop ' + PKG); await wait(800); await start(); };
 const back = async () => { sh('input keyevent 4'); await wait(700); };
@@ -48,7 +50,7 @@ async function essai() {
   info('Android ' + sh('getprop ro.build.version.release') + ', moteur ' + (await ev('(navigator.userAgent.match(/Chrome\\/[\\d.]+/)||[""])[0]')) + ', appli ' + (await ev('APP_VERSION')));
   const pl = await ev('["App","Filesystem","Haptics","NativePurchases","Preferences","Share","SystemBars","TextToSpeech"].filter((x) => !window.Capacitor.isPluginAvailable(x))');
   ok(!pl.length, 'tous les modules de l’appli sont là', pl);
-  shot('1-accueil'); await premier();
+  const attente = await affiche(); info('accueil affiché ' + attente + ' ms après l’ouverture de la page'); shot('1-accueil'); await premier();
   ok(await ev('!!S && P().name === "Léa" && !document.querySelector("#app").hidden'), 'premier lancement terminé, appli ouverte (abonnement de démonstration)');
   shot('2-parler');
   const zones = await ev('(() => { const r = (s) => { const b = document.querySelector(s).getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom)]; }; const cs = getComputedStyle(document.querySelector(".top")); return { h: innerHeight, w: innerWidth, haut: r(".top"), bas: r("#tabs"), margeHaut: cs.paddingTop, vh: document.documentElement.scrollHeight }; })()');
@@ -100,7 +102,7 @@ async function essai() {
 
   /* Sauvegarde Google : seulement si elle est chiffrée (faux service de sauvegarde d'Android, sans compte) */
   const sauve = async (chiffre) => { sh(`settings put secure backup_local_transport_parameters is_encrypted=${chiffre}`); sh('bmgr wipe com.android.localtransport/.LocalTransport ' + PKG); await wait(500); return sh('bmgr backupnow ' + PKG).split('\n').filter((l) => /app\.jeparleavectoi|Backup finished/.test(l)).join(' | '); };
-  const remet = async () => { adb('uninstall', PKG); adb('install', '-g', apk); const x = sh('bmgr restore 1 ' + PKG); await wait(1500); await start(); return { recu: /restoreFinished: 0/.test(x), nom: await ev('S ? P().name : null') }; };
+  const remet = async () => { adb('uninstall', PKG); adb('install', '-g', apk); const x = sh('bmgr restore 1 ' + PKG); await wait(1500); await start(); await affiche(); return { recu: /restoreFinished: 0/.test(x), nom: await ev('S ? P().name : null') }; };
   info('service de sauvegarde : ' + sh('bmgr enable true') + ' ' + sh('bmgr transport com.android.localtransport/.LocalTransport'));
   const s1 = await sauve(false), a1 = await remet(); ok(a1.nom === null, 'sauvegarde Google non chiffrée : rien n’est envoyé', { s1, a1 });
   await premier(); await wait(1500); sh('input keyevent 3'); await wait(1500); /* bouton Accueil : une appli arrêtée de force n'est jamais sauvegardée */ const s2 = await sauve(true), a2 = await remet(); ok(a2.nom === 'Léa', 'sauvegarde Google chiffrée : données retrouvées sur un appareil neuf', { s2, a2 });
