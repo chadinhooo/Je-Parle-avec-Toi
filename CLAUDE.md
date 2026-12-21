@@ -7,18 +7,21 @@ le lui dire en une ligne. Mettre la liste à jour (cocher, ajouter) dès qu'un p
 Objectif actuel : publier « Je Parle avec Toi » sur le Play Store, d'abord en test fermé GRATUIT (sans abonnement).
 À faire par LUI, sur ordinateur :
 1. [ ] Créer le compte Google Play développeur (25 $, compte « Vous-même », vérification d'identité de quelques jours).
-2. [ ] Adresse e-mail de contact de l'appli : conseillé contact@jeparleavectoi.fr (domaine chez OVHcloud, ~10 €/an,
-   prendre aussi le .com) ; sinon Gmail dédié en attendant. Me la donner : je complète les 4 pages légales.
-3. [ ] Ranger la clé d'envoi dans GitHub (secrets UPLOAD_KEYSTORE et UPLOAD_PASSWORD, fichiers remis le 21/12),
-   puis Actions › « Version Play Store » › Run workflow (laisser « sans ») et me dire vert ou rouge. Le guider écran par écran.
-4. [ ] Trouver 12 testeurs (Google exige en général 12 testeurs pendant 14 jours pour un nouveau compte personnel ; à revérifier).
+   Lui avoir dit (21/12) : pour un compte personnel, Google affiche son NOM LÉGAL, son pays et l'e-mail sur la fiche (adresse complète s'il vend).
+2. [x] E-mail de contact : contact.jeparleavectoi@gmail.com (donné par lui le 21/12, public, mis dans les 4 pages légales).
+3. [ ] Test INTERNE d'abord (100 personnes au plus, peut commencer avant de remplir les questionnaires) : importer le .aab signé remis le 21/12.
+4. [ ] Poser à l'assistance Google la question « appli de santé ? » (message prêt dans legal/reponses-stores.md) : Google réserve les applis de santé
+   aux comptes ORGANISATION (entreprise + numéro D-U-N-S) ; une appli de CAA peut être vue comme telle. À régler avant le test fermé.
+5. [ ] Trouver 12 testeurs (test fermé, 14 jours de suite, exigé pour un compte personnel avant la publication ; vérifié le 21/12).
+   Leur dire de désinstaller l'ancien APK de test avant (exporter la sauvegarde) : la clé n'est pas la même, Android refuse sinon.
 À faire par MOI ensuite :
-5. [ ] Compléter les pages légales avec l'e-mail ; éditeur affiché « Je Parle avec Toi », sans son nom pendant le test gratuit
-   (son nom, une adresse de domiciliation et un téléphone dédié deviendront obligatoires dès la vente).
-6. [ ] Le guider dans la Play Console : fiche de l'appli, captures, icône, questionnaires (legal/reponses-stores.md), test fermé.
-7. [ ] Quand le test Play Store marche : fermer le site de test GitHub et l'APK de test (avec son accord ; garder les pages légales
-   en ligne, idéalement sur le nom de domaine).
-L'audit total est terminé (21/12) : plus rien ne bloque côté appli ; ce sont les étapes 1 à 4 ci-dessus qui font avancer.
+6. [x] Pages légales complètes pour le test gratuit (4.33.0). Avant la vente : remettre legal/textes-abonnement.md + son identité.
+7. [ ] Le guider dans la Play Console, une étape à la fois : fiche (app-mobile/fiche-play-store/), questionnaires (legal/reponses-stores.md).
+8. [ ] Quand le test Play Store marche : fermer le site de test GitHub et l'APK de test (avec son accord ; garder les pages légales en ligne).
+Envoyer une nouvelle version à Google : augmenter APP_VERSION (numéro Google = 4.33.0 → 43300, jamais deux fois le même) ; GitHub (android.yml, travail
+« store ») fabrique et essaie le .aab SANS abonnement, pas signé, dans Releases › play-store-non-signe ; je le télécharge et le signe ici avec la clé
+d'envoi (jarsigner, -storepass:file). La clé n'est pas dans le dépôt : dans une nouvelle session, lui redemander ses fichiers UPLOAD_KEYSTORE et
+UPLOAD_PASSWORD (remis le 21/12). Les secrets GitHub ne sont donc plus nécessaires (play-store.yml reste comme 2e solution).
 Avant l'abonnement payant (plus tard) : micro-entreprise (nom commercial « Je Parle avec Toi »), médiateur de la consommation,
 SIRET dans les pages, version « avec » abonnement essayée sur son téléphone en testeur de licence, relecture juriste conseillée.
 
@@ -63,7 +66,7 @@ SIRET dans les pages, version « avec » abonnement essayée sur son téléphone
 - Captures pour les audits : `node tests/captures.js /tmp/captures` (serveur `python3 -m http.server 8765` lancé à la racine).
 
 ## Où on en est (décembre 2026)
-- En ligne (main, 21/12/2026) : 4.32.0 (contient 4.15 à 4.32). Rappel des versions : 4.10.0 (retours du test tablette) : ambiance « Calme » lisible en sombre,
+- En ligne (main, 21/12/2026) : 4.33.0 (contient 4.15 à 4.33). Rappel des versions : 4.10.0 (retours du test tablette) : ambiance « Calme » lisible en sombre,
   « Vive » plus contrastée, texte d'aide sous chaque réglage d'Apparence, « Clair ou sombre » dans Apparence,
   13 nouveaux pictogrammes (burger, restaurant, cinéma, hôpital…), « mcdo » trouvé par la recherche,
   Voix › Prononciation (McDo → Mac Do), image ou photo d'un dossier depuis Mots › « Modifier ce dossier ».
@@ -257,6 +260,11 @@ SIRET dans les pages, version « avec » abonnement essayée sur son téléphone
   Trouvés en plus grâce à GitHub (appareils lents) : copie native muette = écran vide sans fin (boot : accueil au bout de 5 s, copie reprise
   si elle arrive ensuite, t_store) ; fenêtres ouvertes et fermées très vite = appli quittée (historique : histSync, un seul mouvement à la fois).
   Essai sur Android 15 émulé (essai-android.mjs) : bouton Retour, mode avion, arrêt forcé, 2e copie, sauvegarde Google chiffrée vérifiés.
+- 4.33.0 (21/12, retour : « t'as toujours rien complété dans les politiques et je ne t'ai jamais dit d'ajouter oui non stop aide ») : barre du bas de la 4.32
+  RETIRÉE (#quick, p.quick ; mots essentiels seulement dans Parler). Ne plus ajouter à l'écran de l'enfant quelque chose qu'il n'a pas demandé lui-même,
+  même proposé dans un plan accepté. 4 pages légales sans aucun passage à remplir (test t426 l'exige : aucun <mark>, aucun « [ ] », aucun prix) : éditeur
+  = particulier non professionnel, sans son nom (LCEN 1-1, II), appli gratuite. Micro de reconnaissance = version Web seulement, dit dans les pages et dans
+  À propos (privacy_text_app) ; « Écrivez la question » sans micro (ask_ph3). Images de la fiche : `node tests/fiche-store.js`.
 - Tests : `node tests/tout.js` (tout le projet, 3 en même temps, ~5 min 30) ; GitHub les lance à chaque envoi (onglet Actions). GitHub fabrique aussi
   l'APK de test : Releases › « Appli Android de test » (clé de test fixe dans app-mobile/android/app/).
   iOS : projet dans app-mobile/ios ; GitHub (Mac) construit pour le simulateur et fait des captures iPhone/iPad

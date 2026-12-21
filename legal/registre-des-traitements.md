@@ -1,6 +1,6 @@
 # Registre des activités de traitement (RGPD, article 30)
 
-Éditeur : [Nom, statut, SIRET, adresse] · Contact : [e-mail] · Tenu à jour le 20/12/2026 (appli 4.24.0).
+Éditeur : Je Parle avec Toi (particulier, test gratuit) · Contact : contact.jeparleavectoi@gmail.com · Tenu à jour le 21/12/2026 (appli 4.33.0).
 Document interne : à garder et à montrer à la CNIL si elle le demande. Ne pas le publier.
 
 Les données créées dans l'appli (profils, mots, photos, voix, historique, douleurs et émotions) sont traitées
@@ -17,7 +17,7 @@ La politique de confidentialité les décrit pour informer les familles.
 | Personnes concernées | Adultes qui écrivent à l'éditeur (parents, professionnels) |
 | Données | Adresse e-mail, nom si donné, contenu du message, pièces jointes éventuelles (captures d'écran) |
 | Données sensibles | Aucune demandée. Si un message en contient (santé d'un enfant), ne garder que le nécessaire |
-| Destinataires | L'éditeur seul ; fournisseur de la messagerie : [Gmail / Outlook / autre] |
+| Destinataires | L'éditeur seul ; fournisseur de la messagerie : Gmail (Google) |
 | Transfert hors UE | Selon le fournisseur de messagerie : [à compléter] |
 | Durée | Au plus 1 an après le dernier échange, puis suppression |
 | Sécurité | Compte de messagerie protégé par un mot de passe fort et la validation en deux étapes |

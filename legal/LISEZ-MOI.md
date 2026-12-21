@@ -1,6 +1,6 @@
 # Être en règle avant de publier « Je Parle avec Toi »
 
-Guide préparé le 20/12/2026, mis à jour le 21/12/2026 pour la version 4.32.0. Il dit ce qui est déjà prêt, ce que tu dois compléter
+Guide préparé le 20/12/2026, mis à jour le 21/12/2026 pour la version 4.33.0. Il dit ce qui est déjà prêt, ce que tu dois compléter
 et les points à faire vérifier. **Je ne suis pas avocat** : ces documents sont de bons brouillons, écrits d'après
 ce que fait vraiment l'appli, mais une relecture par un professionnel reste conseillée avant de vendre
 (voir la partie 6).
@@ -28,21 +28,15 @@ pas de statistiques, pas de serveur. Tu ne reçois aucune donnée des familles, 
 lourdes du RGPD (consentement, analyse d'impact, sous-traitants, délégué à la protection des données)
 ne s'appliquent pas tant que ça reste comme ça.
 
-## 2. Ce que tu dois compléter (les passages surlignés en jaune)
+## 2. Pendant le test gratuit : les pages sont complètes
 
-Dans les 4 pages, remplace chaque `[ … ]` surligné :
+Depuis la 4.33.0, il n'y a plus rien à remplir dans les 4 pages : e-mail de contact (contact.jeparleavectoi@gmail.com), éditeur présenté comme
+un particulier non professionnel, appli gratuite, aucun paiement. La loi permet à un particulier qui ne vend rien de ne pas afficher son nom ni
+son adresse (article 1-1, II de la loi du 21 juin 2004), **à condition que l'hébergeur, lui, les connaisse** : vérifie que ton compte GitHub
+contient ta vraie identité. Rien n'a été relu par un juriste.
 
-1. **Ton identité d'éditeur** : nom et prénom (ou nom de l'entreprise), statut, numéro SIREN/SIRET, adresse, téléphone.
-   Pour vendre, tu agis en professionnel : ces mentions sont obligatoires et doivent être exactes.
-2. **Une adresse e-mail de contact.** Conseil : crée une adresse dédiée (par exemple contact@ ton futur nom de domaine,
-   ou une adresse Gmail/Outlook réservée à l'appli), plutôt que ton adresse personnelle.
-3. **Le directeur de la publication** : c'est toi, si tu es seul.
-4. **Le téléphone de l'hébergeur** (GitHub), demandé par la loi dans les mentions légales : à recopier depuis le site de GitHub.
-5. **Le prix** : rempli (essai gratuit de 2 mois géré par le store, puis 3,99 € par mois). Reste le passage sur le
-   **droit de rétractation**, à faire vérifier par un juriste (partie 3 des conditions).
-6. **Le médiateur de la consommation** (partie 10 des conditions) : voir la partie 4 ci-dessous.
-
-Dis-moi simplement tes informations quand tu les as : je les mets en place, partout et en deux langues.
+**Avant l'abonnement payant**, il faudra remettre les textes de `legal/textes-abonnement.md` et ajouter : nom, statut, SIRET, adresse,
+téléphone, médiateur (partie 4). Pour vendre, ces mentions sont obligatoires. Dis-moi tes informations à ce moment-là : je les mets en place.
 
 ## 3. Avant de vendre : les démarches
 
@@ -111,8 +105,10 @@ Tout change, car des données d'enfants partiraient sur Internet. Il faudra alor
 ## 7. Résumé : ta liste
 
 - [ ] Créer la micro-entreprise (SIRET)
-- [ ] Créer une adresse e-mail de contact dédiée
-- [ ] M'envoyer : nom, statut, SIRET, adresse, téléphone, e-mail, prix → je complète les 4 pages
+- [x] Créer une adresse e-mail de contact dédiée
+- [x] Pages complètes pour le test gratuit
+- [ ] Avant l'abonnement : m'envoyer nom, statut, SIRET, adresse, téléphone → je remets les textes de l'abonnement
+- [ ] Demander à Google si l'appli compte comme « appli de santé » (message prêt dans `reponses-stores.md`)
 - [ ] Vérifier que le nom est libre (INPI, EUIPO, stores), puis déposer la marque
 - [ ] Poser la question « dispositif médical ? » à l'ANSM ou à un spécialiste
 - [ ] Faire confirmer le point « médiateur de la consommation »

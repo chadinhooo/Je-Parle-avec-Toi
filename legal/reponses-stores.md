@@ -1,6 +1,6 @@
 # Réponses toutes prêtes pour Google Play et l'App Store
 
-Valables pour la version 4.32.0, **tant que les comptes (synchronisation) restent éteints** et sans module micro
+Valables pour la version 4.33.0 (test gratuit, sans abonnement), **tant que les comptes (synchronisation) restent éteints** et sans module micro
 dans l'appli installée. Les intitulés exacts des consoles changent parfois : en cas de doute, demande-moi.
 
 Lien de la politique de confidentialité (les deux stores) :
@@ -20,8 +20,8 @@ Coller le lien ci-dessus.
   (pour Google, « collecter » veut dire envoyer hors de l'appareil).
 - À revoir **avant** : l'ajout du module micro dans l'appli installée (la voix passe par le service de
   reconnaissance de Google) ou l'activation des comptes (Firebase).
-- Abonnement : l'achat passe par la facturation Google Play ; l'appli n'envoie rien à l'éditeur. **À vérifier dans l'aide
-  de Google au moment de remplir** s'il faut déclarer « Historique des achats » pour les achats traités par Google Play.
+- Pendant le test gratuit, aucun achat n'est possible. Avec l'abonnement (plus tard) : vérifier dans l'aide de Google s'il faut déclarer
+  « Historique des achats » pour les achats traités par Google Play.
 
 ### Contenu de l'appli › Annonces
 - Votre appli contient-elle des annonces ? → **Non**.
@@ -33,11 +33,25 @@ Coller le lien ci-dessus.
   pas de bibliothèque de statistiques, pas d'identifiant de l'appareil envoyé, politique de confidentialité présente,
   réglages et liens derrière le code parent.
 
-### Contenu de l'appli › Applications de santé
-- Google demande de déclarer les fonctions liées à la santé. Cocher la catégorie la plus proche de
-  « aide à la communication / accessibilité / handicap » proposée dans la liste du moment.
+### Contenu de l'appli › Applications de santé : LE POINT À RÉGLER AVANT LE TEST FERMÉ
+- Règle de Google (aide « Play Console Requirements » et « Choose a developer account type ») : les applis de santé doivent être publiées
+  par un compte **Organisation**, pas par un compte personnel.
+- Formulaire santé : la catégorie « Physical Therapy and Rehabilitation » cite les outils qui améliorent l'accessibilité pour les personnes
+  handicapées. Une appli de communication par images peut donc être vue comme une appli de santé. Ce n'est pas certain : beaucoup d'applis
+  de ce type sont classées en Éducation ou Communication. **Je ne peux pas trancher à la place de Google.**
+- Ce qu'on fait : le **test interne** d'abord (il peut commencer avant de remplir ces formulaires), et on pose la question à l'assistance de
+  Google (message ci-dessous). On répond ensuite au formulaire selon sa réponse, sans rien cacher (la douleur et le Bilan en font partie).
+- Si Google demande un compte Organisation : il faut une entreprise (micro-entreprise) et un numéro D-U-N-S. L'appli peut ensuite être
+  transférée d'un compte à l'autre.
 - Ne pas cocher « dispositif médical » tant que la question n'est pas tranchée (voir LISEZ-MOI, partie 4a).
-  Si l'appli devient un dispositif médical déclaré, Google demandera la preuve (marquage CE).
+
+Message à l'assistance (Play Console › icône « ? » › Contacter l'assistance) :
+
+> Hello, I am about to publish “Je Parle avec Toi” (app.jeparleavectoi), a picture-based communication app (AAC) for children and adults
+> who speak little or not at all. Users tap pictures and the app says the sentence aloud. It also lets the user show where it hurts and how
+> they feel, and shows the adult a 7-day summary of what was said, stored on the device only. It gives no diagnosis, no treatment and no
+> medical advice, and collects no data. Two questions: 1) Which answer should I select in the Health apps declaration for this app?
+> 2) Can it be published from a personal developer account, or is an organization account required? Thank you.
 
 ### Contenu de l'appli › Classification du contenu (questionnaire IARC)
 - Pas de violence, pas de contenu sexuel, pas de langage grossier, pas de jeux d'argent.
@@ -45,11 +59,15 @@ Coller le lien ci-dessus.
 - Résultat attendu : tous publics (PEGI 3).
 
 ### Contenu de l'appli › Accès à l'appli
-- L'appli demande un abonnement (essai gratuit de 2 mois géré par Google Play). Indiquer pour les testeurs de Google :
-  « Après le premier lancement, l'écran d'abonnement s'affiche : “Commencer l'essai gratuit” donne accès à tout.
-  Espace parents : appui long sur le prénom en haut de l'écran. Code parent facultatif (on peut continuer sans code
-  au premier lancement). »
-- Créer l'abonnement : voir `abonnement-stores.md`.
+- Pendant le test gratuit → **« Toutes les fonctionnalités sont disponibles sans accès particulier »** (pas de compte, pas de paiement, code
+  parent facultatif). Si un champ d'explication est proposé : « Parent area: hold the name at the top of the screen for 2 seconds.
+  No code is needed if you choose “Continue without a code” at first launch. »
+- Avec l'abonnement (plus tard) : expliquer l'écran d'abonnement et l'essai gratuit ; voir `abonnement-stores.md`.
+
+### Fiche de l'appli
+- Tout est dans `app-mobile/fiche-play-store/` : icône, bannière, captures (téléphone, tablettes), textes français et anglais.
+- Catégorie : **Éducation**. E-mail public : contact.jeparleavectoi@gmail.com.
+- Google affiche aussi, pour un compte personnel, **le nom légal et le pays** du développeur ; l'adresse complète s'il y a de la vente.
 
 ### Autorisations Android (pas de formulaire à remplir)
 - Déjà là : `INTERNET`, `RECORD_AUDIO` et `MODIFY_AUDIO_SETTINGS` (enregistrer une voix pour un mot), la facturation Google Play,
