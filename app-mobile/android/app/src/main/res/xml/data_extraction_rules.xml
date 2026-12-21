@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 et plus : la sauvegarde Google n'est acceptée que chiffrée de bout en bout (verrouillage d'écran).
+     Le passage direct d'un ancien téléphone à un nouveau reste possible. -->
+<data-extraction-rules>
+    <cloud-backup disableIfNoEncryptionCapabilities="true" />
+    <device-transfer />
+</data-extraction-rules>

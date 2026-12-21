@@ -83,6 +83,36 @@ function renderParent() {
 const seg = (name, val, opts) => `<div class="seg">${opts.map(([v, l]) => `<label class="${String(val) === String(v) ? 'on' : ''}"><input type="radio" name="${name}" value="${v}" ${String(val) === String(v) ? 'checked' : ''}>${l}</label>`).join('')}</div>`;
 const sw = (name, on, l) => `<label class="switch"><input type="checkbox" name="${name}" ${on ? 'checked' : ''}><span class="sw"></span><span>${l}</span></label>`;
 
+/* Bilan des 7 derniers jours : mêmes chiffres à l'écran et dans le texte partagé */
+function reportData() {
+  const pid = P().id, since = Date.now() - 7 * 864e5, L = S.log.filter((l) => l.p === pid && l.t >= since);
+  const says = L.filter((l) => ['say', 'core', 'need', 'write'].includes(l.k)), feels = L.filter((l) => l.k === 'feel'), pains = L.filter((l) => l.k === 'pain');
+  const top = {}; says.forEach((l) => { top[l.x] = (top[l.x] || 0) + 1; });
+  const topL = Object.keys(top).sort((a, b) => top[b] - top[a]).slice(0, 8);
+  const em = {}; feels.forEach((l) => { em[l.e] = (em[l.e] || 0) + 1; });
+  const df = (ts) => new Date(ts).toLocaleString(UIL() === 'fr' ? 'fr-FR' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const zl = (l) => {
+    if (l.sym) { const s = SYMPTOMS.find((x) => x.id === l.sym); return s ? tx(s.w) : '—'; }
+    if (!l.z || !BODY[l.z]) return '—';
+    const side = l.lr ? ' ' + t(l.lr === 'd' ? 'side_r' : 'side_l') : '';
+    return (UIL() === 'fr' ? BODY[l.z].fr.w : BODY[l.z].en.w) + side;
+  };
+  const lvl = (l) => Math.min(3, Math.max(1, Math.round(+l.l) || 2));
+  const lv = (l) => (l.sym ? '' : l.ten ? (+l.l || 0) + ' / 10' : '●'.repeat(lvl(l)) + '○'.repeat(3 - lvl(l)));
+  const more = (L2, id, f) => { const k = id && L2.find((x) => x.id === id); return k ? ' · ' + f(k) : ''; };
+  const pk = (l) => more(PAIN_KIND, l.pk, (k) => k[UIL()]), ps = (l) => more(PAIN_SINCE, l.ps, (k) => tx(k.w));
+  return { says, feels, pains, top, topL, em, df, zl, lv, pk, ps };
+}
+function reportText() {
+  const { says, feels, pains, top, topL, em, df, zl, lv, pk, ps } = reportData(), none = t('nothing_yet');
+  const emo = Object.keys(em).sort((a, b) => em[b] - em[a]).map((id) => { const it = emoItem(id); return '- ' + (it ? it.label : '—') + ' : ' + em[id]; });
+  return [t('ps_report') + ' · ' + P().name, dateLong(Date.now() - 7 * 864e5) + ' → ' + dateLong(Date.now()), '',
+    says.length + ' ' + t('st_said') + ', ' + feels.length + ' ' + t('st_feel') + ', ' + pains.length + ' ' + t('st_pain'), '',
+    t('top_said'), ...(topL.length ? topL.map((x) => '- ' + x + ' (' + top[x] + ')') : [none]), '',
+    t('emotions'), ...(emo.length ? emo : [none]), '',
+    t('pains'), ...(pains.length ? pains.slice().reverse().map((l) => '- ' + df(l.t) + ' : ' + zl(l) + ' ' + lv(l) + pk(l) + ps(l)) : [none]), '',
+    t('report_note')].join('\n');
+}
 const PVIEW = {
   learn() { return lProgressHTML() + lSettingsHTML(); },
   account() { return typeof cloudHTML === 'function' ? cloudHTML() : ''; },
@@ -100,7 +130,7 @@ const PVIEW = {
         <div class="field"><span>${t('help_title')}</span>${seg('help', p.help, HELPS.map((h) => [h, t('help_' + h)]))}<small id="helpDesc">${t('help_desc_' + p.help)}</small><small class="muted">${t('help_more')}</small><div id="freeRow" class="free-row"${p.help === 'full' ? ' hidden' : ''}>${sw('free', p.free, t('help_free'))}<small class="muted">${t('help_free_d')}</small></div></div>
         <div class="field"><span>${t('grid')}</span>${seg('grid', p.grid, [[4, '4'], [9, '9'], [16, '16'], [25, '25']])}</div>
         <div class="field"><span>${t('tabs_shown')}</span><div class="checks">${TABS.map((x) => `<label class="chk"><input type="checkbox" name="tabs" value="${x}" ${p.tabs.includes(x) ? 'checked' : ''}>${UI(TAB_IC[x])}<span>${t('tab_' + x)}</span></label>`).join('')}</div><small>${t('tabs_help')}</small></div>
-        ${sw('auto', p.auto, t('auto'))}${sw('speakWords', p.speakWords, t('speak_words'))}${sw('autoHome', p.autoHome, t('auto_home'))}${sw('search', p.search, t('search_on'))}${sw('listen', p.listen, t('listen_on_set'))}
+        ${sw('auto', p.auto, t('auto'))}${sw('speakWords', p.speakWords, t('speak_words'))}${sw('autoHome', p.autoHome, t('auto_home'))}${sw('search', p.search, t('search_on'))}${sw('listen', p.listen, t(canListen() ? 'listen_on_set' : 'listen_on_set_w'))}
         ${e !== 'new' ? `<div class="card sub ap-link"><b>${t('disp_talk')}</b><small class="muted">${t('ap_link_help')}</small><button type="button" class="btn" data-act="goAppearance" data-id="${p.id}">${UI('eye')}<span>${t('ap_open')}</span></button></div>` : ''}
         <div class="field"><span>${t('pain_scale')}</span>${seg('painScale', p.painScale, [[3, t('scale3')], [10, t('scale10')]])}</div>
         <fieldset class="card sub"><legend>${t('access')}</legend><small class="muted">${t('access_help')}</small>
@@ -143,9 +173,9 @@ const PVIEW = {
       <div class="card"><h3>${t('tab_feel')}</h3><p class="muted">${t('feel_parent_help')}</p><button class="btn" data-act="goEdit" data-tab="feel">${UI('pen')}<span>${t('edit_on_screen')}</span></button></div>`;
   },
   voice() {
-    const p = P(), vs = voicesFor(p.lang);
+    const p = P(), vs = voicesFor(p.lang), names = voiceNames(vs);
     return `<div class="card form">
-      <label class="field"><span>${t('voice')}</span><select data-pset="voice"><option value="">${t('voice_auto')}</option>${vs.map((v) => `<option value="${esc(v.name)}" ${p.voice === v.name ? 'selected' : ''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select>${vs.length ? '' : `<small>${t('no_voice')}</small>`}</label>
+      <label class="field"><span>${t('voice')}</span><select data-pset="voice"><option value="">${t('voice_auto')}</option>${vs.map((v, i) => `<option value="${esc(voiceKey(v))}" ${p.voice === voiceKey(v) ? 'selected' : ''}>${esc(names[i])}</option>`).join('')}</select>${vs.length ? '' : `<small>${t(isNative() ? 'no_voice_app' : 'no_voice')}</small>`}</label>
       <label class="field"><span>${t('rate')} <output>${p.rate.toFixed(1)}</output></span><input type="range" min="0.6" max="1.4" step="0.1" value="${p.rate}" data-pset="rate"></label>
       <label class="field"><span>${t('pitch')} <output>${p.pitch.toFixed(1)}</output></span><input type="range" min="0.6" max="1.6" step="0.1" value="${p.pitch}" data-pset="pitch"></label>
       <button class="btn primary" data-act="vtest">${UI('speak')}<span>${t('try_voice')}</span></button></div>
@@ -155,26 +185,14 @@ const PVIEW = {
       <div class="card"><h3>${t('loved_voice')}</h3><p class="muted">${t('loved_voice_help')}</p><button class="btn" data-act="psec" data-k="words">${UI('mic')}<span>${t('go_words')}</span></button></div>`;
   },
   report() {
-    const pid = P().id, since = Date.now() - 7 * 864e5, L = S.log.filter((l) => l.p === pid && l.t >= since);
-    const says = L.filter((l) => ['say', 'core', 'need', 'write'].includes(l.k)), feels = L.filter((l) => l.k === 'feel'), pains = L.filter((l) => l.k === 'pain');
-    const top = {}; says.forEach((l) => { top[l.x] = (top[l.x] || 0) + 1; });
-    const topL = Object.keys(top).sort((a, b) => top[b] - top[a]).slice(0, 8);
-    const em = {}; feels.forEach((l) => { em[l.e] = (em[l.e] || 0) + 1; });
-    const df = (ts) => new Date(ts).toLocaleString(UIL() === 'fr' ? 'fr-FR' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-    const zl = (l) => {
-      if (l.sym) { const s = SYMPTOMS.find((x) => x.id === l.sym); return s ? tx(s.w) : '—'; }
-      if (!l.z || !BODY[l.z]) return '—';
-      const side = l.lr ? ' ' + t(l.lr === 'd' ? 'side_r' : 'side_l') : '';
-      return (UIL() === 'fr' ? BODY[l.z].fr.w : BODY[l.z].en.w) + side;
-    };
-    const lv = (l) => (l.sym ? '' : l.ten ? l.l + ' / 10' : '●'.repeat(Math.min(3, l.l || 2)) + '○'.repeat(3 - Math.min(3, l.l || 2)));
+    const { says, feels, pains, top, topL, em, df, zl, lv, pk, ps } = reportData();
     return `<div class="report">
       <p class="muted">${t('report_help', { n: esc(P().name) })}</p>
       <div class="stats"><div><b>${says.length}</b><span>${t('st_said')}</span></div><div><b>${feels.length}</b><span>${t('st_feel')}</span></div><div><b>${pains.length}</b><span>${t('st_pain')}</span></div></div>
       <div class="card"><h3>${t('top_said')}</h3>${topL.length ? `<ol class="rlist">${topL.map((x) => `<li><span>${esc(x)}</span><b>${top[x]}</b></li>`).join('')}</ol>` : `<p class="muted">${t('nothing_yet')}</p>`}</div>
       <div class="card"><h3>${t('emotions')}</h3>${Object.keys(em).length ? `<ul class="rlist emo-l">${Object.keys(em).sort((a, b) => em[b] - em[a]).map((id) => { const it = emoItem(id); return `<li><span class="pic xs">${it ? it.html : PICTO('content')}</span><span>${esc(it ? it.label : '—')}</span><b>${em[id]}</b></li>`; }).join('')}</ul>` : `<p class="muted">${t('nothing_yet')}</p>`}</div>
-      <div class="card"><h3>${t('pains')}</h3>${pains.length ? `<table class="rtable"><thead><tr><th>${t('when')}</th><th>${t('where')}</th><th>${t('how_much')}</th></tr></thead><tbody>${pains.slice().reverse().map((l) => `<tr><td>${esc(df(l.t))}</td><td>${esc(zl(l))}</td><td>${lv(l)}${l.pk ? ' · ' + esc((PAIN_KIND.find((k) => k.id === l.pk) || {})[UIL()]) : ''}${l.ps ? ' · ' + esc(tx((PAIN_SINCE.find((k) => k.id === l.ps) || {}).w)) : ''}</td></tr>`).join('')}</tbody></table>` : `<p class="muted">${t('nothing_yet')}</p>`}</div>
-      <div class="row noprint"><button class="btn primary" data-act="rprint">${UI('print')}<span>${t('print')}</span></button><button class="btn danger" data-act="rclear">${UI('trash')}<span>${t('clear_history')}</span></button></div></div>`;
+      <div class="card"><h3>${t('pains')}</h3>${pains.length ? `<table class="rtable"><thead><tr><th>${t('when')}</th><th>${t('where')}</th><th>${t('how_much')}</th></tr></thead><tbody>${pains.slice().reverse().map((l) => `<tr><td>${esc(df(l.t))}</td><td>${esc(zl(l))}</td><td>${lv(l)}${esc(pk(l) + ps(l))}</td></tr>`).join('')}</tbody></table>` : `<p class="muted">${t('nothing_yet')}</p>`}</div>
+      <div class="row noprint">${isNative() ? `<button class="btn primary" data-act="rshare">${UI('load')}<span>${t('report_share')}</span></button>` : `<button class="btn primary" data-act="rprint">${UI('print')}<span>${t('print')}</span></button>`}<button class="btn danger" data-act="rclear">${UI('trash')}<span>${t('clear_history')}</span></button></div></div>`;
   },
   security() {
     return `<div class="card form"><div class="field"><span>${t('pin_ask')}</span>${seg('pinOff', S.pinOff ? 1 : 0, [[0, t('yes')], [1, t('no')]])}<small>${t('pin_ask_help')}</small></div></div>
@@ -521,7 +539,7 @@ window.PACT = {
     await loadMedia(); renderParent(); toast(t('undo_done'));
   },
   copyDel: async (el) => { if (!(await ask(t('copy_del_q'), t('delete')))) return; ls.del(el.dataset.k); await sweepMedia(); renderParent(); toast(t('copy_deleted')); },
-  psec: (el) => { U.psec = el.dataset.k || null; U.editProfile = null; U.editWord = null; renderParent(); const b = $('.p-body'); if (b) b.scrollTop = 0; },
+  psec: (el) => { U.psec = el.dataset.k || null; U.editProfile = null; U.editWord = null; renderParent(); if (U.psec === 'voice' && ttsPlugin()) { const n = voicesReady.length; loadNativeVoices().then(() => { if (U.psec === 'voice' && voicesReady.length !== n) renderParent(); }); } const b = $('.p-body'); if (b) b.scrollTop = 0; },
   pedit: (el) => { U.editProfile = el.dataset.id; renderParent(); },
   pcancel: () => { U.editProfile = null; renderParent(); },
   puse: (el) => { S.cur = el.dataset.id; U.toks = []; U.cat = 'start'; U.L = null; save(); renderParent(); toast(t('now_using', { n: P().name })); },
@@ -575,6 +593,11 @@ window.PACT = {
   dDel: (el) => { P().day = P().day.filter((x) => x.id !== el.dataset.id); save(); closeLayer(); },
   vtest: () => say(t('voice_sample', { n: P().name })),
   rprint: () => { document.body.classList.add('printing'); window.print(); setTimeout(() => document.body.classList.remove('printing'), 500); },
+  /* Appli installée (pas d'impression possible) : le Bilan en texte, par le menu de partage du téléphone */
+  rshare: async () => {
+    try { await window.Capacitor.Plugins.Share.share({ title: t('ps_report') + ' · ' + P().name, text: reportText(), dialogTitle: t('report_share') }); }
+    catch (e) { if (!/cancel/i.test(String((e && e.message) || e))) toast(t('report_fail'), true); }
+  },
   rclear: async () => { if (!(await ask(t('clear_confirm'), t('clear_history')))) return; const pid = P().id; S.log = S.log.filter((l) => l.p !== pid); save(); forgetCopies(); renderParent(); },
   bexport: () => exportAll(),
   onb: (el) => onbAct(el),
@@ -672,7 +695,7 @@ document.addEventListener('change', async (e) => {
   }
   if (el.dataset.import !== undefined && el.files && el.files[0]) { const file = el.files[0]; await importAll(file); el.value = ''; return; }
   if (el.dataset.dtime !== undefined) { const it = P().day.find((x) => x.id === el.dataset.dtime); if (it) it.t = el.value; save(); return render(); }
-  if (el.dataset.pset) { const k = el.dataset.pset; P()[k] = k === 'voice' ? el.value : +el.value; save(); const o = el.parentElement.querySelector('output'); if (o) o.textContent = (+el.value).toFixed(1); return; }
+  if (el.dataset.pset) { const k = el.dataset.pset; P()[k] = k === 'voice' ? el.value : +el.value; save(); if (k === 'voice') PACT.vtest(); const o = el.parentElement.querySelector('output'); if (o) o.textContent = (+el.value).toFixed(1); return; }
   if (el.name === 'plang' && U.layer === 'parent') { P().lang = el.value; U.toks = []; save(); return renderParent(); }
   if (el.name === 'pinOff' && U.layer === 'parent') { if (el.value === '0' && !S.pin) { toast(t('pin_first')); return renderParent(); } S.pinOff = el.value === '1'; save(); return renderParent(); }
   if (el.name === 'theme' && U.layer === 'parent') { S.theme = el.value; save(); applyTheme(); return renderParent(); }

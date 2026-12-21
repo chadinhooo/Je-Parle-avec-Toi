@@ -346,6 +346,7 @@ input[type="range"] { width: 100%; accent-color: var(--ink); }
 .act { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--surface); font-weight: 700; font-size: 13px; }
 .act .pic { width: 54px; height: 54px; }
 .act .pic svg, .act .pic img { width: 100%; height: 100%; object-fit: cover; }
+.report > * + * { margin-top: 12px; }
 .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .stats div { display: flex; flex-direction: column; padding: 14px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--surface); }
 .stats b { font-size: 34px; line-height: 1; }

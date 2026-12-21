@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-74AoBqyaUw5fMcgvhYl9+iFAxnCCjlZZ7W/fpNWk3rU=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9KbrwO4YJN4KxYXrvyqdFkDejAayj2HjJRGAv8OiFJs=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F2F3F5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F1114" media="(prefers-color-scheme: dark)">
@@ -363,6 +363,7 @@ input[type="range"] { width: 100%; accent-color: var(--ink); }
 .act { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--surface); font-weight: 700; font-size: 13px; }
 .act .pic { width: 54px; height: 54px; }
 .act .pic svg, .act .pic img { width: 100%; height: 100%; object-fit: cover; }
+.report > * + * { margin-top: 12px; }
 .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .stats div { display: flex; flex-direction: column; padding: 14px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--surface); }
 .stats b { font-size: 34px; line-height: 1; }
@@ -1805,12 +1806,12 @@ const I18N = {
     mic_why: 'Le micro sert à enregistrer ce mot. Rien ne quitte le téléphone. Continuer ?', rec_saved: 'Voix enregistrée',
     day_help: 'Préparez la journée : l’enfant voit « Maintenant » et « Après ».', time: 'Heure', up: 'Monter', down: 'Descendre',
     choose_activity: 'Choisir une activité', add_activity: 'Ajouter une activité', day_model: 'Journée type', day_model_confirm: 'Remplacer par la journée type ?',
-    voice: 'Voix', voice_auto: 'Automatique', no_voice: 'Aucune voix installée pour cette langue sur cet appareil.', rate: 'Vitesse', pitch: 'Hauteur',
+    voice: 'Voix', voice_auto: 'Automatique', no_voice: 'Aucune voix installée pour cette langue sur cet appareil.', no_voice_app: 'Aucune voix pour cette langue. Pour en ajouter une : réglages du téléphone, « Synthèse vocale ».', voice_n: 'Voix {n}', voice_net: 'avec Internet', rate: 'Vitesse', pitch: 'Hauteur',
     try_voice: 'Essayer', voice_sample: 'Bonjour, je suis la voix de {n}.', loved_voice: 'La voix d’un proche',
     loved_voice_help: 'Dans Mots, touchez le micro d’un mot pour l’enregistrer.', go_words: 'Aller aux mots',
     report_help: 'Les 7 derniers jours de {n}. Tout reste sur ce téléphone.', st_said: 'phrases', st_feel: 'émotions', st_pain: 'douleurs',
     top_said: 'Ce qui revient le plus', emotions: 'Émotions', pains: 'Douleurs', when: 'Quand', where: 'Où', how_much: 'Intensité', nothing_yet: 'Rien pour l’instant.',
-    print: 'Imprimer le bilan', clear_history: 'Effacer l’historique', clear_confirm: 'Effacer tout l’historique de cette personne ?',
+    print: 'Imprimer le bilan', report_share: 'Partager le bilan', report_fail: 'Le partage n’a pas marché. Réessayez.', report_note: 'Résumé fait par l’appli « Je Parle avec Toi ». Ce n’est pas un avis médical.', back_again: 'Appuyez encore sur Retour pour quitter.', clear_history: 'Effacer l’historique', clear_confirm: 'Effacer tout l’historique de cette personne ?',
     change_pin: 'Changer le code parent', pin_old: 'Code actuel', pin_new: 'Nouveau code (4 chiffres)', pin_again: 'Le même code, encore une fois',
     pin_wrong: 'Code actuel incorrect', pin_mismatch: 'Les deux codes ne sont pas identiques (4 chiffres).', pin_changed: 'Code changé',
     how_open: 'Ouvrir l’espace parents', hold_help: 'Maintenez le prénom 2 secondes, puis tapez le code.',
@@ -1893,10 +1894,10 @@ const I18N = {
     search_help: 'Tapez le début d\'un mot : l\'appli l\'ajoute et montre où il se trouve.',
     search_none: 'Aucun mot trouvé. Les parents peuvent l’ajouter.',
     search_on: 'Bouton Chercher un mot',
-    hear: 'Je parle, l’appli montre', listen_on_set: 'Bouton micro (« Je parle » et « Questions »)',
+    hear: 'Je parle, l’appli montre', listen_on_set: 'Bouton micro (« Je parle » et « Questions »)', hear_w: 'J’écris, l’appli montre', listen_on_set_w: 'Bouton « J’écris, l’appli montre »', listen_help_w: 'Écrivez une phrase : l’appli la montre en images.', listen_ph_w: 'Écrivez la phrase ici',
     listen_help: 'Dites ou écrivez une phrase : l’appli la montre en images.',
     listen_tap: 'Appuyer et parler', listen_on: 'J’écoute… (toucher pour arrêter)', listen_ph: 'Ou écrivez la phrase ici', listen_show: 'Montrer',
-    listen_nomic: 'Le micro n’est pas disponible sur cet appareil : écrivez la phrase.', listen_err: 'Je n’ai pas entendu. Réessayez, ou écrivez la phrase.',
+    listen_err: 'Je n’ai pas entendu. Réessayez, ou écrivez la phrase.',
     listen_deny: 'Le micro est refusé : autorisez-le dans les réglages.', listen_net: 'Pas de connexion : la reconnaissance de la voix a besoin d’internet. Écrivez la phrase.', listen_stuck: 'Le micro ne répond pas. Réessayez ; sinon, fermez et rouvrez l’appli.', listen_ready: 'Micro prêt : appuyez et parlez.', listen_log: 'Détails techniques (dépannage)', listen_unk: 'Mot sans image : touchez-le pour l’ajouter.',
     listen_add: 'Ajouter le mot « {w} »',
     search_ph: 'Chercher un mot…',
@@ -2454,12 +2455,12 @@ const I18N = {
     mic_why: 'The microphone records this word. Nothing leaves the phone. Continue?', rec_saved: 'Voice saved',
     day_help: 'Plan the day: the child sees "Now" and "Next".', time: 'Time', up: 'Move up', down: 'Move down',
     choose_activity: 'Choose an activity', add_activity: 'Add an activity', day_model: 'Typical day', day_model_confirm: 'Replace with the typical day?',
-    voice: 'Voice', voice_auto: 'Automatic', no_voice: 'No voice installed for this language on this device.', rate: 'Speed', pitch: 'Pitch',
+    voice: 'Voice', voice_auto: 'Automatic', no_voice: 'No voice installed for this language on this device.', no_voice_app: 'No voice for this language. To add one: phone settings, "Text-to-speech".', voice_n: 'Voice {n}', voice_net: 'needs internet', rate: 'Speed', pitch: 'Pitch',
     try_voice: 'Try it', voice_sample: 'Hello, I am {n}’s voice.', loved_voice: 'A loved one’s voice',
     loved_voice_help: 'In Words, tap a word’s microphone to record it.', go_words: 'Go to words',
     report_help: '{n}’s last 7 days. Everything stays on this phone.', st_said: 'sentences', st_feel: 'feelings', st_pain: 'pains',
     top_said: 'Said most often', emotions: 'Feelings', pains: 'Pain', when: 'When', where: 'Where', how_much: 'How much', nothing_yet: 'Nothing yet.',
-    print: 'Print report', clear_history: 'Clear history', clear_confirm: 'Clear all history for this person?',
+    print: 'Print report', report_share: 'Share report', report_fail: 'Sharing didn’t work. Try again.', report_note: 'Summary made by the app “I Talk With You”. This is not medical advice.', back_again: 'Press Back again to leave.', clear_history: 'Clear history', clear_confirm: 'Clear all history for this person?',
     change_pin: 'Change the parent code', pin_old: 'Current code', pin_new: 'New code (4 digits)', pin_again: 'Same code again',
     pin_wrong: 'Current code is wrong', pin_mismatch: 'The two codes do not match (4 digits).', pin_changed: 'Code changed',
     how_open: 'Opening the parent area', hold_help: 'Hold the name for 2 seconds, then type the code.',
@@ -2542,10 +2543,10 @@ const I18N = {
     search_help: 'Type the start of a word: the app adds it and shows where it lives.',
     search_none: 'No word found. Parents can add it.',
     search_on: 'Search button',
-    hear: 'I talk, the app shows', listen_on_set: 'Microphone button (“I talk” and “Questions”)',
+    hear: 'I talk, the app shows', listen_on_set: 'Microphone button (“I talk” and “Questions”)', hear_w: 'I type, the app shows', listen_on_set_w: '“I type, the app shows” button', listen_help_w: 'Type a sentence: the app shows it in pictures.', listen_ph_w: 'Type the sentence here',
     listen_help: 'Say or type a sentence: the app shows it in pictures.',
     listen_tap: 'Tap and talk', listen_on: 'Listening… (tap to stop)', listen_ph: 'Or type the sentence here', listen_show: 'Show',
-    listen_nomic: 'The microphone isn’t available on this device: type the sentence.', listen_err: 'I didn’t hear anything. Try again, or type the sentence.',
+    listen_err: 'I didn’t hear anything. Try again, or type the sentence.',
     listen_deny: 'The microphone is blocked: allow it in settings.', listen_net: 'No connection: voice recognition needs the internet. Type the sentence.', listen_stuck: 'The microphone isn’t responding. Try again, or close and reopen the app.', listen_ready: 'Microphone ready: tap and talk.', listen_log: 'Technical details (troubleshooting)', listen_unk: 'Word without a picture: tap it to add it.',
     listen_add: 'Add the word “{w}”',
     search_ph: 'Search for a word…',
@@ -5916,7 +5917,7 @@ const UI = (n, cls = '') => `<svg class="ui ${cls}" viewBox="0 0 24 24" aria-hid
 
 
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.30.0';
+const APP_VERSION = '4.31.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -5984,6 +5985,9 @@ function cleanProfile(p) {
   p.day.forEach((x) => { if (!ID_OK(x.id)) x.id = uid('d'); if (typeof x.t !== 'string') x.t = ''; if (x.days !== undefined && !Array.isArray(x.days)) delete x.days; });
   Object.keys(p.order).forEach((k) => { if (Array.isArray(p.order[k])) p.order[k] = p.order[k].filter(ID_OK); else delete p.order[k]; });
   if (!Array.isArray(p.homeOrder)) p.homeOrder = null;
+  ['min', 'sec'].forEach((k) => { if (!Number.isFinite(p.timer[k])) delete p.timer[k]; });
+  ['view', 'sound', 'next'].forEach((k) => { if (p.timer[k] !== '' && !ID_OK(p.timer[k])) delete p.timer[k]; });
+  if (typeof p.timer.msg !== 'string') delete p.timer.msg;
   if (!Array.isArray(p.dayDone.ids)) p.dayDone = { d: '', ids: [] };
   Object.keys(p.media).forEach((k) => { const m = p.media[k]; if (!isObj(m)) { delete p.media[k]; return; } ['photo', 'voice'].forEach((x) => { if (m[x] !== undefined && !MKEY_OK(m[x])) delete m[x]; }); if (!m.photo && !m.voice) delete p.media[k]; });
   ['icons', 'catName', 'coreSay', 'pron', 'catOverride'].forEach((n) => Object.keys(p[n]).forEach((k) => { if (typeof p[n][k] !== 'string') delete p[n][k]; }));
@@ -6011,9 +6015,17 @@ function fillProfile(p) {
   if (typeof learnFill === 'function') {
     const L = learnFill(p);
     ['items', 'skills'].forEach((n) => Object.keys(L[n]).forEach((k) => { if (!isObj(L[n][k])) delete L[n][k]; }));
+    /* compteurs : toujours des nombres (sinon un exercice ou « Progrès » s'arrête en erreur) */
+    const nums = (x, l) => l.forEach((k) => { if (!Number.isFinite(x[k])) x[k] = 0; }), box = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.round(v) || lo));
+    Object.values(L.items).forEach((x) => { nums(x, ['b', 'n', 'ok', 'e', 'due', 't']); x.b = box(x.b, 0, 5); });
+    Object.values(L.skills).forEach((x) => { nums(x, ['last', 'run']); x.d = box(x.d, 1, 5); ['h', 'rec'].forEach((k) => { x[k] = Array.isArray(x[k]) ? x[k].map((v) => (v ? 1 : 0)) : []; }); });
     L.sessions = L.sessions.filter((x) => isObj(x) && Number.isFinite(x.t));
-    L.sessions.forEach((x) => { if (!isObj(x.sk)) x.sk = {}; if (!Array.isArray(x.words)) x.words = []; });
-    L.set.focus = L.set.focus.filter(ID_OK);
+    L.sessions.forEach((x) => { if (!isObj(x.sk)) x.sk = {}; if (!Array.isArray(x.words)) x.words = []; nums(x, ['n', 'ok', 'hint', 'model', 'dur']); });
+    const o = L.set; o.focus = o.focus.filter(ID_OK);
+    if (![0, 1, 2, 3, 4, 5].includes(o.lvl)) o.lvl = 0;
+    if (![4, 6, 8, 12].includes(o.len)) o.len = 6;
+    if (!['auto', 'always', 'never'].includes(o.text)) o.text = 'auto';
+    o.sound = o.sound !== false;
   }
   if (p.cmV !== 2) { p.colorMode = 'full'; p.cmV = 2; }
   if (!p.fv) {
@@ -6310,8 +6322,26 @@ const ttsLang = (l) => TTS_LANG[l] || l || 'fr-FR';
 const isNative = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const ttsPlugin = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech;
 let voicesReady = [];
-function loadVoices() { if ('speechSynthesis' in window) voicesReady = speechSynthesis.getVoices(); }
-if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+function loadVoices() { if (ttsPlugin()) return loadNativeVoices(); if ('speechSynthesis' in window) voicesReady = speechSynthesis.getVoices(); }
+/* Appli installée : les voix du téléphone, demandées au module de voix. Leur numéro (idx) sert à choisir la voix au moment
+   de parler ; il peut changer si une voix est ajoutée, donc on retient le nom technique (voiceURI) et on relit la liste. */
+async function loadNativeVoices() {
+  const cap = ttsPlugin();
+  if (!cap || !cap.getSupportedVoices) return;
+  try { const r = await cap.getSupportedVoices(); if (r && Array.isArray(r.voices)) voicesReady = r.voices.map((v, idx) => Object.assign({}, v, { idx })).filter((v) => typeof v.lang === 'string'); } catch (e) { /* moteur de voix pas encore prêt */ }
+}
+const voiceKey = (v) => (v.idx === undefined ? v.name : v.voiceURI || v.name);
+/* Android donne le même nom à toutes les voix d'une langue (« français France ») : on les numérote, avec leur pays */
+function voiceNames(vs) {
+  const same = vs.length > 1 && vs[0].idx !== undefined && new Set(vs.map((v) => v.name)).size < vs.length;
+  let land = null; try { land = new Intl.DisplayNames([LANG()], { type: 'region' }); } catch (e) { /* ancien téléphone */ }
+  return vs.map((v, i) => {
+    const cc = (v.lang.split(/[-_]/)[1] || '').toUpperCase(), pays = (land && /^[A-Z]{2}$/.test(cc) && land.of(cc)) || v.lang;
+    return (same ? t('voice_n', { n: i + 1 }) : v.name) + ' (' + pays + (v.localService === false ? ', ' + t('voice_net') : '') + ')';
+  });
+}
+loadVoices();
+if ('speechSynthesis' in window && !ttsPlugin()) speechSynthesis.onvoiceschanged = loadVoices;
 /* Voix de la bonne langue, la plus sûre d'abord : bon pays, puis voix installée sur l'appareil (elle marche hors ligne) */
 function voicesFor(lang) {
   const want = ttsLang(lang).toLowerCase(), base = want.slice(0, 2), norm = (v) => v.lang.replace('_', '-').toLowerCase();
@@ -6351,7 +6381,23 @@ function say(text, o = {}) {
   const clean = pron(text.replace(/…/g, '').replace(/\s+\?/g, '?'), p.lang);
   const cap = ttsPlugin();
   /* Appli Android / iPhone : voix du téléphone, même quand le bouton silencieux de l'iPhone est activé */
-  if (cap) { cap.speak({ text: clean, lang: ttsLang(p.lang), rate: p.rate || 1, pitch: p.pitch || 1, volume: 1, category: 'playback', queueStrategy: 0 }).then(done, done); return; }
+  if (cap) {
+    const opt = { text: clean, lang: ttsLang(p.lang), rate: p.rate || 1, pitch: p.pitch || 1, volume: 1, category: 'playback', queueStrategy: 0 };
+    const go = (v, n) => cap.speak(v ? Object.assign({ voice: v.idx }, opt) : opt).then(done, (e) => {
+      if (tok !== SPK.n) return;
+      const why = String((e && (e.message || e.code)) || e);
+      /* juste après l'ouverture, le moteur de voix se prépare encore : on réessaie pendant 3 secondes */
+      if (/not yet initialized|unavailable/i.test(why) && n < 8) return void setTimeout(() => { if (tok === SPK.n) go(v, n + 1); }, 400);
+      /* voix choisie impossible (en ligne sans Internet, désinstallée) : on redit avec la voix habituelle du téléphone */
+      if (v) return go(null, n);
+      if (/not supported/i.test(why) && !SPK.told) { SPK.told = true; toast(t('no_voice_app'), true); }
+      done();
+    });
+    const mine = () => voicesFor(p.lang).find((x) => voiceKey(x) === p.voice) || null;
+    if (p.voice && !voicesReady.length) loadNativeVoices().then(() => { if (tok === SPK.n) go(mine(), 0); });
+    else go(p.voice ? mine() : null, 0);
+    return;
+  }
   if (!('speechSynthesis' in window)) { done(); return; }
   const speak = (voice, retried) => {
     const u = new SpeechSynthesisUtterance(clean);
@@ -6368,7 +6414,7 @@ function say(text, o = {}) {
     SPK.u = u; /* garder la phrase en mémoire : sinon Chrome peut la perdre et ne jamais dire qu'elle est finie */
     speechSynthesis.speak(u);
   };
-  const vs = voicesFor(p.lang), v = vs.find((x) => x.name === p.voice) || vs[0];
+  const vs = voicesFor(p.lang), v = vs.find((x) => voiceKey(x) === p.voice) || vs[0];
   /* Juste après une coupure, certains navigateurs avalent la phrase suivante : petite pause d'abord */
   if (busy) setTimeout(() => { if (tok === SPK.n) speak(v); }, 60); else speak(v);
 }
@@ -6424,6 +6470,9 @@ function applyTheme() {
   const th = S ? S.theme || 'auto' : 'auto';
   if (th === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = th;
   document.documentElement.lang = UIL(); document.title = t('app_name');
+  /* appli installée : l'heure et la batterie restent lisibles quand « Clair ou sombre » n'est pas celui du téléphone */
+  const B = isNative() && window.Capacitor.Plugins.SystemBars;
+  if (B && B.setStyle) Promise.resolve().then(() => B.setStyle({ style: th === 'dark' ? 'DARK' : th === 'light' ? 'LIGHT' : 'DEFAULT' })).catch(() => {});
 }
 let AC = null;
 function chime() {
@@ -6624,7 +6673,7 @@ function viewTalk() {
   if (U.cat === 'home') {
     const cats = homeCats().concat(U.edit ? ['__addf'] : []), side = cats.length <= 4 ? 2 : 3, rows = Math.ceil(cats.length / side);
     const hr = new Date().getHours(), hi = hr < 12 ? 'hello_m' : hr < 18 ? 'hello_a' : 'hello_e';
-    head = `<div class="board-head home-head"><h2 class="hello"><span class="hello-ic">${PICTO(hr >= 19 || hr < 6 ? 'dodo' : hr < 12 ? 'reveil' : 'dehors')}</span><span>${t(hi, { n: esc(p.name) })}</span></h2>${p.search ? `<button class="search-pill" data-act="search" aria-label="${t('search')}">${UI('search')}<span>${t('search')}</span></button>` : ''}${p.listen ? `<button class="round-btn" data-act="hear" aria-label="${t('hear')}">${UI('mic')}</button>` : ''}</div>`;
+    head = `<div class="board-head home-head"><h2 class="hello"><span class="hello-ic">${PICTO(hr >= 19 || hr < 6 ? 'dodo' : hr < 12 ? 'reveil' : 'dehors')}</span><span>${t(hi, { n: esc(p.name) })}</span></h2>${p.search ? `<button class="search-pill" data-act="search" aria-label="${t('search')}">${UI('search')}<span>${t('search')}</span></button>` : ''}${p.listen ? `<button class="round-btn" data-act="hear" aria-label="${t(canListen() ? 'hear' : 'hear_w')}">${UI(canListen() ? 'mic' : 'write')}</button>` : ''}</div>`;
     body = `<div class="grid home g${side}${cats.length > 9 ? ' many' : ''}" style="--n:${side};--rows:${rows}">${cats.map(folderHTML).join('')}</div>`;
   } else {
     const c = folder(U.cat);
@@ -7013,7 +7062,8 @@ const LSYN = {
 };
 /* Autres façons de dire les mots essentiels (« bobo » → J'ai mal, « done » → Fini) */
 const CSYN = { mal: ['mal', 'bobo', 'douleur', 'hurt', 'hurts', 'pain', 'sore', 'ouch'], fini: ['fini', 'finie', 'termine', 'terminee', 'done', 'finished', 'all done'], encore: ['again', 'more'], aide: ['au secours'] };
-const recog = () => window.SpeechRecognition || window.webkitSpeechRecognition;
+/* Appli installée : le navigateur intégré affiche parfois un micro qui n'entend rien ; il faut le module ci-dessous. */
+const recog = () => (isNative() ? null : window.SpeechRecognition || window.webkitSpeechRecognition || null);
 const recogPlugin = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SpeechRecognition;
 const canListen = () => !!(recog() || recogPlugin());
 function listenIndex() {
@@ -7112,10 +7162,10 @@ function listenTile(x) {
 }
 function listenSheet() {
   const L = U.listen || (U.listen = { text: '', on: false }), res = L.text ? listenParse(L.text) : [];
-  const mic = canListen() ? `<button class="btn primary big listen-mic${L.on ? ' on' : ''}" data-act="listenMic">${UI('mic')}<span>${t(L.on ? 'listen_on' : 'listen_tap')}</span></button>` : `<p class="muted">${t('listen_nomic')}</p>`;
-  return `<div class="sheet-in"><div class="sheet-head"><h2>${t('hear')}</h2><button class="ib" data-act="closeLayer" aria-label="${t('close')}">${UI('clear')}</button></div>
-    <p class="muted">${t('listen_help')}</p>${mic}
-    <form class="row" data-form="listen"><input id="listenIn" name="q" class="big-input" autocomplete="off" placeholder="${t('listen_ph')}" aria-label="${t('listen_ph')}" value="${esc(L.text)}"><button class="btn" type="submit">${t('listen_show')}</button></form>
+  const mic = canListen() ? `<button class="btn primary big listen-mic${L.on ? ' on' : ''}" data-act="listenMic">${UI('mic')}<span>${t(L.on ? 'listen_on' : 'listen_tap')}</span></button>` : '';
+  return `<div class="sheet-in"><div class="sheet-head"><h2>${t(mic ? 'hear' : 'hear_w')}</h2><button class="ib" data-act="closeLayer" aria-label="${t('close')}">${UI('clear')}</button></div>
+    <p class="muted">${t(mic ? 'listen_help' : 'listen_help_w')}</p>${mic}
+    <form class="row" data-form="listen"><input id="listenIn" name="q" class="big-input" autocomplete="off" placeholder="${t(mic ? 'listen_ph' : 'listen_ph_w')}" aria-label="${t(mic ? 'listen_ph' : 'listen_ph_w')}" value="${esc(L.text)}"><button class="btn" type="submit">${t('listen_show')}</button></form>
     ${res.length ? `<div class="lrow" aria-live="polite">${res.map(listenTile).join('')}</div>
     <div class="row"><button class="btn primary" data-act="listenSay">${UI('speak')}<span>${t('speak')}</span></button></div>
     ${res.some((x) => x.unk) ? `<small class="muted">${t('listen_unk')}</small>` : ''}` : ''}
@@ -7543,7 +7593,6 @@ function bell() {
 }
 
 /* ---------- Questions : l'adulte demande, l'enfant répond en images ---------- */
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const norm = (s) => ' ' + normS(s) + ' ';
 function frequentWants() {
   const pid = P().id, n = {};
@@ -7665,7 +7714,7 @@ function viewAsk() {
   return `<div class="ask home">
     <h2 class="ask-title">${t('ask_title', { n: name })}</h2>
     <form class="composer" data-form="ask">
-      <div class="row nowrap">${SR && P().listen !== false ? `<button type="button" class="mic${U.listening ? ' on' : ''}" data-act="listen" aria-label="${t('listen')}">${UI('mic')}</button>` : ''}<input id="askQ" name="q" autocomplete="off" placeholder="${t('ask_ph2')}" value="${esc(A.q || '')}"></div>
+      <div class="row nowrap">${recog() && P().listen !== false ? `<button type="button" class="mic${U.listening ? ' on' : ''}" data-act="listen" aria-label="${t('listen')}">${UI('mic')}</button>` : ''}<input id="askQ" name="q" autocomplete="off" placeholder="${t('ask_ph2')}" value="${esc(A.q || '')}"></div>
       <span class="comp-l">${t('a_title', { n: name })}</span>
       <div id="askPrev">${askPreviewHTML()}</div>
       <div class="row"><button class="btn primary big grow" type="submit">${UI('ask')}<span>${t('ask_go')}</span></button><button type="button" class="btn" data-act="askKeep" aria-label="${t('ask_keep')}">${UI('star')}<span>${t('ask_keep')}</span></button></div>
@@ -7703,6 +7752,7 @@ function askGoNow() {
   render();
 }
 function listen(auto) {
+  const SR = recog();
   if (!SR) return;
   if (U.listening) return micOff();
   if (!auto && U.micUsed && iosWeb() && micReload('ask')) return;
@@ -7713,7 +7763,7 @@ function listen(auto) {
 }
 function listenAsk(auto) {
   if (!U.listening) return;
-  const r = new SR();
+  const R = recog(), r = new R();
   r.lang = ttsLang(LANG()); r.continuous = false; r.interimResults = false; r.maxAlternatives = 1;
   /* une question, puis le micro s'arrête (même s'il ne le fait pas tout seul, comme sur certains iPhone) */
   r.onstart = () => { U.micUsed = true; micLog('start'); };
@@ -7858,6 +7908,32 @@ function openerSel(el) {
   return at.length ? el.tagName.toLowerCase() + at.map((a) => `[${a}="${CSS.escape(el.getAttribute(a))}"]`).join('') : '';
 }
 window.addEventListener('popstate', () => { if (U.popSkip > 0) { U.popSkip--; return; } if (U.layer) closeLayer(true); });
+/* Bouton ou geste « Retour » d'Android (appli installée, module App) : un pas en arrière dans l'appli.
+   Fenêtre → modification → exercice, livre ou question → dossier → 1er onglet → « Appuyez encore pour quitter ».
+   Renvoie ce qui a été fait (pour les tests). */
+let backAt = 0;
+function goBack() {
+  const quit = () => { const A = window.Capacitor.Plugins.App; if (A && A.minimizeApp) A.minimizeApp(); return 'quit'; };
+  const dlg = $('.dlg [data-r="0"]');
+  if (dlg) { dlg.click(); return 'question'; }
+  if (typeof payOn === 'function' && payOn()) return quit();
+  if (!S) { if (U.onb.step > 0) { U.onb.step--; renderOnb(); return 'accueil'; } return quit(); }
+  if (U.layer === 'parent' && (U.editProfile || U.editWord)) { U.editProfile = null; U.editWord = null; renderParent(); return 'fiche'; }
+  if (U.layer === 'parent' && U.psec && !wide()) { U.psec = null; renderParent(); return 'rubrique'; }
+  if (U.layer) { closeLayer(); return 'fenêtre'; }
+  if (U.edit) { ACT.editDone(); return 'modification'; }
+  if (U.tab === 'learn' && U.L) { if (U.L.book || U.L.done) ACT.lhomeL(); else ACT.lstop(); return 'exercice'; }
+  if (U.tab === 'ask' && U.ask.step !== 'home') { ACT.askBack(); return 'questions'; }
+  if (U.tab === 'talk' && U.cat !== 'home') { U.cat = 'home'; U.spot = null; render(); return 'dossier'; }
+  const first = P().tabs[0];
+  if (U.tab !== first) { U.tab = first; U.cat = 'home'; U.flash = ''; render(); return 'onglet'; }
+  if (Date.now() - backAt < 3000) { backAt = 0; $('#toast').classList.remove('show'); return quit(); }
+  backAt = Date.now(); toast(t('back_again')); return 'prévenu';
+}
+function backInit() {
+  const A = isNative() && window.Capacitor.Plugins.App;
+  if (A && A.addListener) try { A.addListener('backButton', goBack); } catch (e) { /* pas de bouton retour (iPhone) */ }
+}
 /* Apparence : toucher l'écran au-dessus du panneau le ferme */
 document.addEventListener('click', (e) => { if (apOpen() && U.layer === 'sheet' && e.target.classList && e.target.classList.contains('l-sheet')) closeLayer(); });
 
@@ -8296,7 +8372,7 @@ function tryOpen(s) {
   try { S = s; applyTheme(); render(); return true; } catch (e) { S = null; return false; }
 }
 function boot() {
-  setupHold();
+  setupHold(); backInit();
   const raw = ls.get(STORE), pf = prefsPlugin();
   if (tryOpen(readState(raw))) { mirror(JSON.stringify(S)); return start(); }
   keepRaw(raw);
@@ -9471,6 +9547,36 @@ function renderParent() {
 const seg = (name, val, opts) => `<div class="seg">${opts.map(([v, l]) => `<label class="${String(val) === String(v) ? 'on' : ''}"><input type="radio" name="${name}" value="${v}" ${String(val) === String(v) ? 'checked' : ''}>${l}</label>`).join('')}</div>`;
 const sw = (name, on, l) => `<label class="switch"><input type="checkbox" name="${name}" ${on ? 'checked' : ''}><span class="sw"></span><span>${l}</span></label>`;
 
+/* Bilan des 7 derniers jours : mêmes chiffres à l'écran et dans le texte partagé */
+function reportData() {
+  const pid = P().id, since = Date.now() - 7 * 864e5, L = S.log.filter((l) => l.p === pid && l.t >= since);
+  const says = L.filter((l) => ['say', 'core', 'need', 'write'].includes(l.k)), feels = L.filter((l) => l.k === 'feel'), pains = L.filter((l) => l.k === 'pain');
+  const top = {}; says.forEach((l) => { top[l.x] = (top[l.x] || 0) + 1; });
+  const topL = Object.keys(top).sort((a, b) => top[b] - top[a]).slice(0, 8);
+  const em = {}; feels.forEach((l) => { em[l.e] = (em[l.e] || 0) + 1; });
+  const df = (ts) => new Date(ts).toLocaleString(UIL() === 'fr' ? 'fr-FR' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const zl = (l) => {
+    if (l.sym) { const s = SYMPTOMS.find((x) => x.id === l.sym); return s ? tx(s.w) : '—'; }
+    if (!l.z || !BODY[l.z]) return '—';
+    const side = l.lr ? ' ' + t(l.lr === 'd' ? 'side_r' : 'side_l') : '';
+    return (UIL() === 'fr' ? BODY[l.z].fr.w : BODY[l.z].en.w) + side;
+  };
+  const lvl = (l) => Math.min(3, Math.max(1, Math.round(+l.l) || 2));
+  const lv = (l) => (l.sym ? '' : l.ten ? (+l.l || 0) + ' / 10' : '●'.repeat(lvl(l)) + '○'.repeat(3 - lvl(l)));
+  const more = (L2, id, f) => { const k = id && L2.find((x) => x.id === id); return k ? ' · ' + f(k) : ''; };
+  const pk = (l) => more(PAIN_KIND, l.pk, (k) => k[UIL()]), ps = (l) => more(PAIN_SINCE, l.ps, (k) => tx(k.w));
+  return { says, feels, pains, top, topL, em, df, zl, lv, pk, ps };
+}
+function reportText() {
+  const { says, feels, pains, top, topL, em, df, zl, lv, pk, ps } = reportData(), none = t('nothing_yet');
+  const emo = Object.keys(em).sort((a, b) => em[b] - em[a]).map((id) => { const it = emoItem(id); return '- ' + (it ? it.label : '—') + ' : ' + em[id]; });
+  return [t('ps_report') + ' · ' + P().name, dateLong(Date.now() - 7 * 864e5) + ' → ' + dateLong(Date.now()), '',
+    says.length + ' ' + t('st_said') + ', ' + feels.length + ' ' + t('st_feel') + ', ' + pains.length + ' ' + t('st_pain'), '',
+    t('top_said'), ...(topL.length ? topL.map((x) => '- ' + x + ' (' + top[x] + ')') : [none]), '',
+    t('emotions'), ...(emo.length ? emo : [none]), '',
+    t('pains'), ...(pains.length ? pains.slice().reverse().map((l) => '- ' + df(l.t) + ' : ' + zl(l) + ' ' + lv(l) + pk(l) + ps(l)) : [none]), '',
+    t('report_note')].join('\n');
+}
 const PVIEW = {
   learn() { return lProgressHTML() + lSettingsHTML(); },
   account() { return typeof cloudHTML === 'function' ? cloudHTML() : ''; },
@@ -9488,7 +9594,7 @@ const PVIEW = {
         <div class="field"><span>${t('help_title')}</span>${seg('help', p.help, HELPS.map((h) => [h, t('help_' + h)]))}<small id="helpDesc">${t('help_desc_' + p.help)}</small><small class="muted">${t('help_more')}</small><div id="freeRow" class="free-row"${p.help === 'full' ? ' hidden' : ''}>${sw('free', p.free, t('help_free'))}<small class="muted">${t('help_free_d')}</small></div></div>
         <div class="field"><span>${t('grid')}</span>${seg('grid', p.grid, [[4, '4'], [9, '9'], [16, '16'], [25, '25']])}</div>
         <div class="field"><span>${t('tabs_shown')}</span><div class="checks">${TABS.map((x) => `<label class="chk"><input type="checkbox" name="tabs" value="${x}" ${p.tabs.includes(x) ? 'checked' : ''}>${UI(TAB_IC[x])}<span>${t('tab_' + x)}</span></label>`).join('')}</div><small>${t('tabs_help')}</small></div>
-        ${sw('auto', p.auto, t('auto'))}${sw('speakWords', p.speakWords, t('speak_words'))}${sw('autoHome', p.autoHome, t('auto_home'))}${sw('search', p.search, t('search_on'))}${sw('listen', p.listen, t('listen_on_set'))}
+        ${sw('auto', p.auto, t('auto'))}${sw('speakWords', p.speakWords, t('speak_words'))}${sw('autoHome', p.autoHome, t('auto_home'))}${sw('search', p.search, t('search_on'))}${sw('listen', p.listen, t(canListen() ? 'listen_on_set' : 'listen_on_set_w'))}
         ${e !== 'new' ? `<div class="card sub ap-link"><b>${t('disp_talk')}</b><small class="muted">${t('ap_link_help')}</small><button type="button" class="btn" data-act="goAppearance" data-id="${p.id}">${UI('eye')}<span>${t('ap_open')}</span></button></div>` : ''}
         <div class="field"><span>${t('pain_scale')}</span>${seg('painScale', p.painScale, [[3, t('scale3')], [10, t('scale10')]])}</div>
         <fieldset class="card sub"><legend>${t('access')}</legend><small class="muted">${t('access_help')}</small>
@@ -9531,9 +9637,9 @@ const PVIEW = {
       <div class="card"><h3>${t('tab_feel')}</h3><p class="muted">${t('feel_parent_help')}</p><button class="btn" data-act="goEdit" data-tab="feel">${UI('pen')}<span>${t('edit_on_screen')}</span></button></div>`;
   },
   voice() {
-    const p = P(), vs = voicesFor(p.lang);
+    const p = P(), vs = voicesFor(p.lang), names = voiceNames(vs);
     return `<div class="card form">
-      <label class="field"><span>${t('voice')}</span><select data-pset="voice"><option value="">${t('voice_auto')}</option>${vs.map((v) => `<option value="${esc(v.name)}" ${p.voice === v.name ? 'selected' : ''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select>${vs.length ? '' : `<small>${t('no_voice')}</small>`}</label>
+      <label class="field"><span>${t('voice')}</span><select data-pset="voice"><option value="">${t('voice_auto')}</option>${vs.map((v, i) => `<option value="${esc(voiceKey(v))}" ${p.voice === voiceKey(v) ? 'selected' : ''}>${esc(names[i])}</option>`).join('')}</select>${vs.length ? '' : `<small>${t(isNative() ? 'no_voice_app' : 'no_voice')}</small>`}</label>
       <label class="field"><span>${t('rate')} <output>${p.rate.toFixed(1)}</output></span><input type="range" min="0.6" max="1.4" step="0.1" value="${p.rate}" data-pset="rate"></label>
       <label class="field"><span>${t('pitch')} <output>${p.pitch.toFixed(1)}</output></span><input type="range" min="0.6" max="1.6" step="0.1" value="${p.pitch}" data-pset="pitch"></label>
       <button class="btn primary" data-act="vtest">${UI('speak')}<span>${t('try_voice')}</span></button></div>
@@ -9543,26 +9649,14 @@ const PVIEW = {
       <div class="card"><h3>${t('loved_voice')}</h3><p class="muted">${t('loved_voice_help')}</p><button class="btn" data-act="psec" data-k="words">${UI('mic')}<span>${t('go_words')}</span></button></div>`;
   },
   report() {
-    const pid = P().id, since = Date.now() - 7 * 864e5, L = S.log.filter((l) => l.p === pid && l.t >= since);
-    const says = L.filter((l) => ['say', 'core', 'need', 'write'].includes(l.k)), feels = L.filter((l) => l.k === 'feel'), pains = L.filter((l) => l.k === 'pain');
-    const top = {}; says.forEach((l) => { top[l.x] = (top[l.x] || 0) + 1; });
-    const topL = Object.keys(top).sort((a, b) => top[b] - top[a]).slice(0, 8);
-    const em = {}; feels.forEach((l) => { em[l.e] = (em[l.e] || 0) + 1; });
-    const df = (ts) => new Date(ts).toLocaleString(UIL() === 'fr' ? 'fr-FR' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-    const zl = (l) => {
-      if (l.sym) { const s = SYMPTOMS.find((x) => x.id === l.sym); return s ? tx(s.w) : '—'; }
-      if (!l.z || !BODY[l.z]) return '—';
-      const side = l.lr ? ' ' + t(l.lr === 'd' ? 'side_r' : 'side_l') : '';
-      return (UIL() === 'fr' ? BODY[l.z].fr.w : BODY[l.z].en.w) + side;
-    };
-    const lv = (l) => (l.sym ? '' : l.ten ? l.l + ' / 10' : '●'.repeat(Math.min(3, l.l || 2)) + '○'.repeat(3 - Math.min(3, l.l || 2)));
+    const { says, feels, pains, top, topL, em, df, zl, lv, pk, ps } = reportData();
     return `<div class="report">
       <p class="muted">${t('report_help', { n: esc(P().name) })}</p>
       <div class="stats"><div><b>${says.length}</b><span>${t('st_said')}</span></div><div><b>${feels.length}</b><span>${t('st_feel')}</span></div><div><b>${pains.length}</b><span>${t('st_pain')}</span></div></div>
       <div class="card"><h3>${t('top_said')}</h3>${topL.length ? `<ol class="rlist">${topL.map((x) => `<li><span>${esc(x)}</span><b>${top[x]}</b></li>`).join('')}</ol>` : `<p class="muted">${t('nothing_yet')}</p>`}</div>
       <div class="card"><h3>${t('emotions')}</h3>${Object.keys(em).length ? `<ul class="rlist emo-l">${Object.keys(em).sort((a, b) => em[b] - em[a]).map((id) => { const it = emoItem(id); return `<li><span class="pic xs">${it ? it.html : PICTO('content')}</span><span>${esc(it ? it.label : '—')}</span><b>${em[id]}</b></li>`; }).join('')}</ul>` : `<p class="muted">${t('nothing_yet')}</p>`}</div>
-      <div class="card"><h3>${t('pains')}</h3>${pains.length ? `<table class="rtable"><thead><tr><th>${t('when')}</th><th>${t('where')}</th><th>${t('how_much')}</th></tr></thead><tbody>${pains.slice().reverse().map((l) => `<tr><td>${esc(df(l.t))}</td><td>${esc(zl(l))}</td><td>${lv(l)}${l.pk ? ' · ' + esc((PAIN_KIND.find((k) => k.id === l.pk) || {})[UIL()]) : ''}${l.ps ? ' · ' + esc(tx((PAIN_SINCE.find((k) => k.id === l.ps) || {}).w)) : ''}</td></tr>`).join('')}</tbody></table>` : `<p class="muted">${t('nothing_yet')}</p>`}</div>
-      <div class="row noprint"><button class="btn primary" data-act="rprint">${UI('print')}<span>${t('print')}</span></button><button class="btn danger" data-act="rclear">${UI('trash')}<span>${t('clear_history')}</span></button></div></div>`;
+      <div class="card"><h3>${t('pains')}</h3>${pains.length ? `<table class="rtable"><thead><tr><th>${t('when')}</th><th>${t('where')}</th><th>${t('how_much')}</th></tr></thead><tbody>${pains.slice().reverse().map((l) => `<tr><td>${esc(df(l.t))}</td><td>${esc(zl(l))}</td><td>${lv(l)}${esc(pk(l) + ps(l))}</td></tr>`).join('')}</tbody></table>` : `<p class="muted">${t('nothing_yet')}</p>`}</div>
+      <div class="row noprint">${isNative() ? `<button class="btn primary" data-act="rshare">${UI('load')}<span>${t('report_share')}</span></button>` : `<button class="btn primary" data-act="rprint">${UI('print')}<span>${t('print')}</span></button>`}<button class="btn danger" data-act="rclear">${UI('trash')}<span>${t('clear_history')}</span></button></div></div>`;
   },
   security() {
     return `<div class="card form"><div class="field"><span>${t('pin_ask')}</span>${seg('pinOff', S.pinOff ? 1 : 0, [[0, t('yes')], [1, t('no')]])}<small>${t('pin_ask_help')}</small></div></div>
@@ -9909,7 +10003,7 @@ window.PACT = {
     await loadMedia(); renderParent(); toast(t('undo_done'));
   },
   copyDel: async (el) => { if (!(await ask(t('copy_del_q'), t('delete')))) return; ls.del(el.dataset.k); await sweepMedia(); renderParent(); toast(t('copy_deleted')); },
-  psec: (el) => { U.psec = el.dataset.k || null; U.editProfile = null; U.editWord = null; renderParent(); const b = $('.p-body'); if (b) b.scrollTop = 0; },
+  psec: (el) => { U.psec = el.dataset.k || null; U.editProfile = null; U.editWord = null; renderParent(); if (U.psec === 'voice' && ttsPlugin()) { const n = voicesReady.length; loadNativeVoices().then(() => { if (U.psec === 'voice' && voicesReady.length !== n) renderParent(); }); } const b = $('.p-body'); if (b) b.scrollTop = 0; },
   pedit: (el) => { U.editProfile = el.dataset.id; renderParent(); },
   pcancel: () => { U.editProfile = null; renderParent(); },
   puse: (el) => { S.cur = el.dataset.id; U.toks = []; U.cat = 'start'; U.L = null; save(); renderParent(); toast(t('now_using', { n: P().name })); },
@@ -9963,6 +10057,11 @@ window.PACT = {
   dDel: (el) => { P().day = P().day.filter((x) => x.id !== el.dataset.id); save(); closeLayer(); },
   vtest: () => say(t('voice_sample', { n: P().name })),
   rprint: () => { document.body.classList.add('printing'); window.print(); setTimeout(() => document.body.classList.remove('printing'), 500); },
+  /* Appli installée (pas d'impression possible) : le Bilan en texte, par le menu de partage du téléphone */
+  rshare: async () => {
+    try { await window.Capacitor.Plugins.Share.share({ title: t('ps_report') + ' · ' + P().name, text: reportText(), dialogTitle: t('report_share') }); }
+    catch (e) { if (!/cancel/i.test(String((e && e.message) || e))) toast(t('report_fail'), true); }
+  },
   rclear: async () => { if (!(await ask(t('clear_confirm'), t('clear_history')))) return; const pid = P().id; S.log = S.log.filter((l) => l.p !== pid); save(); forgetCopies(); renderParent(); },
   bexport: () => exportAll(),
   onb: (el) => onbAct(el),
@@ -10060,7 +10159,7 @@ document.addEventListener('change', async (e) => {
   }
   if (el.dataset.import !== undefined && el.files && el.files[0]) { const file = el.files[0]; await importAll(file); el.value = ''; return; }
   if (el.dataset.dtime !== undefined) { const it = P().day.find((x) => x.id === el.dataset.dtime); if (it) it.t = el.value; save(); return render(); }
-  if (el.dataset.pset) { const k = el.dataset.pset; P()[k] = k === 'voice' ? el.value : +el.value; save(); const o = el.parentElement.querySelector('output'); if (o) o.textContent = (+el.value).toFixed(1); return; }
+  if (el.dataset.pset) { const k = el.dataset.pset; P()[k] = k === 'voice' ? el.value : +el.value; save(); if (k === 'voice') PACT.vtest(); const o = el.parentElement.querySelector('output'); if (o) o.textContent = (+el.value).toFixed(1); return; }
   if (el.name === 'plang' && U.layer === 'parent') { P().lang = el.value; U.toks = []; save(); return renderParent(); }
   if (el.name === 'pinOff' && U.layer === 'parent') { if (el.value === '0' && !S.pin) { toast(t('pin_first')); return renderParent(); } S.pinOff = el.value === '1'; save(); return renderParent(); }
   if (el.name === 'theme' && U.layer === 'parent') { S.theme = el.value; save(); applyTheme(); return renderParent(); }

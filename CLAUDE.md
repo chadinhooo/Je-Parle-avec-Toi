@@ -230,6 +230,15 @@ SIRET dans les pages, version « avec » abonnement essayée sur son téléphone
   Émotion, besoin ou mot essentiel créé : « Retirer » (se retrouve dans Ajouter) ou « Supprimer ». Chaque photo/voix a une clé neuve (mediaKey).
   Appli installée : 2e copie des photos/voix dans les fichiers de l'appli (MFILES, dossier LIBRARY/media). « J'ai déjà une sauvegarde » au 1er lancement.
   Restaurer garde le code de l'appareil. Test t429 (70 vérifications). Rien essayé sur un vrai téléphone.
+- 4.31.0 (21/12, lot 2 « appli installée ») : bouton Retour d'Android (module @capacitor/app, goBack dans app.js) : un pas en arrière, puis
+  « Appuyez encore sur Retour pour quitter » (avant : l'appli se fermait). Voix du téléphone proposées dans Voix (loadNativeVoices, voiceKey,
+  voiceNames : « Voix 1 (France) » sur Android, prénoms sur iPhone), retenue par son nom technique ; moteur pas prêt = on réessaie, voix en ligne
+  sans Internet = voix habituelle, langue absente = message. Appli installée = pas de micro tant que le module n'y est pas (recog() nul) :
+  le bouton devient « J'écris, l'appli montre ». Bilan : « Partager le bilan » (texte) au lieu d'« Imprimer » dans l'appli installée.
+  Sauvegarde Google d'Android : seulement si elle est chiffrée (res/xml/data_extraction_rules.xml, backup_rules.xml) ; expliqué dans les pages
+  Confidentialité. Barres du téléphone accordées à « Clair ou sombre » (SystemBars). Données d'Apprendre abîmées réparées à la lecture.
+  Test t430 (modules imités, 207 sauvegardes piégées sans CSP). GitHub essaie aussi l'APK sur un vrai Android 15 émulé
+  (app-mobile/essai-android.mjs, travail « essai » de android.yml, artefact captures-android). Pas de vrai téléphone, ni TalkBack.
 - Tests : `node tests/tout.js` (tout le projet, 3 en même temps, ~5 min 30) ; GitHub les lance à chaque envoi (onglet Actions). GitHub fabrique aussi
   l'APK de test : Releases › « Appli Android de test » (clé de test fixe dans app-mobile/android/app/).
   iOS : projet dans app-mobile/ios ; GitHub (Mac) construit pour le simulateur et fait des captures iPhone/iPad

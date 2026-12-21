@@ -41,6 +41,7 @@ const TESTS = [
   ['t427.js', [], 'Abonnement (faux store de démo et module d’achat imité) : offre après le 1er lancement, essai, pause sans rien effacer, vérification adulte, hors ligne, restaurer, FR/EN'],
   ['t428.js', [], 'Mots du quotidien (103 mots, chacun son dessin) : ordre gardé pour les anciens mots et ceux de l’adulte, phrases, Ajouter un mot, téléphone/tablette clair/sombre'],
   ['t429.js', [], 'Ne rien perdre : sauvegarde avec photos et voix, retour en arrière, données abîmées, vraie suppression, 2e copie (appli installée)'],
+  ['t430.js', [], 'Appli installée : bouton Retour d’Android, voix du téléphone, écrire sans micro, partager le Bilan, sauvegarde piégée'],
   ['t_fuzz_ui.js', ['7', '14'], 'Enfant simulé : phrases au hasard, mots grisés jamais ajoutés, jamais bloqué (5 profils)'],
   ['audit_ui.js', [], 'Tailles des boutons et débordements'],
   ['a11y.js', [], 'Contraste des textes'],

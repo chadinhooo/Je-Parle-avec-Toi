@@ -1,5 +1,5 @@
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.30.0';
+const APP_VERSION = '4.31.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -67,6 +67,9 @@ function cleanProfile(p) {
   p.day.forEach((x) => { if (!ID_OK(x.id)) x.id = uid('d'); if (typeof x.t !== 'string') x.t = ''; if (x.days !== undefined && !Array.isArray(x.days)) delete x.days; });
   Object.keys(p.order).forEach((k) => { if (Array.isArray(p.order[k])) p.order[k] = p.order[k].filter(ID_OK); else delete p.order[k]; });
   if (!Array.isArray(p.homeOrder)) p.homeOrder = null;
+  ['min', 'sec'].forEach((k) => { if (!Number.isFinite(p.timer[k])) delete p.timer[k]; });
+  ['view', 'sound', 'next'].forEach((k) => { if (p.timer[k] !== '' && !ID_OK(p.timer[k])) delete p.timer[k]; });
+  if (typeof p.timer.msg !== 'string') delete p.timer.msg;
   if (!Array.isArray(p.dayDone.ids)) p.dayDone = { d: '', ids: [] };
   Object.keys(p.media).forEach((k) => { const m = p.media[k]; if (!isObj(m)) { delete p.media[k]; return; } ['photo', 'voice'].forEach((x) => { if (m[x] !== undefined && !MKEY_OK(m[x])) delete m[x]; }); if (!m.photo && !m.voice) delete p.media[k]; });
   ['icons', 'catName', 'coreSay', 'pron', 'catOverride'].forEach((n) => Object.keys(p[n]).forEach((k) => { if (typeof p[n][k] !== 'string') delete p[n][k]; }));
@@ -94,9 +97,17 @@ function fillProfile(p) {
   if (typeof learnFill === 'function') {
     const L = learnFill(p);
     ['items', 'skills'].forEach((n) => Object.keys(L[n]).forEach((k) => { if (!isObj(L[n][k])) delete L[n][k]; }));
+    /* compteurs : toujours des nombres (sinon un exercice ou « Progrès » s'arrête en erreur) */
+    const nums = (x, l) => l.forEach((k) => { if (!Number.isFinite(x[k])) x[k] = 0; }), box = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.round(v) || lo));
+    Object.values(L.items).forEach((x) => { nums(x, ['b', 'n', 'ok', 'e', 'due', 't']); x.b = box(x.b, 0, 5); });
+    Object.values(L.skills).forEach((x) => { nums(x, ['last', 'run']); x.d = box(x.d, 1, 5); ['h', 'rec'].forEach((k) => { x[k] = Array.isArray(x[k]) ? x[k].map((v) => (v ? 1 : 0)) : []; }); });
     L.sessions = L.sessions.filter((x) => isObj(x) && Number.isFinite(x.t));
-    L.sessions.forEach((x) => { if (!isObj(x.sk)) x.sk = {}; if (!Array.isArray(x.words)) x.words = []; });
-    L.set.focus = L.set.focus.filter(ID_OK);
+    L.sessions.forEach((x) => { if (!isObj(x.sk)) x.sk = {}; if (!Array.isArray(x.words)) x.words = []; nums(x, ['n', 'ok', 'hint', 'model', 'dur']); });
+    const o = L.set; o.focus = o.focus.filter(ID_OK);
+    if (![0, 1, 2, 3, 4, 5].includes(o.lvl)) o.lvl = 0;
+    if (![4, 6, 8, 12].includes(o.len)) o.len = 6;
+    if (!['auto', 'always', 'never'].includes(o.text)) o.text = 'auto';
+    o.sound = o.sound !== false;
   }
   if (p.cmV !== 2) { p.colorMode = 'full'; p.cmV = 2; }
   if (!p.fv) {
@@ -393,8 +404,26 @@ const ttsLang = (l) => TTS_LANG[l] || l || 'fr-FR';
 const isNative = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const ttsPlugin = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech;
 let voicesReady = [];
-function loadVoices() { if ('speechSynthesis' in window) voicesReady = speechSynthesis.getVoices(); }
-if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+function loadVoices() { if (ttsPlugin()) return loadNativeVoices(); if ('speechSynthesis' in window) voicesReady = speechSynthesis.getVoices(); }
+/* Appli installée : les voix du téléphone, demandées au module de voix. Leur numéro (idx) sert à choisir la voix au moment
+   de parler ; il peut changer si une voix est ajoutée, donc on retient le nom technique (voiceURI) et on relit la liste. */
+async function loadNativeVoices() {
+  const cap = ttsPlugin();
+  if (!cap || !cap.getSupportedVoices) return;
+  try { const r = await cap.getSupportedVoices(); if (r && Array.isArray(r.voices)) voicesReady = r.voices.map((v, idx) => Object.assign({}, v, { idx })).filter((v) => typeof v.lang === 'string'); } catch (e) { /* moteur de voix pas encore prêt */ }
+}
+const voiceKey = (v) => (v.idx === undefined ? v.name : v.voiceURI || v.name);
+/* Android donne le même nom à toutes les voix d'une langue (« français France ») : on les numérote, avec leur pays */
+function voiceNames(vs) {
+  const same = vs.length > 1 && vs[0].idx !== undefined && new Set(vs.map((v) => v.name)).size < vs.length;
+  let land = null; try { land = new Intl.DisplayNames([LANG()], { type: 'region' }); } catch (e) { /* ancien téléphone */ }
+  return vs.map((v, i) => {
+    const cc = (v.lang.split(/[-_]/)[1] || '').toUpperCase(), pays = (land && /^[A-Z]{2}$/.test(cc) && land.of(cc)) || v.lang;
+    return (same ? t('voice_n', { n: i + 1 }) : v.name) + ' (' + pays + (v.localService === false ? ', ' + t('voice_net') : '') + ')';
+  });
+}
+loadVoices();
+if ('speechSynthesis' in window && !ttsPlugin()) speechSynthesis.onvoiceschanged = loadVoices;
 /* Voix de la bonne langue, la plus sûre d'abord : bon pays, puis voix installée sur l'appareil (elle marche hors ligne) */
 function voicesFor(lang) {
   const want = ttsLang(lang).toLowerCase(), base = want.slice(0, 2), norm = (v) => v.lang.replace('_', '-').toLowerCase();
@@ -434,7 +463,23 @@ function say(text, o = {}) {
   const clean = pron(text.replace(/…/g, '').replace(/\s+\?/g, '?'), p.lang);
   const cap = ttsPlugin();
   /* Appli Android / iPhone : voix du téléphone, même quand le bouton silencieux de l'iPhone est activé */
-  if (cap) { cap.speak({ text: clean, lang: ttsLang(p.lang), rate: p.rate || 1, pitch: p.pitch || 1, volume: 1, category: 'playback', queueStrategy: 0 }).then(done, done); return; }
+  if (cap) {
+    const opt = { text: clean, lang: ttsLang(p.lang), rate: p.rate || 1, pitch: p.pitch || 1, volume: 1, category: 'playback', queueStrategy: 0 };
+    const go = (v, n) => cap.speak(v ? Object.assign({ voice: v.idx }, opt) : opt).then(done, (e) => {
+      if (tok !== SPK.n) return;
+      const why = String((e && (e.message || e.code)) || e);
+      /* juste après l'ouverture, le moteur de voix se prépare encore : on réessaie pendant 3 secondes */
+      if (/not yet initialized|unavailable/i.test(why) && n < 8) return void setTimeout(() => { if (tok === SPK.n) go(v, n + 1); }, 400);
+      /* voix choisie impossible (en ligne sans Internet, désinstallée) : on redit avec la voix habituelle du téléphone */
+      if (v) return go(null, n);
+      if (/not supported/i.test(why) && !SPK.told) { SPK.told = true; toast(t('no_voice_app'), true); }
+      done();
+    });
+    const mine = () => voicesFor(p.lang).find((x) => voiceKey(x) === p.voice) || null;
+    if (p.voice && !voicesReady.length) loadNativeVoices().then(() => { if (tok === SPK.n) go(mine(), 0); });
+    else go(p.voice ? mine() : null, 0);
+    return;
+  }
   if (!('speechSynthesis' in window)) { done(); return; }
   const speak = (voice, retried) => {
     const u = new SpeechSynthesisUtterance(clean);
@@ -451,7 +496,7 @@ function say(text, o = {}) {
     SPK.u = u; /* garder la phrase en mémoire : sinon Chrome peut la perdre et ne jamais dire qu'elle est finie */
     speechSynthesis.speak(u);
   };
-  const vs = voicesFor(p.lang), v = vs.find((x) => x.name === p.voice) || vs[0];
+  const vs = voicesFor(p.lang), v = vs.find((x) => voiceKey(x) === p.voice) || vs[0];
   /* Juste après une coupure, certains navigateurs avalent la phrase suivante : petite pause d'abord */
   if (busy) setTimeout(() => { if (tok === SPK.n) speak(v); }, 60); else speak(v);
 }
@@ -507,6 +552,9 @@ function applyTheme() {
   const th = S ? S.theme || 'auto' : 'auto';
   if (th === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = th;
   document.documentElement.lang = UIL(); document.title = t('app_name');
+  /* appli installée : l'heure et la batterie restent lisibles quand « Clair ou sombre » n'est pas celui du téléphone */
+  const B = isNative() && window.Capacitor.Plugins.SystemBars;
+  if (B && B.setStyle) Promise.resolve().then(() => B.setStyle({ style: th === 'dark' ? 'DARK' : th === 'light' ? 'LIGHT' : 'DEFAULT' })).catch(() => {});
 }
 let AC = null;
 function chime() {
@@ -707,7 +755,7 @@ function viewTalk() {
   if (U.cat === 'home') {
     const cats = homeCats().concat(U.edit ? ['__addf'] : []), side = cats.length <= 4 ? 2 : 3, rows = Math.ceil(cats.length / side);
     const hr = new Date().getHours(), hi = hr < 12 ? 'hello_m' : hr < 18 ? 'hello_a' : 'hello_e';
-    head = `<div class="board-head home-head"><h2 class="hello"><span class="hello-ic">${PICTO(hr >= 19 || hr < 6 ? 'dodo' : hr < 12 ? 'reveil' : 'dehors')}</span><span>${t(hi, { n: esc(p.name) })}</span></h2>${p.search ? `<button class="search-pill" data-act="search" aria-label="${t('search')}">${UI('search')}<span>${t('search')}</span></button>` : ''}${p.listen ? `<button class="round-btn" data-act="hear" aria-label="${t('hear')}">${UI('mic')}</button>` : ''}</div>`;
+    head = `<div class="board-head home-head"><h2 class="hello"><span class="hello-ic">${PICTO(hr >= 19 || hr < 6 ? 'dodo' : hr < 12 ? 'reveil' : 'dehors')}</span><span>${t(hi, { n: esc(p.name) })}</span></h2>${p.search ? `<button class="search-pill" data-act="search" aria-label="${t('search')}">${UI('search')}<span>${t('search')}</span></button>` : ''}${p.listen ? `<button class="round-btn" data-act="hear" aria-label="${t(canListen() ? 'hear' : 'hear_w')}">${UI(canListen() ? 'mic' : 'write')}</button>` : ''}</div>`;
     body = `<div class="grid home g${side}${cats.length > 9 ? ' many' : ''}" style="--n:${side};--rows:${rows}">${cats.map(folderHTML).join('')}</div>`;
   } else {
     const c = folder(U.cat);
@@ -1096,7 +1144,8 @@ const LSYN = {
 };
 /* Autres façons de dire les mots essentiels (« bobo » → J'ai mal, « done » → Fini) */
 const CSYN = { mal: ['mal', 'bobo', 'douleur', 'hurt', 'hurts', 'pain', 'sore', 'ouch'], fini: ['fini', 'finie', 'termine', 'terminee', 'done', 'finished', 'all done'], encore: ['again', 'more'], aide: ['au secours'] };
-const recog = () => window.SpeechRecognition || window.webkitSpeechRecognition;
+/* Appli installée : le navigateur intégré affiche parfois un micro qui n'entend rien ; il faut le module ci-dessous. */
+const recog = () => (isNative() ? null : window.SpeechRecognition || window.webkitSpeechRecognition || null);
 const recogPlugin = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SpeechRecognition;
 const canListen = () => !!(recog() || recogPlugin());
 function listenIndex() {
@@ -1195,10 +1244,10 @@ function listenTile(x) {
 }
 function listenSheet() {
   const L = U.listen || (U.listen = { text: '', on: false }), res = L.text ? listenParse(L.text) : [];
-  const mic = canListen() ? `<button class="btn primary big listen-mic${L.on ? ' on' : ''}" data-act="listenMic">${UI('mic')}<span>${t(L.on ? 'listen_on' : 'listen_tap')}</span></button>` : `<p class="muted">${t('listen_nomic')}</p>`;
-  return `<div class="sheet-in"><div class="sheet-head"><h2>${t('hear')}</h2><button class="ib" data-act="closeLayer" aria-label="${t('close')}">${UI('clear')}</button></div>
-    <p class="muted">${t('listen_help')}</p>${mic}
-    <form class="row" data-form="listen"><input id="listenIn" name="q" class="big-input" autocomplete="off" placeholder="${t('listen_ph')}" aria-label="${t('listen_ph')}" value="${esc(L.text)}"><button class="btn" type="submit">${t('listen_show')}</button></form>
+  const mic = canListen() ? `<button class="btn primary big listen-mic${L.on ? ' on' : ''}" data-act="listenMic">${UI('mic')}<span>${t(L.on ? 'listen_on' : 'listen_tap')}</span></button>` : '';
+  return `<div class="sheet-in"><div class="sheet-head"><h2>${t(mic ? 'hear' : 'hear_w')}</h2><button class="ib" data-act="closeLayer" aria-label="${t('close')}">${UI('clear')}</button></div>
+    <p class="muted">${t(mic ? 'listen_help' : 'listen_help_w')}</p>${mic}
+    <form class="row" data-form="listen"><input id="listenIn" name="q" class="big-input" autocomplete="off" placeholder="${t(mic ? 'listen_ph' : 'listen_ph_w')}" aria-label="${t(mic ? 'listen_ph' : 'listen_ph_w')}" value="${esc(L.text)}"><button class="btn" type="submit">${t('listen_show')}</button></form>
     ${res.length ? `<div class="lrow" aria-live="polite">${res.map(listenTile).join('')}</div>
     <div class="row"><button class="btn primary" data-act="listenSay">${UI('speak')}<span>${t('speak')}</span></button></div>
     ${res.some((x) => x.unk) ? `<small class="muted">${t('listen_unk')}</small>` : ''}` : ''}
@@ -1626,7 +1675,6 @@ function bell() {
 }
 
 /* ---------- Questions : l'adulte demande, l'enfant répond en images ---------- */
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const norm = (s) => ' ' + normS(s) + ' ';
 function frequentWants() {
   const pid = P().id, n = {};
@@ -1748,7 +1796,7 @@ function viewAsk() {
   return `<div class="ask home">
     <h2 class="ask-title">${t('ask_title', { n: name })}</h2>
     <form class="composer" data-form="ask">
-      <div class="row nowrap">${SR && P().listen !== false ? `<button type="button" class="mic${U.listening ? ' on' : ''}" data-act="listen" aria-label="${t('listen')}">${UI('mic')}</button>` : ''}<input id="askQ" name="q" autocomplete="off" placeholder="${t('ask_ph2')}" value="${esc(A.q || '')}"></div>
+      <div class="row nowrap">${recog() && P().listen !== false ? `<button type="button" class="mic${U.listening ? ' on' : ''}" data-act="listen" aria-label="${t('listen')}">${UI('mic')}</button>` : ''}<input id="askQ" name="q" autocomplete="off" placeholder="${t('ask_ph2')}" value="${esc(A.q || '')}"></div>
       <span class="comp-l">${t('a_title', { n: name })}</span>
       <div id="askPrev">${askPreviewHTML()}</div>
       <div class="row"><button class="btn primary big grow" type="submit">${UI('ask')}<span>${t('ask_go')}</span></button><button type="button" class="btn" data-act="askKeep" aria-label="${t('ask_keep')}">${UI('star')}<span>${t('ask_keep')}</span></button></div>
@@ -1786,6 +1834,7 @@ function askGoNow() {
   render();
 }
 function listen(auto) {
+  const SR = recog();
   if (!SR) return;
   if (U.listening) return micOff();
   if (!auto && U.micUsed && iosWeb() && micReload('ask')) return;
@@ -1796,7 +1845,7 @@ function listen(auto) {
 }
 function listenAsk(auto) {
   if (!U.listening) return;
-  const r = new SR();
+  const R = recog(), r = new R();
   r.lang = ttsLang(LANG()); r.continuous = false; r.interimResults = false; r.maxAlternatives = 1;
   /* une question, puis le micro s'arrête (même s'il ne le fait pas tout seul, comme sur certains iPhone) */
   r.onstart = () => { U.micUsed = true; micLog('start'); };
@@ -1941,6 +1990,32 @@ function openerSel(el) {
   return at.length ? el.tagName.toLowerCase() + at.map((a) => `[${a}="${CSS.escape(el.getAttribute(a))}"]`).join('') : '';
 }
 window.addEventListener('popstate', () => { if (U.popSkip > 0) { U.popSkip--; return; } if (U.layer) closeLayer(true); });
+/* Bouton ou geste « Retour » d'Android (appli installée, module App) : un pas en arrière dans l'appli.
+   Fenêtre → modification → exercice, livre ou question → dossier → 1er onglet → « Appuyez encore pour quitter ».
+   Renvoie ce qui a été fait (pour les tests). */
+let backAt = 0;
+function goBack() {
+  const quit = () => { const A = window.Capacitor.Plugins.App; if (A && A.minimizeApp) A.minimizeApp(); return 'quit'; };
+  const dlg = $('.dlg [data-r="0"]');
+  if (dlg) { dlg.click(); return 'question'; }
+  if (typeof payOn === 'function' && payOn()) return quit();
+  if (!S) { if (U.onb.step > 0) { U.onb.step--; renderOnb(); return 'accueil'; } return quit(); }
+  if (U.layer === 'parent' && (U.editProfile || U.editWord)) { U.editProfile = null; U.editWord = null; renderParent(); return 'fiche'; }
+  if (U.layer === 'parent' && U.psec && !wide()) { U.psec = null; renderParent(); return 'rubrique'; }
+  if (U.layer) { closeLayer(); return 'fenêtre'; }
+  if (U.edit) { ACT.editDone(); return 'modification'; }
+  if (U.tab === 'learn' && U.L) { if (U.L.book || U.L.done) ACT.lhomeL(); else ACT.lstop(); return 'exercice'; }
+  if (U.tab === 'ask' && U.ask.step !== 'home') { ACT.askBack(); return 'questions'; }
+  if (U.tab === 'talk' && U.cat !== 'home') { U.cat = 'home'; U.spot = null; render(); return 'dossier'; }
+  const first = P().tabs[0];
+  if (U.tab !== first) { U.tab = first; U.cat = 'home'; U.flash = ''; render(); return 'onglet'; }
+  if (Date.now() - backAt < 3000) { backAt = 0; $('#toast').classList.remove('show'); return quit(); }
+  backAt = Date.now(); toast(t('back_again')); return 'prévenu';
+}
+function backInit() {
+  const A = isNative() && window.Capacitor.Plugins.App;
+  if (A && A.addListener) try { A.addListener('backButton', goBack); } catch (e) { /* pas de bouton retour (iPhone) */ }
+}
 /* Apparence : toucher l'écran au-dessus du panneau le ferme */
 document.addEventListener('click', (e) => { if (apOpen() && U.layer === 'sheet' && e.target.classList && e.target.classList.contains('l-sheet')) closeLayer(); });
 
@@ -2379,7 +2454,7 @@ function tryOpen(s) {
   try { S = s; applyTheme(); render(); return true; } catch (e) { S = null; return false; }
 }
 function boot() {
-  setupHold();
+  setupHold(); backInit();
   const raw = ls.get(STORE), pf = prefsPlugin();
   if (tryOpen(readState(raw))) { mirror(JSON.stringify(S)); return start(); }
   keepRaw(raw);

@@ -1,0 +1,102 @@
+/* Essai de l'APK sur un vrai Android (émulateur, lancé par GitHub : .github/workflows/android.yml, travail « essai »).
+   node essai-android.mjs fichier.apk dossier-captures
+   Parle à la page de l'appli par le port de débogage (APK de test seulement) et appuie sur les vrais boutons d'Android avec adb.
+   Limite : un émulateur n'est pas un téléphone (voix, micro et vitesse peuvent être différents). */
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+const [apk, dir = 'captures-android'] = process.argv.slice(2), PKG = 'app.jeparleavectoi', PORT = 9222;
+mkdirSync(dir, { recursive: true });
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 1e8, timeout: 120000 });
+const sh = (c) => { try { return adb('shell', c).trim(); } catch (e) { return 'ERREUR ' + String(e.stderr || e.message).trim().slice(0, 300); } };
+const shot = (n) => { try { writeFileSync(`${dir}/${n}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1e8, timeout: 60000 })); } catch (e) { console.log('capture ' + n + ' : ' + e.message); } };
+/* Résultats par groupe : GitHub n'affiche que 10 annonces par étape */
+let G = [], bad = 0;
+const ok = (c, m, x) => { const l = (c ? 'OK ' : 'ÉCHEC ') + m + (x === undefined ? '' : ' → ' + (typeof x === 'string' ? x : JSON.stringify(x))); console.log(l); G.push(l); if (!c) bad++; };
+const info = (m) => { console.log('INFO ' + m); G.push('INFO ' + m); };
+const flush = (titre) => { const s = G.join('\n').slice(0, 3800).replace(/%/g, '%25').replace(/\r?\n/g, '%0A'); console.log(`::${G.some((l) => l.startsWith('ÉCHEC')) ? 'error' : 'notice'} title=${titre}::${s}`); G = []; };
+let ws, n = 0; const att = new Map(), errs = [];
+async function connect(max = 90) {
+  if (ws) { try { ws.close(); } catch (e) { /* déjà fermé */ } ws = null; }
+  for (let i = 0; i < max; i++, await wait(1000)) {
+    try {
+      if (process.env.CDP_DIRECT !== '1') { const pid = adb('shell', 'pidof ' + PKG).trim().split(/\s+/)[0]; if (!pid) continue; adb('forward', `tcp:${PORT}`, `localabstract:webview_devtools_remote_${pid}`); }
+      const pg = (await (await fetch(`http://127.0.0.1:${PORT}/json`)).json()).find((x) => x.type === 'page' && x.webSocketDebuggerUrl); if (!pg) continue;
+      const w = new WebSocket(pg.webSocketDebuggerUrl);
+      await new Promise((res, rej) => { w.onopen = res; w.onerror = () => rej(new Error('ws')); });
+      w.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id && att.has(m.id)) { att.get(m.id)(m); att.delete(m.id); } else if (m.method === 'Runtime.exceptionThrown') errs.push(String((m.params.exceptionDetails.exception || {}).description || m.params.exceptionDetails.text).slice(0, 200)); };
+      ws = w; await cdp('Runtime.enable');
+      for (let j = 0; j < 40; j++, await wait(250)) if (await ev('typeof APP_VERSION === "string" && document.readyState === "complete"').catch(() => false)) return;
+    } catch (e) { if (i === max - 1) throw e; }
+  }
+  throw new Error('l’appli ne répond pas');
+}
+const cdp = (method, params = {}) => new Promise((res, rej) => { const id = ++n, T = setTimeout(() => { att.delete(id); rej(new Error('pas de réponse : ' + method)); }, 30000); att.set(id, (m) => { clearTimeout(T); m.error ? rej(new Error(m.error.message)) : res(m.result); }); ws.send(JSON.stringify({ id, method, params })); });
+async function ev(expression) { const r = await cdp('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true }); if (r.exceptionDetails) throw new Error((r.exceptionDetails.exception || {}).description || r.exceptionDetails.text); return r.result.value; }
+const start = async () => { sh(`am start -W -n ${PKG}/.MainActivity`); await connect(); await wait(1500); };
+const restart = async () => { sh('am force-stop ' + PKG); await wait(800); await start(); };
+const back = async () => { sh('input keyevent 4'); await wait(700); };
+const front = () => /ResumedActivity[^\n]*app\.jeparleavectoi/.test(sh('dumpsys activity activities | grep ResumedActivity'));
+const premier = async () => { await ev(`(async () => { const w = (x) => new Promise((r) => setTimeout(r, x)); const c = (s) => { const e = document.querySelector(s); if (!e) throw new Error('absent : ' + s); e.click(); }; c('[data-do=next]'); await w(200); document.querySelector('input[name=name]').value = 'Léa'; c('input[name=lvl][value="3"]'); c('button[type=submit]'); await w(300); c('[data-do=nopin]'); await w(1500); const b = document.querySelector('[data-act=payBuy]'); if (b) { b.click(); await w(1500); } })()`); };
+
+async function essai() {
+  sh('settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0');
+  if (apk) adb('install', '-r', '-g', apk);
+  await start();
+  info('Android ' + sh('getprop ro.build.version.release') + ', moteur ' + (await ev('(navigator.userAgent.match(/Chrome\\/[\\d.]+/)||[""])[0]')) + ', appli ' + (await ev('APP_VERSION')));
+  const pl = await ev('["App","Filesystem","Haptics","NativePurchases","Preferences","Share","SystemBars","TextToSpeech"].filter((x) => !window.Capacitor.isPluginAvailable(x))');
+  ok(!pl.length, 'tous les modules de l’appli sont là', pl);
+  shot('1-accueil'); await premier();
+  ok(await ev('!!S && P().name === "Léa" && !document.querySelector("#app").hidden'), 'premier lancement terminé, appli ouverte (abonnement de démonstration)');
+  shot('2-parler');
+  const zones = await ev('(() => { const r = (s) => { const b = document.querySelector(s).getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom)]; }; const cs = getComputedStyle(document.querySelector(".top")); return { h: innerHeight, w: innerWidth, haut: r(".top"), bas: r("#tabs"), margeHaut: cs.paddingTop, vh: document.documentElement.scrollHeight }; })()');
+  ok(zones.bas[1] <= zones.h + 1 && zones.vh <= zones.h + 1, 'l’écran tient entièrement (rien sous la barre du bas)', zones);
+  flush('Ouverture');
+
+  await ev('document.querySelector("[data-act=folder][data-id=food]").click()'); await back();
+  ok(front() && await ev('U.cat === "home"'), 'bouton Retour d’Android : du dossier à l’accueil');
+  await ev('document.querySelector("[data-act=search]").click()'); await wait(300); await back(); if (await ev('U.layer')) await back(); /* le 1er appui ferme d’abord le clavier */
+  ok(front() && !(await ev('U.layer')), 'Retour ferme la recherche');
+  await ev('U.unlockUntil = Date.now() + 1e7; openParent(); document.querySelector("[data-act=psec][data-k=voice]").click()'); await wait(500); shot('3-voix'); await back();
+  const rub = await ev('({ l: U.layer, s: U.psec })'); await back(); if (await ev('U.layer')) await back();
+  ok(front() && !(await ev('U.layer')), 'Retour dans l’espace parents : rubrique, menu, appli', rub);
+  await back(); const msg = await ev('document.querySelector("#toast").textContent'); ok(front() && /Retour|Back/.test(msg), 'à l’accueil : prévenu avant de quitter', msg);
+  await back(); await wait(700); ok(!front(), '2e appui : l’appli passe en arrière-plan');
+  await start(); ok(front() && await ev('P().name === "Léa"'), 'rouverte au même endroit');
+  await ev('location.href = document.documentElement.lang === "fr" ? "confidentialite.html" : "privacy.html"'); await wait(2500); await back(); await wait(1500); await connect();
+  ok(front() && await ev('!!S && P().name === "Léa"'), 'page légale : Retour revient dans l’appli'); flush('Bouton Retour');
+
+  const v = await ev('(async () => { let l = []; for (let i = 0; i < 20 && !l.length; i++) { l = await window.Capacitor.Plugins.TextToSpeech.getSupportedVoices().then((r) => r.voices, () => []); if (!l.length) await new Promise((r) => setTimeout(r, 500)); } return { n: l.length, fr: l.filter((x) => /^fr/i.test(x.lang)).map((x) => x.voiceURI), en: l.filter((x) => /^en/i.test(x.lang)).length }; })()');
+  info(`voix du téléphone : ${v.n}, dont ${v.fr.length} en français ${JSON.stringify(v.fr.slice(0, 6))} et ${v.en} en anglais`);
+  const dit = async (lang) => ev(`window.Capacitor.Plugins.TextToSpeech.speak({ text: 'Bonjour', lang: '${lang}', rate: 1, pitch: 1, volume: 1 }).then(() => 'dite', (e) => 'refusée : ' + e.message)`).catch((e) => String(e.message));
+  info('phrase en français : ' + (await dit('fr-FR')) + ' ; en anglais : ' + (await dit('en-US')));
+  const opts = await ev('(async () => { await loadNativeVoices(); openParent(); document.querySelector("[data-act=psec][data-k=voice]").click(); await new Promise((r) => setTimeout(r, 500)); const o = [...document.querySelectorAll("select[data-pset=voice] option")].map((x) => x.textContent); closeLayer(); return o; })()');
+  info('liste proposée à l’adulte : ' + JSON.stringify(opts.slice(0, 8))); flush('Voix');
+
+  const photo = await ev(`(async () => { const c = document.createElement('canvas'); c.width = c.height = 64; c.getContext('2d').fillRect(0, 0, 40, 40); const b = await new Promise((r) => c.toBlob(r, 'image/png')); await setMedia('pomme', 'photo', b); P().favs.push('Essai de sauvegarde'); save(); await new Promise((r) => setTimeout(r, 1200)); return { k: P().media.pomme.photo, f: await MFILES.keys(), t: b.size }; })()`);
+  ok(photo.f.includes(photo.k), 'une photo a bien deux copies', photo);
+  const lu = `(async () => { const b = await IDB.get(P().media.pomme.photo); return { nom: P().name, fav: P().favs.includes('Essai de sauvegarde'), photo: b ? b.size : 0 }; })()`;
+  await restart(); let r = await ev(lu); ok(r.nom === 'Léa' && r.fav && r.photo === photo.t, 'appli arrêtée de force puis rouverte : tout est là', r);
+  await ev('(async () => { clearTimeout(saveT); localStorage.clear(); await new Promise((r) => { const q = indexedDB.open("ensemble-media", 1); q.onsuccess = () => { const x = q.result.transaction("m", "readwrite"); x.objectStore("m").clear(); x.oncomplete = r; }; }); })()'); await wait(300);
+  await ev('location.reload()'); await wait(3000); await connect(); r = await ev(`(async () => ({ vide: false, ...(await ${lu}) }))()`);
+  ok(r.nom === 'Léa' && r.fav && r.photo === photo.t, 'mémoire du navigateur vidée par le système : mots et photo repris de la 2e copie', r);
+  sh('cmd connectivity airplane-mode enable'); await wait(2000); await restart(); await ev('ACT.payBuy && document.querySelector("[data-act=payBuy]") && document.querySelector("[data-act=payBuy]").click()'); await wait(1200);
+  r = await ev(`(async () => ({ net: navigator.onLine, ...(await ${lu}), cases: document.querySelectorAll('.cell').length, vides: [...document.querySelectorAll('.cell svg, .cell img')].length }))()`);
+  ok(r.nom === 'Léa' && r.cases > 3 && r.vides > 3, 'mode avion : l’appli s’ouvre et montre ses images', r); sh('cmd connectivity airplane-mode disable'); flush('Données et hors ligne');
+
+  await ev('S.theme = "dark"; save(); applyTheme(); render()'); await wait(700); shot('4-sombre');
+  sh('settings put system accelerometer_rotation 0; settings put system user_rotation 1'); await wait(2500); shot('5-horizontal');
+  const hz = await ev('({ w: innerWidth, h: innerHeight, vh: document.documentElement.scrollHeight })'); ok(hz.w > hz.h && hz.vh <= hz.h + 1, 'téléphone tourné : l’écran tient', hz); sh('settings put system user_rotation 0'); await wait(1500);
+  await ev('S.theme = "auto"; save(); applyTheme(); render()');
+  const t = await ev('(async () => { const m = async (f) => { const a = performance.now(); f(); await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))); return Math.round(performance.now() - a); }; const o = {}; for (const x of P().tabs) o[x] = await m(() => { U.tab = x; U.cat = "home"; render(); }); U.tab = P().tabs[0]; render(); return o; })()');
+  info('temps d’affichage de chaque onglet (ms, émulateur) : ' + JSON.stringify(t) + ' ; ouverture : ' + (sh(`am force-stop ${PKG}; am start -W -n ${PKG}/.MainActivity`).match(/TotalTime: (\d+)/) || [])[1] + ' ms'); await connect(); flush('Écran');
+
+  /* Sauvegarde Google : seulement si elle est chiffrée (faux service de sauvegarde d'Android, sans compte) */
+  const sauve = async (chiffre) => { sh(`settings put secure backup_local_transport_parameters is_encrypted=${chiffre}`); sh('bmgr wipe com.android.localtransport/.LocalTransport ' + PKG); await wait(500); return sh('bmgr backupnow ' + PKG).split('\n').filter((l) => /app\.jeparleavectoi|Backup finished/.test(l)).join(' | '); };
+  const remet = async () => { adb('uninstall', PKG); adb('install', '-g', apk); const x = sh('bmgr restore 1 ' + PKG); await wait(1500); await start(); return { recu: /restoreFinished: 0/.test(x), nom: await ev('S ? P().name : null') }; };
+  info('service de sauvegarde : ' + sh('bmgr enable true') + ' ' + sh('bmgr transport com.android.localtransport/.LocalTransport'));
+  const s1 = await sauve(false), a1 = await remet(); ok(a1.nom === null, 'sauvegarde Google non chiffrée : rien n’est envoyé', { s1, a1 });
+  await premier(); await wait(500); sh('am force-stop ' + PKG); const s2 = await sauve(true), a2 = await remet(); ok(a2.nom === 'Léa', 'sauvegarde Google chiffrée : données retrouvées sur un appareil neuf', { s2, a2 });
+  ok(!errs.length, 'aucune erreur dans l’appli', errs.slice(0, 5)); flush('Sauvegarde du téléphone');
+}
+essai().catch((e) => { ok(false, 'essai interrompu : ' + String(e.stack || e.message).slice(0, 600)); shot('erreur'); }).finally(() => { flush('Fin'); process.exit(bad ? 1 : 0); });
