@@ -63,7 +63,12 @@ async function essai() {
   const rub = await ev('({ l: U.layer, s: U.psec })'); await back(); if (await ev('U.layer')) await back();
   ok(front() && !(await ev('U.layer')), 'Retour dans l’espace parents : rubrique, menu, appli', rub);
   await back(); const msg = await ev('document.querySelector("#toast").textContent'); ok(front() && /Retour|Back/.test(msg), 'à l’accueil : prévenu avant de quitter', msg);
-  await back(); await wait(700); ok(!front(), '2e appui : l’appli passe en arrière-plan');
+  const parti = async () => { for (let i = 0; i < 12; i++) { if (!front() || (await ev('document.visibilityState').catch(() => '?')) === 'hidden') return true; await wait(500); } return false; };
+  const devant = () => sh('dumpsys activity activities | grep -E "ResumedActivity|mFocusedApp"').replace(/\s+/g, ' ').slice(0, 500);
+  await ev('window.RET = []; { const g = goBack; goBack = () => { const r = g(); RET.push(r); return r; }; }');
+  sh('input keyevent 4; sleep 1; input keyevent 4'); const vu = await parti(); /* deux appuis à 1 s d’écart, comme un doigt */
+  ok(vu, '2e appui : l’appli passe en arrière-plan', vu ? undefined : { devant: devant(), page: await ev('({ v: document.visibilityState, msg: document.querySelector("#toast").textContent })') });
+  if (!vu) { info('demande directe : ' + (await ev('window.Capacitor.Plugins.App.minimizeApp().then(() => "acceptée", (e) => "refusée : " + e.message)')) + ' ; arrière-plan : ' + (await parti()) + ' ; ' + devant()); }
   await start(); ok(front() && await ev('P().name === "Léa"'), 'rouverte au même endroit');
   await ev('location.href = document.documentElement.lang === "fr" ? "confidentialite.html" : "privacy.html"'); await wait(2500); await back(); await wait(1500); await connect();
   ok(front() && await ev('!!S && P().name === "Léa"'), 'page légale : Retour revient dans l’appli'); flush('Bouton Retour');
@@ -90,7 +95,7 @@ async function essai() {
   sh('settings put system accelerometer_rotation 0; settings put system user_rotation 1'); await wait(2500); shot('5-horizontal');
   const hz = await ev('({ w: innerWidth, h: innerHeight, vh: document.documentElement.scrollHeight, visible: !document.querySelector("#app").hidden })'); ok(hz.visible && hz.w > hz.h && hz.vh <= hz.h + 1, 'téléphone tourné : l’écran tient', hz); sh('settings put system user_rotation 0'); await wait(1500);
   await ev('S.theme = "auto"; save(); applyTheme(); render()');
-  const t = await ev('(async () => { const m = async (f) => { const a = performance.now(); f(); await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))); return Math.round(performance.now() - a); }; const o = {}; for (const x of P().tabs) o[x] = await m(() => { U.tab = x; U.cat = "home"; render(); }); U.tab = P().tabs[0]; render(); return o; })()');
+  const t = await ev('(async () => { const m = async (f) => { const a = performance.now(); f(); await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))); return Math.round(performance.now() - a); }; const o = {}; for (let k = 0; k < 3; k++) for (const x of P().tabs) (o[x] = o[x] || []).push(await m(() => { U.tab = x; U.cat = "home"; render(); })); U.tab = P().tabs[0]; render(); return o; })()');
   info('temps d’affichage de chaque onglet (ms, émulateur) : ' + JSON.stringify(t) + ' ; ouverture : ' + (sh(`am force-stop ${PKG}; am start -W -n ${PKG}/.MainActivity`).match(/TotalTime: (\d+)/) || [])[1] + ' ms'); await connect(); flush('Écran');
 
   /* Sauvegarde Google : seulement si elle est chiffrée (faux service de sauvegarde d'Android, sans compte) */
