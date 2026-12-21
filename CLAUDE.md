@@ -186,6 +186,13 @@
   Détection : pluriels irréguliers des mots (couteaux, knives, mice). « 1 chiffre sur 4 » (pin_digits_1). Boutons de page à 44 px en paysage.
   Vérification : suite complète + repete.js + chasse aux bugs indépendante (testeur, fichiers tests/x_*.js, hors tout.js) : aucun bug
   critique/majeur/modéré trouvé. Grammaire 385/385, détection 2505/2505, t428 36 vérifications. Toujours pas de vrai téléphone ni de vrais usagers.
+- Play Store (21/12, début) : identifiant changé en `app.jeparleavectoi` (définitif une fois envoyé ; l'ancienne appli de test
+  app.ensemble.aac devient une appli à part : exporter/importer la sauvegarde). RECORD_AUDIO + MODIFY_AUDIO_SETTINGS (Android),
+  phrases Info.plist micro/caméra/photos (FR seulement pour l'instant) + ITSAppUsesNonExemptEncryption = NO.
+  Workflow manuel « Version Play Store » (.github/workflows/play-store.yml) : .aab signé, sans démo (vérifié), versionCode = n° du lancement.
+  Clé d'envoi générée le 21/12 (PKCS12, alias upload) et remise au propriétaire en fichiers ; JAMAIS dans le dépôt (public) :
+  il doit créer les secrets GitHub UPLOAD_KEYSTORE et UPLOAD_PASSWORD (l'accès de Claude aux secrets est refusé).
+  Testeurs : les mettre dans « Test de licence » (Play Console) pour ne jamais être débités.
 - Tests : `node tests/tout.js` (tout le projet) ; GitHub les lance à chaque envoi (onglet Actions). GitHub fabrique aussi
   l'APK de test : Releases › « Appli Android de test » (clé de test fixe dans app-mobile/android/app/).
   iOS : projet dans app-mobile/ios ; GitHub (Mac) construit pour le simulateur et fait des captures iPhone/iPad
