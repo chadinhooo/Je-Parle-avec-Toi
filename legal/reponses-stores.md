@@ -41,8 +41,16 @@ Coller le lien ci-dessus.
   de ce type sont classées en Éducation ou Communication. **Je ne peux pas trancher à la place de Google.**
 - Ce qu'on fait : le **test interne** d'abord (il peut commencer avant de remplir ces formulaires), et on pose la question à l'assistance de
   Google (message ci-dessous). On répond ensuite au formulaire selon sa réponse, sans rien cacher (la douleur et le Bilan en font partie).
-- Si Google demande un compte Organisation : il faut une entreprise (micro-entreprise) et un numéro D-U-N-S. L'appli peut ensuite être
-  transférée d'un compte à l'autre.
+- Si Google demande un compte Organisation : il faut une entreprise et un numéro D-U-N-S (gratuit chez Dun & Bradstreet, jusqu'à 30 jours
+  ouvrables ou plus ; nom et adresse identiques à ceux du compte Google).
+- Un compte personnel **ne se change pas** en compte Organisation : il faut un nouveau compte (25 $), puis y transférer l'appli.
+  Attention : d'après le forum d'aide de Google (pas une règle officielle), une appli **jamais publiée** (tests seulement) ne se transfère pas.
+  L'identifiant `app.jeparleavectoi` pourrait donc rester bloqué sur le compte personnel : décider du type de compte AVANT d'envoyer le .aab.
+- Pas certain non plus : qu'une micro-entreprise soit acceptée en compte Organisation (le forum conseille plutôt le compte personnel quand
+  l'entreprise et la personne ne font qu'un). C'est la 3e question du message.
+- Les 12 testeurs pendant 14 jours ne sont demandés qu'aux comptes personnels (guide du forum de Google).
+- Applis du même genre, pour appuyer la demande : TD Snap (Éducation sur l'App Store, publiée par une entreprise), PictoComm et Pic-A-Talk
+  (Éducation sur Google Play), Choosy (Communication sur Google Play). Leur réponse au formulaire santé n'est pas connue.
 - Ne pas cocher « dispositif médical » tant que la question n'est pas tranchée (voir LISEZ-MOI, partie 4a).
 
 Message à l'assistance (Play Console › icône « ? » › Contacter l'assistance) :
@@ -50,8 +58,12 @@ Message à l'assistance (Play Console › icône « ? » › Contacter l'assista
 > Hello, I am about to publish “Je Parle avec Toi” (app.jeparleavectoi), a picture-based communication app (AAC) for children and adults
 > who speak little or not at all. Users tap pictures and the app says the sentence aloud. It also lets the user show where it hurts and how
 > they feel, and shows the adult a 7-day summary of what was said, stored on the device only. It gives no diagnosis, no treatment and no
-> medical advice, and collects no data. Two questions: 1) Which answer should I select in the Health apps declaration for this app?
-> 2) Can it be published from a personal developer account, or is an organization account required? Thank you.
+> medical advice, and collects no data. Similar apps on Google Play are listed under Education or Communication (PictoComm, Pic-A-Talk AAC,
+> Choosy). Three questions: 1) Which answer should I select in the Health apps declaration for this app? 2) Can it be published from a
+> personal developer account, or is an organization account required? 3) I am a sole trader in France (micro-entreprise, with a SIRET and a
+> D-U-N-S number): can I open an organization account, and can an app that is still in testing be transferred to it later? Thank you.
+
+(N'envoyer la 3e question telle quelle que si la micro-entreprise existe ; sinon écrire « I plan to register as a sole trader ».)
 
 ### Contenu de l'appli › Classification du contenu (questionnaire IARC)
 - Pas de violence, pas de contenu sexuel, pas de langage grossier, pas de jeux d'argent.

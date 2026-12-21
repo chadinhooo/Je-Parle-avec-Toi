@@ -43,7 +43,8 @@ const ETAT = `(() => { const g = document.querySelector('#main .grid'), c = g &&
   shot('2-personne'); await appuie(/^(Continue|Continuer)$/); await clavier();
   if (interne) await dedans(`(() => { const t0 = performance.now(), n = window.__suivi = [], note = (q) => { const g = document.querySelector('#main .grid'); n.length < 40 && n.push([Math.round(performance.now() - t0), q, g && g.className, g && g.style.getPropertyValue('--hfs'), innerHeight, document.querySelector('#main').clientHeight]); }; new MutationObserver(() => note('affichage')).observe(document.getElementById('main'), { childList: true }); addEventListener('resize', () => note('resize')); new ResizeObserver(() => note('zone')).observe(document.getElementById('main')); return 1; })()`);
   await appuie(/Continue without a code|Continuer sans code/); await trouve(/^(Yes|Oui)\b/); await wait(1000); shot('3-parler');
-  if (interne) { const x = await dedans(ETAT); ok(/sized/.test(x.classe) && x.hfs === x.veut && !x.erreurs.length, 'taille des mots calculée, aucune erreur dans le journal', x); }
+  /* « copie native lente » : simple note quand l'émulateur met plus de 5 s à répondre (cas prévu, l'accueil s'affiche), pas une erreur */
+  if (interne) { const x = await dedans(ETAT); ok(/sized/.test(x.classe) && x.hfs === x.veut && !x.erreurs.some((r) => r.m !== 'copie native lente'), 'taille des mots calculée, aucune erreur dans le journal', x); }
   const v = textes(ecran());
   ok(v.some((x) => /^(Yes|Oui)\b/.test(x)) && !v.some((x) => PAYE.test(x)), 'après le premier lancement : l’appli est ouverte, sans rien demander à payer', v.slice(0, 25));
   sh('am force-stop ' + PKG); await wait(800); sh('cmd connectivity airplane-mode enable'); await wait(1500); sh(`am start -W -n ${PKG}/.MainActivity`); await trouve(/^(Yes|Oui)\b/);

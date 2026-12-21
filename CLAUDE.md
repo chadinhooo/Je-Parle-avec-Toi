@@ -12,6 +12,9 @@ Objectif actuel : publier « Je Parle avec Toi » sur le Play Store, d'abord en 
 3. [ ] Test INTERNE d'abord (100 personnes au plus, peut commencer avant de remplir les questionnaires) : importer le .aab signé remis le 21/12.
 4. [ ] Poser à l'assistance Google la question « appli de santé ? » (message prêt dans legal/reponses-stores.md) : Google réserve les applis de santé
    aux comptes ORGANISATION (entreprise + numéro D-U-N-S) ; une appli de CAA peut être vue comme telle. À régler avant le test fermé.
+   21/12, il a dit « après je vais passer en entreprise » : un compte personnel ne se change pas en compte Organisation, et une appli jamais publiée
+   ne se transfère sans doute pas (forum Google). Conseillé : créer la micro-entreprise AVANT le compte Google si c'est pour bientôt (sert de toute façon
+   pour vendre ; pas de 12 testeurs), et ne pas envoyer le .aab sur un compte personnel avant d'avoir décidé. Pas certain : micro-entreprise acceptée.
 5. [ ] Trouver 12 testeurs (test fermé, 14 jours de suite, exigé pour un compte personnel avant la publication ; vérifié le 21/12).
    Leur dire de désinstaller l'ancien APK de test avant (exporter la sauvegarde) : la clé n'est pas la même, Android refuse sinon.
 À faire par MOI ensuite :
