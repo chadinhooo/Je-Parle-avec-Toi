@@ -18,6 +18,7 @@ Objectif actuel : publier « Je Parle avec Toi » sur le Play Store, d'abord en 
 6. [ ] Le guider dans la Play Console : fiche de l'appli, captures, icône, questionnaires (legal/reponses-stores.md), test fermé.
 7. [ ] Quand le test Play Store marche : fermer le site de test GitHub et l'APK de test (avec son accord ; garder les pages légales
    en ligne, idéalement sur le nom de domaine).
+L'audit total est terminé (21/12) : plus rien ne bloque côté appli ; ce sont les étapes 1 à 4 ci-dessus qui font avancer.
 Avant l'abonnement payant (plus tard) : micro-entreprise (nom commercial « Je Parle avec Toi »), médiateur de la consommation,
 SIRET dans les pages, version « avec » abonnement essayée sur son téléphone en testeur de licence, relecture juriste conseillée.
 
@@ -62,7 +63,7 @@ SIRET dans les pages, version « avec » abonnement essayée sur son téléphone
 - Captures pour les audits : `node tests/captures.js /tmp/captures` (serveur `python3 -m http.server 8765` lancé à la racine).
 
 ## Où on en est (décembre 2026)
-- En ligne (main, 21/12/2026) : 4.30.0 (contient 4.15 à 4.30). Rappel des versions : 4.10.0 (retours du test tablette) : ambiance « Calme » lisible en sombre,
+- En ligne (main, 21/12/2026) : 4.32.0 (contient 4.15 à 4.32). Rappel des versions : 4.10.0 (retours du test tablette) : ambiance « Calme » lisible en sombre,
   « Vive » plus contrastée, texte d'aide sous chaque réglage d'Apparence, « Clair ou sombre » dans Apparence,
   13 nouveaux pictogrammes (burger, restaurant, cinéma, hôpital…), « mcdo » trouvé par la recherche,
   Voix › Prononciation (McDo → Mac Do), image ou photo d'un dossier depuis Mots › « Modifier ce dossier ».
@@ -220,7 +221,10 @@ SIRET dans les pages, version « avec » abonnement essayée sur son téléphone
   un essai « avec » sur son téléphone en testeur de licence. Test t427 (64 vérifications). Le workflow n'a pas encore été lancé (secrets à créer).
 - Audit total du 21/12 (demande « MISSION : AUDIT TOTAL ») : 27 problèmes trouvés (1 critique, 7 majeurs, 10 modérés, 9 mineurs). Accord pour corriger
   en 3 lots, TOUS les tests relancés après chaque lot, puis publication (4.30, 4.31, 4.32) ; rapport final avec notes à la fin. Choix acceptés :
-  Oui/Non/Stop/Aide sur tous les écrans ; 30 jours hors ligne pour un abonné. Lot 4 (dépôt privé, anciennes versions retirées) : plus tard, avec son accord.
+  Oui/Non/Stop/Aide sur tous les écrans ; 30 jours hors ligne pour un abonné. Lot 4 (dépôt privé, anciennes versions retirées, branche main
+  protégée) : plus tard, avec son accord. Les 3 lots sont finis et en ligne ; rapport final avec notes remis le 21/12.
+  Idées proposées, pas développées (attendre son accord) : micro dans l'appli installée, nom anglais « I Talk With You » sous l'icône
+  des téléphones en anglais.
 - 4.30.0 (21/12, lot 1 « ne plus perdre de données ») : BUG CRITIQUE corrigé : une sauvegarde restaurée perdait toutes ses photos et ses voix
   (clés avec « : » refusées depuis 4.8.0 ; le fichier exporté, lui, était complet : les anciens fichiers se restaurent bien).
   Lecture : cleanProfile/cleanState réparent toute donnée abîmée, tryOpen essaie dans l'ordre navigateur → copie native → copie du jour (-jour),
