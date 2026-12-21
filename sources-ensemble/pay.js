@@ -18,7 +18,8 @@ try {
 } catch (e) { /* stockage bloqué */ }
 /* Démo : réglage de fabrication (appli de test) ; l'adresse ?abonnement=demo ne compte que dans le navigateur */
 const payDemo = () => { if (window.JPAT_PAY_DEMO === true) return true; if (isNative()) return false; try { return sessionStorage.getItem(PAY_DEMO) === '1'; } catch (e) { return false; } };
-const payNeeded = () => isNative() || payDemo();
+/* Version de test SANS abonnement (test fermé du Play Store) : réglage de fabrication ABONNEMENT=off → window.JPAT_PAY_OFF */
+const payNeeded = () => window.JPAT_PAY_OFF !== true && (isNative() || payDemo());
 const payIOS = () => !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios');
 function payCache(v) {
   try {
@@ -108,6 +109,7 @@ function payCacheOk() {
   return !!(c && c.ok && now < c.until && now > (c.at || 0) - 36e5);
 }
 function payCheck() {
+  if (window.JPAT_PAY_OFF === true) return Promise.resolve();
   if (PAY.p) return PAY.p;
   const st = payStore();
   PAY.at = Date.now();

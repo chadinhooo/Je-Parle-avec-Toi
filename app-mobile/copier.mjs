@@ -11,5 +11,8 @@ let html = readFileSync(f, 'utf8').replace(/<meta http-equiv="Content-Security-P
 /* Appli de TEST (APK de GitHub, simulateur iPhone) : ABONNEMENT=demo → faux store, marqué « Démo », aucun paiement.
    La version envoyée sur Google Play / l'App Store se construit SANS ce réglage : elle utilise le vrai store. */
 if (process.env.ABONNEMENT === 'demo') html = html.replace('<script src="cloud-config.js">', '<script>window.JPAT_PAY_DEMO = true;</script>\n<script src="cloud-config.js">');
+/* Version de test pour le Play Store SANS abonnement (ABONNEMENT=off) : l'appli s'ouvre sans rien demander à Google Play. */
+if (process.env.ABONNEMENT === 'off') html = html.replace('<script src="cloud-config.js">', '<script>window.JPAT_PAY_OFF = true;</script>\n<script src="cloud-config.js">');
+if (process.env.ABONNEMENT && !/JPAT_PAY_(DEMO|OFF) = true/.test(html)) throw new Error('Réglage ABONNEMENT non appliqué');
 writeFileSync(f, html);
-console.log('Appli copiée dans www/' + (process.env.ABONNEMENT === 'demo' ? ' (abonnement : faux store de démo)' : ''));
+console.log('Appli copiée dans www/' + ({ demo: ' (abonnement : faux store de démo)', off: ' (SANS abonnement : version de test)' }[process.env.ABONNEMENT] || ''));

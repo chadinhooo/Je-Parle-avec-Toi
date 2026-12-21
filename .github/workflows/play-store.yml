@@ -5,6 +5,12 @@
 name: Version Play Store
 on:
   workflow_dispatch:
+    inputs:
+      abonnement:
+        description: "Abonnement : « sans » pour le test fermé (rien à payer), « avec » pour la vraie version"
+        type: choice
+        options: [sans, avec]
+        default: sans
 permissions:
   contents: read
 jobs:
@@ -28,12 +34,16 @@ jobs:
           if [ -z "$K" ] || [ -z "$P" ]; then echo "::error::Il manque le secret UPLOAD_KEYSTORE ou UPLOAD_PASSWORD (Settings › Secrets and variables › Actions)."; exit 1; fi
       - name: Version de l'appli
         run: echo "APP_VERSION=$(grep -oP "APP_VERSION = '\K[^']+" sources-ensemble/app.js)" >> "$GITHUB_ENV"
-      - name: Copier l'appli (vrai abonnement, sans démo)
+      - name: Copier l'appli (jamais la démo)
         working-directory: app-mobile
+        env:
+          CHOIX: ${{ inputs.abonnement }}
         run: |
           npm ci --no-audit --no-fund
-          npm run copier
-          if grep -q "JPAT_PAY_DEMO" www/index.html; then echo "::error::Le mode démo est présent : arrêt."; exit 1; fi
+          if [ "$CHOIX" = "sans" ]; then ABONNEMENT=off npm run copier; else npm run copier; fi
+          if grep -q "JPAT_PAY_DEMO = true" www/index.html; then echo "::error::Le mode démo est présent : arrêt."; exit 1; fi
+          if [ "$CHOIX" = "avec" ] && grep -q "JPAT_PAY_OFF = true" www/index.html; then echo "::error::Abonnement coupé alors que « avec » est choisi : arrêt."; exit 1; fi
+          if [ "$CHOIX" = "sans" ]; then echo "SUFFIXE=-SANS-ABONNEMENT" >> "$GITHUB_ENV"; else echo "SUFFIXE=-avec-abonnement" >> "$GITHUB_ENV"; fi
           npx cap sync android
       - name: Fabriquer le fichier .aab signé
         working-directory: app-mobile/android
@@ -47,7 +57,7 @@ jobs:
           chmod +x gradlew
           ./gradlew bundleRelease --no-daemon
           rm -f "$RUNNER_TEMP/upload.p12"
-          cp app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/je-parle-avec-toi-$APP_VERSION-$BUILD_NUMBER.aab"
+          cp app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/je-parle-avec-toi-$APP_VERSION-$BUILD_NUMBER$SUFFIXE.aab"
       - uses: actions/upload-artifact@v4
         with:
           name: version-play-store

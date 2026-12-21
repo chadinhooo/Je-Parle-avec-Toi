@@ -278,5 +278,19 @@ const quality = (p) => p.evaluate(() => {
     ok(!errs.length, `[${platform}] module imité : aucune erreur`, errs);
     await ctx.close();
   }
+  /* Version de test du Play Store SANS abonnement (ABONNEMENT=off) : jamais d'écran d'abonnement, rien demandé au store */
+  for (const platform of ['android', 'ios']) {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+    await ctx.addInitScript(nativeMock, platform);
+    await ctx.addInitScript(() => { window.JPAT_PAY_OFF = true; });
+    const p = await ctx.newPage(), errs = []; p.on('pageerror', (e) => errs.push(e.message));
+    await p.goto(URL); await wait(p); await onboard(p, { pin: '1357' });
+    await p.evaluate(() => payCheck && payCheck()); await wait(p);
+    const r = await lockInfo(p), m = await p.evaluate(() => JSON.parse(sessionStorage.getItem('mock') || '{}'));
+    const sub = await p.evaluate(() => typeof payNeeded === 'function' && payNeeded());
+    ok(!r.on && !sub && !m.buy && !m.q, `[${platform}] version SANS abonnement : appli ouverte, aucun écran d’abonnement, rien demandé au store`, { r, m });
+    ok(!errs.length, `[${platform}] version sans abonnement : aucune erreur`, errs);
+    await ctx.close();
+  }
   await b.close();
 })();
