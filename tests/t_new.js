@@ -112,20 +112,20 @@ const speak = async (p) => { await p.click('[data-act=speak]'); await p.waitForT
   ok(r.names.join() === 'Léa' && /pas une sauvegarde/.test(r.toast), 'fichier abîmé : refusé, rien ne change');
   r = await imp({ app: 'ensemble', state: { profiles: [{ name: 'Sans id' }] } });
   ok(r.names.join() === 'Léa' && /pas une sauvegarde/.test(r.toast), 'profil sans identifiant : refusé');
-  const evil = { app: 'ensemble', v: '4.7.0', state: { pin: '', cur: 'zz', profiles: [{ id: 'p1', name: 'Tom', color: 'red" onmouseover="window.__x=1', lang: 'fr', g: 'm', lvl: 2, folders: [{ id: 'f1', name: 'Jeux', col: 'red" x="1', ic: 'jouer' }], media: {} }] },
-    media: { 'ok-1': 'data:image/png;base64,iVBORw0KGgo=', 'mauvais': 'https://exemple.invalide/x.png', 'html': 'data:text/html;base64,PHNjcmlwdD4=', '../x': 'data:image/png;base64,AA==' } };
+  const evil = { app: 'ensemble', v: '4.7.0', state: { pin: '', cur: 'zz', profiles: [{ id: 'p1', name: 'Tom', color: 'red" onmouseover="window.__x=1', lang: 'fr', g: 'm', lvl: 2, folders: [{ id: 'f1', name: 'Jeux', col: 'red" x="1', ic: 'jouer' }], media: { eau: { photo: 'ok-1' }, pomme: { photo: 'mauvais' }, lait: { photo: 'html' }, pain: { photo: '../x' } } }] },
+    media: { 'ok-1': 'data:image/png;base64,iVBORw0KGgo=', 'mauvais': 'https://exemple.invalide/x.png', 'html': 'data:text/html;base64,PHNjcmlwdD4=', '../x': 'data:image/png;base64,AA==', 'orpheline': 'data:image/png;base64,iVBORw0KGgo=' } };
   r = await imp(evil, true);
   const after = await p.evaluate(async () => {
     const keys = await new Promise((res) => { const rq = indexedDB.open('ensemble-media'); rq.onsuccess = () => { try { const db = rq.result, st = db.transaction(db.objectStoreNames[0]).objectStore(db.objectStoreNames[0]), k = st.getAllKeys(); k.onsuccess = () => res(k.result); k.onerror = () => res(['?']); } catch (e) { res(['err ' + e.message]); } }; rq.onerror = () => res(['?']); });
     U.layer = null; render(); const ava = document.querySelector('#who .ava');
-    return { cur: S.cur, cloudLast: S.cloudLast, backup: !!localStorage.getItem(STORE + '-avant-import'), pin: !!S.pin, style: ava && ava.getAttribute('style'), onm: ava && ava.hasAttribute('onmouseover'), keys, fcol: folder('f1') && folder('f1').col };
+    return { cur: S.cur, cloudLast: S.cloudLast, backup: !!localStorage.getItem(STORE + '-avant-import'), pin: !!S.pin, style: ava && ava.getAttribute('style'), onm: ava && ava.hasAttribute('onmouseover'), keys, med: P().media, fcol: folder('f1') && folder('f1').col };
   });
   ok(r.names.join() === 'Tom' && after.cur === 'p1', 'sauvegarde valide : restaurée (profil courant corrigé)');
   ok(after.backup, 'copie de secours des anciennes données gardée');
   ok(after.cloudLast === 'uid-avant' && after.pin, 'compte et code parent conservés');
   ok(!after.onm && /^background:#3D7FE0;color:/.test(after.style || ''), 'couleur piégée neutralisée → ' + after.style);
   ok(after.fcol === 'neutral', 'couleur de dossier piégée neutralisée');
-  ok(Array.isArray(after.keys) && after.keys.includes('ok-1') && !after.keys.includes('mauvais') && !after.keys.includes('html') && !after.keys.includes('../x'), 'médias : seules les vraies images intégrées sont gardées ' + JSON.stringify(after.keys));
+  ok(after.keys.join() === 'ok-1' && JSON.stringify(after.med) === '{"eau":{"photo":"ok-1"}}', 'médias : seules les vraies images intégrées et utilisées sont gardées ' + JSON.stringify([after.keys, after.med]));
   ok(errs.length === 0, 'enfant : aucune erreur console ' + JSON.stringify(errs.slice(0, 3)));
   await p.context().close();
   /* ---------- 7. Adulte en français ---------- */

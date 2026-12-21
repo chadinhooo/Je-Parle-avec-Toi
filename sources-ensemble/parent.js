@@ -172,8 +172,8 @@ const PVIEW = {
       <p class="muted">${t('report_help', { n: esc(P().name) })}</p>
       <div class="stats"><div><b>${says.length}</b><span>${t('st_said')}</span></div><div><b>${feels.length}</b><span>${t('st_feel')}</span></div><div><b>${pains.length}</b><span>${t('st_pain')}</span></div></div>
       <div class="card"><h3>${t('top_said')}</h3>${topL.length ? `<ol class="rlist">${topL.map((x) => `<li><span>${esc(x)}</span><b>${top[x]}</b></li>`).join('')}</ol>` : `<p class="muted">${t('nothing_yet')}</p>`}</div>
-      <div class="card"><h3>${t('emotions')}</h3>${Object.keys(em).length ? `<ul class="rlist emo-l">${Object.keys(em).sort((a, b) => em[b] - em[a]).map((id) => { const it = emoItem(id); return `<li><span class="pic xs">${it ? it.html : PICTO('content')}</span><span>${esc(it ? it.label : id)}</span><b>${em[id]}</b></li>`; }).join('')}</ul>` : `<p class="muted">${t('nothing_yet')}</p>`}</div>
-      <div class="card"><h3>${t('pains')}</h3>${pains.length ? `<table class="rtable"><thead><tr><th>${t('when')}</th><th>${t('where')}</th><th>${t('how_much')}</th></tr></thead><tbody>${pains.slice().reverse().map((l) => `<tr><td>${esc(df(l.t))}</td><td>${esc(zl(l))}</td><td>${lv(l)}${l.pk ? ' · ' + esc(PAIN_KIND.find((k) => k.id === l.pk)[UIL()]) : ''}${l.ps ? ' · ' + esc(tx(PAIN_SINCE.find((k) => k.id === l.ps).w)) : ''}</td></tr>`).join('')}</tbody></table>` : `<p class="muted">${t('nothing_yet')}</p>`}</div>
+      <div class="card"><h3>${t('emotions')}</h3>${Object.keys(em).length ? `<ul class="rlist emo-l">${Object.keys(em).sort((a, b) => em[b] - em[a]).map((id) => { const it = emoItem(id); return `<li><span class="pic xs">${it ? it.html : PICTO('content')}</span><span>${esc(it ? it.label : '—')}</span><b>${em[id]}</b></li>`; }).join('')}</ul>` : `<p class="muted">${t('nothing_yet')}</p>`}</div>
+      <div class="card"><h3>${t('pains')}</h3>${pains.length ? `<table class="rtable"><thead><tr><th>${t('when')}</th><th>${t('where')}</th><th>${t('how_much')}</th></tr></thead><tbody>${pains.slice().reverse().map((l) => `<tr><td>${esc(df(l.t))}</td><td>${esc(zl(l))}</td><td>${lv(l)}${l.pk ? ' · ' + esc((PAIN_KIND.find((k) => k.id === l.pk) || {})[UIL()]) : ''}${l.ps ? ' · ' + esc(tx((PAIN_SINCE.find((k) => k.id === l.ps) || {}).w)) : ''}</td></tr>`).join('')}</tbody></table>` : `<p class="muted">${t('nothing_yet')}</p>`}</div>
       <div class="row noprint"><button class="btn primary" data-act="rprint">${UI('print')}<span>${t('print')}</span></button><button class="btn danger" data-act="rclear">${UI('trash')}<span>${t('clear_history')}</span></button></div></div>`;
   },
   security() {
@@ -196,7 +196,7 @@ const PVIEW = {
   backup() {
     const lb = S.lastBackup, last = lb ? t('bk_last', { d: new Date(lb).toLocaleDateString(LANG(), { day: 'numeric', month: 'long', year: 'numeric' }) }) : t('bk_never');
     return `<div class="card"><h3>${t('export')}</h3><p class="muted">${t(isNative() ? 'export_help_app' : 'export_help')}</p><p class="bk-last">${last}</p><button class="btn primary" data-act="bexport">${UI('save')}<span>${t('export')}</span></button></div>
-      <div class="card"><h3>${t('import')}</h3><p class="muted">${t('import_help')}</p><label class="btn">${UI('load')}<span>${t('import')}</span><input type="file" accept="application/json,.json" data-import hidden></label></div>`;
+      <div class="card"><h3>${t('import')}</h3><p class="muted">${t('import_help')}</p><label class="btn">${UI('load')}<span>${t('import')}</span><input type="file" accept="application/json,.json" data-import hidden></label></div>${copyCards()}`;
   },
   about() {
     return `<div class="card about"><h3>${t('app_name')}</h3><p>${t('version')} ${APP_VERSION}</p><p>${t('about_text')}</p>
@@ -354,12 +354,19 @@ function shrink(file, max = 480) {
     img.onerror = rej; img.src = u;
   });
 }
+/* Chaque photo ou voix a sa propre clé : une restauration ou un remplacement n'écrase jamais un autre fichier */
+const mediaKey = (id, kind, pid) => (kind === 'photo' ? 'ph:' : 'vo:') + pid + ':' + id + ':' + uid('');
 async function setMedia(id, kind, blob, prof) {
-  const p = prof || P(), key = (kind === 'photo' ? 'ph:' : 'vo:') + p.id + ':' + id;
-  p.media[id] = p.media[id] || {};
-  if (URLS[key]) URL.revokeObjectURL(URLS[key]);
-  if (blob) { await IDB.put(key, blob); URLS[key] = URL.createObjectURL(blob); p.media[id][kind] = key; }
-  else { await IDB.del(key).catch(() => {}); delete URLS[key]; delete p.media[id][kind]; }
+  const p = prof || P(), old = (p.media[id] || {})[kind];
+  mBusy++;
+  try {
+    let key = null;
+    if (blob) { key = mediaKey(id, kind, p.id); await IDB.put(key, blob); URLS[key] = URL.createObjectURL(blob); askPersist(); }
+    const m = (p.media[id] = p.media[id] || {});
+    if (key) m[kind] = key; else delete m[kind];
+    if (!Object.keys(m).length) delete p.media[id];
+    if (old) await dropMedia([old]);
+  } finally { mBusy--; }
   save();
 }
 async function toggleRecord(id) {
@@ -384,10 +391,9 @@ async function toggleRecord(id) {
 }
 
 /* ---------- Sauvegarde ---------- */
-const toDataURL = (b) => new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(b); });
 async function exportAll() {
   const media = {};
-  for (const p of S.profiles) for (const m of Object.values(p.media || {})) for (const k of [m.photo, m.voice]) if (k) { const b = await IDB.get(k).catch(() => null); if (b) media[k] = await toDataURL(b); }
+  for (const k of mAll(S)) { const b = await IDB.get(k).catch(() => null); if (b) media[k] = await toDataURL(b); }
   const now = Date.now(), name = t('bk_file') + '-' + today() + '.json';
   const json = JSON.stringify({ app: 'ensemble', v: APP_VERSION, date: new Date(now).toISOString(), state: Object.assign({}, S, { pin: S.pin, lastBackup: now, cloud: undefined, sync: undefined, cloudDel: undefined, cloudLast: undefined }), media });
   if (isNative()) {
@@ -409,31 +415,79 @@ async function exportAll() {
   S.lastBackup = now; save(); renderParent();
   toast(t('exported'));
 }
+/* Appli installée : le fichier préparé pour le menu de partage ne reste pas dans l'appli (effacé au démarrage suivant) */
+async function dropExports() {
+  const F = isNative() && window.Capacitor.Plugins.Filesystem;
+  if (!F || !F.readdir) return;
+  try {
+    const r = await F.readdir({ path: '', directory: 'CACHE' });
+    for (const x of r.files || []) { const n = String(x.name || x); if (/-(sauvegarde|backup)-\d{4}-\d\d-\d\d\.json$/.test(n)) await F.deleteFile({ path: n, directory: 'CACHE' }); }
+  } catch (e) { /* rien à effacer */ }
+}
 /* Rappel discret côté adulte : aucune sauvegarde, ou la dernière date de plus de 30 jours */
 function bkDue() { return !S.lastBackup || Date.now() - S.lastBackup > 30 * 864e5; }
-/* Restaurer une sauvegarde : fichier contrôlé avant tout, copie de secours des données actuelles,
-   compte en ligne et code parent conservés. Seules les images et les sons intégrés au fichier sont acceptés. */
-const MEDIA_OK = (k, d) => /^[\w-]{1,64}$/.test(k) && typeof d === 'string' && /^data:(image|audio)\/[\w.+-]+(;[\w.+-]+=[\w.+-]+)*;base64,/.test(d);
+/* Restaurer une sauvegarde : fichier contrôlé avant tout, données actuelles gardées 7 jours pour revenir en arrière,
+   compte en ligne et code de cet appareil conservés. Seules les images et les sons intégrés au fichier sont acceptés.
+   Au premier lancement (aucune donnée) : pas de question, et le code parent est celui du fichier. */
 async function importAll(file) {
   let j, st;
   try {
     j = JSON.parse(await file.text());
-    st = j && j.app === 'ensemble' && j.state;
-    if (!st || typeof st !== 'object' || !Array.isArray(st.profiles) || !st.profiles.length || !st.profiles.every((p) => p && typeof p === 'object' && typeof p.id === 'string')) throw new Error('format');
-    st.profiles.forEach(fillProfile);
-    if (!Array.isArray(st.log)) st.log = [];
-    if (!st.profiles.some((p) => p.id === st.cur)) st.cur = st.profiles[0].id;
-  } catch (e) { toast(t('import_bad')); return; }
-  if (!(await ask(t('import_confirm'), t('import')))) return;
-  try { localStorage.setItem(STORE + '-avant-import', JSON.stringify(S)); } catch (e) { /* mémoire pleine : on continue */ }
-  for (const [k, d] of Object.entries(j.media || {})) {
-    if (MEDIA_OK(k, d)) try { await IDB.put(k, await (await fetch(d)).blob()); } catch (e) { /* média illisible : ignoré */ }
-  }
-  if (!st.pin) st.pin = S.pin;
-  S = Object.assign(st, { cloud: S.cloud, sync: S.sync, cloudDel: S.cloudDel, cloudLast: S.cloudLast, pinOff: S.pinOff });
-  save();
+    if (!j || j.app !== 'ensemble' || !Array.isArray(j.state.profiles) || !j.state.profiles.every((p) => isObj(p) && typeof p.id === 'string')) throw new Error('format');
+    st = cleanState(j.state);
+    if (!st) throw new Error('format');
+  } catch (e) { toast(t('import_bad'), true); return; }
+  if (S && !(await ask(t('import_confirm'), t('import')))) return;
+  let lost = 0;
+  mBusy++;
+  try {
+    /* Photos et voix : rangées sous une clé neuve si la clé existe déjà, pour ne pas écraser celles d'avant */
+    const media = isObj(j.media) ? j.media : {}, names = {};
+    for (const p of st.profiles) for (const m of Object.values(p.media)) for (const x of ['photo', 'voice']) {
+      const k = m[x];
+      if (!k) continue;
+      if (!names[k]) {
+        const have = await IDB.get(k).catch(() => null);
+        names[k] = have ? k : '-';
+        if (MDATA_OK(media[k]) && !(have && (await toDataURL(have)) === media[k])) try {
+          const nk = have ? k.slice(0, 140) + ':' + uid('') : k;
+          await IDB.put(nk, await fromDataURL(media[k])); names[k] = nk;
+        } catch (e) { /* fichier abîmé */ }
+        if (names[k] === '-') lost++;
+      }
+      if (names[k] === '-') delete m[x]; else m[x] = names[k];
+    }
+    st.profiles.forEach((p) => Object.keys(p.media).forEach((k) => { if (!p.media[k].photo && !p.media[k].voice) delete p.media[k]; }));
+    if (!useData(st)) { toast(t('import_bad'), true); return; }
+  } finally { mBusy--; }
+  askPersist();
   await loadMedia();
-  toast(t('imported')); renderParent();
+  if (U.layer === 'parent') renderParent(); else render();
+  toast(lost ? t('imported_media', { n: lost }) : t('imported'), !!lost);
+}
+/* Remplace les données de l'appareil (sauvegarde restaurée, retour en arrière). Vrai si l'appli s'ouvre bien avec elles. */
+function useData(st) {
+  const old = S, first = !old;
+  if (old) Object.assign(st, { cloud: old.cloud, sync: old.sync, cloudDel: old.cloudDel, cloudLast: old.cloudLast, pin: old.pin || st.pin, pinOff: old.pinOff });
+  else { ['cloud', 'sync', 'cloudDel', 'cloudLast'].forEach((k) => { delete st[k]; }); st.pinOff = !st.pin || !!st.pinOff; }
+  const cat = U.cat;
+  U.toks = []; U.L = null; U.cat = 'home'; U.editProfile = null; U.editWord = null; U.fit = null;
+  if (!tryOpen(st)) { S = old; U.cat = cat; if (old) { applyTheme(); render(); } return false; }
+  if (old) { ls.del(CP_UNDO); ls.set(CP_UNDO, copyWrap(JSON.stringify(old))); }
+  writeState(); if (typeof cloudDirty === 'function') cloudDirty();
+  if (first) {
+    U.lost = false;
+    $('#layer').innerHTML = ''; $('#layer').hidden = true; $('#app').hidden = false; render();
+    if (typeof payFresh === 'function') payFresh();
+  }
+  return true;
+}
+/* Page Sauvegarde : les données d'avant une restauration, et celles mises de côté parce qu'illisibles (si cette version sait les lire) */
+function copyCards() {
+  const cards = [], undo = copyAt(ls.get(CP_UNDO));
+  if (undo && copyRead(CP_UNDO)) cards.push([CP_UNDO, t('undo_t'), t('undo_s', { d: dateLong(undo + 7 * DAY_MS) }), t('undo_go')]);
+  secKeys().forEach((k) => { if (readState(ls.get(k))) cards.push([k, t('sec_t'), t('sec_s', { d: dateLong(+k.slice(CP_SEC.length)) }), t('sec_go')]); });
+  return cards.map(([k, ti, tx2, go]) => `<div class="card"><h3>${ti}</h3><p class="muted">${tx2}</p><div class="row"><button class="btn" data-act="copyUse" data-k="${esc(k)}">${UI('left')}<span>${go}</span></button><button class="btn danger" data-act="copyDel" data-k="${esc(k)}">${UI('trash')}<span>${t('copy_del')}</span></button></div></div>`).join('');
 }
 
 /* ---------- Actions de l'espace parents ---------- */
@@ -459,6 +513,14 @@ window.PACT = {
     }
     pinRefresh();
   },
+  copyUse: async (el) => {
+    const k = el.dataset.k, st = k === CP_UNDO ? copyRead(k) : readState(ls.get(k));
+    if (!st || !(await ask(t('undo_confirm'), t('undo_ok')))) return;
+    if (!useData(st)) return toast(t('import_bad'), true);
+    if (k !== CP_UNDO) ls.del(k);
+    await loadMedia(); renderParent(); toast(t('undo_done'));
+  },
+  copyDel: async (el) => { if (!(await ask(t('copy_del_q'), t('delete')))) return; ls.del(el.dataset.k); await sweepMedia(); renderParent(); toast(t('copy_deleted')); },
   psec: (el) => { U.psec = el.dataset.k || null; U.editProfile = null; U.editWord = null; renderParent(); const b = $('.p-body'); if (b) b.scrollTop = 0; },
   pedit: (el) => { U.editProfile = el.dataset.id; renderParent(); },
   pcancel: () => { U.editProfile = null; renderParent(); },
@@ -467,14 +529,12 @@ window.PACT = {
     const p = S.profiles.find((x) => x.id === el.dataset.id);
     if (!p || !(await ask(t('delete_confirm', { n: p.name }), t('delete')))) return;
     S.profiles = S.profiles.filter((x) => x !== p);
-    /* Vie privée : son historique (phrases, douleurs, émotions) et ses photos/voix sont effacés aussi (sauf un média encore utilisé par une autre personne) */
+    /* Vie privée : son historique (phrases, douleurs, émotions), ses photos/voix (sauf un média encore utilisé par une autre personne)
+       et les anciennes copies de l'appareil sont effacés aussi */
     S.log = S.log.filter((l) => l.p !== p.id);
-    const keys = (q) => Object.values(q.media || {}).flatMap((m) => [m && m.photo, m && m.voice]).filter(Boolean);
-    const used = new Set(S.profiles.flatMap(keys));
-    keys(p).forEach((k) => { if (!used.has(k)) { IDB.del(k).catch(() => {}); if (URLS[k]) { URL.revokeObjectURL(URLS[k]); delete URLS[k]; } } });
     if (S.cloud) (S.cloudDel = S.cloudDel || []).push(p.id);
     if (S.cur === p.id) S.cur = S.profiles[0].id;
-    U.editProfile = null; save(); renderParent();
+    U.editProfile = null; save(); forgetCopies(); dropMedia(mKeys(p)); renderParent();
   },
   pcat: (el) => { U.pcat = el.dataset.k; renderParent(); },
   whide: (el) => { const h = P().hidden; if (h[el.dataset.id]) delete h[el.dataset.id]; else h[el.dataset.id] = 1; save(); renderParent(); },
@@ -482,7 +542,7 @@ window.PACT = {
   wvoiceDel: async (el) => { await setMedia(el.dataset.id, 'voice', null); renderParent(); },
   wrec: (el) => toggleRecord(el.dataset.id),
   wplay: (el) => say('x', { audio: media(el.dataset.id).voice }),
-  wdel: async (el) => { const p = P(); if (!(await ask(t('delete_word'), t('delete')))) return; p.custom = p.custom.filter((c) => c.id !== el.dataset.id); save(); renderParent(); },
+  wdel: async (el) => { const p = P(); if (!(await ask(t('delete_word'), t('delete')))) return; purgeWords([el.dataset.id]); p.custom = p.custom.filter((c) => c.id !== el.dataset.id); save(); renderParent(); },
   wnew: () => { U.editWord = 'new'; renderParent(); },
   wcancel: () => { U.editWord = null; if (U.layer === 'sheet') closeLayer(); else renderParent(); },
   dadd: (el) => {
@@ -498,6 +558,13 @@ window.PACT = {
   eDelWord: async (el) => { if (!(await ask(t('delete_word'), t('delete')))) return; const p = P(); purgeWords([el.dataset.id]); p.custom = p.custom.filter((c) => c.id !== el.dataset.id); save(); closeLayer(); },
   eMove: (el) => { const arr = el.dataset.kind === 'emo' ? P().emos : P().needs; MOVE(arr, el.dataset.id, +el.dataset.d); save(); refreshAny(); },
   eRemove: (el) => { const p = P(), k = el.dataset.kind === 'emo' ? 'emos' : 'needs'; p[k] = p[k].filter((x) => x !== el.dataset.id); save(); closeLayer(); },
+  eDelItem: async (el) => {
+    if (!(await ask(t('delete_word'), t('delete')))) return;
+    const p = P(), emo = el.dataset.kind === 'emo', id = el.dataset.id, a = emo ? 'emos' : 'needs', b = emo ? 'emoCustom' : 'needCustom';
+    p[a] = p[a].filter((x) => x !== id); p[b] = p[b].filter((x) => x.id !== id);
+    if (U.emo === id) U.emo = null;
+    purgeItems(p, [el.dataset.kind + ':' + id]); save(); closeLayer();
+  },
   eAdd: (el) => { const p = P(), k = el.dataset.kind === 'emo' ? 'emos' : 'needs'; if (!p[k].includes(el.dataset.id)) p[k].push(el.dataset.id); save(); refreshAny(); toast(t('added')); },
   mRec: (el) => toggleRecord(el.dataset.k),
   mPlay: (el) => say('x', { audio: media(el.dataset.k).voice }),
@@ -508,7 +575,7 @@ window.PACT = {
   dDel: (el) => { P().day = P().day.filter((x) => x.id !== el.dataset.id); save(); closeLayer(); },
   vtest: () => say(t('voice_sample', { n: P().name })),
   rprint: () => { document.body.classList.add('printing'); window.print(); setTimeout(() => document.body.classList.remove('printing'), 500); },
-  rclear: async () => { if (!(await ask(t('clear_confirm'), t('clear_history')))) return; const pid = P().id; S.log = S.log.filter((l) => l.p !== pid); save(); renderParent(); },
+  rclear: async () => { if (!(await ask(t('clear_confirm'), t('clear_history')))) return; const pid = P().id; S.log = S.log.filter((l) => l.p !== pid); save(); forgetCopies(); renderParent(); },
   bexport: () => exportAll(),
   onb: (el) => onbAct(el),
   icChoose: (el) => { const f = el.closest('form'); f.ic.value = el.dataset.ic; f.dataset.icManual = 1; $$('.ic-b', f).forEach((b) => b.classList.toggle('on', b.dataset.ic === el.dataset.ic)); }
@@ -603,7 +670,7 @@ document.addEventListener('change', async (e) => {
     try { await setMedia(el.dataset.photo, 'photo', await shrink(el.files[0])); toast(t('photo_saved')); } catch (x) { toast(t('photo_bad')); }
     return refreshAny();
   }
-  if (el.dataset.import !== undefined && el.files && el.files[0]) return importAll(el.files[0]);
+  if (el.dataset.import !== undefined && el.files && el.files[0]) { const file = el.files[0]; await importAll(file); el.value = ''; return; }
   if (el.dataset.dtime !== undefined) { const it = P().day.find((x) => x.id === el.dataset.dtime); if (it) it.t = el.value; save(); return render(); }
   if (el.dataset.pset) { const k = el.dataset.pset; P()[k] = k === 'voice' ? el.value : +el.value; save(); const o = el.parentElement.querySelector('output'); if (o) o.textContent = (+el.value).toFixed(1); return; }
   if (el.name === 'plang' && U.layer === 'parent') { P().lang = el.value; U.toks = []; save(); return renderParent(); }
@@ -685,7 +752,9 @@ function renderOnb() {
   if (o.step === 0) {
     inner = `<div class="onb-hero"><div class="logo">${LOGO}</div><h1>${t('welcome')}</h1><p>${t('welcome_sub')}</p></div>
       <div class="onb-langs">${[['fr', 'Français'], ['en-US', 'English (US)'], ['en-GB', 'English (UK)']].map(([k, l]) => `<button class="btn${o.lang === k ? ' primary' : ''}" data-act="onb" data-do="lang" data-v="${k}">${l}</button>`).join('')}</div>
-      <button class="btn primary big" data-act="onb" data-do="next">${t('start')}</button>`;
+      ${U.lost ? `<div class="card hint" role="alert">${UI('info')}<p>${t('onb_lost')}</p></div>` : ''}
+      <button class="btn primary big" data-act="onb" data-do="next">${t('start')}</button>
+      <label class="btn ghost onb-bk">${UI('load')}<span>${t('onb_import')}</span><input type="file" accept="application/json,.json" data-import hidden></label>`;
   } else if (o.step === 1) {
     inner = `<form class="onb-form" data-form="onb"><h2>${t('onb_who')}</h2>
       <label class="field"><span>${t('first_name')}</span><input name="name" required maxlength="24" autocomplete="off" value="${esc(o.name || '')}"></label>

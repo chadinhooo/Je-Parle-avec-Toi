@@ -1,5 +1,5 @@
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.29.0';
+const APP_VERSION = '4.30.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -41,6 +41,36 @@ function newProfile(o) {
   const forAdult = adult ? { speakWords: false, painScale: 10, hidden: Object.fromEntries(CHILD_ONLY.map((id) => [id, 1])) } : {};
   return fillProfile(Object.assign({ id: uid('p'), name: '', g: 'f', who: 'child', lang: 'fr', lvl, lvV: 2, ltab: 2, grid: LEVEL[lvl].grid, auto: LEVEL[lvl].auto, tabs: tabsFor(lvl, adult ? 'adult' : 'child'), help: helpFor(lvl, adult ? 'adult' : 'child') }, forAdult, o || {}));
 }
+/* Données lues (mémoire, sauvegarde, compte) : une valeur abîmée est remplacée ou retirée, jamais une page blanche.
+   Un identifiant ne contient que des lettres, chiffres, « _ », « : », « . » et « - » : il est écrit tel quel dans la page. */
+const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+const ID_OK = (x) => typeof x === 'string' && /^[\w:.-]{1,120}$/.test(x);
+const sameKind = (v, d) => (Array.isArray(d) ? Array.isArray(v) : isObj(d) ? isObj(v) : typeof d === 'number' ? Number.isFinite(v) : typeof d === 'string' ? typeof v === 'string' : v !== undefined);
+function cleanProfile(p) {
+  const items = (k, ok) => { p[k] = p[k].filter((x) => isObj(x) && ID_OK(x.id) && (!ok || ok(x))); };
+  if (!ID_OK(p.id)) p.id = uid('p');
+  p.name = typeof p.name === 'string' ? p.name.slice(0, 60) : '';
+  if (!TTS_LANG[p.lang]) p.lang = /^en/.test(p.lang) ? 'en-US' : 'fr';
+  if (p.g !== 'm') p.g = 'f';
+  if (p.who !== 'adult') p.who = 'child';
+  if (!/^#[0-9a-f]{3,8}$/i.test(p.color)) p.color = COLORS[0];
+  p.tabs = p.tabs.filter((x) => typeof x === 'string');
+  p.favs = p.favs.filter((x) => typeof x === 'string');
+  ['emos', 'needs', 'core'].forEach((k) => { p[k] = p[k].filter(ID_OK); });
+  items('folders', (f) => typeof f.name === 'string');
+  items('custom', (w) => isObj(w.fr) || isObj(w.en));
+  p.custom.forEach((w) => { if (!ID_OK(w.cat)) w.cat = 'things'; if (!ID_OK(w.k)) w.k = 'thing'; });
+  ['emoCustom', 'needCustom', 'coreCustom'].forEach((k) => items(k, (x) => typeof x.w === 'string' && typeof x.say === 'string'));
+  items('askSaved', (x) => typeof x.q === 'string');
+  p.askSaved.forEach((x) => { x.ids = Array.isArray(x.ids) ? x.ids.filter(ID_OK) : []; });
+  p.day = p.day.filter((x) => isObj(x) && ID_OK(x.a));
+  p.day.forEach((x) => { if (!ID_OK(x.id)) x.id = uid('d'); if (typeof x.t !== 'string') x.t = ''; if (x.days !== undefined && !Array.isArray(x.days)) delete x.days; });
+  Object.keys(p.order).forEach((k) => { if (Array.isArray(p.order[k])) p.order[k] = p.order[k].filter(ID_OK); else delete p.order[k]; });
+  if (!Array.isArray(p.homeOrder)) p.homeOrder = null;
+  if (!Array.isArray(p.dayDone.ids)) p.dayDone = { d: '', ids: [] };
+  Object.keys(p.media).forEach((k) => { const m = p.media[k]; if (!isObj(m)) { delete p.media[k]; return; } ['photo', 'voice'].forEach((x) => { if (m[x] !== undefined && !MKEY_OK(m[x])) delete m[x]; }); if (!m.photo && !m.voice) delete p.media[k]; });
+  ['icons', 'catName', 'coreSay', 'pron', 'catOverride'].forEach((n) => Object.keys(p[n]).forEach((k) => { if (typeof p[n][k] !== 'string') delete p[n][k]; }));
+}
 /* Complète un profil (nouveau ou venant d'une ancienne version) */
 function fillProfile(p) {
   const d = {
@@ -50,16 +80,24 @@ function fillProfile(p) {
     holdMs: 0, repeatMs: 0, autoHome: true, painScale: 3, search: true, listen: true, colorMode: 'full', icons: {}, askSaved: [], askHidden: {},
     pron: {}, corePos: 'auto', haptics: true, motion: 'auto', barSize: 'auto', lblSize: 'normal', amb: 'douce', picSize: 'normal', sentMode: 'both', suggest: true, usage: {}, folders: [], catHidden: {}, catName: {}, homeOrder: null, catOverride: {}, order: {}, core: CORE.map((c) => c.id), coreCustom: [], coreSay: {}, timer: {}
   };
-  Object.keys(d).forEach((k) => { if (p[k] === undefined) p[k] = d[k]; });
+  Object.keys(d).forEach((k) => { if (!sameKind(p[k], d[k])) p[k] = d[k]; });
+  cleanProfile(p);
   if (p.vous === undefined) p.vous = p.who === 'adult';
   p.tabs = p.tabs.map((x) => (x === 'together' ? 'ask' : x));
   /* v4 : 5 étapes de langage et onglet Apprendre */
   if (p.lvV !== 2) { p.lvl = LVL_FROM_V1[p.lvl] || 3; p.lvV = 2; if (!p.tabs.includes('learn')) p.tabs.splice(Math.min(1, p.tabs.length), 0, 'learn'); }
   if (!LEVELS.includes(p.lvl)) p.lvl = 3;
+  if (![4, 9, 16, 25].includes(p.grid)) p.grid = LEVEL[p.lvl].grid;
   if (!p.ltab) { p.ltab = 1; if (!p.tabs.includes('learn')) p.tabs.splice(Math.min(1, p.tabs.length), 0, 'learn'); p.tabs = p.tabs.slice(0, 6); }
   if (p.ltab < 2) { p.ltab = 2; if (p.tabs.length > 5) p.tabs = p.tabs.includes('ask') && p.tabs.indexOf('ask') > 0 ? p.tabs.filter((x) => x !== 'ask').slice(0, 5) : p.tabs.slice(0, 5); }
   if (!HELPS.includes(p.help)) p.help = helpFor(p.lvl, p.who);
-  if (typeof learnFill === 'function') learnFill(p);
+  if (typeof learnFill === 'function') {
+    const L = learnFill(p);
+    ['items', 'skills'].forEach((n) => Object.keys(L[n]).forEach((k) => { if (!isObj(L[n][k])) delete L[n][k]; }));
+    L.sessions = L.sessions.filter((x) => isObj(x) && Number.isFinite(x.t));
+    L.sessions.forEach((x) => { if (!isObj(x.sk)) x.sk = {}; if (!Array.isArray(x.words)) x.words = []; });
+    L.set.focus = L.set.focus.filter(ID_OK);
+  }
   if (p.cmV !== 2) { p.colorMode = 'full'; p.cmV = 2; }
   if (!p.fv) {
     p.fv = 1;
@@ -80,29 +118,78 @@ function fillProfile(p) {
       p.order[cat] = ids.concat(p.custom.filter((c) => c.cat === cat).map((c) => c.id));
     });
   }
-  p.day.forEach((it) => { if (!it.id) it.id = uid('d'); });
-  if (!p.dayDone.ids) p.dayDone = { d: '', ids: [] };
+  p.tabs = p.tabs.filter((x) => TABS.includes(x));
+  if (!p.tabs.length) p.tabs = ['talk'];
   return p;
 }
-function load() {
-  let raw = null;
-  try { raw = localStorage.getItem(STORE); const s = JSON.parse(raw); if (s && s.profiles && s.profiles.length) { s.profiles.forEach(fillProfile); return s; } } catch (e) {
-    /* mémoire illisible : on garde une copie de secours avant de repartir de zéro, pour ne jamais perdre les données d'un enfant */
-    try { if (raw) localStorage.setItem(STORE + '-secours-' + Date.now(), raw); } catch (x) { /* plein */ }
-  }
-  return null;
+/* Une lecture entière : null si le texte est illisible ou ne contient aucune personne */
+function cleanState(s) {
+  if (!isObj(s) || !Array.isArray(s.profiles)) return null;
+  s.profiles = s.profiles.filter(isObj);
+  if (!s.profiles.length) return null;
+  s.profiles.forEach(fillProfile);
+  s.log = (Array.isArray(s.log) ? s.log : []).filter((l) => isObj(l) && Number.isFinite(l.t) && typeof l.k === 'string');
+  if (typeof s.pin !== 'string' || !s.pin) s.pin = null;
+  if (!s.profiles.some((p) => p.id === s.cur)) s.cur = s.profiles[0].id;
+  if (!['auto', 'light', 'dark'].includes(s.theme)) s.theme = 'auto';
+  if (!Number.isFinite(s.lastBackup)) delete s.lastBackup;
+  return s;
+}
+function readState(raw) { try { return cleanState(JSON.parse(raw)); } catch (e) { return null; } }
+
+/* ---------- Copies de sécurité, sur l'appareil seulement ----------
+   -jour : la dernière version qui s'ouvrait bien, refaite une fois par jour ; reprise si les données deviennent illisibles.
+   -avant-import : les données d'avant une restauration, pour pouvoir revenir en arrière (7 jours).
+   -secours-… : des données illisibles, mises de côté au lieu d'être écrasées (une seule, 30 jours). */
+const ls = {
+  get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
+  del: (k) => { try { localStorage.removeItem(k); } catch (e) { /* rien */ } },
+  keys: () => { try { return Object.keys(localStorage); } catch (e) { return []; } }
+};
+const CP_DAY = STORE + '-jour', CP_UNDO = STORE + '-avant-import', CP_SEC = STORE + '-secours-', DAY_MS = 864e5;
+const secKeys = () => ls.keys().filter((k) => k.startsWith(CP_SEC));
+const copyWrap = (json) => '{"at":' + Date.now() + ',"state":' + json + '}';
+const copyAt = (raw) => { const m = /^\{"at":(\d+),"state":/.exec(raw || ''); return m ? +m[1] : 0; };
+function copyRead(k) { try { return cleanState(JSON.parse(ls.get(k)).state); } catch (e) { return null; } }
+function dayCopy(force) {
+  if (!S) return;
+  const at = copyAt(ls.get(CP_DAY));
+  if (force || !at || new Date(at).toDateString() !== new Date().toDateString()) ls.set(CP_DAY, copyWrap(JSON.stringify(S)));
+}
+/* Données illisibles : gardées telles quelles (la plus récente seulement) */
+function keepRaw(raw) {
+  const ks = secKeys();
+  if (!raw || ks.some((k) => ls.get(k) === raw)) return;
+  ks.forEach(ls.del); ls.set(CP_SEC + Date.now(), raw);
+}
+/* Suppression demandée par l'adulte (personne, historique) : aucune ancienne copie ne doit garder ces données */
+function dropCopies() { ls.del(CP_DAY); ls.del(CP_UNDO); secKeys().forEach(ls.del); }
+function forgetCopies() { writeState(); dropCopies(); dayCopy(true); sweepMedia(); }
+function oldCopies() {
+  const u = ls.get(CP_UNDO);
+  /* copie faite par une version d'avant 4.30 (sans date) : on lui en donne une, elle partira dans 7 jours */
+  if (u && !copyAt(u)) { ls.del(CP_UNDO); if (readState(u)) ls.set(CP_UNDO, copyWrap(u)); }
+  else if (u && Date.now() - copyAt(u) > 7 * DAY_MS) ls.del(CP_UNDO);
+  secKeys().forEach((k) => { if (Date.now() - (+k.slice(CP_SEC.length) || 0) > 30 * DAY_MS) ls.del(k); });
 }
 /* Appli installée (Android / iPhone) : une 2e copie des données dans le stockage natif de l'appli,
    que le système ne vide pas pour faire de la place. Si la copie du navigateur intégré disparaît, on repart de celle-ci. */
 const prefsPlugin = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Preferences;
 function mirror(json) { const pf = prefsPlugin(); if (pf) Promise.resolve().then(() => pf.set({ key: STORE, value: json })).catch(() => {}); }
-function writeState() { const json = JSON.stringify(S); let ok = true; try { localStorage.setItem(STORE, json); } catch (e) { ok = false; } mirror(json); return ok; }
+/* Mémoire pleine : on lâche les copies de sécurité avant de renoncer à enregistrer */
+function writeState() {
+  const json = JSON.stringify(S);
+  const ok = ls.set(STORE, json) || [CP_DAY, CP_UNDO].concat(secKeys()).some((k) => ls.get(k) !== null && (ls.del(k), ls.set(STORE, json)));
+  mirror(json); return ok;
+}
 let saveT;
 function save() { clearTimeout(saveT); saveT = setTimeout(() => { saveT = 0; if (!writeState()) toast(t('err_save'), true); if (typeof cloudDirty === 'function') cloudDirty(); }, 120); }
 /* Fermeture de l'appli ou passage en arrière-plan : on enregistre tout de suite (sans attendre) */
 function saveNow() { if (!saveT || !S) return; clearTimeout(saveT); saveT = 0; writeState(); if (typeof cloudDirty === 'function') cloudDirty(); }
 addEventListener('pagehide', saveNow);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveNow(); });
+/* (retour dans l'appli laissée ouverte plusieurs jours : la copie du jour est refaite) */
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveNow(); else dayCopy(); });
 const P = () => S.profiles.find((p) => p.id === S.cur) || S.profiles[0];
 const LANG = () => (S ? P().lang : U.onb.lang || 'fr');
 const UIL = () => (LANG() === 'fr' ? 'fr' : 'en');
@@ -206,28 +293,98 @@ function picFor(id, ic) {
 const pic = (w, ic) => (w && w.ic === 'txt' && !ic && !(P().icons || {})[w.id] && !media(w.id).photo ? PICTO.txt(labelRaw(w)) : picFor(w ? w.id : '', ic || (w && w.ic)));
 const longW = (s, n = 8) => String(s).length > 13 || String(s).split(/\s+/).some((x) => x.length > n);
 
-/* ---------- Médias (photos, voix) : IndexedDB ---------- */
+/* ---------- Médias (photos, voix) ----------
+   Rangés dans IndexedDB. Appli installée : une 2e copie dans les fichiers de l'appli, que le système ne vide pas
+   pour faire de la place ; si la 1re disparaît, la photo ou la voix est reprise d'ici. */
+const MKEY_OK = (k) => typeof k === 'string' && /^[\w:-]{1,160}$/.test(k);
+const toDataURL = (b) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
+const fromDataURL = async (d) => (await fetch(d)).blob();
+const MFILES = (() => {
+  const fs = () => isNative() && window.Capacitor.Plugins.Filesystem, at = (k) => ({ path: 'media/' + k.replace(/:/g, '.'), directory: 'LIBRARY' });
+  return {
+    on: () => !!fs(),
+    put: async (k, b) => { if (fs()) await fs().writeFile(Object.assign(at(k), { data: await toDataURL(b), encoding: 'utf8', recursive: true })); },
+    get: async (k) => { if (!fs()) return null; const r = await fs().readFile(Object.assign(at(k), { encoding: 'utf8' })); return r && MDATA_OK(r.data) ? fromDataURL(r.data) : null; },
+    del: async (k) => { if (fs()) await fs().deleteFile(at(k)); },
+    keys: async () => { if (!fs()) return []; const r = await fs().readdir({ path: 'media', directory: 'LIBRARY' }); return (r.files || []).map((x) => String(x.name || x).replace(/\./g, ':')); }
+  };
+})();
+const MDATA_OK = (d) => typeof d === 'string' && /^data:(image|audio)\/[\w.+-]+(;[\w.+-]+=[\w.+-]+)*;base64,/.test(d);
 const IDB = (() => {
   let dbp;
   const open = () => dbp || (dbp = new Promise((res, rej) => {
     const r = indexedDB.open('ensemble-media', 1);
     r.onupgradeneeded = () => r.result.createObjectStore('m');
-    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    r.onsuccess = () => res(r.result); r.onerror = () => { dbp = null; rej(r.error); };
   }));
   const tx2 = (mode, fn) => open().then((db) => new Promise((res, rej) => {
     const x = db.transaction('m', mode), q = fn(x.objectStore('m'));
-    x.oncomplete = () => res(q && q.result); x.onerror = () => rej(x.error);
+    x.oncomplete = () => res(q && q.result); x.onerror = () => rej(x.error); x.onabort = () => rej(x.error);
   }));
-  return { get: (k) => tx2('readonly', (s) => s.get(k)), put: (k, v) => tx2('readwrite', (s) => s.put(v, k)), del: (k) => tx2('readwrite', (s) => s.delete(k)) };
+  const none = () => undefined;
+  return {
+    get: async (k) => {
+      const b = await tx2('readonly', (s) => s.get(k)).catch(none);
+      if (b) return b;
+      const f = await MFILES.get(k).catch(none);
+      if (f) tx2('readwrite', (s) => s.put(f, k)).catch(none);
+      return f || undefined;
+    },
+    /* une des deux copies suffit pour dire « enregistré » */
+    put: async (k, v) => {
+      let err = null;
+      await tx2('readwrite', (s) => s.put(v, k)).catch((e) => { err = e || new Error('idb'); });
+      if (!MFILES.on()) { if (err) throw err; return; }
+      await MFILES.put(k, v).catch((e) => { if (err) throw e; });
+    },
+    del: async (k) => { await tx2('readwrite', (s) => s.delete(k)).catch(none); await MFILES.del(k).catch(none); },
+    keys: async () => [...new Set((await tx2('readonly', (s) => s.getAllKeys()).catch(() => [])).concat(await MFILES.keys().catch(() => [])))],
+    /* photos et voix d'une version d'avant 4.30 : la 2e copie est faite une fois */
+    copyAll: async (keys) => {
+      if (!MFILES.on()) return;
+      const have = new Set(await MFILES.keys().catch(() => []));
+      for (const k of keys) if (!have.has(k)) { const b = await tx2('readonly', (s) => s.get(k)).catch(none); if (b) await MFILES.put(k, b).catch(none); }
+    }
+  };
 })();
+const mKeys = (p) => Object.values(p.media || {}).flatMap((m) => [m && m.photo, m && m.voice]).filter(Boolean);
+const mAll = (s) => (s ? s.profiles.flatMap(mKeys) : []);
 async function loadMedia() {
-  const keys = [];
-  S.profiles.forEach((p) => Object.values(p.media || {}).forEach((m) => { if (m.photo) keys.push(m.photo); if (m.voice) keys.push(m.voice); }));
-  for (const k of keys) {
+  for (const k of mAll(S)) {
     if (URLS[k]) continue;
     try { const b = await IDB.get(k); if (b) URLS[k] = URL.createObjectURL(b); } catch (e) { /* média absent */ }
   }
 }
+/* Suppression réelle des photos et des voix qui ne servent plus à personne (ni aux données d'avant une restauration) */
+let mBusy = 0;
+async function dropMedia(keys, sweep) {
+  const used = new Set(mAll(S).concat(mAll(copyRead(CP_UNDO))));
+  for (const k of keys) if (k && !used.has(k)) { if (sweep && mBusy) return; if (URLS[k]) { URL.revokeObjectURL(URLS[k]); delete URLS[k]; } await IDB.del(k); }
+}
+/* Photos, voix et images choisies d'éléments supprimés (mot, dossier, émotion, besoin, mot essentiel) */
+function purgeItems(p, ids) {
+  const files = [];
+  ids.forEach((k) => { const m = (p.media || {})[k]; if (m) { files.push(m.photo, m.voice); delete p.media[k]; } if (p.icons) delete p.icons[k]; });
+  dropMedia(files);
+}
+/* Ménage au démarrage : ce qui restait d'éléments supprimés avec une version d'avant 4.30, ou d'une copie effacée.
+   Rien n'est touché tant que des données illisibles sont gardées de côté : leurs photos peuvent encore servir. */
+async function sweepMedia() {
+  if (!S || secKeys().length || mBusy) return;
+  let n = 0;
+  S.profiles.forEach((p) => {
+    const has = (L, id) => L.some((x) => x.id === id);
+    const dead = Object.keys(p.media).filter((k) => (/^(core:w:)?u_/.test(k) && !has(p.custom, k.replace('core:w:', ''))) || (/^core:cc_/.test(k) && !has(p.coreCustom, k.slice(5)))
+      || (/^emo:ue_/.test(k) && !has(p.emoCustom, k.slice(4))) || (/^need:un_/.test(k) && !has(p.needCustom, k.slice(5))) || (/^cat:f_/.test(k) && !has(p.folders, k.slice(4))));
+    if (dead.length) { n += dead.length; purgeItems(p, dead); }
+  });
+  if (n) save();
+  const all = await IDB.keys();
+  if (!mBusy) await dropMedia(all, true);
+}
+/* Navigateur : demander que les photos et les voix ne soient pas vidées pour faire de la place */
+let persistAsked = false;
+function askPersist() { if (persistAsked || isNative()) return; persistAsked = true; try { navigator.storage.persist().catch(() => {}); } catch (e) { /* navigateur ancien */ } }
 
 /* ---------- Voix ---------- */
 /* « fr » seul peut donner une voix canadienne ou belge : on demande la voix de France, des États-Unis ou du Royaume-Uni */
@@ -1712,6 +1869,10 @@ function purgeWords(ids) {
   Object.keys(p.catOverride || {}).forEach((k) => { if (gone(k)) delete p.catOverride[k]; });
   if (p.hidden) ids.forEach((id) => { delete p.hidden[id]; });
   if (p.usage) ids.forEach((id) => { delete p.usage[id]; });
+  const L = learnFill(p);
+  ids.forEach((id) => { delete L.items['w:' + id]; delete p.coreSay['w:' + id]; });
+  if (Array.isArray(L.set.focus)) L.set.focus = L.set.focus.filter((id) => !gone(id));
+  purgeItems(p, ids.flatMap((id) => [id, 'core:w:' + id]));
   if (U.flash) U.flash = '';
 }
 /* ---------- Fenêtres (calques, feuilles) et retour système ---------- */
@@ -1822,13 +1983,15 @@ function listSheet(kind, id) {
       `<div class="row"><button class="btn" data-act="eMove" data-kind="${kind}" data-id="${id}" data-d="-1" ${arr.indexOf(id) ? '' : 'disabled'}>${UI('prev')}<span>${t('move_before')}</span></button><button class="btn" data-act="eMove" data-kind="${kind}" data-id="${id}" data-d="1" ${arr.indexOf(id) < arr.length - 1 ? '' : 'disabled'}><span>${t('move_after')}</span>${UI('next')}</button></div>` +
       `<button class="btn" data-act="icOpen" data-k="${kind}:${id}">${UI('grid')}<span>${t('change_picto')}</span></button>` +
       mediaButtons(kind + ':' + id) +
-      `<button class="btn danger" data-act="eRemove" data-kind="${kind}" data-id="${id}">${UI('eyeoff')}<span>${t('remove_from_screen')}</span></button>`;
+      `<button class="btn${it.custom ? '' : ' danger'}" data-act="eRemove" data-kind="${kind}" data-id="${id}">${UI('eyeoff')}<span>${t('remove_from_screen')}</span></button>` +
+      (it.custom ? `<button class="btn danger" data-act="eDelItem" data-kind="${kind}" data-id="${id}">${UI('trash')}<span>${t('delete')}</span></button>` : '');
   };
 }
 function bankSheet(kind) {
   return () => {
     const isEmo = kind === 'emo', p = P(), have = isEmo ? p.emos : p.needs;
-    const bank = isEmo ? EMOTIONS.concat(EMO_BANK).filter((x) => !have.includes(x)).map(emoItem) : NEEDS.map((n) => n.id).filter((x) => !have.includes(x)).map(needItem);
+    const mine = (isEmo ? p.emoCustom : p.needCustom).map((x) => x.id);
+    const bank = (isEmo ? EMOTIONS.concat(EMO_BANK) : NEEDS.map((n) => n.id)).concat(mine).filter((x) => !have.includes(x)).map(isEmo ? emoItem : needItem);
     return `<div class="sheet-head"><h2 class="grow">${t(isEmo ? 'add_emotion' : 'add_need')}</h2><button class="ib" data-act="closeLayer" aria-label="${t('close')}">${UI('clear')}</button></div>
       ${bank.length ? `<div class="act-grid">${bank.filter(Boolean).map((it) => `<button class="act" data-act="eAdd" data-kind="${kind}" data-id="${it.id}"><span class="pic">${it.html}</span><span>${esc(it.label)}</span></button>`).join('')}</div>` : ''}
       <form class="card form" data-form="customItem" data-kind="${kind}"><h3>${t(isEmo ? 'create_emotion' : 'create_need')}</h3>
@@ -1881,7 +2044,8 @@ function coreSheet(id) {
       <div class="row"><button class="btn" data-act="coreMove" data-id="${esc(id)}" data-d="-1" ${arr.indexOf(id) ? '' : 'disabled'}>${UI('up')}<span>${t('up')}</span></button><button class="btn" data-act="coreMove" data-id="${esc(id)}" data-d="1" ${arr.indexOf(id) < arr.length - 1 ? '' : 'disabled'}>${UI('down')}<span>${t('down')}</span></button></div>
       <button class="btn" data-act="icOpen" data-k="core:${esc(id)}">${UI('grid')}<span>${t('change_picto')}</span></button>
       ${mediaButtons('core:' + id)}
-      <button class="btn danger" data-act="coreRemove" data-id="${esc(id)}" ${arr.length > 4 ? '' : 'disabled'}>${UI('trash')}<span>${t('core_remove')}</span></button>
+      <button class="btn${id.startsWith('cc_') ? '' : ' danger'}" data-act="coreRemove" data-id="${esc(id)}" ${arr.length > 4 ? '' : 'disabled'}>${UI(id.startsWith('cc_') ? 'eyeoff' : 'trash')}<span>${t('core_remove')}</span></button>
+      ${id.startsWith('cc_') ? `<button class="btn danger" data-act="coreDel" data-id="${esc(id)}" ${arr.length > 4 ? '' : 'disabled'}>${UI('trash')}<span>${t('delete')}</span></button>` : ''}
       ${arr.length > 4 ? '' : `<small class="muted">${t('core_min')}</small>`}`;
   };
 }
@@ -1889,7 +2053,7 @@ const CORE_SUGGEST = ['jsp', 'attends', 'merci', 'svp', 'regarde', 'daccord', 'p
 function corePickSheet(replace) {
   return () => {
     const have = P().core, q = U.coreFind || '';
-    const base = CORE.map((c) => c.id).filter((x) => !have.includes(x));
+    const base = CORE.concat(P().coreCustom).map((c) => c.id).filter((x) => !have.includes(x));
     const words = (q ? findWords(q, true).filter((r) => !r.id.startsWith('st:')).map((r) => r.id) : CORE_SUGGEST).map((i) => 'w:' + i).filter((x) => !have.includes(x) && word(x.slice(2)));
     const btn = (id) => { const it = coreItem(id); return it ? `<button class="act" data-act="coreSet" data-id="${esc(id)}" data-r="${esc(replace || '')}"><span class="pic">${it.html}</span><span>${esc(it.label)}</span></button>` : ''; };
     return `<div class="sheet-head"><h2 class="grow">${t(replace ? 'core_replace' : 'core_add')}</h2><button class="ib" data-act="closeLayer" aria-label="${t('close')}">${UI('clear')}</button></div>
@@ -2130,6 +2294,12 @@ const ACT = {
   coreSet: (el) => { const c = P().core, id = el.dataset.id, r = el.dataset.r; if (r) c.splice(c.indexOf(r), 1, id); else c.push(id); save(); closeLayer(); toast(t('added')); },
   coreMove: (el) => { MOVE(P().core, el.dataset.id, +el.dataset.d); save(); refreshAny(); },
   coreRemove: (el) => { const p = P(); if (p.core.length <= 4) return; p.core = p.core.filter((x) => x !== el.dataset.id); save(); closeLayer(); },
+  coreDel: async (el) => {
+    const p = P(), id = el.dataset.id;
+    if (p.core.length <= 4 || !(await ask(t('delete_word'), t('delete')))) return;
+    p.core = p.core.filter((x) => x !== id); p.coreCustom = p.coreCustom.filter((x) => x.id !== id); delete p.coreSay[id];
+    purgeItems(p, ['core:' + id]); save(); closeLayer();
+  },
   /* mots : déplacer dans le dossier */
   wMove: (el) => { const w = word(el.dataset.id), cat = effCat(w), p = P(); p.order[cat] = catIds(cat, true); MOVE(p.order[cat], w.id, +el.dataset.d); save(); refreshAny(); },
   /* dossiers */
@@ -2148,6 +2318,8 @@ const ACT = {
     if (p.order) delete p.order[id];
     Object.keys(p.catOverride).forEach((k) => { if (p.catOverride[k] === id) delete p.catOverride[k]; });
     p.folders = p.folders.filter((f) => f.id !== id);
+    if (p.homeOrder) p.homeOrder = p.homeOrder.filter((x) => x !== id);
+    purgeItems(p, ['cat:' + id]);
     save(); closeLayer();
   },
   fColPick: (el) => { const f = el.closest('form'); f.col.value = el.dataset.c; $$('.sw-b', f).forEach((b) => { b.classList.toggle('on', b === el); b.setAttribute('aria-pressed', b === el); }); },
@@ -2200,30 +2372,41 @@ document.addEventListener('submit', (e) => {
 });
 
 /* ---------- Démarrage ---------- */
-function boot() {
-  S = load();
-  setupHold();
-  if (S) { mirror(JSON.stringify(S)); return start(); }
-  const pf = prefsPlugin(), fresh = () => { applyTheme(); startOnboarding(); };
-  if (!pf) return fresh();
-  /* Rien dans le navigateur intégré : on cherche la copie native avant de proposer un nouveau départ */
-  Promise.resolve().then(() => pf.get({ key: STORE })).then((r) => {
-    let s = null;
-    try { s = JSON.parse((r && r.value) || 'null'); } catch (e) { s = null; }
-    if (!s || !s.profiles || !s.profiles.length) return fresh();
-    s.profiles.forEach(fillProfile); S = s;
-    try { localStorage.setItem(STORE, r.value); } catch (e) { /* plein */ }
-    start();
-  }, fresh);
+/* Ordre de reprise : les données du navigateur, puis (appli installée) la copie native, puis la copie du jour.
+   Une version qui ne s'ouvre pas est mise de côté et on essaie la suivante : jamais de page blanche, jamais de données écrasées en silence. */
+function tryOpen(s) {
+  if (!s) return false;
+  try { S = s; applyTheme(); render(); return true; } catch (e) { S = null; return false; }
 }
+function boot() {
+  setupHold();
+  const raw = ls.get(STORE), pf = prefsPlugin();
+  if (tryOpen(readState(raw))) { mirror(JSON.stringify(S)); return start(); }
+  keepRaw(raw);
+  const next = (nat) => {
+    if (nat && nat !== raw) {
+      if (tryOpen(readState(nat))) { ls.set(STORE, nat); return start(); }
+      keepRaw(nat);
+    }
+    const day = ls.get(CP_DAY);
+    if (tryOpen(copyRead(CP_DAY))) {
+      writeState(); start();
+      return toast(t('rec_day', { d: dateLong(copyAt(day)) }), true);
+    }
+    S = null; U.lost = !!(raw || nat);
+    applyTheme(); startOnboarding();
+  };
+  if (!pf) return next(null);
+  Promise.resolve().then(() => pf.get({ key: STORE })).then((r) => (r && r.value) || null, () => null).then(next);
+}
+const dateLong = (ms) => new Date(ms).toLocaleDateString(LANG(), { day: 'numeric', month: 'long', year: 'numeric' });
 function start() {
-  S.log = S.log || [];
-  applyTheme();
-  render();
   loadMedia().then(() => { if (!U.layer) render(); });
   if (typeof cloudBoot === 'function') cloudBoot();
   micResume();
   if (typeof payBoot === 'function') payBoot();
+  /* Un peu plus tard, pour ne pas ralentir l'ouverture : copie du jour, anciennes copies, ménage des photos et des voix */
+  setTimeout(() => { oldCopies(); dayCopy(); if (typeof dropExports === 'function') dropExports(); sweepMedia().then(() => IDB.copyAll(mAll(S))).catch(() => {}); }, 2500);
 }
 // Appli native (Capacitor) : les fichiers sont déjà dans l'appli, pas de service worker.
 if ('serviceWorker' in navigator && !isNative() && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('service-worker.js').catch(() => {});

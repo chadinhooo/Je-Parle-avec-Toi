@@ -1,4 +1,5 @@
-/* Lance tous les tests de l'appli : node tests/tout.js
+/* Lance tous les tests de l'appli : node tests/tout.js [n]
+   n = nombre de tests en même temps (3 si rien n'est précisé ; 1 = l'un après l'autre).
    - grammaire (sans navigateur), puis les parcours dans un vrai navigateur (Playwright, Chromium) ;
    - sert le dépôt sur http://localhost:8765 le temps des tests ;
    - s'arrête avec un code d'erreur si un seul test échoue (utilisé par GitHub à chaque envoi). */
@@ -39,6 +40,7 @@ const TESTS = [
   ['t426.js', [], 'Documents légaux (confidentialité, conditions FR/EN, hors ligne), liens À propos, suppression d’une personne, micro de Questions'],
   ['t427.js', [], 'Abonnement (faux store de démo et module d’achat imité) : offre après le 1er lancement, essai, pause sans rien effacer, vérification adulte, hors ligne, restaurer, FR/EN'],
   ['t428.js', [], 'Mots du quotidien (103 mots, chacun son dessin) : ordre gardé pour les anciens mots et ceux de l’adulte, phrases, Ajouter un mot, téléphone/tablette clair/sombre'],
+  ['t429.js', [], 'Ne rien perdre : sauvegarde avec photos et voix, retour en arrière, données abîmées, vraie suppression, 2e copie (appli installée)'],
   ['t_fuzz_ui.js', ['7', '14'], 'Enfant simulé : phrases au hasard, mots grisés jamais ajoutés, jamais bloqué (5 profils)'],
   ['audit_ui.js', [], 'Tailles des boutons et débordements'],
   ['a11y.js', [], 'Contraste des textes'],
@@ -86,7 +88,7 @@ serveur.listen(8765, async () => {
     console.log((zOk ? 'OK    ' : 'ÉCHEC ') + 'Phrases au hasard : ' + (zr.trim().split('\n').pop() || '').replace(/^\S+\s+/, ''));
     if (!zOk) { ko++; console.log(zr.split('\n').slice(0, 15).map((l) => '      ' + l).join('\n')); }
   }
-  for (const [f, args, nom] of TESTS) {
+  const lance = async ([f, args, nom]) => {
     const t0 = Date.now();
     const { code, out } = await new Promise((ok) => {
       const p = spawn(process.execPath, [path.join(__dirname, f), ...args], { cwd: SORTIE });
@@ -101,7 +103,9 @@ serveur.listen(8765, async () => {
       /* détail : les lignes de problèmes (audit) ou les lignes en échec */
       console.log((i >= 0 ? L.slice(i + 1).filter((l) => !/^ERREURS: aucune/.test(l)) : L.filter((l) => /ÉCHEC|ERREURS|Error|erreur|CONTRASTE/i.test(l))).slice(0, 15).map((l) => '      ' + l).join('\n'));
     }
-  }
+  };
+  const file = TESTS.slice(), n = Math.max(1, +process.argv[2] || 3);
+  await Promise.all(Array.from({ length: n }, async () => { while (file.length) await lance(file.shift()); }));
   console.log(ko ? `\n${ko} test(s) en échec.` : '\nTous les tests sont passés.');
   serveur.close(); process.exit(ko ? 1 : 0);
 });

@@ -25,9 +25,12 @@ const ACT_IC = { see: 'regarde', pairs: 'lien', find: 'mesmots', who: 'qui', lin
 const actLvl = (a) => +Object.keys(LACTS).find((l) => LACTS[l].includes(a));
 
 function learnFill(p) {
-  const L = (p.learn = p.learn || {});
-  L.items = L.items || {}; L.skills = L.skills || {}; L.sessions = L.sessions || [];
-  L.set = Object.assign({ len: 6, off: {}, text: 'auto', sound: true, focus: [], lvl: 0 }, L.set || {});
+  const L = (p.learn = isObj(p.learn) ? p.learn : {}), base = { len: 6, off: {}, text: 'auto', sound: true, focus: [], lvl: 0 };
+  ['items', 'skills'].forEach((k) => { if (!isObj(L[k])) L[k] = {}; });
+  if (!Array.isArray(L.sessions)) L.sessions = [];
+  L.set = Object.assign({}, base, isObj(L.set) ? L.set : {});
+  if (!isObj(L.set.off)) L.set.off = {};
+  if (!Array.isArray(L.set.focus)) L.set.focus = [];
   return L;
 }
 const LP = () => learnFill(P());

@@ -62,7 +62,7 @@ SIRET dans les pages, version « avec » abonnement essayée sur son téléphone
 - Captures pour les audits : `node tests/captures.js /tmp/captures` (serveur `python3 -m http.server 8765` lancé à la racine).
 
 ## Où on en est (décembre 2026)
-- En ligne (main, 20/12/2026) : 4.29.0 (contient 4.15 à 4.29). Rappel des versions : 4.10.0 (retours du test tablette) : ambiance « Calme » lisible en sombre,
+- En ligne (main, 21/12/2026) : 4.30.0 (contient 4.15 à 4.30). Rappel des versions : 4.10.0 (retours du test tablette) : ambiance « Calme » lisible en sombre,
   « Vive » plus contrastée, texte d'aide sous chaque réglage d'Apparence, « Clair ou sombre » dans Apparence,
   13 nouveaux pictogrammes (burger, restaurant, cinéma, hôpital…), « mcdo » trouvé par la recherche,
   Voix › Prononciation (McDo → Mac Do), image ou photo d'un dossier depuis Mots › « Modifier ce dossier ».
@@ -218,7 +218,19 @@ SIRET dans les pages, version « avec » abonnement essayée sur son téléphone
   « sans » (d'office ; ABONNEMENT=off → window.JPAT_PAY_OFF, payNeeded() faux, payCheck ne demande rien au store) ou « avec » (vrai abonnement).
   Fichier nommé …-SANS-ABONNEMENT.aab ou …-avec-abonnement.aab ; la démo est refusée dans les deux cas. Avant la publication pour tous :
   un essai « avec » sur son téléphone en testeur de licence. Test t427 (64 vérifications). Le workflow n'a pas encore été lancé (secrets à créer).
-- Tests : `node tests/tout.js` (tout le projet) ; GitHub les lance à chaque envoi (onglet Actions). GitHub fabrique aussi
+- Audit total du 21/12 (demande « MISSION : AUDIT TOTAL ») : 27 problèmes trouvés (1 critique, 7 majeurs, 10 modérés, 9 mineurs). Accord pour corriger
+  en 3 lots, TOUS les tests relancés après chaque lot, puis publication (4.30, 4.31, 4.32) ; rapport final avec notes à la fin. Choix acceptés :
+  Oui/Non/Stop/Aide sur tous les écrans ; 30 jours hors ligne pour un abonné. Lot 4 (dépôt privé, anciennes versions retirées) : plus tard, avec son accord.
+- 4.30.0 (21/12, lot 1 « ne plus perdre de données ») : BUG CRITIQUE corrigé : une sauvegarde restaurée perdait toutes ses photos et ses voix
+  (clés avec « : » refusées depuis 4.8.0 ; le fichier exporté, lui, était complet : les anciens fichiers se restaurent bien).
+  Lecture : cleanProfile/cleanState réparent toute donnée abîmée, tryOpen essaie dans l'ordre navigateur → copie native → copie du jour (-jour),
+  sinon accueil avec explication ; jamais de page blanche. Copies : -avant-import (7 jours, « Revenir à ces données » dans Sauvegarde),
+  -secours- (une seule, 30 jours). Supprimer une personne ou l'historique efface aussi ces copies (forgetCopies) ; supprimer un mot, un dossier,
+  une émotion ou un mot essentiel créé efface ses photos et voix (purgeItems, dropMedia) ; ménage au démarrage (sweepMedia, 2,5 s).
+  Émotion, besoin ou mot essentiel créé : « Retirer » (se retrouve dans Ajouter) ou « Supprimer ». Chaque photo/voix a une clé neuve (mediaKey).
+  Appli installée : 2e copie des photos/voix dans les fichiers de l'appli (MFILES, dossier LIBRARY/media). « J'ai déjà une sauvegarde » au 1er lancement.
+  Restaurer garde le code de l'appareil. Test t429 (70 vérifications). Rien essayé sur un vrai téléphone.
+- Tests : `node tests/tout.js` (tout le projet, 3 en même temps, ~5 min 30) ; GitHub les lance à chaque envoi (onglet Actions). GitHub fabrique aussi
   l'APK de test : Releases › « Appli Android de test » (clé de test fixe dans app-mobile/android/app/).
   iOS : projet dans app-mobile/ios ; GitHub (Mac) construit pour le simulateur et fait des captures iPhone/iPad
   (Actions › « Appli iPhone », artefact captures-ios). Vrai iPhone : compte Apple Developer (99 $/an) + TestFlight.
