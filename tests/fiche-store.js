@@ -1,74 +1,78 @@
 /* Images de la fiche Google Play, faites avec les vrais écrans de l'appli.
    node tests/fiche-store.js [dossier] [port]   (serveur lancé à la racine : python3 -m http.server 8765)
    Règles de Google : captures en 9:16 ou 16:9, côtés de 320 à 3 840 px (tablettes : 1 080 au moins), 8 Mo au plus ;
-   bannière 1024 × 500 sans transparence ; sur tablette, pas de texte ajouté autour de l'appli : captures plein cadre. */
+   bannière 1024 × 500 sans transparence ; sur tablette, pas de texte ajouté autour de l'appli : captures plein cadre.
+   Style : fond clair et neutre, titre noir et gris, téléphone en relief, une seule touche de bleu (la bulle). */
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const OUT = process.argv[2] || 'app-mobile/fiche-play-store', URL_ = `http://localhost:${process.argv[3] || 8765}/ensemble/`;
-const RAC = path.join(__dirname, '..', 'ensemble');
-const police = `@font-face{font-family:Jak;font-weight:200 800;src:url(data:font/woff2;base64,${fs.readFileSync(path.join(__dirname, 'polices/PlusJakartaSans.woff2')).toString('base64')})}`;
+const RAC = path.join(__dirname, '..', 'ensemble'), b64 = (f) => fs.readFileSync(f).toString('base64');
 /* phrase déjà dite (après l'appui sur « Dire ») : tous les dossiers restent en couleur */
 const dit = (id) => `U.toks = [{ t: 'st', id: 'want' }, { t: 'w', w: word('${id}') }]; U.done = true;`;
 const ECRANS = [
-  ['1-parler', 'Des images pour parler', ['#6A63FF', '#3D32D6'], `U.tab='talk'; U.cat='home'; ${dit('pomme')} render()`],
-  ['2-mots', 'Les mots de tous les jours', ['#FF8A5C', '#D8402F'], `U.tab='talk'; U.cat='food'; ${dit('eau')} render()`],
-  ['3-emotions', 'Dire ses émotions', ['#35B6FF', '#1461D8'], `U.toks=[]; U.tab='feel'; render()`],
-  ['4-journee', 'La journée en images', ['#FF6FA3', '#C42672'], `U.tab='day'; { const d = dayState(); d.p.dayDone.ids = d.items.slice(0, d.cur).map((x) => x.id); } render()`],
-  ['5-apprendre', 'Apprendre pas à pas', ['#2FD39A', '#0B8A6B'], `U.tab='learn'; for (let i = 0; i < 60 && !(i && /^Où/.test(document.querySelector('.l-q').innerText) && document.querySelectorAll('.l-stage .l-card').length === 3); i++) { U.L = null; ACT.lgo({ dataset: { sk: 'enrich' } }); }`],
-  ['6-questions', 'Répondre en images', ['#B57BFF', '#7431D6'], `U.L=null; U.tab='ask'; render(); document.querySelector('[data-id=qq_play]').click()`]
+  ['1-parler', 'Des images', 'pour parler.', `U.tab='talk'; U.cat='home'; ${dit('pomme')} render()`],
+  ['2-mots', 'Les mots', 'de tous les jours.', `U.tab='talk'; U.cat='food'; ${dit('eau')} render()`],
+  ['3-emotions', 'Dire', 'ses émotions.', `U.toks=[]; U.tab='feel'; render()`],
+  ['4-journee', 'La journée', 'en images.', `U.tab='day'; { const d = dayState(); d.p.dayDone.ids = d.items.slice(0, d.cur).map((x) => x.id); } render()`],
+  ['5-apprendre', 'Apprendre', 'pas à pas.', `U.tab='learn'; for (let i = 0; i < 60 && !(i && /^Où/.test(document.querySelector('.l-q').innerText) && document.querySelectorAll('.l-stage .l-card').length === 3); i++) { U.L = null; ACT.lgo({ dataset: { sk: 'enrich' } }); }`],
+  ['6-questions', 'Répondre', 'en images.', `U.L=null; U.tab='ask'; render(); document.querySelector('[data-id=qq_play]').click()`]
 ];
-/* téléphone : l'écran est photographié à la taille exacte où il sera posé dans le cadre */
-const TEL = { w: 400, h: 822, vue: 690, r: 1.5 };
-const barre = (c) => `<div class="st" style="color:${c}"><span>10:05</span><i></i><em></em></div>`;
-const telephone = (img, titre, [clair, vif]) => `<!doctype html><meta charset="utf-8"><style>${police}
-  *{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;background:radial-gradient(900px 860px at 50% 56%,${clair} 0,${vif} 46%,transparent 100%),#17124A;color:#fff;font-family:Jak;display:flex;flex-direction:column;align-items:center;overflow:hidden;-webkit-font-smoothing:antialiased}
-  h1{height:326px;width:800px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:106px;line-height:1.04;letter-spacing:-.045em;word-spacing:.06em;font-weight:800;text-wrap:balance;padding-top:26px}
-  .tel{width:${TEL.vue + 30}px;padding:3px;border-radius:92px;background:linear-gradient(135deg,#c9cedb,#5a6070 30%,#2b2f3a 60%,#8f96a8);box-shadow:0 60px 110px rgba(10,5,50,.55),0 14px 34px rgba(10,5,50,.35)}
-  .f{background:#07080b;border-radius:89px;padding:12px}.vit{border-radius:77px;overflow:hidden;background:#fff}
-  .st{height:62px;background:#ECEDF1;display:flex;align-items:center;justify-content:space-between;padding:12px 44px 0;font:700 25px Jak;position:relative}.st i{position:absolute;left:50%;top:17px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:#07080b}.st em{width:38px;height:18px;border-radius:6px;background:currentColor}
-  img{display:block;width:${TEL.vue}px}.bas{height:34px;display:flex;justify-content:center;align-items:center}.bas b{width:200px;height:8px;border-radius:9px;background:#16181D}
-</style><body><h1><span>${titre}</span></h1><div class="tel"><div class="f"><div class="vit">${barre('#16181D')}<img src="data:image/png;base64,${img.toString('base64')}"><div class="bas"><b></b></div></div></div></div>`;
-const TAILLES = [['telephone', TEL.w, TEL.h, (TEL.vue / TEL.w) * TEL.r], ['tablette-7-pouces', 603, 1072, 2], ['tablette-10-pouces', 1280, 720, 2]];
-async function ouvre(b, w, h, r) {
-  const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: r, colorScheme: 'light', locale: 'fr-FR', serviceWorkers: 'block' }), p = await ctx.newPage();
+const TEL = [400, 822], TAILLES = [['telephone', ...TEL, 2.6], ['tablette-7-pouces', 603, 1072, 2], ['tablette-10-pouces', 1280, 720, 2]];
+
+/* téléphone en relief : la tranche est faite de couches empilées ; toutes les mesures suivent sa largeur --w */
+const CSS = `@font-face{font-family:Int;font-weight:100 900;src:url(data:font/woff2;base64,${b64(path.join(__dirname, 'polices/Inter.woff2'))})}
+  *{box-sizing:border-box;margin:0}body{overflow:hidden;position:relative;font-family:Int;color:#1D1D1F;-webkit-font-smoothing:antialiased}h1{letter-spacing:-.055em;font-weight:700}
+  .sc{position:absolute;inset:0}.tel{position:absolute;width:var(--w);height:calc(var(--w)*2.135);transform-style:preserve-3d}.tel>*{position:absolute;inset:0;border-radius:calc(var(--w)*.155)}
+  .f{background:#050506;padding:calc(var(--w)*.026);box-shadow:inset 0 0 0 calc(var(--w)*.007) #c3c6cd,inset 0 0 0 calc(var(--w)*.0105) #3a3b40}.e{border-radius:calc(var(--w)*.132);overflow:hidden;height:100%;display:flex;flex-direction:column}.e img{display:block;width:100%}
+  .st{flex:none;height:calc(var(--w)*.1);display:flex;align-items:center;justify-content:space-between;padding:calc(var(--w)*.02) calc(var(--w)*.07) 0;font:600 calc(var(--w)*.038)/1 Int;position:relative}.st i{position:absolute;left:50%;top:calc(var(--w)*.032);width:calc(var(--w)*.036);height:calc(var(--w)*.036);margin-left:calc(var(--w)*-.018);border-radius:50%;background:#050506}.st svg{height:calc(var(--w)*.034);display:block}
+  .bs{flex:1;display:flex;align-items:center;justify-content:center}.bs b{width:30%;height:calc(var(--w)*.011);border-radius:9px;background:currentColor}`;
+const ETAT = '<svg viewBox="0 0 58 14" fill="currentColor"><rect x="0" y="9" width="3" height="5" rx="1"/><rect x="4.6" y="6" width="3" height="8" rx="1"/><rect x="9.2" y="3" width="3" height="11" rx="1"/><rect x="13.8" y="0" width="3" height="14" rx="1"/><rect x="26.7" y="1.2" width="26" height="11.6" rx="3.6" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".55"/><rect x="28.9" y="3.4" width="19" height="7.2" rx="1.8"/><rect x="54.4" y="5" width="2" height="4" rx="1" opacity=".55"/></svg>';
+const tel = (img, w, sombre, css) => `<div class="tel" style="--w:${w}px;${css}">${Array.from({ length: 18 }, (_, i) => `<i style="transform:translateZ(${(-i * w * 0.0042).toFixed(2)}px);background:${i < 2 || i > 15 ? '#dfe1e6' : '#a9acb4'}"></i>`).join('')}<div class="f"><div class="e" style="background:${sombre ? '#0F1114' : '#ECEDF1'};color:${sombre ? '#fff' : '#1D1D1F'}"><div class="st"><span>10:05</span><i></i>${ETAT}</div><img src="data:image/png;base64,${img}"><div class="bs" style="background:${sombre ? '#1A1D22' : '#fff'}"><b></b></div></div></div></div>`;
+const capture = (img, noir, gris, k) => { const s = k % 2 ? 1 : -1; return `<!doctype html><meta charset="utf-8"><style>${CSS}body{width:1080px;height:1920px;background:linear-gradient(180deg,#FBFBFD 0,#F2F3F7 50%,#E3E6ED 100%)}
+  h1{position:absolute;left:0;right:0;top:104px;text-align:center;font-size:118px;line-height:1.02}h1 s{text-decoration:none;color:#86868B}.sc{perspective:4200px;filter:drop-shadow(${-26 * s}px 54px 54px rgba(35,40,65,.30)) drop-shadow(0 10px 16px rgba(35,40,65,.14))}</style>
+  <h1>${noir}<br><s>${gris}</s></h1><div class="sc">${tel(img, 684, 0, `left:${198 + 8 * s}px;top:402px;transform:rotateX(7deg) rotateY(${19 * s}deg) rotateZ(${-3 * s}deg)`)}</div>`; };
+const banniere = (clair, sombre) => `<!doctype html><meta charset="utf-8"><style>${CSS}body{width:1024px;height:500px;background:linear-gradient(115deg,#F7F8FB 0,#EDEFF5 50%,#DCE0EA 100%)}
+  .g{position:absolute;left:62px;top:0;height:500px;display:flex;flex-direction:column;justify-content:center}h1{font-size:86px;line-height:.98}p{font-size:28px;margin-top:22px;color:#6E6E73;letter-spacing:-.02em;font-weight:500}
+  .sc{perspective:1800px;filter:drop-shadow(-14px 30px 30px rgba(35,40,65,.30))}.bu{position:absolute;left:474px;top:350px;background:#0A7AFF;color:#fff;font-weight:600;font-size:27px;letter-spacing:-.025em;padding:19px 28px 20px;border-radius:33px;box-shadow:0 22px 44px rgba(10,60,150,.28)}</style>
+  <div class="sc">${tel(sombre, 226, 1, 'left:792px;top:34px;transform:rotateX(14deg) rotateY(-27deg) rotateZ(9deg) translateZ(-110px)')}</div><div class="sc">${tel(clair, 268, 0, 'left:590px;top:-16px;transform:rotateX(14deg) rotateY(-27deg) rotateZ(9deg)')}</div>
+  <div class="g"><h1>Je Parle<br>avec Toi</h1><p>Des images pour parler.</p></div><div class="bu">Je veux une pomme.</div>`;
+
+async function ouvre(b, w, h, r, theme = 'light') {
+  const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: r, colorScheme: theme, locale: 'fr-FR', serviceWorkers: 'block' }), p = await ctx.newPage();
   p.on('pageerror', (e) => { console.log('ERREUR', e.message); process.exitCode = 1; });
   /* comme dans l'appli installée : pas de micro de reconnaissance vocale ; hasard fixe : mêmes images à chaque fois */
   await ctx.addInitScript(() => { window.SpeechRecognition = window.webkitSpeechRecognition = undefined; let s = 7; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; });
   await p.clock.install({ time: new Date('2026-12-15T10:05:00') }); await p.goto(URL_); await p.waitForSelector('[data-do=next]');
   await p.click('[data-do=next]'); await p.fill('input[name=name]', 'Lina'); await p.click('label:has(input[name=lvl][value="3"])'); await p.click('button[type=submit]'); await p.click('[data-do=nopin]'); await p.clock.runFor(8000);
-  return { ctx, p };
+  return p;
+}
+async function ecran(p, js, opt = {}) {
+  await p.evaluate(js); await p.clock.runFor(4000);
+  if (await p.evaluate(() => !!document.querySelector('#toast.show'))) { console.log('ERREUR message affiché'); process.exitCode = 1; }
+  return (await p.screenshot(opt)).toString('base64');
+}
+/* dessinée plus grande, puis réduite à la taille voulue : bords nets malgré le relief */
+async function compose(b, html, [w, h], [fw, fh], fichier) {
+  const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 3 }), g = await c.newPage(); await g.setContent(html); await g.evaluate(() => document.fonts.ready); await g.waitForTimeout(300); const x = (await g.screenshot()).toString('base64'); await c.close();
+  const d = await b.newContext({ viewport: { width: fw, height: fh }, deviceScaleFactor: 1 }), q = await d.newPage(); await q.setContent(`<body style="margin:0"><canvas width="${fw}" height="${fh}" style="display:block"></canvas>`);
+  await q.evaluate(async ([s, W, H]) => { const i = new Image(); i.src = 'data:image/png;base64,' + s; await i.decode(); document.querySelector('canvas').getContext('2d').drawImage(await createImageBitmap(i, { resizeWidth: W, resizeHeight: H, resizeQuality: 'high' }), 0, 0); }, [x, fw, fh]);
+  await q.screenshot({ path: path.join(OUT, fichier) }); await d.close();
 }
 (async () => {
-  fs.mkdirSync(OUT, { recursive: true }); const b = await chromium.launch();
+  fs.mkdirSync(OUT, { recursive: true }); const b = await chromium.launch(); let accueil;
   await Promise.all(TAILLES.map(async ([nom, w, h, r]) => {
-    const { ctx, p } = await ouvre(b, w, h, r);
-    const cadre = nom === 'telephone' && await (await b.newContext({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: TEL.r })).newPage();
-    for (const [e, titre, fond, js] of ECRANS) {
-      await p.evaluate(js); await p.clock.runFor(4000);
-      if (await p.evaluate(() => !!document.querySelector('#toast.show'))) { console.log('ERREUR message affiché', nom, e); process.exitCode = 1; }
-      const f = path.join(OUT, `${nom}-${e}.png`), img = await p.screenshot(cadre ? {} : { path: f });
-      if (cadre) { await cadre.setContent(telephone(img, titre, fond)); await cadre.evaluate(() => document.fonts.ready); await cadre.screenshot({ path: f }); }
+    const p = await ouvre(b, w, h, r);
+    for (const [k, [e, noir, gris, js]] of ECRANS.entries()) {
+      const f = `${nom}-${e}.png`;
+      if (nom !== 'telephone') { await ecran(p, js, { path: path.join(OUT, f) }); continue; }
+      const img = await ecran(p, js); if (!k) accueil = img;
+      await compose(b, capture(img, noir, gris, k), [1080, 1920], [1620, 2880], f);
     }
-    await ctx.close();
   }));
-  /* bannière : le téléphone en 3D (tranche = couches empilées), la phrase dite. Titre loin des bords (Google peut les couper). Dessinée en 3 fois plus grand puis réduite : bords nets. */
-  const L = 284, H = 612, { p } = await ouvre(b, TEL.w, TEL.h, (L - 14) * 3 / TEL.w); await p.evaluate(ECRANS[0][3]); await p.clock.runFor(4000); const ecran = (await p.screenshot()).toString('base64');
-  const grand = await (await b.newContext({ viewport: { width: 1024, height: 500 }, deviceScaleFactor: 3 })).newPage();
-  await grand.setContent(`<!doctype html><meta charset="utf-8"><style>${police}*{box-sizing:border-box;margin:0}body{width:1024px;height:500px;overflow:hidden;position:relative;color:#fff;font-family:Jak;-webkit-font-smoothing:antialiased;background:radial-gradient(360px 300px at 97% 92%,#FF6F91 0,rgba(255,111,145,0) 100%),radial-gradient(500px 430px at 74% 44%,#7A74FF 0,#4438E0 42%,rgba(40,28,130,0) 100%),#17124A}
-    .g{position:absolute;left:60px;top:0;height:500px;display:flex;flex-direction:column;justify-content:center}h1{font-size:84px;line-height:1;letter-spacing:-.045em;word-spacing:.06em;font-weight:800}p{font-size:27px;font-weight:500;margin-top:22px;color:#D3D1FF;letter-spacing:-.01em}
-    .sc{position:absolute;inset:0;perspective:1700px}.tel{position:absolute;left:656px;top:-30px;width:${L}px;height:${H}px;transform-style:preserve-3d;transform:rotateX(12deg) rotateY(-25deg) rotateZ(8deg)}.tel>*{position:absolute;inset:0;border-radius:44px}
-    .f{background:#07080b;padding:7px;box-shadow:inset 0 0 0 1.5px #767d90}.e{border-radius:37px;overflow:hidden;height:100%;background:#ECEDF1}.e img{display:block;width:100%}
-    .st{height:27px;display:flex;align-items:center;justify-content:space-between;padding:5px 20px 0;font:700 10.5px Jak;position:relative}.st i{position:absolute;left:50%;top:8px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#07080b}.st em{width:16px;height:8px;border-radius:2.5px;background:currentColor}
-    .om{position:absolute;left:590px;top:380px;width:400px;height:150px;background:rgba(8,3,50,.6);filter:blur(40px);border-radius:50%}
-    .v{position:absolute;left:486px;top:334px;display:flex;align-items:center;gap:18px;padding:13px 28px 13px 13px;border-radius:99px;background:#fff;color:#17124A;font-weight:800;font-size:27px;letter-spacing:-.03em;word-spacing:.06em;box-shadow:0 26px 54px rgba(8,3,50,.5)}.v u{width:58px;height:58px;border-radius:50%;background:#F8CE46;display:flex;align-items:center;justify-content:center;gap:4px}.v u i{width:4.5px;border-radius:9px;background:#17124A}</style>
-    <div class="om"></div><div class="sc"><div class="tel">${Array.from({ length: 16 }, (_, i) => `<i style="transform:translateZ(${-i * 1.1}px);background:${i % 15 < 2 ? '#a4aabb' : '#434857'}"></i>`).join('')}<div class="f"><div class="e">${barre('#16181D')}<img src="data:image/png;base64,${ecran}"></div></div></div></div>
-    <div class="g"><h1>Je Parle<br>avec Toi</h1><p>Des images pour parler.</p></div><div class="v"><u>${[14, 26, 35, 22, 12].map((h) => `<i style="height:${h}px"></i>`).join('')}</u>Je veux une pomme.</div>`);
-  await grand.evaluate(() => document.fonts.ready); await grand.waitForTimeout(300); const g3 = (await grand.screenshot()).toString('base64');
-  const q = await (await b.newContext({ viewport: { width: 1024, height: 500 }, deviceScaleFactor: 1 })).newPage(); await q.setContent('<body style="margin:0"><canvas width="1024" height="500" style="display:block"></canvas>');
-  await q.evaluate(async (d) => { const i = new Image(); i.src = 'data:image/png;base64,' + d; await i.decode(); const r = await createImageBitmap(i, { resizeWidth: 1024, resizeHeight: 500, resizeQuality: 'high' }); document.querySelector('canvas').getContext('2d').drawImage(r, 0, 0); }, g3);
-  await q.screenshot({ path: path.join(OUT, 'banniere-1024x500.png') });
-  /* icône 512 × 512, carré plein : Google arrondit lui-même les coins */
-  await q.setViewportSize({ width: 512, height: 512 }); await q.setContent(`<body style="margin:0;background:#16181D"><img style="display:block;width:512px;height:512px" src="data:image/png;base64,${fs.readFileSync(path.join(RAC, 'icon-512.png')).toString('base64')}">`);
+  /* bannière : titre loin des bords (Google peut les couper) */
+  const nuit = await ouvre(b, ...TEL, 1.7, 'dark'); await compose(b, banniere(accueil, await ecran(nuit, ECRANS[2][3])), [1024, 500], [1024, 500], 'banniere-1024x500.png');
+  /* icône 512 × 512, carré plein : Google arrondit lui-même les coins (passée ensuite en RGBA) */
+  const q = await (await b.newContext({ viewport: { width: 512, height: 512 }, deviceScaleFactor: 1 })).newPage(); await q.setContent(`<body style="margin:0;background:#16181D"><img style="display:block;width:512px;height:512px" src="data:image/png;base64,${b64(path.join(RAC, 'icon-512.png'))}">`);
   await q.waitForTimeout(200); await q.screenshot({ path: path.join(OUT, 'icone-512.png') });
   await b.close();
 })();
