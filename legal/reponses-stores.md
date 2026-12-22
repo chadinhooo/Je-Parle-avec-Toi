@@ -45,7 +45,7 @@ Coller le lien ci-dessus.
   ouvrables ou plus ; nom et adresse identiques à ceux du compte Google).
 - Un compte personnel **ne se change pas** en compte Organisation : il faut un nouveau compte (25 $), puis y transférer l'appli.
   Attention : d'après le forum d'aide de Google (pas une règle officielle), une appli **jamais publiée** (tests seulement) ne se transfère pas.
-  L'identifiant `app.jeparleavectoi` pourrait donc rester bloqué sur le compte personnel : décider du type de compte AVANT d'envoyer le .aab.
+  L'identifiant `com.jeparleavectoi.app` pourrait donc rester bloqué sur le compte personnel : décider du type de compte AVANT d'envoyer le .aab.
 - Pas certain non plus : qu'une micro-entreprise soit acceptée en compte Organisation (le forum conseille plutôt le compte personnel quand
   l'entreprise et la personne ne font qu'un). C'est la 3e question du message.
 - Les 12 testeurs pendant 14 jours ne sont demandés qu'aux comptes personnels (guide du forum de Google).
@@ -55,7 +55,7 @@ Coller le lien ci-dessus.
 
 Message à l'assistance (Play Console › icône « ? » › Contacter l'assistance) :
 
-> Hello, I am about to publish “Je Parle avec Toi” (app.jeparleavectoi), a picture-based communication app (AAC) for children and adults
+> Hello, I am about to publish “Je Parle avec Toi” (com.jeparleavectoi.app), a picture-based communication app (AAC) for children and adults
 > who speak little or not at all. Users tap pictures and the app says the sentence aloud. It also lets the user show where it hurts and how
 > they feel, and shows the adult a 7-day summary of what was said, stored on the device only. It gives no diagnosis, no treatment and no
 > medical advice, and collects no data. Similar apps on Google Play are listed under Education or Communication (PictoComm, Pic-A-Talk AAC,

@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace = "app.jeparleavectoi"
+    namespace = "com.jeparleavectoi.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "app.jeparleavectoi"
+        applicationId "com.jeparleavectoi.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // Numéro de version : fourni par GitHub lors de la fabrication automatique, sinon 1 / 1.0

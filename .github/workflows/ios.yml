@@ -53,7 +53,7 @@ jobs:
             xcrun simctl bootstatus "$UDID" -b
             xcrun simctl ui "$UDID" appearance light || true
             xcrun simctl install "$UDID" "$APP"
-            xcrun simctl launch "$UDID" app.jeparleavectoi
+            xcrun simctl launch "$UDID" com.jeparleavectoi.app
             sleep 5
             for i in 1 2 3 4 5 6; do
               sleep 6

@@ -9,7 +9,9 @@ Objectif actuel : publier « Je Parle avec Toi » sur le Play Store, d'abord en 
 1. [ ] Créer le compte Google Play développeur (25 $, compte « Vous-même », vérification d'identité de quelques jours).
    Lui avoir dit (21/12) : pour un compte personnel, Google affiche son NOM LÉGAL, son pays et l'e-mail sur la fiche (adresse complète s'il vend).
 2. [x] E-mail de contact : contact.jeparleavectoi@gmail.com (donné par lui le 21/12, public, mis dans les 4 pages légales).
-3. [ ] Test INTERNE d'abord (100 personnes au plus, peut commencer avant de remplir les questionnaires) : importer le .aab signé remis le 21/12.
+3. [ ] Test INTERNE d'abord (100 personnes au plus) : importer le .aab signé `com.jeparleavectoi.app`. PAS celui du 21/12 (`app.jeparleavectoi`, refusé).
+   22/12 : l'appli existe déjà dans la Play Console (créée avec une autre session, depuis son ordinateur). Une autre session pousse aussi sur main :
+   toujours `git fetch origin main` et réunir AVANT de travailler ou d'envoyer ma branche (sinon la version « play-store-non-signe » de GitHub est écrasée).
 4. [ ] Poser à l'assistance Google la question « appli de santé ? » (message prêt dans legal/reponses-stores.md) : Google réserve les applis de santé
    aux comptes ORGANISATION (entreprise + numéro D-U-N-S) ; une appli de CAA peut être vue comme telle. À régler avant le test fermé.
    21/12, il a dit « après je vais passer en entreprise » : un compte personnel ne se change pas en compte Organisation, et une appli jamais publiée
@@ -214,6 +216,10 @@ SIRET dans les pages, version « avec » abonnement essayée sur son téléphone
   Détection : pluriels irréguliers des mots (couteaux, knives, mice). « 1 chiffre sur 4 » (pin_digits_1). Boutons de page à 44 px en paysage.
   Vérification : suite complète + repete.js + chasse aux bugs indépendante (testeur, fichiers tests/x_*.js, hors tout.js) : aucun bug
   critique/majeur/modéré trouvé. Grammaire 385/385, détection 2505/2505, t428 36 vérifications. Toujours pas de vrai téléphone ni de vrais usagers.
+- Identifiant (22/12) : `com.jeparleavectoi.app` partout (Android, iPhone, essais), identique à l'appli créée dans la Play Console. Le .aab signé
+  du 21/12 (`app.jeparleavectoi`) ne doit PAS être envoyé : prendre le nouveau. L'APK de test devient encore une appli à part (exporter/importer).
+- Play Console (22/12) : appli créée ; fiche (textes) et déclarations remplies pour le test GRATUIT ; à revoir avec l'abonnement
+  (accès, classification, sécurité des données, description). Applis de santé : pas remplie, question à poser à Google d'abord.
 - Play Store (21/12, début) : identifiant changé en `app.jeparleavectoi` (définitif une fois envoyé ; l'ancienne appli de test
   app.ensemble.aac devient une appli à part : exporter/importer la sauvegarde). RECORD_AUDIO + MODIFY_AUDIO_SETTINGS (Android),
   phrases Info.plist micro/caméra/photos (FR seulement pour l'instant) + ITSAppUsesNonExemptEncryption = NO.

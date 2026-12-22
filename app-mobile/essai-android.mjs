@@ -4,7 +4,7 @@
    Limite : un émulateur n'est pas un téléphone (voix, micro et vitesse peuvent être différents). */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
-const [apk, dir = 'captures-android'] = process.argv.slice(2), PKG = 'app.jeparleavectoi', PORT = 9222;
+const [apk, dir = 'captures-android'] = process.argv.slice(2), PKG = 'com.jeparleavectoi.app', PORT = 9222;
 mkdirSync(dir, { recursive: true });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 1e8, timeout: 120000 });
@@ -38,7 +38,7 @@ const affiche = async () => { const a = Date.now(); while (Date.now() - a < 3000
 const start = async () => { sh(`am start -W -n ${PKG}/.MainActivity`); await connect(); await wait(1500); };
 const restart = async () => { sh('am force-stop ' + PKG); await wait(800); await start(); };
 const back = async () => { sh('input keyevent 4'); await wait(700); };
-const front = () => /ResumedActivity[^\n]*app\.jeparleavectoi/.test(sh('dumpsys activity activities | grep ResumedActivity'));
+const front = () => /ResumedActivity[^\n]*com\.jeparleavectoi\.app/.test(sh('dumpsys activity activities | grep ResumedActivity'));
 const premier = async () => { await ev(`(async () => { const w = (x) => new Promise((r) => setTimeout(r, x)); const c = (s) => { const e = document.querySelector(s); if (!e) throw new Error('absent : ' + s); e.click(); }; c('[data-do=next]'); await w(200); document.querySelector('input[name=name]').value = 'Léa'; c('input[name=lvl][value="3"]'); c('button[type=submit]'); await w(300); c('[data-do=nopin]'); await w(800); })()`); await abonne(); };
 /* Écran d'abonnement de la démo : acheter, confirmer, attendre que l'appli s'affiche vraiment */
 const abonne = () => ev(`(async () => { const w = (x) => new Promise((r) => setTimeout(r, x)), app = document.querySelector('#app'); for (let i = 0; i < 40 && app.hidden; i++) { const d = document.querySelector('.dlg [data-r="1"]'), b = document.querySelector('[data-act=payBuy]:not([disabled])'); if (d) d.click(); else if (b) b.click(); await w(250); } return !app.hidden; })()`);
@@ -70,7 +70,7 @@ async function essai() {
   await ev('window.RET = []; { const g = goBack; goBack = () => { const r = g(); RET.push(r); return r; }; }');
   sh('input keyevent 4; sleep 1; input keyevent 4'); const vu = await parti(); /* deux appuis à 1 s d’écart, comme un doigt */
   ok(vu, '2e appui : l’appli passe en arrière-plan', vu ? undefined : { devant: devant(), page: await ev('({ v: document.visibilityState, msg: document.querySelector("#toast").textContent })') });
-  if (!vu) { info('demande directe : ' + (await ev('window.Capacitor.Plugins.App.minimizeApp().then(() => "acceptée", (e) => "refusée : " + e.message)')) + ' ; arrière-plan : ' + (await parti()) + ' ; ' + devant()); }
+  if (!vu) { info('demande directe : ' + (await ev('window.Capacitor.Plugins.App.minimizeApp().then(() => "acceptée", (e) => "refusée : " + e.message)')) + ' ; arrière-plan : ' + (await parti()) + ' ; ' + devant()); sh('input keyevent 3'); info('et le bouton Accueil d’Android : ' + ((await parti()) ? 'quitte l’appli' : 'ne la quitte pas non plus (émulateur)')); }
   await start(); ok(front() && await ev('P().name === "Léa"'), 'rouverte au même endroit');
   await ev('location.href = document.documentElement.lang === "fr" ? "confidentialite.html" : "privacy.html"'); await wait(2500); await back(); await wait(1500); await connect();
   ok(front() && await ev('!!S && P().name === "Léa"'), 'page légale : Retour revient dans l’appli'); flush('Bouton Retour');

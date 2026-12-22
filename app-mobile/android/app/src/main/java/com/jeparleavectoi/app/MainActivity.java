@@ -1,4 +1,4 @@
-package app.jeparleavectoi;
+package com.jeparleavectoi.app;
 
 import com.getcapacitor.BridgeActivity;
 

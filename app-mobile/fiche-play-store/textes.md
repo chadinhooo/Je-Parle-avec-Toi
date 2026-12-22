@@ -6,7 +6,7 @@
 Je Parle avec Toi
 
 **Description courte** (80 au plus)
-Toucher des images pour parler : l'appli construit la phrase et la dit.
+Une image, une phrase, une voix : pour tous ceux qui parlent peu ou pas.
 
 **Description complète**
 Je Parle avec Toi aide les personnes qui parlent peu ou pas à communiquer avec des images. On touche une image, l'appli construit une vraie phrase et la dit à voix haute : « Je veux » + pomme devient « Je veux une pomme. »
