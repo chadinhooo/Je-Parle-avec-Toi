@@ -6,26 +6,28 @@ const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const OUT = process.argv[2] || 'app-mobile/fiche-play-store', URL_ = `http://localhost:${process.argv[3] || 8765}/ensemble/`;
 const RAC = path.join(__dirname, '..', 'ensemble');
-const police = [400, 700].map((g) => `@font-face{font-family:Atk;font-weight:${g};src:url(data:font/woff2;base64,${fs.readFileSync(path.join(RAC, `fonts/Atkinson-${g}.woff2`)).toString('base64')})}`).join('');
+const police = `@font-face{font-family:Jak;font-weight:200 800;src:url(data:font/woff2;base64,${fs.readFileSync(path.join(__dirname, 'polices/PlusJakartaSans.woff2')).toString('base64')})}`;
 /* phrase déjà dite (après l'appui sur « Dire ») : tous les dossiers restent en couleur */
 const dit = (id) => `U.toks = [{ t: 'st', id: 'want' }, { t: 'w', w: word('${id}') }]; U.done = true;`;
 const ECRANS = [
-  ['1-parler', 'Des images pour parler', '#F8CE46', `U.tab='talk'; U.cat='home'; ${dit('pomme')} render()`],
-  ['2-mots', 'Les mots de tous les jours', '#FFB887', `U.tab='talk'; U.cat='food'; ${dit('eau')} render()`],
-  ['3-emotions', 'Dire ce qu’on ressent', '#A3C8FF', `U.toks=[]; U.tab='feel'; render()`],
-  ['4-journee', 'La journée en images', '#F8B4CB', `U.tab='day'; { const d = dayState(); d.p.dayDone.ids = d.items.slice(0, d.cur).map((x) => x.id); } render()`],
-  ['5-apprendre', 'Apprendre pas à pas', '#A2DCA9', `U.tab='learn'; for (let i = 0; i < 60 && !(i && /^Où/.test(document.querySelector('.l-q').innerText) && document.querySelectorAll('.l-stage .l-card').length === 3); i++) { U.L = null; ACT.lgo({ dataset: { sk: 'enrich' } }); }`],
-  ['6-questions', 'Répondre en images', '#CBB7F5', `U.L=null; U.tab='ask'; render(); document.querySelector('[data-id=qq_play]').click()`]
+  ['1-parler', 'Des images pour parler', ['#6A63FF', '#3D32D6'], `U.tab='talk'; U.cat='home'; ${dit('pomme')} render()`],
+  ['2-mots', 'Les mots de tous les jours', ['#FF8A5C', '#D8402F'], `U.tab='talk'; U.cat='food'; ${dit('eau')} render()`],
+  ['3-emotions', 'Dire ses émotions', ['#35B6FF', '#1461D8'], `U.toks=[]; U.tab='feel'; render()`],
+  ['4-journee', 'La journée en images', ['#FF6FA3', '#C42672'], `U.tab='day'; { const d = dayState(); d.p.dayDone.ids = d.items.slice(0, d.cur).map((x) => x.id); } render()`],
+  ['5-apprendre', 'Apprendre pas à pas', ['#2FD39A', '#0B8A6B'], `U.tab='learn'; for (let i = 0; i < 60 && !(i && /^Où/.test(document.querySelector('.l-q').innerText) && document.querySelectorAll('.l-stage .l-card').length === 3); i++) { U.L = null; ACT.lgo({ dataset: { sk: 'enrich' } }); }`],
+  ['6-questions', 'Répondre en images', ['#B57BFF', '#7431D6'], `U.L=null; U.tab='ask'; render(); document.querySelector('[data-id=qq_play]').click()`]
 ];
 /* téléphone : l'écran est photographié à la taille exacte où il sera posé dans le cadre */
 const TEL = { w: 400, h: 822, vue: 690, r: 1.5 };
-const telephone = (img, titre, fond) => `<!doctype html><meta charset="utf-8"><style>${police}
-  *{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;background:${fond};color:#16181D;font-family:Atk;display:flex;flex-direction:column;align-items:center;overflow:hidden}
-  h1{height:324px;width:900px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:104px;line-height:1.02;letter-spacing:-.02em;text-wrap:balance;padding-top:30px}
-  .tel{width:${TEL.vue + 32}px;background:#16181D;border-radius:78px;padding:16px;box-shadow:0 26px 60px rgba(22,24,29,.22)}
-  .vit{border-radius:62px;overflow:hidden;background:#fff}.haut{height:50px;background:var(--h);display:flex;justify-content:center;align-items:center}.haut i{width:20px;height:20px;border-radius:50%;background:#16181D}
-  img{display:block;width:${TEL.vue}px}.bas{height:32px;display:flex;justify-content:center;align-items:center}.bas i{width:190px;height:7px;border-radius:9px;background:#16181D}
-</style><body><h1><span>${titre}</span></h1><div class="tel"><div class="vit" style="--h:#ECEDF1"><div class="haut"><i></i></div><img src="data:image/png;base64,${img.toString('base64')}"><div class="bas"><i></i></div></div></div>`;
+const barre = (c) => `<div class="st" style="color:${c}"><span>10:05</span><i></i><em></em></div>`;
+const telephone = (img, titre, [clair, vif]) => `<!doctype html><meta charset="utf-8"><style>${police}
+  *{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;background:radial-gradient(900px 860px at 50% 56%,${clair} 0,${vif} 46%,transparent 100%),#17124A;color:#fff;font-family:Jak;display:flex;flex-direction:column;align-items:center;overflow:hidden;-webkit-font-smoothing:antialiased}
+  h1{height:326px;width:800px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:106px;line-height:1.04;letter-spacing:-.045em;word-spacing:.06em;font-weight:800;text-wrap:balance;padding-top:26px}
+  .tel{width:${TEL.vue + 30}px;padding:3px;border-radius:92px;background:linear-gradient(135deg,#c9cedb,#5a6070 30%,#2b2f3a 60%,#8f96a8);box-shadow:0 60px 110px rgba(10,5,50,.55),0 14px 34px rgba(10,5,50,.35)}
+  .f{background:#07080b;border-radius:89px;padding:12px}.vit{border-radius:77px;overflow:hidden;background:#fff}
+  .st{height:62px;background:#ECEDF1;display:flex;align-items:center;justify-content:space-between;padding:12px 44px 0;font:700 25px Jak;position:relative}.st i{position:absolute;left:50%;top:17px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:#07080b}.st em{width:38px;height:18px;border-radius:6px;background:currentColor}
+  img{display:block;width:${TEL.vue}px}.bas{height:34px;display:flex;justify-content:center;align-items:center}.bas b{width:200px;height:8px;border-radius:9px;background:#16181D}
+</style><body><h1><span>${titre}</span></h1><div class="tel"><div class="f"><div class="vit">${barre('#16181D')}<img src="data:image/png;base64,${img.toString('base64')}"><div class="bas"><b></b></div></div></div></div>`;
 const TAILLES = [['telephone', TEL.w, TEL.h, (TEL.vue / TEL.w) * TEL.r], ['tablette-7-pouces', 603, 1072, 2], ['tablette-10-pouces', 1280, 720, 2]];
 async function ouvre(b, w, h, r) {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: r, colorScheme: 'light', locale: 'fr-FR', serviceWorkers: 'block' }), p = await ctx.newPage();
@@ -49,21 +51,22 @@ async function ouvre(b, w, h, r) {
     }
     await ctx.close();
   }));
-  /* bannière : un mur d'images incliné, les deux images touchées, la phrase dite. Titre et phrase loin des bords (Google peut les couper). */
-  const MUR = [['chat', 'maman', 'ballon', 'maison', 'dormir'], ['manger', 'content', 'eau', 'chien', 'gateau'], ['jouer', 'st:want', 'pomme', 'ecole', 'papa'], ['doudou', 'dessiner', 'banane', 'parc', 'velo'], ['ballon', 'chat', 'maman', 'livre', 'eau']];
-  const FOND = { yellow: '#FFF5CC', green: '#E3F4E1', blue: '#E1EDFF', orange: '#FFEBD8', pink: '#FDE5EE', purple: '#EEE5FA', red: '#FDE2E2' };
-  const { p } = await ouvre(b, 1024, 500, 1);
-  const mur = await p.evaluate(([m, F]) => { U.toks = []; return m.map((r) => '<div class="r">' + r.map((id) => { const d = document.createElement('div'); d.innerHTML = cellHTML(id); const c = d.firstElementChild; return `<div class="t${id === 'st:want' || id === 'pomme' ? ' on' : ''}" style="background:${F[c.className.match(/c-(\w+)/)[1]]}">${d.querySelector('.pic').innerHTML}<b>${d.querySelector('.lbl').textContent}</b></div>`; }).join('') + '</div>').join(''); }, [MUR, FOND]);
-  const son = await p.evaluate(() => UI('speak'));
-  const q = await (await b.newContext({ viewport: { width: 1024, height: 500 }, deviceScaleFactor: 1 })).newPage();
-  await q.setContent(`<!doctype html><meta charset="utf-8"><style>${police}*{box-sizing:border-box;margin:0}body{width:1024px;height:500px;overflow:hidden;position:relative;background:#2B50D8;color:#fff;font-family:Atk}
-    .g{position:absolute;left:60px;top:0;height:500px;display:flex;flex-direction:column;justify-content:center}h1{font-size:90px;line-height:.94;letter-spacing:-.035em}p{font-size:30px;line-height:1.25;margin-top:24px}
-    .m{position:absolute;left:520px;top:-172px;transform:rotate(-11deg)}.r{display:flex;gap:16px;margin-bottom:16px}.r:nth-child(even){margin-left:82px}.r:nth-child(1),.r:nth-child(5){margin-left:-20px}
-    .t{width:148px;height:148px;border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:20px;color:#16181D}.t svg{width:84px;height:84px;display:block}.r:nth-child(4) b{display:none}.r:nth-child(4) svg{width:96px;height:96px}.on{outline:7px solid #F8CE46;outline-offset:-2px}
-    .bul{position:absolute;left:528px;top:368px;background:#fff;color:#16181D;border-radius:32px;font-weight:700;font-size:33px;display:flex;align-items:center;gap:22px;padding:15px 16px 15px 30px;white-space:nowrap}
-    .bul i{width:62px;height:62px;border-radius:50%;background:#F8CE46;display:grid;place-items:center}.bul i svg{width:32px;height:32px}.bul:after{content:"";position:absolute;left:46px;bottom:-24px;border:0 solid transparent;border-top:26px solid #fff;border-right:34px solid transparent}</style>
-    <div class="m">${mur}</div><div class="g"><h1>Je Parle<br>avec Toi</h1><p>Des images pour parler.</p></div><div class="bul">Je veux une pomme.<i>${son}</i></div>`);
-  await q.evaluate(() => document.fonts.ready); await q.screenshot({ path: path.join(OUT, 'banniere-1024x500.png') });
+  /* bannière : le téléphone en 3D (tranche = couches empilées), la phrase dite. Titre loin des bords (Google peut les couper). Dessinée en 3 fois plus grand puis réduite : bords nets. */
+  const L = 284, H = 612, { p } = await ouvre(b, TEL.w, TEL.h, (L - 14) * 3 / TEL.w); await p.evaluate(ECRANS[0][3]); await p.clock.runFor(4000); const ecran = (await p.screenshot()).toString('base64');
+  const grand = await (await b.newContext({ viewport: { width: 1024, height: 500 }, deviceScaleFactor: 3 })).newPage();
+  await grand.setContent(`<!doctype html><meta charset="utf-8"><style>${police}*{box-sizing:border-box;margin:0}body{width:1024px;height:500px;overflow:hidden;position:relative;color:#fff;font-family:Jak;-webkit-font-smoothing:antialiased;background:radial-gradient(360px 300px at 97% 92%,#FF6F91 0,rgba(255,111,145,0) 100%),radial-gradient(500px 430px at 74% 44%,#7A74FF 0,#4438E0 42%,rgba(40,28,130,0) 100%),#17124A}
+    .g{position:absolute;left:60px;top:0;height:500px;display:flex;flex-direction:column;justify-content:center}h1{font-size:84px;line-height:1;letter-spacing:-.045em;word-spacing:.06em;font-weight:800}p{font-size:27px;font-weight:500;margin-top:22px;color:#D3D1FF;letter-spacing:-.01em}
+    .sc{position:absolute;inset:0;perspective:1700px}.tel{position:absolute;left:656px;top:-30px;width:${L}px;height:${H}px;transform-style:preserve-3d;transform:rotateX(12deg) rotateY(-25deg) rotateZ(8deg)}.tel>*{position:absolute;inset:0;border-radius:44px}
+    .f{background:#07080b;padding:7px;box-shadow:inset 0 0 0 1.5px #767d90}.e{border-radius:37px;overflow:hidden;height:100%;background:#ECEDF1}.e img{display:block;width:100%}
+    .st{height:27px;display:flex;align-items:center;justify-content:space-between;padding:5px 20px 0;font:700 10.5px Jak;position:relative}.st i{position:absolute;left:50%;top:8px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#07080b}.st em{width:16px;height:8px;border-radius:2.5px;background:currentColor}
+    .om{position:absolute;left:590px;top:380px;width:400px;height:150px;background:rgba(8,3,50,.6);filter:blur(40px);border-radius:50%}
+    .v{position:absolute;left:486px;top:334px;display:flex;align-items:center;gap:18px;padding:13px 28px 13px 13px;border-radius:99px;background:#fff;color:#17124A;font-weight:800;font-size:27px;letter-spacing:-.03em;word-spacing:.06em;box-shadow:0 26px 54px rgba(8,3,50,.5)}.v u{width:58px;height:58px;border-radius:50%;background:#F8CE46;display:flex;align-items:center;justify-content:center;gap:4px}.v u i{width:4.5px;border-radius:9px;background:#17124A}</style>
+    <div class="om"></div><div class="sc"><div class="tel">${Array.from({ length: 16 }, (_, i) => `<i style="transform:translateZ(${-i * 1.1}px);background:${i % 15 < 2 ? '#a4aabb' : '#434857'}"></i>`).join('')}<div class="f"><div class="e">${barre('#16181D')}<img src="data:image/png;base64,${ecran}"></div></div></div></div>
+    <div class="g"><h1>Je Parle<br>avec Toi</h1><p>Des images pour parler.</p></div><div class="v"><u>${[14, 26, 35, 22, 12].map((h) => `<i style="height:${h}px"></i>`).join('')}</u>Je veux une pomme.</div>`);
+  await grand.evaluate(() => document.fonts.ready); await grand.waitForTimeout(300); const g3 = (await grand.screenshot()).toString('base64');
+  const q = await (await b.newContext({ viewport: { width: 1024, height: 500 }, deviceScaleFactor: 1 })).newPage(); await q.setContent('<body style="margin:0"><canvas width="1024" height="500" style="display:block"></canvas>');
+  await q.evaluate(async (d) => { const i = new Image(); i.src = 'data:image/png;base64,' + d; await i.decode(); const r = await createImageBitmap(i, { resizeWidth: 1024, resizeHeight: 500, resizeQuality: 'high' }); document.querySelector('canvas').getContext('2d').drawImage(r, 0, 0); }, g3);
+  await q.screenshot({ path: path.join(OUT, 'banniere-1024x500.png') });
   /* icône 512 × 512, carré plein : Google arrondit lui-même les coins */
   await q.setViewportSize({ width: 512, height: 512 }); await q.setContent(`<body style="margin:0;background:#16181D"><img style="display:block;width:512px;height:512px" src="data:image/png;base64,${fs.readFileSync(path.join(RAC, 'icon-512.png')).toString('base64')}">`);
   await q.waitForTimeout(200); await q.screenshot({ path: path.join(OUT, 'icone-512.png') });

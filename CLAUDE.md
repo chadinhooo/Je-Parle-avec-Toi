@@ -269,7 +269,9 @@ SIRET dans les pages, version « avec » abonnement essayée sur son téléphone
   = particulier non professionnel, sans son nom (LCEN 1-1, II), appli gratuite. Micro de reconnaissance = version Web seulement, dit dans les pages et dans
   À propos (privacy_text_app) ; « Écrivez la question » sans micro (ask_ph3). Images de la fiche refaites le 22/12
   (`node tests/fiche-store.js`, puis icône en RGBA) : 9:16 et 16:9 exacts (les captures de téléphone du 21/12, en 1080 × 2160, auraient été refusées), titre court et
-  cadre de téléphone ; tablettes plein cadre sans texte, comme Google le conseille. Fiche anglaise : images en anglais pas encore faites.
+  cadre de téléphone ; tablettes plein cadre sans texte, comme Google le conseille. Style voulu par lui
+  (il a trouvé « laides » les versions à plat, jaune puis bleue) : fond bleu nuit avec lueur de couleur, vrai téléphone (en 3D sur la bannière), police Plus Jakarta Sans.
+  Lui donner les images séparées, un fichier par case de Google (1_ICONE, 2_IMAGE-DE-PRESENTATION, 3_TELEPHONE, 4_TABLETTE-7, 5_TABLETTE-10). Fiche anglaise : images en anglais pas encore faites.
 - Tests : `node tests/tout.js` (tout le projet, 3 en même temps, ~5 min 30) ; GitHub les lance à chaque envoi (onglet Actions). GitHub fabrique aussi
   l'APK de test : Releases › « Appli Android de test » (clé de test fixe dans app-mobile/android/app/).
   iOS : projet dans app-mobile/ios ; GitHub (Mac) construit pour le simulateur et fait des captures iPhone/iPad
