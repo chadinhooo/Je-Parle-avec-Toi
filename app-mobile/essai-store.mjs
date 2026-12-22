@@ -50,5 +50,6 @@ const ETAT = `(() => { const g = document.querySelector('#main .grid'), c = g &&
   sh('am force-stop ' + PKG); await wait(800); sh('cmd connectivity airplane-mode enable'); await wait(1500); sh(`am start -W -n ${PKG}/.MainActivity`); await trouve(/^(Yes|Oui)\b/);
   /* le relevé d'écran d'Android rate parfois (« null root node ») : on le refait pendant 20 s ; une vraie perte échoue toujours */
   ok(await trouve(/Lea/, null, 20000).then(() => true, () => false), 'arrêtée puis rouverte en mode avion : la personne est toujours là'); shot('4-rouverte'); if (interne) { const x = await dedans(ETAT); ok(/sized/.test(x.classe) && x.hfs === x.veut, 'rouverte : mêmes tailles', x); } sh('cmd connectivity airplane-mode disable');
-  const mort = sh('logcat -d -b crash').split('\n').filter((x) => /FATAL|jeparleavectoi/.test(x)); ok(!mort.length, 'aucun plantage', mort.slice(0, 5));
+  /* seulement les plantages de l'appli : l'outil de lecture d'écran d'Android (UiAutomation) plante parfois tout seul */
+  const mort = sh('logcat -d -b crash').split(/(?=FATAL EXCEPTION|\*\*\* \*\*\*)/).filter((x) => x.includes(PKG)).map((x) => x.slice(0, 400)); ok(!mort.length, 'aucun plantage de l’appli', mort.slice(0, 3));
 })().catch((e) => { ok(false, 'essai interrompu : ' + e.message); shot('erreur'); }).finally(() => { console.log(`::${bad ? 'error' : 'notice'} title=Version Play Store::${L.join('\n').slice(0, 3800).replace(/%/g, '%25').replace(/\r?\n/g, '%0A')}`); process.exit(bad ? 1 : 0); });

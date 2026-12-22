@@ -40,7 +40,7 @@ const restart = async () => { sh('am force-stop ' + PKG); await wait(800); await
 let appuis = 0; const back = async () => { appuis++; sh('input keyevent 4'); await wait(700); };
 /* si Retour rate : savoir si l'appui est arrivé jusqu'à l'appli, et quelle fenêtre était devant (message d'Android « ne répond pas »…) */
 const focus = () => sh('dumpsys window | grep -E "mCurrentFocus|mFocusedWindow"').replace(/\s+/g, ' ').slice(0, 300);
-const blocages = () => sh('logcat -d -b system,main | grep "ANR in"').split('\n').filter((x) => /ANR in/.test(x)).map((x) => x.replace(/.*ANR in/, 'ANR in').slice(0, 120));
+const blocages = () => sh('logcat -d -b system,main | grep "ANR in"').split('\n').filter((x) => /ANR in [a-z]/.test(x)).map((x) => x.replace(/.*ANR in/, 'ANR in').slice(0, 120));
 const okR = async (c, m, x) => ok(c, m, c ? x : { ...(x && typeof x === 'object' ? x : { vu: x }), appuis, recus: await ev('window.BK').catch(() => '?'), fenetre: focus(), blocages: blocages().slice(-4) });
 const front = () => /ResumedActivity[^\n]*com\.jeparleavectoi\.app/.test(sh('dumpsys activity activities | grep ResumedActivity'));
 const premier = async () => { await ev(`(async () => { const w = (x) => new Promise((r) => setTimeout(r, x)); const c = (s) => { const e = document.querySelector(s); if (!e) throw new Error('absent : ' + s); e.click(); }; c('[data-do=next]'); await w(200); document.querySelector('input[name=name]').value = 'Léa'; c('input[name=lvl][value="3"]'); c('button[type=submit]'); await w(300); c('[data-do=nopin]'); await w(800); })()`); await abonne(); };
@@ -108,7 +108,7 @@ async function essai() {
   info('temps d’affichage de chaque onglet (ms, émulateur) : ' + JSON.stringify(t) + ' ; ouverture : ' + (sh(`am force-stop ${PKG}; am start -W -n ${PKG}/.MainActivity`).match(/TotalTime: (\d+)/) || [])[1] + ' ms'); await connect(); flush('Écran');
 
   /* Sauvegarde Google : seulement si elle est chiffrée (faux service de sauvegarde d'Android, sans compte) */
-  const sauve = async (chiffre) => { sh(`settings put secure backup_local_transport_parameters is_encrypted=${chiffre}`); sh('bmgr wipe com.android.localtransport/.LocalTransport ' + PKG); await wait(500); return sh('bmgr backupnow ' + PKG).split('\n').filter((l) => /app\.jeparleavectoi|Backup finished/.test(l)).join(' | '); };
+  const sauve = async (chiffre) => { sh(`settings put secure backup_local_transport_parameters is_encrypted=${chiffre}`); sh('bmgr wipe com.android.localtransport/.LocalTransport ' + PKG); await wait(500); return sh('bmgr backupnow ' + PKG).split('\n').filter((l) => (l.includes(PKG) || /Backup finished/.test(l))).join(' | '); };
   const remet = async () => { adb('uninstall', PKG); adb('install', '-g', apk); const x = sh('bmgr restore 1 ' + PKG); await wait(1500); await start(); await affiche(); return { recu: /restoreFinished: 0/.test(x), nom: await ev('S ? P().name : null') }; };
   info('service de sauvegarde : ' + sh('bmgr enable true') + ' ' + sh('bmgr transport com.android.localtransport/.LocalTransport'));
   const s1 = await sauve(false), a1 = await remet(); ok(a1.nom === null, 'sauvegarde Google non chiffrée : rien n’est envoyé', { s1, a1 });
@@ -116,4 +116,21 @@ async function essai() {
   { const b = blocages(); ok(!b.some((x) => x.includes(PKG)), 'l’appli n’a jamais été bloquée', b.slice(-4)); }
   ok(!errs.length, 'aucune erreur dans l’appli', errs.slice(0, 5)); flush('Sauvegarde du téléphone');
 }
-essai().catch((e) => { ok(false, 'essai interrompu : ' + String(e.stack || e.message).slice(0, 600)); shot('erreur'); }).finally(() => { flush('Fin'); process.exit(bad ? 1 : 0); });
+/* node essai-android.mjs <apk> <dossier> retour : le bouton Retour répété sur plusieurs premiers lancements, avec et sans clavier ;
+   dit pour chaque appui si l'appli l'a reçu, et sinon ce qu'Android en a fait */
+async function serie(tours = 6) {
+  sh('settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0; settings put global hide_error_dialogs 1');
+  adb('install', '-r', '-g', apk); const ime = () => /mInputShown=true/.test(sh('dumpsys input_method | grep mInputShown')); let perdus = 0;
+  for (let i = 1; i <= tours; i++) {
+    sh('pm clear ' + PKG); sh('logcat -c'); await start(); await affiche(); await premier(); await ev('window.BK = 0; window.Capacitor.Plugins.App.addListener("backButton", () => { window.BK++; }); 1'); await wait(500);
+    const R = [], appui = async (nom, ms) => { const a = await ev('window.BK'), c = ime(), t = Date.now(); await back(); while (Date.now() - t < ms && (await ev('window.BK')) === a) await wait(150); const recu = (await ev('window.BK')) - a; R.push({ nom, clavier: c, recu, ms: Date.now() - t, apres: await ev('({ c: U.cat, l: U.layer || "" })') }); return recu; };
+    R.push({ nom: 'départ', clavier: ime() });
+    for (let k = 0; k < 2; k++) { await ev('document.querySelector("[data-act=folder][data-id=food]").click()'); await wait(300); if (!(await appui('dossier', 4000))) { perdus++; await ev('U.cat = "home"; render()'); } }
+    await ev('document.querySelector("[data-act=search]").click()'); await wait(2000);
+    const c = ime(), a = await appui('recherche 1', c ? 1500 : 4000); let b = a; for (let k = 2; k < 5 && (await ev('U.layer')); k++) { b = await appui('recherche ' + k, 4000); if (!b) perdus++; }
+    if (await ev('U.layer')) await ev('closeLayer()');
+    info('tour ' + i + ' : ' + JSON.stringify(R)); if (R.some((x, k) => k && !x.recu && !x.clavier)) info('journal d’Android : ' + sh('logcat -d -v time | grep -E "CoreBackPreview|BackInvoked|BackDispatcher|BackCallback" | tail -30').split('\n').map((x) => x.slice(6, 330)).join('\n   '));
+  }
+  ok(!perdus, 'bouton Retour répété : aucun appui perdu', { tours, perdus }); flush('Bouton Retour répété');
+}
+(process.argv[4] === 'retour' ? serie() : essai()).catch((e) => { ok(false, 'essai interrompu : ' + String(e.stack || e.message).slice(0, 600)); shot('erreur'); }).finally(() => { flush('Fin'); process.exit(bad ? 1 : 0); });
