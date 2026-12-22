@@ -281,6 +281,9 @@ SIRET dans les pages, version « avec » abonnement essayée sur son téléphone
   Meta » : fond clair et neutre, titre noir et gris (police Inter), téléphone en relief, une seule touche de bleu. Refusés : fonds à plat jaune ou bleu, fond nuit coloré.
   Lui donner les images séparées, un fichier par case de Google (1_ICONE, 2_IMAGE-DE-PRESENTATION, 3_TELEPHONE, 4_TABLETTE-7, 5_TABLETTE-10,
   6_ORDINATEUR, 7_PLIABLE : même style, `node tests/fiche-store.js [dossier] [port] [appareil]` pour n'en refaire qu'une sorte). Fiche anglaise : images en anglais pas encore faites.
+- Essai Android sur GitHub, bouton Retour qui « rate » (22/12) : cause trouvée, l'écran d'accueil du faux téléphone plante au démarrage (« Application Not
+  Responding : nexuslauncher ») et avale les appuis. Bouton Retour répété sur 6 premiers lancements : aucun appui perdu. Le 1er Retour, clavier ouvert,
+  ferme seulement le clavier (normal sur Android). À essayer quand même sur un vrai téléphone.
 - Tests : `node tests/tout.js` (tout le projet, 3 en même temps, ~5 min 30) ; GitHub les lance à chaque envoi (onglet Actions). GitHub fabrique aussi
   l'APK de test : Releases › « Appli Android de test » (clé de test fixe dans app-mobile/android/app/).
   iOS : projet dans app-mobile/ios ; GitHub (Mac) construit pour le simulateur et fait des captures iPhone/iPad

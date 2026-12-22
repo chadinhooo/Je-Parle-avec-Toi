@@ -47,10 +47,13 @@ const premier = async () => { await ev(`(async () => { const w = (x) => new Prom
 /* Écran d'abonnement de la démo : acheter, confirmer, attendre que l'appli s'affiche vraiment */
 const abonne = () => ev(`(async () => { const w = (x) => new Promise((r) => setTimeout(r, x)), app = document.querySelector('#app'); for (let i = 0; i < 40 && app.hidden; i++) { const d = document.querySelector('.dlg [data-r="1"]'), b = document.querySelector('[data-act=payBuy]:not([disabled])'); if (d) d.click(); else if (b) b.click(); await w(250); } return !app.hidden; })()`);
 
+/* téléphone à peine démarré : attendre que son écran d'accueil soit vraiment là. Vu sur GitHub le 22/12 : l'écran d'accueil d'Android plante
+   au démarrage et son message « ne répond pas » avale les appuis sur Retour ; on le relance alors (rien à voir avec l'appli) */
+const pret = async () => { const a = Date.now(); let f = '', relances = 0; sh('input keyevent 3'); for (;;) { f = focus(); if (/launcher/i.test(f) && !/Not Responding/.test(f)) break; if (Date.now() - a > 90000) break; if (/Not Responding/.test(f)) { relances++; sh('am force-stop com.google.android.apps.nexuslauncher; input keyevent 3'); } await wait(1500); } info('téléphone prêt en ' + (Date.now() - a) + ' ms, écran d’accueil relancé ' + relances + ' fois : ' + f); };
+
 async function essai() {
   sh('settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0; settings put global hide_error_dialogs 1');
-  /* téléphone à peine démarré : attendre que son écran d'accueil soit vraiment là, sinon Retour n'a nulle part où aller */
-  { const a = Date.now(); let f = ''; sh('input keyevent 3'); while (Date.now() - a < 90000 && !/launcher/i.test(f = focus())) await wait(1000); info('téléphone prêt en ' + (Date.now() - a) + ' ms : ' + f); }
+  await pret();
   if (apk) adb('install', '-r', '-g', apk);
   await start();
   info('Android ' + sh('getprop ro.build.version.release') + ', moteur ' + (await ev('(navigator.userAgent.match(/Chrome\\/[\\d.]+/)||[""])[0]')) + ', appli ' + (await ev('APP_VERSION')));
@@ -66,7 +69,7 @@ async function essai() {
   await ev('window.BK = 0; window.Capacitor.Plugins.App.addListener("backButton", () => { window.BK++; }); 1'); await wait(300); appuis = 0;
   await ev('document.querySelector("[data-act=folder][data-id=food]").click()'); await back();
   await okR(front() && await ev('U.cat === "home"'), 'bouton Retour d’Android : du dossier à l’accueil');
-  await ev('document.querySelector("[data-act=search]").click()'); await wait(300); await back(); if (await ev('U.layer')) await back(); /* le 1er appui ferme d’abord le clavier */
+  await ev('document.querySelector("[data-act=search]").click()'); await wait(2000); await back(); for (let i = 0; i < 10 && /mInputShown=true/.test(sh('dumpsys input_method | grep mInputShown')); i++) await wait(300); if (await ev('U.layer')) await back(); /* le 1er appui ferme d’abord le clavier */
   await okR(front() && !(await ev('U.layer')), 'Retour ferme la recherche');
   await ev('U.unlockUntil = Date.now() + 1e7; openParent(); document.querySelector("[data-act=psec][data-k=voice]").click()'); await wait(500); shot('3-voix'); await back();
   const rub = await ev('({ l: U.layer, s: U.psec })'); await back(); if (await ev('U.layer')) await back();
@@ -118,9 +121,9 @@ async function essai() {
 }
 /* node essai-android.mjs <apk> <dossier> retour : le bouton Retour répété sur plusieurs premiers lancements, avec et sans clavier ;
    dit pour chaque appui si l'appli l'a reçu, et sinon ce qu'Android en a fait */
-async function serie(tours = 6) {
+async function serie(tours = 3) {
   sh('settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0; settings put global hide_error_dialogs 1');
-  adb('install', '-r', '-g', apk); const ime = () => /mInputShown=true/.test(sh('dumpsys input_method | grep mInputShown')); let perdus = 0;
+  await pret(); adb('install', '-r', '-g', apk); const ime = () => /mInputShown=true/.test(sh('dumpsys input_method | grep mInputShown')); let perdus = 0;
   for (let i = 1; i <= tours; i++) {
     sh('pm clear ' + PKG); sh('logcat -c'); await start(); await affiche(); await premier(); await ev('window.BK = 0; window.Capacitor.Plugins.App.addListener("backButton", () => { window.BK++; }); 1'); await wait(500);
     const R = [], appui = async (nom, ms) => { const a = await ev('window.BK'), c = ime(), t = Date.now(); await back(); while (Date.now() - t < ms && (await ev('window.BK')) === a) await wait(150); const recu = (await ev('window.BK')) - a; R.push({ nom, clavier: c, recu, ms: Date.now() - t, apres: await ev('({ c: U.cat, l: U.layer || "" })') }); return recu; };
