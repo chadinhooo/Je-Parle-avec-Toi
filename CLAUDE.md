@@ -267,7 +267,9 @@ SIRET dans les pages, version « avec » abonnement essayée sur son téléphone
   RETIRÉE (#quick, p.quick ; mots essentiels seulement dans Parler). Ne plus ajouter à l'écran de l'enfant quelque chose qu'il n'a pas demandé lui-même,
   même proposé dans un plan accepté. 4 pages légales sans aucun passage à remplir (test t426 l'exige : aucun <mark>, aucun « [ ] », aucun prix) : éditeur
   = particulier non professionnel, sans son nom (LCEN 1-1, II), appli gratuite. Micro de reconnaissance = version Web seulement, dit dans les pages et dans
-  À propos (privacy_text_app) ; « Écrivez la question » sans micro (ask_ph3). Images de la fiche : `node tests/fiche-store.js`.
+  À propos (privacy_text_app) ; « Écrivez la question » sans micro (ask_ph3). Images de la fiche refaites le 22/12
+  (`node tests/fiche-store.js`, puis icône en RGBA) : 9:16 et 16:9 exacts (les captures de téléphone du 21/12, en 1080 × 2160, auraient été refusées), titre court et
+  cadre de téléphone ; tablettes plein cadre sans texte, comme Google le conseille. Fiche anglaise : images en anglais pas encore faites.
 - Tests : `node tests/tout.js` (tout le projet, 3 en même temps, ~5 min 30) ; GitHub les lance à chaque envoi (onglet Actions). GitHub fabrique aussi
   l'APK de test : Releases › « Appli Android de test » (clé de test fixe dans app-mobile/android/app/).
   iOS : projet dans app-mobile/ios ; GitHub (Mac) construit pour le simulateur et fait des captures iPhone/iPad
