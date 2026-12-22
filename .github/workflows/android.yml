@@ -20,6 +20,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle # outils gardés d'une fois sur l'autre (le 22/12, le serveur a refusé : « trop de demandes »)
+          cache-dependency-path: app-mobile/android/**/*.gradle*
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
@@ -63,6 +65,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle # outils gardés d'une fois sur l'autre (le 22/12, le serveur a refusé : « trop de demandes »)
+          cache-dependency-path: app-mobile/android/**/*.gradle*
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
@@ -82,7 +86,7 @@ jobs:
         working-directory: app-mobile/android
         run: |
           chmod +x gradlew
-          ./gradlew bundleRelease --no-daemon
+          ./gradlew bundleRelease --no-daemon || { sleep 60; ./gradlew bundleRelease --no-daemon; }
           cp app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/je-parle-avec-toi-$APP_VERSION-non-signe.aab"
           ./gradlew assembleDebug --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/interne.apk"
@@ -117,6 +121,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          ls je-parle-avec-toi-*-non-signe.aab || { echo "::error::Fabrication ratée : l'ancien fichier est gardé."; exit 1; }
           gh release delete play-store-non-signe --yes --cleanup-tag || true
           gh release create play-store-non-signe je-parle-avec-toi-*-non-signe.aab $(ls captures-store/*.png 2>/dev/null) --prerelease --target "$GITHUB_SHA" \
             --title "Fichier Play Store, pas encore signé (version $APP_VERSION)" \
