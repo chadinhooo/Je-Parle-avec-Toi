@@ -1769,3 +1769,39 @@ img { max-width: 100%; }
   body:not([data-core="bottom"]) .core-rail .core .pic { flex: 1; width: 100%; height: auto; min-height: 0; aspect-ratio: auto; }
   body:not([data-core="bottom"]) .core-rail .core .lbl { text-align: center; font-size: 12px; }
 }
+/* Corps sur téléphone couché : les choix défilent dans leur colonne (ils passaient sous la phrase et sortaient de l'écran) */
+@media (orientation: landscape) and (max-height: 560px) {
+  .scr-body > .pain-ctl { align-self: stretch; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  /* dossier ouvert : titre plus bas, les mots essentiels gardent au moins 40 px de haut */
+  .in-folder .board-title { font-size: 16px; line-height: 1.1; }
+  .in-folder .board-title .crumb-ic { width: 32px; height: 32px; }
+}
+/* très petits écrans (320 px de large) : mots essentiels sur 2 rangées pour rester lisibles */
+@media (max-width: 340px) and (orientation: portrait) {
+  body.core-1row[data-core] .core-rail { margin: 0 -6px; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; grid-auto-rows: 46px; }
+  body.core-1row[data-core] .core .lbl, body.core-1row[data-core] .core.long .lbl { font-size: 11px; letter-spacing: 0; }
+}
+/* très petits écrans couchés (moins de 340 px de haut) */
+@media (orientation: landscape) and (max-height: 340px) {
+  .tab { min-height: 40px; }
+  .board { grid-template-columns: minmax(0, 1fr) 180px; }
+  body[data-core] .core-rail .core { flex-direction: row; justify-content: flex-start; gap: 3px; padding: 1px 3px; }
+  body[data-core] .core-rail .core .pic { flex: none; width: 20px; height: 20px; }
+  body[data-core] .core-rail .core .lbl, body[data-core] .core-rail .core.long .lbl { font-size: 11px; text-align: left; }
+  .grid.home { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  .grid.home .cell .pic { width: 24px; height: 24px; }
+  .grid.home .cell .lbl, .grid.home .cell.long .lbl { font-size: 10px !important; }
+}
+/* téléphone couché peu haut : phrase et titres plus bas, pour laisser la place aux cases et aux mots essentiels */
+@media (orientation: landscape) and (max-height: 400px) {
+  #app .main { padding-top: calc(env(safe-area-inset-top) + 4px); padding-bottom: 4px; }
+  #app .bar, body[data-bar] #app .bar { min-height: 46px; padding: 3px 6px; }
+  #app .bar .speak { height: 42px; width: 64px; }
+  #app .bar .tool { height: 42px; }
+  .in-folder .board-head, .in-folder .cat { min-height: 0; padding-top: 2px; padding-bottom: 2px; margin-bottom: 0; }
+  .core-rail { gap: 3px; padding: 3px; }
+}
+@media (orientation: landscape) and (max-height: 340px) {
+  body[data-core] .core-rail .core .lbl { white-space: nowrap; }
+  .grid:not(.home) .cell { flex-direction: row; padding: 1px 4px; }
+}

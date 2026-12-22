@@ -12,7 +12,11 @@ const ECRANS = [['accueil', () => { U.tab = 'talk'; U.cat = 'home'; render(); }]
   ['nourriture', () => { U.tab = 'talk'; U.cat = 'food'; render(); }],
   ['apprendre', () => { U.tab = 'learn'; render(); }], ['corps', () => { U.tab = 'body'; render(); }],
   ['emotions', () => { U.tab = 'feel'; render(); }], ['journee', () => { U.tab = 'day'; render(); }],
-  ['questions', () => { U.tab = 'ask'; render(); }], ['parents', () => { openParent(); }]];
+  ['questions', () => { U.tab = 'ask'; render(); }], ['parents', () => { openParent(); }],
+  ['chercher', () => { U.tab = 'talk'; U.cat = 'home'; render(); ACT.search(); }],
+  ['je-parle', () => { U.tab = 'talk'; U.cat = 'home'; render(); document.querySelector('[data-act=listen]')?.click(); }],
+  ['ajouter-un-mot', () => { U.tab = 'talk'; render(); U.pcat = 'mine'; U.editWord = 'new'; openSheet(() => wordForm()); }],
+  ...['profiles', 'words', 'voice', 'look', 'backup', 'about'].map((k) => ['parents-' + k, new Function(`openParent(); U.psec = '${k}'; renderParent();`)])];
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
@@ -37,10 +41,13 @@ const ECRANS = [['accueil', () => { U.tab = 'talk'; U.cat = 'home'; render(); }]
         const petites = [...document.querySelectorAll('#main .cell:not(.empty), #tabs button, .core-rail button')].filter((e) => { const r = e.getBoundingClientRect(); return vis(e) && (r.width < 40 || r.height < 40); }).length;
         const large = document.documentElement.scrollWidth - innerWidth;
         const onglets = [...document.querySelectorAll('#tabs button')].filter((e) => { const r = e.getBoundingClientRect(); return vis(e) && (r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || r.left < -1); }).length;
-        return { coupes, petites, large, onglets };
+        /* bouton de fenêtre impossible à atteindre : hors écran et aucun parent ne défile */
+        const defile = (e) => { for (let p = e.parentElement; p; p = p.parentElement) { const o = getComputedStyle(p); if (/auto|scroll/.test(o.overflowY + o.overflowX) && (p.scrollHeight > p.clientHeight || p.scrollWidth > p.clientWidth)) return true; } return false; };
+        const perdus = [...document.querySelectorAll('button, input, select')].filter((e) => { const r = e.getBoundingClientRect(); return vis(e) && !e.closest('details:not([open])') && !e.closest('[inert]') && !e.closest('.skip-link') && !e.classList.contains('skip-link') && (r.bottom > innerHeight + 2 || r.right > innerWidth + 2) && !defile(e); }).map((e) => (e.textContent || e.getAttribute('aria-label') || e.name || e.tagName).trim().slice(0, 20));
+        return { coupes, petites, large, onglets, perdus };
       });
       await p.screenshot({ path: path.join(OUT, `${nom}-${lang}-${ecran}.png`) }); n++;
-      const dit = [m.coupes.length && `mots coupés : ${m.coupes.slice(0, 4).join(', ')} (${m.coupes.length})`, m.petites && `${m.petites} boutons de moins de 40 px`, m.large > 1 && `déborde de ${m.large} px en largeur`, m.onglets && `${m.onglets} onglets hors écran`].filter(Boolean);
+      const dit = [m.coupes.length && `mots coupés : ${m.coupes.slice(0, 4).join(', ')} (${m.coupes.length})`, m.petites && `${m.petites} boutons de moins de 40 px`, m.large > 1 && `déborde de ${m.large} px en largeur`, m.onglets && `${m.onglets} onglets hors écran`, m.perdus.length && `inaccessibles : ${m.perdus.slice(0, 4).join(', ')} (${m.perdus.length})`].filter(Boolean);
       if (dit.length) soucis.push(`${nom} ${w}×${h} ${lang} ${ecran} : ${dit.join(' ; ')}`);
     }
     if (errs.length) soucis.push(`${nom} ${lang} : ERREURS ${JSON.stringify(errs.slice(0, 3))}`);
