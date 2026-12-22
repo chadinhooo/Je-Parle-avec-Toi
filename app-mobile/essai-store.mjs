@@ -48,6 +48,7 @@ const ETAT = `(() => { const g = document.querySelector('#main .grid'), c = g &&
   const v = textes(ecran());
   ok(v.some((x) => /^(Yes|Oui)\b/.test(x)) && !v.some((x) => PAYE.test(x)), 'après le premier lancement : l’appli est ouverte, sans rien demander à payer', v.slice(0, 25));
   sh('am force-stop ' + PKG); await wait(800); sh('cmd connectivity airplane-mode enable'); await wait(1500); sh(`am start -W -n ${PKG}/.MainActivity`); await trouve(/^(Yes|Oui)\b/);
-  ok(textes(ecran()).some((x) => /Lea/.test(x)) , 'arrêtée puis rouverte en mode avion : la personne est toujours là'); shot('4-rouverte'); if (interne) { const x = await dedans(ETAT); ok(/sized/.test(x.classe) && x.hfs === x.veut, 'rouverte : mêmes tailles', x); } sh('cmd connectivity airplane-mode disable');
+  /* le relevé d'écran d'Android rate parfois (« null root node ») : on le refait pendant 20 s ; une vraie perte échoue toujours */
+  ok(await trouve(/Lea/, null, 20000).then(() => true, () => false), 'arrêtée puis rouverte en mode avion : la personne est toujours là'); shot('4-rouverte'); if (interne) { const x = await dedans(ETAT); ok(/sized/.test(x.classe) && x.hfs === x.veut, 'rouverte : mêmes tailles', x); } sh('cmd connectivity airplane-mode disable');
   const mort = sh('logcat -d -b crash').split('\n').filter((x) => /FATAL|jeparleavectoi/.test(x)); ok(!mort.length, 'aucun plantage', mort.slice(0, 5));
 })().catch((e) => { ok(false, 'essai interrompu : ' + e.message); shot('erreur'); }).finally(() => { console.log(`::${bad ? 'error' : 'notice'} title=Version Play Store::${L.join('\n').slice(0, 3800).replace(/%/g, '%25').replace(/\r?\n/g, '%0A')}`); process.exit(bad ? 1 : 0); });

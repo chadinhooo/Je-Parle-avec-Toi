@@ -1,7 +1,7 @@
 /* Images de la fiche Google Play, faites avec les vrais écrans de l'appli.
-   node tests/fiche-store.js [dossier] [port]   (serveur lancé à la racine : python3 -m http.server 8765)
+   node tests/fiche-store.js [dossier] [port] [appareil]   (serveur lancé à la racine : python3 -m http.server 8765)
    Règles de Google : captures en 9:16 ou 16:9, côtés de 320 à 3 840 px (tablettes : 1 080 au moins), 8 Mo au plus ;
-   bannière 1024 × 500 sans transparence ; sur tablette, Google demande de ne pas ajouter de texte : tablette en relief, sans titre.
+   ordinateur en 16:9, pliable ouvert carré ou 4:3, pliable fermé 10:16 (reprises des tailles de la Play Console, 22/12) ; bannière 1024 × 500 sans transparence ; sur tablette, Google demande de ne pas ajouter de texte : tablette en relief, sans titre.
    Style : fond clair et neutre, titre noir et gris, téléphone en relief, une seule touche de bleu (la bulle). */
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
@@ -17,7 +17,7 @@ const ECRANS = [
   ['5-apprendre', 'Apprendre', 'pas à pas.', `U.tab='learn'; for (let i = 0; i < 60 && !(i && /^Où/.test(document.querySelector('.l-q').innerText) && document.querySelectorAll('.l-stage .l-card').length === 3); i++) { U.L = null; ACT.lgo({ dataset: { sk: 'enrich' } }); }`],
   ['6-questions', 'Répondre', 'en images.', `U.L=null; U.tab='ask'; render(); document.querySelector('[data-id=qq_play]').click()`]
 ];
-const TEL = [400, 822], TAILLES = [['telephone', ...TEL, 2.6], ['tablette-7-pouces', 600, 971, 2.6], ['tablette-10-pouces', 1280, 715, 2.2]];
+const TEL = [400, 822], SEUL = process.argv[4]; /* 3e mot : une seule sorte d'appareil (ex. pliable) */
 
 /* téléphone en relief : la tranche est faite de couches empilées ; toutes les mesures suivent sa largeur --w */
 const CSS = `@font-face{font-family:Int;font-weight:100 900;src:url(data:font/woff2;base64,${b64(path.join(__dirname, 'polices/Inter.woff2'))})}
@@ -31,12 +31,23 @@ const tel = (img, w, sombre, css) => `<div class="tel" style="--w:${w}px;${css}"
 const capture = (img, noir, gris, k) => { const s = k % 2 ? 1 : -1; return `<!doctype html><meta charset="utf-8"><style>${CSS}body{width:1080px;height:1920px;background:linear-gradient(180deg,#FBFBFD 0,#F2F3F7 50%,#E3E6ED 100%)}
   h1{position:absolute;left:0;right:0;top:104px;text-align:center;font-size:118px;line-height:1.02}h1 s{text-decoration:none;color:#86868B}.sc{perspective:4200px;filter:drop-shadow(${-26 * s}px 54px 54px rgba(35,40,65,.30)) drop-shadow(0 10px 16px rgba(35,40,65,.14))}</style>
   <h1>${noir}<br><s>${gris}</s></h1><div class="sc">${tel(img, 684, 0, `left:${198 + 8 * s}px;top:402px;transform:rotateX(7deg) rotateY(${19 * s}deg) rotateZ(${-3 * s}deg)`)}</div>`; };
-/* tablette : même relief, sans titre ; --u = petit côté de l'écran, pour les bords et la barre du haut */
-const tablette = (img, k, debout) => { const s = k % 2 ? 1 : -1, [W, H, w, h] = debout ? [1080, 1920, 950, 1540] : [1920, 1080, 1610, 954], u = Math.min(w, h), b = u * 0.026, bar = u * 0.034;
+/* tablette, ordinateur, pliable ouvert : même relief, sans titre.
+   [largeur et hauteur de l'image, largeur et hauteur de l'appareil, inclinaisons x y z, largeur d'écran de l'appli, écrans gardés] */
+const PLATS = {
+  'tablette-7-pouces': [1080, 1920, 950, 1540, 6, 15, 2, 600], 'tablette-10-pouces': [1920, 1080, 1610, 954, 9, 12, 1.5, 1280],
+  ordinateur: [1920, 1080, 1500, 900, 0, 0, 0, 1366],
+  'pliable-ouvert-carre': [1200, 1200, 1010, 950, 8, 14, 2, 840, ['1-parler', '3-emotions']], 'pliable-ouvert-4-3': [1536, 1152, 1300, 965, 8, 13, 1.5, 960, ['2-mots', '4-journee']]
+};
+const bords = (nom) => { const [, , w, h, , , , vw] = PLATS[nom], u = Math.min(w, h), ordi = nom === 'ordinateur', b = u * (ordi ? 0.022 : nom.startsWith('pli') ? 0.018 : 0.026), bar = ordi ? 0 : u * 0.034; return { u, b, bar, vh: Math.floor(vw * (h - 2 * b - bar) / (w - 2 * b)) }; };
+const plat = (nom, img, k) => { const s = k % 2 ? 1 : -1, [W, H, w, h, rx, ry, rz] = PLATS[nom], { u, b, bar } = bords(nom), ordi = nom === 'ordinateur', pli = nom.startsWith('pli');
   return `<!doctype html><meta charset="utf-8"><style>${CSS}body{width:${W}px;height:${H}px;background:linear-gradient(180deg,#FBFBFD 0,#F2F3F7 50%,#E3E6ED 100%)}
-  .sc{perspective:${debout ? 4600 : 5200}px;filter:drop-shadow(${-24 * s}px 46px 48px rgba(35,40,65,.30)) drop-shadow(0 10px 16px rgba(35,40,65,.14))}.tab{position:absolute;left:${(W - w) / 2 + 6 * s}px;top:${(H - h) / 2 - 12}px;width:${w}px;height:${h}px;transform-style:preserve-3d;transform:${debout ? `rotateX(6deg) rotateY(${15 * s}deg) rotateZ(${-2 * s}deg)` : `rotateX(9deg) rotateY(${12 * s}deg) rotateZ(${-1.5 * s}deg)`}}.tab>*{position:absolute;inset:0;border-radius:${u * 0.058}px}
-  .tab .f{padding:${b}px;box-shadow:inset 0 0 0 4px #c3c6cd,inset 0 0 0 6px #3a3b40}.tab .e{border-radius:${u * 0.036}px;background:#ECEDF1}.tab .st{height:${bar}px;padding:${bar * 0.2}px ${u * 0.03}px 0;font-size:${bar * 0.56}px}.tab .st svg{height:${bar * 0.5}px}.tab .e img{flex:none}.tab .bs{background:#fff}</style>
-  <div class="sc"><div class="tab">${Array.from({ length: 16 }, (_, i) => `<i style="transform:translateZ(${-i * 1.7}px);background:${i < 2 || i > 13 ? '#dfe1e6' : '#a9acb4'}"></i>`).join('')}<div class="f"><div class="e"><div class="st"><span>10:05</span>${ETAT}</div><img src="data:image/png;base64,${img}"><div class="bs"></div></div></div></div></div>`; };
+  .sc{perspective:${W < H ? 4600 : 5200}px;filter:drop-shadow(${ordi ? 0 : -24 * s}px 46px 48px rgba(35,40,65,.30)) drop-shadow(0 10px 16px rgba(35,40,65,.14))}.tab{position:absolute;left:${(W - w) / 2 + (ordi ? 0 : 6 * s)}px;top:${ordi ? 62 : (H - h) / 2 - 12}px;width:${w}px;height:${h}px;transform-style:preserve-3d;transform:rotateX(${rx}deg) rotateY(${ry * s}deg) rotateZ(${-rz * s}deg)}.tab>*{position:absolute;inset:0;border-radius:${u * 0.058}px}
+  .tab .f{padding:${b}px;box-shadow:inset 0 0 0 4px #c3c6cd,inset 0 0 0 6px #3a3b40}.tab .e{border-radius:${u * 0.036}px;background:#ECEDF1;position:relative}.tab .st{height:${bar}px;padding:${bar * 0.2}px ${u * 0.03}px 0;font-size:${bar * 0.56}px}.tab .st svg{height:${bar * 0.5}px}.tab .e img{flex:none}.tab .bs{background:#fff}
+  ${ordi ? `.tab>*{border-radius:34px 34px 0 0}.tab .e{border-radius:15px 15px 4px 4px}.tab>.cl{inset:auto;left:-125px;top:${h}px;width:${w + 250}px;height:38px;border-radius:4px 4px 30px 30px;background:linear-gradient(180deg,#f4f5f8 0,#d3d6dd 34%,#a4a8b2 100%)}.tab>.cl:after{content:"";position:absolute;left:50%;top:0;width:250px;height:15px;margin-left:-125px;border-radius:0 0 14px 14px;background:linear-gradient(180deg,#a9adb7,#c9ccd4)}` : ''}
+  ${pli ? '.tab .e:after{content:"";position:absolute;top:0;bottom:0;left:50%;width:46px;margin-left:-23px;background:linear-gradient(90deg,rgba(30,34,50,0),rgba(30,34,50,.035) 42%,rgba(30,34,50,.075) 50%,rgba(255,255,255,.10) 56%,rgba(30,34,50,0))}' : ''}</style>
+  <div class="sc"><div class="tab">${ordi ? '' : Array.from({ length: 16 }, (_, i) => `<i style="transform:translateZ(${-i * 1.7}px);background:${i < 2 || i > 13 ? '#dfe1e6' : '#a9acb4'}"></i>`).join('')}<div class="f"><div class="e">${ordi ? '' : `<div class="st"><span>10:05</span>${ETAT}</div>`}<img src="data:image/png;base64,${img}"><div class="bs"></div></div></div>${ordi ? '<div class="cl"></div>' : ''}</div></div>`; };
+/* pliable fermé : le téléphone, sans titre */
+const ferme = (img) => `<!doctype html><meta charset="utf-8"><style>${CSS}body{width:1080px;height:1728px;background:linear-gradient(180deg,#FBFBFD 0,#F2F3F7 50%,#E3E6ED 100%)}.sc{perspective:4200px;filter:drop-shadow(26px 54px 54px rgba(35,40,65,.30)) drop-shadow(0 10px 16px rgba(35,40,65,.14))}</style><div class="sc">${tel(img, 716, 0, 'left:174px;top:88px;transform:rotateX(7deg) rotateY(-19deg) rotateZ(3deg)')}</div>`;
 const banniere = (clair, sombre) => `<!doctype html><meta charset="utf-8"><style>${CSS}body{width:1024px;height:500px;background:linear-gradient(115deg,#F7F8FB 0,#EDEFF5 50%,#DCE0EA 100%)}
   .g{position:absolute;left:62px;top:0;height:500px;display:flex;flex-direction:column;justify-content:center}h1{font-size:86px;line-height:.98}p{font-size:28px;margin-top:22px;color:#6E6E73;letter-spacing:-.02em;font-weight:500}
   .sc{perspective:1800px;filter:drop-shadow(-14px 30px 30px rgba(35,40,65,.30))}.bu{position:absolute;left:474px;top:350px;background:#0A7AFF;color:#fff;font-weight:600;font-size:27px;letter-spacing:-.025em;padding:19px 28px 20px;border-radius:33px;box-shadow:0 22px 44px rgba(10,60,150,.28)}</style>
@@ -66,16 +77,17 @@ async function compose(b, html, [w, h], [fw, fh], fichier) {
 }
 (async () => {
   fs.mkdirSync(OUT, { recursive: true }); const b = await chromium.launch(); let accueil;
-  await Promise.all(TAILLES.map(async ([nom, w, h, r]) => {
-    const p = await ouvre(b, w, h, r);
+  await Promise.all(['telephone', ...Object.keys(PLATS)].filter((x) => !SEUL || x.startsWith(SEUL)).map(async (nom) => {
+    const P = PLATS[nom], p = P ? await ouvre(b, P[7], bords(nom).vh, nom === 'tablette-7-pouces' ? 2.6 : 2.2) : await ouvre(b, ...TEL, 2.6);
     for (const [k, [e, noir, gris, js]] of ECRANS.entries()) {
-      const f = `${nom}-${e}.png`;
-      const img = await ecran(p, js);
-      if (nom !== 'telephone') { const d = nom.includes('7'); await compose(b, tablette(img, k, d), d ? [1080, 1920] : [1920, 1080], d ? [1620, 2880] : [2880, 1620], f); continue; }
-      if (!k) accueil = img;
+      if (P && P[8] && !P[8].includes(e)) continue;
+      const img = await ecran(p, js), f = `${nom}-${e}.png`;
+      if (P) { await compose(b, plat(nom, img, k), [P[0], P[1]], nom.startsWith('pli') ? [P[0], P[1]] : [P[0] * 1.5, P[1] * 1.5], f); continue; }
+      if (!k) { accueil = img; await compose(b, ferme(img), [1080, 1728], [1080, 1728], 'pliable-ferme-1-parler.png'); }
       await compose(b, capture(img, noir, gris, k), [1080, 1920], [1620, 2880], f);
     }
   }));
+  if (SEUL) { await b.close(); return; }
   /* bannière : titre loin des bords (Google peut les couper) */
   const nuit = await ouvre(b, ...TEL, 1.7, 'dark'); await compose(b, banniere(accueil, await ecran(nuit, ECRANS[2][3])), [1024, 500], [1024, 500], 'banniere-1024x500.png');
   /* icône 512 × 512, carré plein : Google arrondit lui-même les coins (passée ensuite en RGBA) */

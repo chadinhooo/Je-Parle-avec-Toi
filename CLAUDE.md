@@ -9,7 +9,8 @@ Objectif actuel : publier « Je Parle avec Toi » sur le Play Store, d'abord en 
 1. [ ] Créer le compte Google Play développeur (25 $, compte « Vous-même », vérification d'identité de quelques jours).
    Lui avoir dit (21/12) : pour un compte personnel, Google affiche son NOM LÉGAL, son pays et l'e-mail sur la fiche (adresse complète s'il vend).
 2. [x] E-mail de contact : contact.jeparleavectoi@gmail.com (donné par lui le 21/12, public, mis dans les 4 pages légales).
-3. [ ] Test INTERNE d'abord (100 personnes au plus) : importer le .aab signé `com.jeparleavectoi.app`. PAS celui du 21/12 (`app.jeparleavectoi`, refusé).
+3. [ ] Test INTERNE d'abord (100 personnes au plus) : importer le .aab signé `com.jeparleavectoi.app` remis le 22/12
+   (dossier GOOGLE-PLAY.zip, avec A-LIRE-PAR-CLAUDE.txt pour Cowork sur son PC : c'est là que ça se passe, pas dans le cloud). PAS celui du 21/12 (`app.jeparleavectoi`, refusé).
    22/12 : l'appli existe déjà dans la Play Console (créée avec une autre session, depuis son ordinateur). Une autre session pousse aussi sur main :
    toujours `git fetch origin main` et réunir AVANT de travailler ou d'envoyer ma branche (sinon la version « play-store-non-signe » de GitHub est écrasée).
 4. [ ] Poser à l'assistance Google la question « appli de santé ? » (message prêt dans legal/reponses-stores.md) : Google réserve les applis de santé
@@ -278,7 +279,8 @@ SIRET dans les pages, version « avec » abonnement essayée sur son téléphone
   cadre de téléphone ; tablettes en relief aussi, sans titre. Pas certain : la règle « pas de cadre d'appareil » de Google
   a été retrouvée pour les montres (2021), pas vérifiée pour les tablettes ; si Google refuse, reprendre les captures plein cadre du commit d535937. Style voulu par lui : « à la Apple,
   Meta » : fond clair et neutre, titre noir et gris (police Inter), téléphone en relief, une seule touche de bleu. Refusés : fonds à plat jaune ou bleu, fond nuit coloré.
-  Lui donner les images séparées, un fichier par case de Google (1_ICONE, 2_IMAGE-DE-PRESENTATION, 3_TELEPHONE, 4_TABLETTE-7, 5_TABLETTE-10). Fiche anglaise : images en anglais pas encore faites.
+  Lui donner les images séparées, un fichier par case de Google (1_ICONE, 2_IMAGE-DE-PRESENTATION, 3_TELEPHONE, 4_TABLETTE-7, 5_TABLETTE-10,
+  6_ORDINATEUR, 7_PLIABLE : même style, `node tests/fiche-store.js [dossier] [port] [appareil]` pour n'en refaire qu'une sorte). Fiche anglaise : images en anglais pas encore faites.
 - Tests : `node tests/tout.js` (tout le projet, 3 en même temps, ~5 min 30) ; GitHub les lance à chaque envoi (onglet Actions). GitHub fabrique aussi
   l'APK de test : Releases › « Appli Android de test » (clé de test fixe dans app-mobile/android/app/).
   iOS : projet dans app-mobile/ios ; GitHub (Mac) construit pour le simulateur et fait des captures iPhone/iPad
