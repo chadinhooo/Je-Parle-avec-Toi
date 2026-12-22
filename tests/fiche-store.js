@@ -70,7 +70,7 @@ async function ecran(p, js) {
 }
 /* dessinée plus grande, puis réduite à la taille voulue : bords nets malgré le relief */
 async function compose(b, html, [w, h], [fw, fh], fichier) {
-  const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 3 }), g = await c.newPage(); await g.setContent(html); await g.evaluate(() => document.fonts.ready); await g.waitForTimeout(300); const x = (await g.screenshot()).toString('base64'); await c.close();
+  const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 3 }), g = await c.newPage(); await g.setContent(html); await g.evaluate(() => document.fonts.ready); await g.waitForTimeout(300); const x = (await g.screenshot({ timeout: 240000 })).toString('base64'); await c.close();
   const d = await b.newContext({ viewport: { width: fw, height: fh }, deviceScaleFactor: 1 }), q = await d.newPage(); await q.setContent(`<body style="margin:0"><canvas width="${fw}" height="${fh}" style="display:block"></canvas>`);
   await q.evaluate(async ([s, W, H]) => { const i = new Image(); i.src = 'data:image/png;base64,' + s; await i.decode(); document.querySelector('canvas').getContext('2d').drawImage(await createImageBitmap(i, { resizeWidth: W, resizeHeight: H, resizeQuality: 'high' }), 0, 0); }, [x, fw, fh]);
   await q.screenshot({ path: path.join(OUT, fichier) }); await d.close();
