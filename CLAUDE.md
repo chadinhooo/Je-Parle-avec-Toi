@@ -9,7 +9,7 @@ Objectif actuel : publier « Je Parle avec Toi » sur le Play Store, d'abord en 
 1. [ ] Créer le compte Google Play développeur (25 $, compte « Vous-même », vérification d'identité de quelques jours).
    Lui avoir dit (21/12) : pour un compte personnel, Google affiche son NOM LÉGAL, son pays et l'e-mail sur la fiche (adresse complète s'il vend).
 2. [x] E-mail de contact : contact.jeparleavectoi@gmail.com (donné par lui le 21/12, public, mis dans les 4 pages légales).
-3. [ ] Test INTERNE d'abord (100 personnes au plus) : importer le .aab signé 4.33.1 `com.jeparleavectoi.app` remis le 22/12
+3. [ ] Test INTERNE d'abord (100 personnes au plus) : importer le .aab signé 4.33.2 `com.jeparleavectoi.app` remis le 22/12
    (dossier GOOGLE-PLAY.zip, avec A-LIRE-PAR-CLAUDE.txt pour Cowork sur son PC : c'est là que ça se passe, pas dans le cloud). PAS celui du 21/12 (`app.jeparleavectoi`, refusé).
    22/12 : l'appli existe déjà dans la Play Console (créée avec une autre session, depuis son ordinateur). Une autre session pousse aussi sur main :
    toujours `git fetch origin main` et réunir AVANT de travailler ou d'envoyer ma branche (sinon la version « play-store-non-signe » de GitHub est écrasée).
@@ -287,6 +287,10 @@ SIRET dans les pages, version « avec » abonnement essayée sur son téléphone
 - 4.33.1 (22/12, « simule tous les téléphones et tablettes ») : noms des dossiers lisibles sur téléphone couché, mots essentiels sur 2 colonnes sur
   petite tablette couchée. `node tests/tailles.js` (26 formats, FR/EN, hors tout.js) : des tailles d'écran, pas de vrais appareils. Restent : écrans de
   280-320 px de large (mots coupés), mots essentiels un peu bas (< 40 px) dans un dossier sur petit téléphone couché. Nouveau .aab 43301 dans GOOGLE-PLAY.zip.
+- 4.33.2 (22/12, « modifie ça et redonne les captures ») : Corps utilisable sur téléphone couché (choix qui défilent), mots essentiels et barre plus
+  compacts en paysage, écrans de 320 px et moins. tailles.js vérifie aussi fenêtres et réglages. Restent : pliable fermé tenu couché (280 px de haut),
+  un titre de dossier raccourci à 320 px. GOOGLE-PLAY.zip refait (43302, images refaites). Il a un compte PERSONNEL (22/12) et veut publier avec, puis
+  passer en entreprise ; prévenu que l'identifiant risque de rester bloqué sur le compte personnel.
 - Tests : `node tests/tout.js` (tout le projet, 3 en même temps, ~5 min 30) ; GitHub les lance à chaque envoi (onglet Actions). GitHub fabrique aussi
   l'APK de test : Releases › « Appli Android de test » (clé de test fixe dans app-mobile/android/app/).
   iOS : projet dans app-mobile/ios ; GitHub (Mac) construit pour le simulateur et fait des captures iPhone/iPad
