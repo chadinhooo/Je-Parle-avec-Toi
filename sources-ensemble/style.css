@@ -1754,3 +1754,18 @@ img { max-width: 100%; }
   .calm-start .breathe-btn .pic { width: 96px; height: 96px; }
   .calm-start { gap: 8px; }
 }
+/* ---------- v4.33.1 : petits écrans couchés (tests/tailles.js) ---------- */
+/* téléphone étroit à l'horizontale : le nom du dossier passe sous l'image, sinon il était illisible */
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 820px) {
+  .grid.home .cell { flex-direction: column; justify-content: center; gap: 1px; padding: 3px 2px; }
+  .grid.home .cell .pic { width: 30px; height: 30px; }
+  .grid.home .cell .lbl, .grid.home .cell.long .lbl { flex: none; width: 100%; text-align: center; font-size: 11px !important; line-height: 1.05; }
+}
+/* petite tablette couchée : mots essentiels sur 2 colonnes (sur 1 colonne ils faisaient moins de 30 px de haut) */
+@media (orientation: landscape) and (min-width: 760px) and (min-height: 561px) and (max-height: 700px) {
+  body:not([data-core="bottom"]) .board { grid-template-columns: minmax(0, 1fr) 196px !important; }
+  body:not([data-core="bottom"]) .core-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body:not([data-core="bottom"]) .core-rail .core { flex-direction: column; justify-content: center; gap: 1px; padding: 3px 2px; }
+  body:not([data-core="bottom"]) .core-rail .core .pic { flex: 1; width: 100%; height: auto; min-height: 0; aspect-ratio: auto; }
+  body:not([data-core="bottom"]) .core-rail .core .lbl { text-align: center; font-size: 12px; }
+}

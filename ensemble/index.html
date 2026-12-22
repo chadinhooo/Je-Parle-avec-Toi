@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GUqeUh9ZwMaPUvbnwS/GRowBf6rxa+ytzMjB9DZufC4=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-XKK0NAsxFBPoXpqYfiESBmRXm5w6sgoskbq7Auv+hlY=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F2F3F5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F1114" media="(prefers-color-scheme: dark)">
@@ -1770,6 +1770,21 @@ img { max-width: 100%; }
   .emos .emo .lbl, .needs .cell .lbl { flex: 1; min-width: 0; text-align: left; font-size: clamp(13px, 1.9vw, 17px); overflow-wrap: normal; }
   .calm-start .breathe-btn .pic { width: 96px; height: 96px; }
   .calm-start { gap: 8px; }
+}
+/* ---------- v4.33.1 : petits écrans couchés (tests/tailles.js) ---------- */
+/* téléphone étroit à l'horizontale : le nom du dossier passe sous l'image, sinon il était illisible */
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 820px) {
+  .grid.home .cell { flex-direction: column; justify-content: center; gap: 1px; padding: 3px 2px; }
+  .grid.home .cell .pic { width: 30px; height: 30px; }
+  .grid.home .cell .lbl, .grid.home .cell.long .lbl { flex: none; width: 100%; text-align: center; font-size: 11px !important; line-height: 1.05; }
+}
+/* petite tablette couchée : mots essentiels sur 2 colonnes (sur 1 colonne ils faisaient moins de 30 px de haut) */
+@media (orientation: landscape) and (min-width: 760px) and (min-height: 561px) and (max-height: 700px) {
+  body:not([data-core="bottom"]) .board { grid-template-columns: minmax(0, 1fr) 196px !important; }
+  body:not([data-core="bottom"]) .core-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body:not([data-core="bottom"]) .core-rail .core { flex-direction: column; justify-content: center; gap: 1px; padding: 3px 2px; }
+  body:not([data-core="bottom"]) .core-rail .core .pic { flex: 1; width: 100%; height: auto; min-height: 0; aspect-ratio: auto; }
+  body:not([data-core="bottom"]) .core-rail .core .lbl { text-align: center; font-size: 12px; }
 }
 </style>
 </head>
@@ -5877,7 +5892,7 @@ const UI = (n, cls = '') => `<svg class="ui ${cls}" viewBox="0 0 24 24" aria-hid
 
 
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.33.0';
+const APP_VERSION = '4.33.1';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
