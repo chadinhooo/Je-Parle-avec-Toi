@@ -37,14 +37,20 @@ async function ev(expression) { const r = await cdp('Runtime.evaluate', { expres
 const affiche = async () => { const a = Date.now(); while (Date.now() - a < 30000) { if (await ev('!!document.querySelector(".onb [data-do=next]") || (!!S && (!document.querySelector("#app").hidden || !document.querySelector("#lock").hidden))').catch(() => false)) return Date.now() - a; await wait(250); } return -1; };
 const start = async () => { sh(`am start -W -n ${PKG}/.MainActivity`); await connect(); await wait(1500); };
 const restart = async () => { sh('am force-stop ' + PKG); await wait(800); await start(); };
-const back = async () => { sh('input keyevent 4'); await wait(700); };
+let appuis = 0; const back = async () => { appuis++; sh('input keyevent 4'); await wait(700); };
+/* si Retour rate : savoir si l'appui est arrivé jusqu'à l'appli, et quelle fenêtre était devant (message d'Android « ne répond pas »…) */
+const focus = () => sh('dumpsys window | grep -E "mCurrentFocus|mFocusedWindow"').replace(/\s+/g, ' ').slice(0, 300);
+const blocages = () => sh('logcat -d -b system,main | grep "ANR in"').split('\n').filter((x) => /ANR in/.test(x)).map((x) => x.replace(/.*ANR in/, 'ANR in').slice(0, 120));
+const okR = async (c, m, x) => ok(c, m, c ? x : { ...(x && typeof x === 'object' ? x : { vu: x }), appuis, recus: await ev('window.BK').catch(() => '?'), fenetre: focus(), blocages: blocages().slice(-4) });
 const front = () => /ResumedActivity[^\n]*com\.jeparleavectoi\.app/.test(sh('dumpsys activity activities | grep ResumedActivity'));
 const premier = async () => { await ev(`(async () => { const w = (x) => new Promise((r) => setTimeout(r, x)); const c = (s) => { const e = document.querySelector(s); if (!e) throw new Error('absent : ' + s); e.click(); }; c('[data-do=next]'); await w(200); document.querySelector('input[name=name]').value = 'Léa'; c('input[name=lvl][value="3"]'); c('button[type=submit]'); await w(300); c('[data-do=nopin]'); await w(800); })()`); await abonne(); };
 /* Écran d'abonnement de la démo : acheter, confirmer, attendre que l'appli s'affiche vraiment */
 const abonne = () => ev(`(async () => { const w = (x) => new Promise((r) => setTimeout(r, x)), app = document.querySelector('#app'); for (let i = 0; i < 40 && app.hidden; i++) { const d = document.querySelector('.dlg [data-r="1"]'), b = document.querySelector('[data-act=payBuy]:not([disabled])'); if (d) d.click(); else if (b) b.click(); await w(250); } return !app.hidden; })()`);
 
 async function essai() {
-  sh('settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0');
+  sh('settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0; settings put global hide_error_dialogs 1');
+  /* téléphone à peine démarré : attendre que son écran d'accueil soit vraiment là, sinon Retour n'a nulle part où aller */
+  { const a = Date.now(); let f = ''; sh('input keyevent 3'); while (Date.now() - a < 90000 && !/launcher/i.test(f = focus())) await wait(1000); info('téléphone prêt en ' + (Date.now() - a) + ' ms : ' + f); }
   if (apk) adb('install', '-r', '-g', apk);
   await start();
   info('Android ' + sh('getprop ro.build.version.release') + ', moteur ' + (await ev('(navigator.userAgent.match(/Chrome\\/[\\d.]+/)||[""])[0]')) + ', appli ' + (await ev('APP_VERSION')));
@@ -57,19 +63,20 @@ async function essai() {
   ok(zones.haut[1] > 20 && zones.bas[1] - zones.bas[0] > 40 && zones.bas[1] <= zones.h + 1 && zones.vh <= zones.h + 1, 'l’écran tient entièrement (rien sous la barre du bas)', zones);
   flush('Ouverture');
 
+  await ev('window.BK = 0; window.Capacitor.Plugins.App.addListener("backButton", () => { window.BK++; }); 1'); await wait(300); appuis = 0;
   await ev('document.querySelector("[data-act=folder][data-id=food]").click()'); await back();
-  ok(front() && await ev('U.cat === "home"'), 'bouton Retour d’Android : du dossier à l’accueil');
+  await okR(front() && await ev('U.cat === "home"'), 'bouton Retour d’Android : du dossier à l’accueil');
   await ev('document.querySelector("[data-act=search]").click()'); await wait(300); await back(); if (await ev('U.layer')) await back(); /* le 1er appui ferme d’abord le clavier */
-  ok(front() && !(await ev('U.layer')), 'Retour ferme la recherche');
+  await okR(front() && !(await ev('U.layer')), 'Retour ferme la recherche');
   await ev('U.unlockUntil = Date.now() + 1e7; openParent(); document.querySelector("[data-act=psec][data-k=voice]").click()'); await wait(500); shot('3-voix'); await back();
   const rub = await ev('({ l: U.layer, s: U.psec })'); await back(); if (await ev('U.layer')) await back();
-  ok(front() && !(await ev('U.layer')), 'Retour dans l’espace parents : rubrique, menu, appli', rub);
-  await back(); const msg = await ev('document.querySelector("#toast").textContent'); ok(front() && /Retour|Back/.test(msg), 'à l’accueil : prévenu avant de quitter', msg);
+  await okR(front() && !(await ev('U.layer')), 'Retour dans l’espace parents : rubrique, menu, appli', rub);
+  await back(); const msg = await ev('document.querySelector("#toast").textContent'); await okR(front() && /Retour|Back/.test(msg), 'à l’accueil : prévenu avant de quitter', msg);
   const parti = async () => { for (let i = 0; i < 12; i++) { if (!front() || (await ev('document.visibilityState').catch(() => '?')) === 'hidden') return true; await wait(500); } return false; };
   const devant = () => sh('dumpsys activity activities | grep -E "ResumedActivity|mFocusedApp"').replace(/\s+/g, ' ').slice(0, 500);
   await ev('window.RET = []; { const g = goBack; goBack = () => { const r = g(); RET.push(r); return r; }; }');
-  sh('input keyevent 4; sleep 1; input keyevent 4'); const vu = await parti(); /* deux appuis à 1 s d’écart, comme un doigt */
-  ok(vu, '2e appui : l’appli passe en arrière-plan', vu ? undefined : { devant: devant(), page: await ev('({ v: document.visibilityState, msg: document.querySelector("#toast").textContent })') });
+  appuis += 2; sh('input keyevent 4; sleep 1; input keyevent 4'); const vu = await parti(); /* deux appuis à 1 s d’écart, comme un doigt */
+  await okR(vu, '2e appui : l’appli passe en arrière-plan', vu ? undefined : { devant: devant(), page: await ev('({ v: document.visibilityState, msg: document.querySelector("#toast").textContent })') });
   if (!vu) { info('demande directe : ' + (await ev('window.Capacitor.Plugins.App.minimizeApp().then(() => "acceptée", (e) => "refusée : " + e.message)')) + ' ; arrière-plan : ' + (await parti()) + ' ; ' + devant()); sh('input keyevent 3'); info('et le bouton Accueil d’Android : ' + ((await parti()) ? 'quitte l’appli' : 'ne la quitte pas non plus (émulateur)')); }
   await start(); ok(front() && await ev('P().name === "Léa"'), 'rouverte au même endroit');
   await ev('location.href = document.documentElement.lang === "fr" ? "confidentialite.html" : "privacy.html"'); await wait(2500); await back(); await wait(1500); await connect();
@@ -106,6 +113,7 @@ async function essai() {
   info('service de sauvegarde : ' + sh('bmgr enable true') + ' ' + sh('bmgr transport com.android.localtransport/.LocalTransport'));
   const s1 = await sauve(false), a1 = await remet(); ok(a1.nom === null, 'sauvegarde Google non chiffrée : rien n’est envoyé', { s1, a1 });
   await premier(); await wait(1500); sh('input keyevent 3'); await wait(1500); /* bouton Accueil : une appli arrêtée de force n'est jamais sauvegardée */ const s2 = await sauve(true), a2 = await remet(); ok(a2.nom === 'Léa', 'sauvegarde Google chiffrée : données retrouvées sur un appareil neuf', { s2, a2 });
+  { const b = blocages(); ok(!b.some((x) => x.includes(PKG)), 'l’appli n’a jamais été bloquée', b.slice(-4)); }
   ok(!errs.length, 'aucune erreur dans l’appli', errs.slice(0, 5)); flush('Sauvegarde du téléphone');
 }
 essai().catch((e) => { ok(false, 'essai interrompu : ' + String(e.stack || e.message).slice(0, 600)); shot('erreur'); }).finally(() => { flush('Fin'); process.exit(bad ? 1 : 0); });
