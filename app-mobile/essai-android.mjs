@@ -4,7 +4,7 @@
    Limite : un émulateur n'est pas un téléphone (voix, micro et vitesse peuvent être différents). */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
-const [apk, dir = 'captures-android'] = process.argv.slice(2), PKG = 'app.jeparleavectoi', PORT = 9222;
+const [apk, dir = 'captures-android'] = process.argv.slice(2), PKG = 'com.jeparleavectoi.app', PORT = 9222;
 mkdirSync(dir, { recursive: true });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 1e8, timeout: 120000 });
@@ -38,7 +38,7 @@ const affiche = async () => { const a = Date.now(); while (Date.now() - a < 3000
 const start = async () => { sh(`am start -W -n ${PKG}/.MainActivity`); await connect(); await wait(1500); };
 const restart = async () => { sh('am force-stop ' + PKG); await wait(800); await start(); };
 const back = async () => { sh('input keyevent 4'); await wait(700); };
-const front = () => /ResumedActivity[^\n]*app\.jeparleavectoi/.test(sh('dumpsys activity activities | grep ResumedActivity'));
+const front = () => /ResumedActivity[^\n]*com\.jeparleavectoi\.app/.test(sh('dumpsys activity activities | grep ResumedActivity'));
 const premier = async () => { await ev(`(async () => { const w = (x) => new Promise((r) => setTimeout(r, x)); const c = (s) => { const e = document.querySelector(s); if (!e) throw new Error('absent : ' + s); e.click(); }; c('[data-do=next]'); await w(200); document.querySelector('input[name=name]').value = 'Léa'; c('input[name=lvl][value="3"]'); c('button[type=submit]'); await w(300); c('[data-do=nopin]'); await w(800); })()`); await abonne(); };
 /* Écran d'abonnement de la démo : acheter, confirmer, attendre que l'appli s'affiche vraiment */
 const abonne = () => ev(`(async () => { const w = (x) => new Promise((r) => setTimeout(r, x)), app = document.querySelector('#app'); for (let i = 0; i < 40 && app.hidden; i++) { const d = document.querySelector('.dlg [data-r="1"]'), b = document.querySelector('[data-act=payBuy]:not([disabled])'); if (d) d.click(); else if (b) b.click(); await w(250); } return !app.hidden; })()`);

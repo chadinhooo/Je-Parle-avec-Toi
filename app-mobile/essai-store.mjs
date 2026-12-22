@@ -4,7 +4,7 @@
    3e mot « interne » : même essai avec la même appli ouverte au débogage (APK de test sans abonnement), pour lire aussi ce qui se passe dedans. */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
-const [apk, dir = 'captures-store', interne] = process.argv.slice(2), PKG = 'app.jeparleavectoi';
+const [apk, dir = 'captures-store', interne] = process.argv.slice(2), PKG = 'com.jeparleavectoi.app';
 mkdirSync(dir, { recursive: true });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 1e8, timeout: 120000 });

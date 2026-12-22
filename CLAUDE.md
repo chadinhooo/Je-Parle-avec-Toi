@@ -214,6 +214,10 @@ SIRET dans les pages, version « avec » abonnement essayée sur son téléphone
   Détection : pluriels irréguliers des mots (couteaux, knives, mice). « 1 chiffre sur 4 » (pin_digits_1). Boutons de page à 44 px en paysage.
   Vérification : suite complète + repete.js + chasse aux bugs indépendante (testeur, fichiers tests/x_*.js, hors tout.js) : aucun bug
   critique/majeur/modéré trouvé. Grammaire 385/385, détection 2505/2505, t428 36 vérifications. Toujours pas de vrai téléphone ni de vrais usagers.
+- Identifiant (22/12) : `com.jeparleavectoi.app` partout (Android, iPhone, essais), identique à l'appli créée dans la Play Console. Le .aab signé
+  du 21/12 (`app.jeparleavectoi`) ne doit PAS être envoyé : prendre le nouveau. L'APK de test devient encore une appli à part (exporter/importer).
+- Play Console (22/12) : appli créée ; fiche (textes) et déclarations remplies pour le test GRATUIT ; à revoir avec l'abonnement
+  (accès, classification, sécurité des données, description). Applis de santé : pas remplie, question à poser à Google d'abord.
 - Play Store (21/12, début) : identifiant changé en `app.jeparleavectoi` (définitif une fois envoyé ; l'ancienne appli de test
   app.ensemble.aac devient une appli à part : exporter/importer la sauvegarde). RECORD_AUDIO + MODIFY_AUDIO_SETTINGS (Android),
   phrases Info.plist micro/caméra/photos (FR seulement pour l'instant) + ITSAppUsesNonExemptEncryption = NO.

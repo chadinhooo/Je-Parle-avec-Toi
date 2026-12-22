@@ -35,7 +35,7 @@ Réglages du téléphone → Synthèse vocale : choisir le moteur Google (ou Sam
   (Android : `res/values/strings.xml` et `res/values-en/strings.xml`).
 - iPhone (après `npx cap add ios`) : faire de même avec un fichier `InfoPlist.strings` par langue
   (`CFBundleDisplayName`), puis le nom de la fiche dans chaque langue de l'App Store.
-- Identifiant technique : `app.jeparleavectoi` (changé le 21/12/2026, avant tout envoi sur les stores ; il ne pourra plus
+- Identifiant technique : `com.jeparleavectoi.app` (changé le 22/12/2026 pour être identique à la Play Console, avant tout envoi sur les stores ; il ne pourra plus
   changer ensuite). L'ancienne appli de test (`app.ensemble.aac`) devient une appli à part : Sauvegarde › Exporter dans
   l'ancienne, puis Importer dans la nouvelle.
 
