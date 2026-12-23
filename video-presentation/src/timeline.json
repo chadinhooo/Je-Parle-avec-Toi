@@ -1,0 +1,535 @@
+{
+ "duree": 90,
+ "ips": 30,
+ "bpm": 80,
+ "scenes": {
+  "s1": [
+   0,
+   14.25
+  ],
+  "s2": [
+   14.25,
+   27
+  ],
+  "s3a": [
+   27,
+   36
+  ],
+  "s3b": [
+   36,
+   42
+  ],
+  "s3c": [
+   42,
+   49.5
+  ],
+  "s3d": [
+   49.5,
+   57
+  ],
+  "s3e": [
+   57,
+   61.5
+  ],
+  "s4a": [
+   61.5,
+   66
+  ],
+  "s4b": [
+   66,
+   70.5
+  ],
+  "s4c": [
+   70.5,
+   79.5
+  ],
+  "s5": [
+   79.5,
+   90
+  ]
+ },
+ "voix": [
+  {
+   "id": "v01",
+   "fichier": "n1",
+   "de": 0.05,
+   "a": 2.25,
+   "debut": 1.5,
+   "etire": 1.0,
+   "qui": "narration",
+   "texte": "Lina a plein de choses à dire."
+  },
+  {
+   "id": "v02",
+   "fichier": "n1",
+   "de": 2.8,
+   "a": 3.8,
+   "debut": 4.3,
+   "etire": 1.0,
+   "qui": "narration",
+   "texte": "Une envie."
+  },
+  {
+   "id": "v03",
+   "fichier": "n1",
+   "de": 4.12,
+   "a": 5.08,
+   "debut": 5.7,
+   "etire": 1.0,
+   "qui": "narration",
+   "texte": "Une peur."
+  },
+  {
+   "id": "v04",
+   "fichier": "n1",
+   "de": 5.2,
+   "a": 7.35,
+   "debut": 7.0,
+   "etire": 1.0,
+   "qui": "narration",
+   "texte": "Une blague, parfois."
+  },
+  {
+   "id": "v05",
+   "fichier": "n1",
+   "de": 7.55,
+   "a": 11.4,
+   "debut": 9.8,
+   "etire": 1.0,
+   "qui": "narration",
+   "texte": "Mais pour certains enfants, les mots ne viennent pas toujours."
+  },
+  {
+   "id": "v06",
+   "fichier": "n2",
+   "de": 0.4,
+   "a": 3.85,
+   "debut": 14.8,
+   "etire": 1.0,
+   "qui": "narration",
+   "texte": "Alors, on a imaginé une autre façon de les dire."
+  },
+  {
+   "id": "v07",
+   "fichier": "n2",
+   "de": 3.95,
+   "a": 5.5,
+   "debut": 18.1,
+   "etire": 1.0,
+   "qui": "narration",
+   "texte": "Je Parle avec Toi."
+  },
+  {
+   "id": "v08",
+   "fichier": "n2",
+   "de": 5.55,
+   "a": 11.0,
+   "debut": 21.2,
+   "etire": 1.0,
+   "qui": "narration",
+   "texte": "L'application qui transforme des images en phrases, et qui les dit à voix haute."
+  },
+  {
+   "id": "v09",
+   "fichier": "n3",
+   "de": 0.4,
+   "a": 3.25,
+   "debut": 27.1,
+   "etire": 1.0,
+   "qui": "narration",
+   "texte": "On touche une image, puis une autre."
+  },
+  {
+   "id": "v10",
+   "fichier": "n3",
+   "de": 3.3,
+   "a": 5.95,
+   "debut": 30.4,
+   "etire": 1.0,
+   "qui": "narration",
+   "texte": "La phrase se construit toute seule."
+  },
+  {
+   "id": "a01",
+   "fichier": "a1",
+   "de": 0.55,
+   "a": 1.4,
+   "debut": 33.25,
+   "etire": 1.3,
+   "qui": "appli",
+   "texte": "Je veux de l'eau."
+  },
+  {
+   "id": "v11",
+   "fichier": "n5",
+   "de": 0.42,
+   "a": 2.22,
+   "debut": 36.0,
+   "etire": 1.0,
+   "qui": "narration",
+   "texte": "Montrer où ça fait mal."
+  },
+  {
+   "id": "a02",
+   "fichier": "a1",
+   "de": 1.66,
+   "a": 2.5,
+   "debut": 37.8,
+   "etire": 1.3,
+   "qui": "appli",
+   "texte": "J'ai mal au ventre."
+  },
+  {
+   "id": "v12",
+   "fichier": "n4",
+   "de": 2.4,
+   "a": 4.08,
+   "debut": 39.1,
+   "etire": 1.0,
+   "qui": "narration",
+   "texte": "Partager ce qu'on ressent."
+  },
+  {
+   "id": "a03",
+   "fichier": "a1",
+   "de": 4.0,
+   "a": 5.05,
+   "debut": 40.8,
+   "etire": 1.3,
+   "qui": "appli",
+   "texte": "Je suis contente."
+  },
+  {
+   "id": "v13",
+   "fichier": "n4",
+   "de": 4.12,
+   "a": 7.7,
+   "debut": 42.1,
+   "etire": 1.0,
+   "qui": "narration",
+   "texte": "Ajouter ses propres mots, avec ses propres photos."
+  },
+  {
+   "id": "a04",
+   "fichier": "a2",
+   "de": 0.52,
+   "a": 1.5,
+   "debut": 47.8,
+   "etire": 1.3,
+   "qui": "appli",
+   "texte": "Je veux Pinpin."
+  },
+  {
+   "id": "v14",
+   "fichier": "n6",
+   "de": 0.4,
+   "a": 4.36,
+   "debut": 49.6,
+   "etire": 1.0,
+   "qui": "narration",
+   "texte": "Quatre images pour débuter. Vingt-cinq pour tout raconter."
+  },
+  {
+   "id": "v15",
+   "fichier": "n6",
+   "de": 4.42,
+   "a": 7.95,
+   "debut": 53.5,
+   "etire": 1.0,
+   "qui": "narration",
+   "texte": "L'application avance avec l'enfant, étape par étape."
+  },
+  {
+   "id": "v16",
+   "fichier": "n6",
+   "de": 8.02,
+   "a": 12.4,
+   "debut": 57.2,
+   "etire": 1.0,
+   "qui": "narration",
+   "texte": "Sans publicité. Sans compte. Et même sans Internet."
+  },
+  {
+   "id": "v17",
+   "fichier": "n8",
+   "de": 0.55,
+   "a": 1.75,
+   "debut": 61.9,
+   "etire": 1.0,
+   "qui": "narration",
+   "texte": "À la maison."
+  },
+  {
+   "id": "v18",
+   "fichier": "n8",
+   "de": 1.83,
+   "a": 2.85,
+   "debut": 66.4,
+   "etire": 1.0,
+   "qui": "narration",
+   "texte": "À l'école."
+  },
+  {
+   "id": "a05",
+   "fichier": "a2",
+   "de": 1.93,
+   "a": 2.72,
+   "debut": 67.8,
+   "etire": 1.3,
+   "qui": "appli",
+   "texte": "Je veux jouer."
+  },
+  {
+   "id": "v19",
+   "fichier": "n8",
+   "de": 2.93,
+   "a": 4.27,
+   "debut": 70.9,
+   "etire": 1.0,
+   "qui": "narration",
+   "texte": "Avant de dormir."
+  },
+  {
+   "id": "a06",
+   "fichier": "a2",
+   "de": 2.88,
+   "a": 3.75,
+   "debut": 73.35,
+   "etire": 1.3,
+   "qui": "appli",
+   "texte": "Encore !"
+  },
+  {
+   "id": "v20",
+   "fichier": "n8",
+   "de": 4.42,
+   "a": 10.1,
+   "debut": 74.6,
+   "etire": 1.0,
+   "qui": "narration",
+   "texte": "L'application ne remplace pas la parole. Elle offre une façon de plus de se comprendre."
+  },
+  {
+   "id": "v21",
+   "fichier": "n10",
+   "de": 0.4,
+   "a": 2.33,
+   "debut": 81.3,
+   "etire": 1.0,
+   "qui": "narration",
+   "texte": "Chaque enfant a quelque chose à dire."
+  },
+  {
+   "id": "v22",
+   "fichier": "n10",
+   "de": 2.38,
+   "a": 4.12,
+   "debut": 83.7,
+   "etire": 1.0,
+   "qui": "narration",
+   "texte": "Aidons-le à s'exprimer."
+  }
+ ],
+ "effets": [
+  {
+   "type": "pensee",
+   "t": 4.3
+  },
+  {
+   "type": "pensee",
+   "t": 5.7
+  },
+  {
+   "type": "pensee",
+   "t": 7.0
+  },
+  {
+   "type": "bulle_vide",
+   "t": 10.3
+  },
+  {
+   "type": "plongeon",
+   "t": 13.2
+  },
+  {
+   "type": "case",
+   "t": 15.0
+  },
+  {
+   "type": "case",
+   "t": 15.75
+  },
+  {
+   "type": "case",
+   "t": 16.5
+  },
+  {
+   "type": "case",
+   "t": 17.25
+  },
+  {
+   "type": "titre",
+   "t": 18.0
+  },
+  {
+   "type": "tablette",
+   "t": 20.3
+  },
+  {
+   "type": "appui",
+   "t": 27.75
+  },
+  {
+   "type": "appui",
+   "t": 28.9
+  },
+  {
+   "type": "appui",
+   "t": 30.0
+  },
+  {
+   "type": "phrase",
+   "t": 30.15
+  },
+  {
+   "type": "appui",
+   "t": 33.0
+  },
+  {
+   "type": "glisse",
+   "t": 35.6
+  },
+  {
+   "type": "appui",
+   "t": 37.5
+  },
+  {
+   "type": "glisse",
+   "t": 38.7
+  },
+  {
+   "type": "appui",
+   "t": 40.5
+  },
+  {
+   "type": "glisse",
+   "t": 41.7
+  },
+  {
+   "type": "frappe",
+   "t": 42.5
+  },
+  {
+   "type": "frappe",
+   "t": 42.68
+  },
+  {
+   "type": "frappe",
+   "t": 42.84
+  },
+  {
+   "type": "frappe",
+   "t": 43.02
+  },
+  {
+   "type": "frappe",
+   "t": 43.18
+  },
+  {
+   "type": "frappe",
+   "t": 43.36
+  },
+  {
+   "type": "photo",
+   "t": 44.0
+  },
+  {
+   "type": "pose",
+   "t": 44.6
+  },
+  {
+   "type": "appui",
+   "t": 45.6
+  },
+  {
+   "type": "appui",
+   "t": 46.6
+  },
+  {
+   "type": "appui",
+   "t": 47.55
+  },
+  {
+   "type": "glisse",
+   "t": 49.1
+  },
+  {
+   "type": "zoom",
+   "t": 51.5
+  },
+  {
+   "type": "coche",
+   "t": 57.3
+  },
+  {
+   "type": "coche",
+   "t": 58.8
+  },
+  {
+   "type": "coche",
+   "t": 59.95
+  },
+  {
+   "type": "appui",
+   "t": 63.0
+  },
+  {
+   "type": "bulle",
+   "t": 63.2
+  },
+  {
+   "type": "verre",
+   "t": 64.6
+  },
+  {
+   "type": "appui",
+   "t": 67.5
+  },
+  {
+   "type": "bulle",
+   "t": 67.7
+  },
+  {
+   "type": "page",
+   "t": 71.7
+  },
+  {
+   "type": "appui",
+   "t": 73.15
+  },
+  {
+   "type": "bulle",
+   "t": 73.3
+  },
+  {
+   "type": "page",
+   "t": 74.4
+  },
+  {
+   "type": "rassemble",
+   "t": 79.3
+  },
+  {
+   "type": "bulle",
+   "t": 81.0
+  },
+  {
+   "type": "sourire",
+   "t": 84.0
+  },
+  {
+   "type": "signature",
+   "t": 85.5
+  }
+ ]
+}

@@ -1,0 +1,602 @@
+{
+ "tablette": {
+  "accueil": {
+   "zones": {
+    "debuts": [
+     0.0156,
+     0.4375,
+     0.1953,
+     0.1447
+    ],
+    "nourriture": [
+     0.2188,
+     0.4375,
+     0.1953,
+     0.1447
+    ],
+    "barre": [
+     0.0137,
+     0.0781,
+     0.9727,
+     0.1563
+    ]
+   },
+   "dit": ""
+  },
+  "debuts": {
+   "zones": {
+    "jeveux": [
+     0.0215,
+     0.349,
+     0.1924,
+     0.1261
+    ]
+   },
+   "dit": ""
+  },
+  "nourriture": {
+   "zones": {
+    "eau": [
+     0.0215,
+     0.4583,
+     0.1924,
+     0.0819
+    ],
+    "barre": [
+     0.0137,
+     0.0781,
+     0.9727,
+     0.1563
+    ]
+   },
+   "dit": "Je veux"
+  },
+  "phrase": {
+   "zones": {
+    "dire": [
+     0.8418,
+     0.1016,
+     0.082,
+     0.1094
+    ],
+    "barre": [
+     0.0137,
+     0.0781,
+     0.9727,
+     0.1563
+    ],
+    "texte": [
+     0.0371,
+     0.1586,
+     0.7891,
+     0.0552
+    ]
+   },
+   "dit": "eau"
+  },
+  "dire-0": {
+   "zones": {
+    "dire": [
+     0.8433,
+     0.1009,
+     0.0831,
+     0.1107
+    ]
+   },
+   "dit": "Je veux de l'eau."
+  },
+  "dire-1": {
+   "zones": {
+    "dire": [
+     0.8402,
+     0.098,
+     0.0874,
+     0.1166
+    ]
+   },
+   "dit": "Je veux de l'eau."
+  },
+  "dire-2": {
+   "zones": {
+    "dire": [
+     0.8411,
+     0.1007,
+     0.0834,
+     0.1112
+    ]
+   },
+   "dit": "Je veux de l'eau."
+  },
+  "dire-3": {
+   "zones": {
+    "dire": [
+     0.8394,
+     0.0983,
+     0.0869,
+     0.1158
+    ]
+   },
+   "dit": "Je veux de l'eau."
+  },
+  "dite": {
+   "zones": {
+    "barre": [
+     0.0137,
+     0.0781,
+     0.9727,
+     0.1563
+    ],
+    "corps": [
+     0.3535,
+     0.9186,
+     0.1289,
+     0.0736
+    ],
+    "encore": [
+     0.8398,
+     0.7554,
+     0.1406,
+     0.0621
+    ]
+   },
+   "dit": "Je veux de l'eau."
+  },
+  "corps": {
+   "zones": {
+    "ventre": [
+     0.2327,
+     0.5646,
+     0.0882,
+     0.098
+    ]
+   },
+   "dit": "Je veux de l'eau."
+  },
+  "corps-dit": {
+   "zones": {
+    "ventre": [
+     0.2327,
+     0.5646,
+     0.0882,
+     0.098
+    ]
+   },
+   "dit": "J'ai mal au ventre."
+  },
+  "emotions": {
+   "zones": {
+    "contente": [
+     0.0137,
+     0.2526,
+     0.319,
+     0.1838
+    ]
+   },
+   "dit": "J'ai mal au ventre."
+  },
+  "emotions-dit": {
+   "zones": {
+    "contente": [
+     0.0137,
+     0.2526,
+     0.319,
+     0.1838
+    ]
+   },
+   "dit": "Je suis contente."
+  },
+  "fiche-0": {
+   "zones": {
+    "mot": [
+     0.2207,
+     0.185,
+     0.5586,
+     0.0651
+    ]
+   },
+   "dit": ""
+  },
+  "fiche-1": {
+   "zones": {},
+   "dit": ""
+  },
+  "fiche-2": {
+   "zones": {},
+   "dit": ""
+  },
+  "fiche-3": {
+   "zones": {},
+   "dit": ""
+  },
+  "fiche-4": {
+   "zones": {},
+   "dit": ""
+  },
+  "fiche-5": {
+   "zones": {},
+   "dit": ""
+  },
+  "fiche-6": {
+   "zones": {},
+   "dit": ""
+  },
+  "fiche-photo": {
+   "zones": {
+    "photo": [
+     0.2207,
+     0.6685,
+     0.5586,
+     0.0313
+    ]
+   },
+   "dit": ""
+  },
+  "fiche-choisie": {
+   "zones": {
+    "photo": [
+     0.2207,
+     0.6685,
+     0.5586,
+     0.0313
+    ],
+    "garder": [
+     0.3208,
+     0.8017,
+     0.1168,
+     0.0625
+    ]
+   },
+   "dit": ""
+  },
+  "pinpin": {
+   "zones": {
+    "pinpin": [
+     0.2884,
+     0.7044,
+     0.2591,
+     0.1126
+    ],
+    "barre": [
+     0.0137,
+     0.0781,
+     0.9727,
+     0.1563
+    ]
+   },
+   "dit": "Je veux"
+  },
+  "pinpin-phrase": {
+   "zones": {
+    "dire": [
+     0.8418,
+     0.1016,
+     0.082,
+     0.1094
+    ],
+    "barre": [
+     0.0137,
+     0.0781,
+     0.9727,
+     0.1563
+    ]
+   },
+   "dit": "Pinpin"
+  },
+  "pinpin-dire-0": {
+   "zones": {},
+   "dit": "Je veux Pinpin."
+  },
+  "pinpin-dire-1": {
+   "zones": {},
+   "dit": "Je veux Pinpin."
+  },
+  "pinpin-dire-2": {
+   "zones": {},
+   "dit": "Je veux Pinpin."
+  },
+  "pinpin-dite": {
+   "zones": {},
+   "dit": "Je veux Pinpin."
+  }
+ },
+ "telephone": {
+  "accueil": {
+   "zones": {
+    "debuts": [
+     0.041,
+     0.2564,
+     0.2923,
+     0.1302
+    ],
+    "nourriture": [
+     0.3538,
+     0.2564,
+     0.2923,
+     0.1302
+    ],
+    "barre": [
+     0.0359,
+     0.0769,
+     0.9282,
+     0.0872
+    ]
+   },
+   "dit": ""
+  },
+  "debuts": {
+   "zones": {
+    "jeveux": [
+     0.0564,
+     0.2769,
+     0.2064,
+     0.1231
+    ]
+   },
+   "dit": ""
+  },
+  "nourriture": {
+   "zones": {
+    "eau": [
+     0.0564,
+     0.2769,
+     0.2064,
+     0.1065
+    ],
+    "barre": [
+     0.0359,
+     0.0769,
+     0.9282,
+     0.0872
+    ]
+   },
+   "dit": "Je veux"
+  },
+  "phrase": {
+   "zones": {
+    "dire": [
+     0.5436,
+     0.0846,
+     0.1436,
+     0.0718
+    ],
+    "barre": [
+     0.0359,
+     0.0769,
+     0.9282,
+     0.0872
+    ],
+    "texte": [
+     0.0872,
+     0.1257,
+     0.4154,
+     0.028
+    ]
+   },
+   "dit": "eau"
+  },
+  "dire-0": {
+   "zones": {
+    "dire": [
+     0.5431,
+     0.084,
+     0.1462,
+     0.0731
+    ]
+   },
+   "dit": "Je veux de l'eau."
+  },
+  "dire-1": {
+   "zones": {
+    "dire": [
+     0.5389,
+     0.0819,
+     0.1546,
+     0.0773
+    ]
+   },
+   "dit": "Je veux de l'eau."
+  },
+  "dire-2": {
+   "zones": {
+    "dire": [
+     0.5431,
+     0.0844,
+     0.1446,
+     0.0723
+    ]
+   },
+   "dit": "Je veux de l'eau."
+  },
+  "dire-3": {
+   "zones": {
+    "dire": [
+     0.542,
+     0.0838,
+     0.1468,
+     0.0734
+    ]
+   },
+   "dit": "Je veux de l'eau."
+  },
+  "dite": {
+   "zones": {
+    "barre": [
+     0.0359,
+     0.0769,
+     0.9282,
+     0.0872
+    ],
+    "corps": [
+     0.3367,
+     0.9208,
+     0.1632,
+     0.0715
+    ],
+    "encore": [
+     0.7455,
+     0.8246,
+     0.1131,
+     0.0692
+    ]
+   },
+   "dit": "Je veux de l'eau."
+  },
+  "corps": {
+   "zones": {
+    "ventre": [
+     0.3808,
+     0.563,
+     0.2384,
+     0.0993
+    ]
+   },
+   "dit": "Je veux de l'eau."
+  },
+  "corps-dit": {
+   "zones": {
+    "ventre": [
+     0.4285,
+     0.4648,
+     0.1429,
+     0.0595
+    ]
+   },
+   "dit": "J'ai mal au ventre."
+  },
+  "emotions": {
+   "zones": {
+    "contente": [
+     0.0359,
+     0.2487,
+     0.2957,
+     0.1864
+    ]
+   },
+   "dit": "J'ai mal au ventre."
+  },
+  "emotions-dit": {
+   "zones": {
+    "contente": [
+     0.0359,
+     0.2487,
+     0.2957,
+     0.1864
+    ]
+   },
+   "dit": "Je suis contente."
+  },
+  "fiche-0": {
+   "zones": {
+    "mot": [
+     0.0872,
+     0.2431,
+     0.8256,
+     0.0641
+    ]
+   },
+   "dit": "Je suis contente."
+  },
+  "fiche-1": {
+   "zones": {},
+   "dit": "Je suis contente."
+  },
+  "fiche-2": {
+   "zones": {},
+   "dit": "Je suis contente."
+  },
+  "fiche-3": {
+   "zones": {},
+   "dit": "Je suis contente."
+  },
+  "fiche-4": {
+   "zones": {},
+   "dit": "Je suis contente."
+  },
+  "fiche-5": {
+   "zones": {},
+   "dit": "Je suis contente."
+  },
+  "fiche-6": {
+   "zones": {},
+   "dit": "Je suis contente."
+  },
+  "fiche-photo": {
+   "zones": {
+    "photo": [
+     0.0872,
+     0.7085,
+     0.8256,
+     0.0308
+    ]
+   },
+   "dit": "Je suis contente."
+  },
+  "fiche-choisie": {
+   "zones": {
+    "photo": [
+     0.0872,
+     0.7085,
+     0.8256,
+     0.0308
+    ],
+    "garder": [
+     0.35,
+     0.8636,
+     0.3067,
+     0.0615
+    ]
+   },
+   "dit": "Je suis contente."
+  },
+  "pinpin": {
+   "zones": {
+    "pinpin": [
+     0.5103,
+     0.3936,
+     0.2064,
+     0.1065
+    ],
+    "barre": [
+     0.0359,
+     0.0769,
+     0.9282,
+     0.0872
+    ]
+   },
+   "dit": "Je veux"
+  },
+  "pinpin-phrase": {
+   "zones": {
+    "dire": [
+     0.5436,
+     0.0846,
+     0.1436,
+     0.0718
+    ],
+    "barre": [
+     0.0359,
+     0.0769,
+     0.9282,
+     0.0872
+    ]
+   },
+   "dit": "Pinpin"
+  },
+  "pinpin-dire-0": {
+   "zones": {},
+   "dit": "Je veux Pinpin."
+  },
+  "pinpin-dire-1": {
+   "zones": {},
+   "dit": "Je veux Pinpin."
+  },
+  "pinpin-dire-2": {
+   "zones": {},
+   "dit": "Je veux Pinpin."
+  },
+  "pinpin-dite": {
+   "zones": {},
+   "dit": "Je veux Pinpin."
+  }
+ }
+}

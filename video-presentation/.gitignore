@@ -1,0 +1,6 @@
+node_modules/
+out/
+# pistes séparées (musique, effets, voix) : refaites par scripts/mixage.py
+public/audio/pistes/
+/ressources/
+__pycache__/

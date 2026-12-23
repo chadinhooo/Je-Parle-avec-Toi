@@ -1,0 +1,27 @@
+{
+  "name": "film-je-parle-avec-toi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Film de présentation de l'application Je Parle avec Toi (Remotion)",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "rendu": "node scripts/rendre.mjs",
+    "images": "node scripts/image.mjs",
+    "captures": "node scripts/captures.js",
+    "soustitres": "node scripts/soustitres.mjs",
+    "dossier": "node scripts/dossier.mjs",
+    "son": "python3 scripts/mixage.py",
+    "verifier": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/bundler": "^4.0.551",
+    "@remotion/cli": "^4.0.551",
+    "@remotion/paths": "^4.0.551",
+    "@remotion/renderer": "^4.0.551",
+    "@types/react": "^19.3.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.551",
+    "typescript": "^7.1.2"
+  }
+}

@@ -21,6 +21,7 @@ L'historique des versions est dans `CLAUDE.md`.
 - `ensemble/` : l'appli prête à servir (page unique, polices, icônes, pages légales, mode hors ligne).
 - `app-mobile/` : projet Android et iPhone (Capacitor), voir `app-mobile/LISEZ-MOI.md`.
 - `tests/` : tous les tests. `cd tests && npm ci && node tout.js` (GitHub les lance à chaque envoi).
+- `video-presentation/` : le film de présentation (Remotion), voir `video-presentation/LISEZ-MOI.md`.
 - `legal/` : guides internes (mise en règle, réponses pour les stores, abonnement). `COMPTES.md` et `firebase/` : comptes en ligne, éteints.
 - Racine (`index.html`, `service-worker.js`…), `test/`, `versions/` : anciennes versions, plus modifiées.
 
