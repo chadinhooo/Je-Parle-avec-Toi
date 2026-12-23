@@ -6,13 +6,15 @@ Avant de répondre à une nouvelle demande, regarder cette liste : si la demande
 le lui dire en une ligne. Mettre la liste à jour (cocher, ajouter) dès qu'un point avance.
 Objectif actuel : publier « Je Parle avec Toi » sur le Play Store, d'abord en test fermé GRATUIT (sans abonnement).
 À faire par LUI, sur ordinateur :
-1. [ ] Créer le compte Google Play développeur (25 $, compte « Vous-même », vérification d'identité de quelques jours).
+1. [x] Créer le compte Google Play développeur (25 $, compte « Vous-même », vérification d'identité de quelques jours).
    Lui avoir dit (21/12) : pour un compte personnel, Google affiche son NOM LÉGAL, son pays et l'e-mail sur la fiche (adresse complète s'il vend).
 2. [x] E-mail de contact : contact.jeparleavectoi@gmail.com (donné par lui le 21/12, public, mis dans les 4 pages légales).
 3. [ ] Test INTERNE d'abord (100 personnes au plus) : importer le .aab signé 4.33.3 `com.jeparleavectoi.app` remis le 22/12
    (dossier GOOGLE-PLAY.zip, avec A-LIRE-PAR-CLAUDE.txt pour Cowork sur son PC : c'est là que ça se passe, pas dans le cloud). PAS celui du 21/12 (`app.jeparleavectoi`, refusé).
    22/12 : l'appli existe déjà dans la Play Console (créée avec une autre session, depuis son ordinateur). Une autre session pousse aussi sur main :
    toujours `git fetch origin main` et réunir AVANT de travailler ou d'envoyer ma branche (sinon la version « play-store-non-signe » de GitHub est écrasée).
+   23/12 (vidéo de sa tablette) : la page « App Testing » dit « You are a tester », mais le Play Store affiche « élément introuvable ».
+   Conseillé : même compte Google dans le Play Store, vérifier que la version n'est pas en brouillon, attendre quelques heures. À confirmer.
 4. [ ] Poser à l'assistance Google la question « appli de santé ? » (message prêt dans legal/reponses-stores.md) : Google réserve les applis de santé
    aux comptes ORGANISATION (entreprise + numéro D-U-N-S) ; une appli de CAA peut être vue comme telle. À régler avant le test fermé.
    21/12, il a dit « après je vais passer en entreprise » : un compte personnel ne se change pas en compte Organisation, et une appli jamais publiée
