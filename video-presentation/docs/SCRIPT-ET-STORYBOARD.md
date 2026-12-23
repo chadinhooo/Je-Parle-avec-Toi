@@ -24,7 +24,7 @@ Lina, ses parents et Noé sont des personnages dessinés, pas de vraies personne
 
 ![](images/s2-1.jpg) ![](images/s2-2.jpg) ![](images/s2-3.jpg)
 
-**On voit.** Dans le blanc de la bulle, quatre cases de l'appli se posent : Je, Parle, avec, Toi. Les images s'effacent, les mots deviennent le titre. Le vrai écran de l'appli se lève en relief.
+**On voit.** Dans le blanc de la bulle, quatre places vides attendent. Quatre cases de l'appli s'y posent : Je, Parle, avec, Toi. Les images s'effacent, les mots deviennent le titre. Le vrai écran de l'appli se lève en relief.
 
 **On entend.** Les quatre notes du thème, une par case. La musique s'ouvre.
 
@@ -46,7 +46,7 @@ Lina, ses parents et Noé sont des personnages dessinés, pas de vraies personne
 
 ## 4. Le corps et les émotions (0:36,0 à 0:42,0)
 
-![](images/s3b-1.jpg) ![](images/s3b-2.jpg)
+![](images/s3b-1.jpg) ![](images/s3b-2.jpg) ![](images/s3b-3.jpg)
 
 **On voit.** Onglet Corps : on touche le ventre. Onglet Émotions : on touche « contente ». La phrase est écrite et dite.
 
@@ -81,7 +81,7 @@ Lina, ses parents et Noé sont des personnages dessinés, pas de vraies personne
 
 ## 7. Trois promesses vraies (0:57,0 à 1:01,5)
 
-![](images/s3e-1.jpg)
+![](images/s3e-1.jpg) ![](images/s3e-2.jpg) ![](images/s3e-3.jpg)
 
 **On voit.** Sans publicité, sans compte, sans Internet : trois bulles, trois traits jaunes.
 
@@ -91,7 +91,7 @@ Lina, ses parents et Noé sont des personnages dessinés, pas de vraies personne
 
 ## 8. À la maison (1:01,5 à 1:06,0)
 
-![](images/s4a-1.jpg) ![](images/s4a-2.jpg)
+![](images/s4a-1.jpg) ![](images/s4a-2.jpg) ![](images/s4a-3.jpg)
 
 **On voit.** Lina touche sa tablette. La bulle n'est plus vide : « Je veux de l'eau. » Sa mère sourit et lui verse un verre.
 
@@ -101,7 +101,7 @@ Lina, ses parents et Noé sont des personnages dessinés, pas de vraies personne
 
 ## 9. À l'école (1:06,0 à 1:10,5)
 
-![](images/s4b-1.jpg) ![](images/s4b-2.jpg)
+![](images/s4b-1.jpg) ![](images/s4b-2.jpg) ![](images/s4b-3.jpg)
 
 **On voit.** « Je veux jouer. » Noé lève la tête, ils rient, il pose le cube suivant sur la tour.
 

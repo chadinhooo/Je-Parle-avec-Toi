@@ -40,7 +40,9 @@ export const Plan: React.FC<{ d?: number; flou?: number; children: React.ReactNo
 };
 /* Grain de film très léger : évite les bandes dans les dégradés */
 export const Grain: React.FC<{ o?: number }> = ({ o = 0.05 }) => {
-  const f = useCurrentFrame(), x = (f * 97) % 256, y = (f * 53) % 256;
-  return <AbsoluteFill style={{ backgroundImage: `url(${staticFile('grain.png')})`, backgroundPosition: `${x}px ${y}px`, opacity: o, mixBlendMode: 'overlay', pointerEvents: 'none' }} />;
+  const f = useCurrentFrame(), x = (f * 97) % 256, y = (f * 53) % 256, plein = { position: 'absolute' as const, inset: 0, pointerEvents: 'none' as const };
+  /* deuxième couche : une trame de couleur presque invisible, qui évite les bandes dans les dégradés une fois la vidéo compressée */
+  return <><div style={{ ...plein, backgroundImage: `url(${staticFile('grain.png')})`, backgroundPosition: `${x}px ${y}px`, opacity: o, mixBlendMode: 'overlay' }} />
+    <div style={{ ...plein, backgroundImage: `url(${staticFile('trame.png')})`, backgroundPosition: `${(f * 146) % 512}px ${(f * 298) % 512}px`, opacity: 0.014 }} /></>;
 };
 export { Img, staticFile };
