@@ -5,6 +5,8 @@
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const URL_ = process.env.JPAT_URL || 'http://localhost:8765/ensemble/', KEY = 'ensemble-state-v1';
+/* numéro de l'ancien site, lu dans son fichier : le test suit quand on l'augmente */
+const SITE = fs.readFileSync(path.join(__dirname, '..', 'service-worker.js'), 'utf8').match(/VERSION = '(jpat-v\d+)'/)[1];
 const errs = [];
 const wait = (p, ms) => p.waitForTimeout(ms);
 async function page(b, o = {}) {
@@ -172,7 +174,7 @@ const PARTIES = {
     await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForFunction(async () => (await caches.keys()).some((k) => k.startsWith('ensemble-')), null, { timeout: 15000 }); await wait(p, 800);
     await p.evaluate(async () => { await caches.open('jpat-v5'); });
     await p.evaluate(async (r) => { const g = await navigator.serviceWorker.register(r + 'service-worker.js', { scope: r }); const w = g.installing || g.waiting || g.active; if (w.state !== 'activated') await new Promise((ok) => w.addEventListener('statechange', () => { if (w.state === 'activated') ok(); })); }, RAC); await wait(p, 500);
-    const k = await p.evaluate(() => caches.keys()); ok(k.some((x) => x.startsWith('ensemble-')) && !k.includes('jpat-v5') && k.includes('jpat-v6'), 'ancien site ouvert : la mémoire hors ligne de l’appli reste, seule son ancienne version part', k);
+    const k = await p.evaluate(() => caches.keys()); ok(k.some((x) => x.startsWith('ensemble-')) && !k.includes('jpat-v5') && k.includes(SITE), 'ancien site ouvert : la mémoire hors ligne de l’appli reste, seule son ancienne version part', k);
     await ctx.setOffline(true); await p.goto(URL_); ok(await p.evaluate(() => !!document.querySelector('.onb')), 'puis hors ligne : l’appli s’ouvre toujours'); await ctx.close();
   }
 };
