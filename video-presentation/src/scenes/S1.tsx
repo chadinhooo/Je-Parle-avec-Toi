@@ -16,7 +16,7 @@ const Pensee: React.FC<{ id: string; x: number; y: number; r: number; k: number;
 export const S1: React.FC = () => {
   const t = useT(), V = useVertical(), L = habit('lina'), M = habit('maman');
   /* caméra : large, puis on s'approche ; enfin on plonge dans la bulle */
-  const bx = V ? 118 : 292, by = V ? -330 : -236, br = V ? 148 : 138;
+  const bx = V ? 118 : 292, by = V ? -330 : -236, bh = V ? 252 : 236;
   const plonge = v(t, 13.0, 14.35, 0, 1, (x) => x * x * x * (x * (x * 6 - 15) + 10));
   const cam = V ? { x: mix(cle(t, [[0, -60], [6, -20], [8.6, 0], [10.4, 116]], lent), bx, plonge), y: mix(cle(t, [[0, 60], [6, -40], [10, -34]], lent), by, plonge), z: cle(t, [[0, 1.04], [6, 1.28], [8.8, 1.28], [10.5, 1.14], [13, 1.17]], lent) * Math.pow(17, plonge) }
     : { x: mix(cle(t, [[0, -150], [6.2, 10], [9, 20], [10.8, 150], [13, 160]], lent), bx, plonge), y: mix(cle(t, [[0, -40], [6.2, -92], [9, -92], [10.8, -58]], lent), by, plonge), z: cle(t, [[0, 0.94], [6.2, 1.22], [9, 1.22], [10.8, 1.16], [13, 1.21]], lent) * Math.pow(15, plonge) };
@@ -60,7 +60,7 @@ export const S1: React.FC = () => {
       <Plan d={1.12}>{P.map(([id, x, y, r, t0], i) => { const k = ressort(t, t0 as number, 1.7, 0.6) * (1 - 0.62 * range), grand = i < 3, a = v(t, t0 as number, (t0 as number) + 0.4) * (id === 'musique' ? 1 - v(t, 8.0, 8.6, 0, 1, (z) => z) : 1), X = mix((x as number) + vie(t, i + 20, 0.5) * 12, (V ? 0 : 0) + (x as number) * 0.62, range), Y = mix((y as number) + vie(t, i + 40, 0.55) * 12, (y as number) * 0.7 - 20, range);
         return <Pensee key={id as string} id={id as string} x={X} y={Y} r={r as number} k={k} flou={grand ? range * 2 : 1.6 + range} o={a * (1 - range * (grand ? 1 : 1))} />; })}</Plan>
       {/* la bulle vide */}
-      <Plan d={1}><g transform={`rotate(${mix(-10, 0, Math.min(1, vide)) + vie(t, 11, 0.5) * 1.2} ${bx - 80} ${by + 180})`}><Bulle x={bx} y={by} r={br} k={vide * pouls} miroir={false} angle={V ? 20 : 32} ombre={0.22} /></g></Plan>
+      <Plan d={1}><g transform={`rotate(${mix(-10, 0, Math.min(1, vide)) + vie(t, 11, 0.5) * 1.2} ${bx - 80} ${by + 180})`}><Bulle x={bx} y={by} h={bh} k={vide * pouls} ombre={0.22} /></g></Plan>
       <Rayons t={t} k={0.35 + 0.65 * lum} />
     </Monde>
     <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(20,45,45,.28) 100%)', opacity: 1 - plonge }} />

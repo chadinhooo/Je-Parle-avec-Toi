@@ -4,7 +4,7 @@ import { Easing, interpolate, staticFile, continueRender, delayRender } from 're
 export const FPS = 30;
 export const C = {
   encre: '#16181D', encre2: '#4E5561', gris: '#8A92A0', fond: '#F2F3F5', blanc: '#FFFFFF', ligne: '#D3D7DE',
-  jaune: '#F7CE46', logo: '#0D7A70', logoFonce: '#08564F', logoNuit: '#063F3B',
+  jaune: '#F7CE46',
   /* cases de l'appli : teinte + bord */
   y: ['#FFF5CC', '#D9A400'], g: ['#E3F4E1', '#2E9447'], b: ['#E1EDFF', '#2F6BD6'], o: ['#FFEBD8', '#DB7416'],
   p: ['#FDE5EE', '#D13E76'], v: ['#EEE5FA', '#7E4FC4'], r: ['#FDE2E2', '#D33636'], w: ['#FFFFFF', '#D3D7DE']

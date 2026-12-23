@@ -1,21 +1,21 @@
 /* Décors et objets de la séquence 4 : classe, chambre du soir, tablette vue de dos, bulle qui parle, livre, cubes. */
 import React from 'react';
-import { Bulle, Picto, Plan, Visage, BULLE } from '../elements/Base';
+import { Bulle, Logo, Picto, Plan } from '../elements/Base';
 import { C, POLICE, ressort, v, vie } from '../theme';
 
-/* Tablette posée sur son pied, vue de dos : étui bleu-vert et logo. Repère : milieu du bord bas */
+/* Tablette posée sur son pied, vue de dos : étui noir et logo. Repère : milieu du bord bas */
 export const Dos: React.FC<{ w?: number; angle?: number; lueur?: number }> = ({ w = 300, angle = 0, lueur = 0 }) => { const h = w * 0.7; return <g transform={`rotate(${angle})`}>
   <ellipse cx="14" cy="6" rx={w * 0.56} ry="13" fill="#5B3A1C" opacity=".22" />
   {lueur > 0 && <rect x={-w / 2 - 14} y={-h - 14} width={w + 28} height={h + 20} rx="36" fill={C.jaune} opacity={0.75 * lueur} style={{ filter: 'blur(16px)' }} />}
-  <rect x={-w / 2} y={-h} width={w} height={h} rx="26" fill="#0A5F57" /><rect x={-w / 2} y={-h} width={w - 7} height={h - 6} rx="25" fill={C.logo} /><path d={`M${-w / 2 + 26},${-h + 7} H${w / 2 - 34}`} stroke="#3AA296" strokeWidth="4" strokeLinecap="round" opacity=".8" />
-  <circle cx={-w / 2 + 34} cy={-h + 33} r="11" fill="#0A4F49" /><circle cx={-w / 2 + 34} cy={-h + 33} r="5" fill="#062F2C" />
-  <g transform={`translate(0,${-h * 0.54}) scale(${w / 1150})`}><path d={BULLE} transform="rotate(20)" fill="#fff" /><Visage k={1} /></g></g>; };
+  <rect x={-w / 2} y={-h} width={w} height={h} rx="26" fill="#121418" /><rect x={-w / 2} y={-h} width={w - 7} height={h - 6} rx="25" fill="#23272F" /><path d={`M${-w / 2 + 26},${-h + 7} H${w / 2 - 34}`} stroke="#59616F" strokeWidth="4" strokeLinecap="round" opacity=".8" />
+  <circle cx={-w / 2 + 34} cy={-h + 33} r="11" fill="#0F1115" /><circle cx={-w / 2 + 34} cy={-h + 33} r="5" fill="#3A404B" />
+  <g transform={`translate(0,${-h * 0.49})`}><Logo id="dos" s={w / 190} /></g></g>; };
 
 /* La bulle qui parle : pictogramme de l'appli et phrase, la même bulle que celle qui était vide au début */
-export const Parole: React.FC<{ t: number; t0: number; a?: number; x: number; y: number; r: number; id: string; l: string[]; angle?: number }> = ({ t, t0, a = 1e9, x, y, r, id, l, angle = 26 }) => {
-  const k = ressort(t, t0, 1.7, 0.6) * (1 - v(t, a, a + 0.3)), T = l.length > 1 ? 44 : 50; if (k < 0.01) return null;
-  return <g transform={`rotate(${(1 - Math.min(1, k)) * -9 + vie(t, t0, 0.6) * 1.1} ${x - r * 0.4} ${y + r})`}><Bulle x={x} y={y} r={r} k={k * (1 + 0.02 * Math.sin((t - t0) * 9) * Math.exp(-(t - t0) * 1.6))} angle={angle} ombre={0.2} />
-    <g transform={`translate(${x},${y}) scale(${k * (r / 170)})`}><Picto id={id} y={l.length > 1 ? -52 : -34} t={150} /><text textAnchor="middle" fontFamily={POLICE} fontWeight="700" fontSize={T} letterSpacing="-1" fill={C.encre}>{l.map((m, i) => <tspan key={m} x="0" y={(l.length > 1 ? 66 : 92) + i * T * 0.98}>{m}</tspan>)}</text></g></g>; };
+export const Parole: React.FC<{ t: number; t0: number; a?: number; x: number; y: number; h: number; id: string; l: string[] }> = ({ t, t0, a = 1e9, x, y, h, id, l }) => {
+  const k = ressort(t, t0, 1.7, 0.6) * (1 - v(t, a, a + 0.3)), T = l.length > 1 ? 48 : 50; if (k < 0.01) return null; const w = h * 1.58;
+  return <g transform={`rotate(${(1 - Math.min(1, k)) * -9 + vie(t, t0, 0.6) * 1.1} ${x - w * 0.29} ${y + h * 0.75})`}><Bulle x={x} y={y} h={h} w={w} k={k * (1 + 0.02 * Math.sin((t - t0) * 9) * Math.exp(-(t - t0) * 1.6))} ombre={0.2}>
+    <g transform={`scale(${h / 260})`}><Picto id={id} x={-116} t={148} /><text x="-22" fontFamily={POLICE} fontWeight="700" fontSize={T} letterSpacing="-1.2" fill={C.encre}>{l.map((m, i) => <tspan key={m} x="-22" y={T * 0.34 + (i - (l.length - 1) / 2) * T * 1.08}>{m}</tspan>)}</text></g></Bulle></g>; };
 
 /* Livre vu de dos ; o = 1 ouvert, 0 fermé. Repère : bas de la reliure */
 export const Livre: React.FC<{ o: number }> = ({ o }) => { const W = 138, H = 176, c = Math.cos((1 - o) * Math.PI), gauche = c >= 0; const page = <path d={`M0,${-H - 6} H${W - 6} V-4 H0Z`} fill="#FFF8E8" />;

@@ -1,7 +1,7 @@
 /* Séquence 3 (27 – 61,5 s) : la démonstration. Tous les écrans sont de vraies captures de l'appli (public/captures). */
 import React from 'react';
 import { AbsoluteFill, Img, staticFile } from 'remotion';
-import { BULLE, Grain, useT, useVertical } from '../elements/Base';
+import { Grain, forme, useT, useVertical } from '../elements/Base';
 import { Appareil, Doigt, Ecran, Nom, RATIO, centre, hauteur, zone } from '../elements/Appareil';
 import { Mots, usePolice } from '../elements/Texte';
 import { FondClair } from './S2';
@@ -122,8 +122,8 @@ export const S3e: React.FC = () => {
   return <AbsoluteFill><Fond /><div style={{ position: 'absolute', inset: 0, opacity: 1 - s, transform: `scale(${1 + s * 0.06})` }}>
     {PROM.map(([m, t0, d], i) => { const a = ressort(t, t0 - 0.12, 1.6, 0.6), b = v(t, t0 - 0.12, t0 + 0.12, 0, 1, (x) => x), barre = v(t, t0 + 0.28, t0 + 0.58, 0, 1, camera), x = V ? W / 2 : W / 2 + (i - 1) * 580, y = V ? 440 + i * 500 : H / 2 - 80, fl = vie(t, i + 2, 0.7) * 5, R = V ? 150 : 170;
       return <div key={m} style={{ position: 'absolute', left: x, top: y + fl, opacity: b }}>
-        <svg width={10} height={10} style={{ overflow: 'visible', position: 'absolute', left: 0, top: 0 }}><g transform={`scale(${a * (R / 153)}) `}><path d={BULLE} transform="translate(0,18) rotate(30)" fill="#0B3B37" opacity=".16" style={{ filter: 'blur(16px)' }} /><path d={BULLE} transform="rotate(30)" fill="#fff" />
-          <g transform="scale(1.62)" fill="none" stroke={C.logo} strokeWidth="8.5" strokeLinecap="round" strokeLinejoin="round"><path d={d} />{i === 2 && <circle cy="42" r="2.5" fill={C.logo} />}{barre > 0 && <><path d={`M-52,-52 L${-52 + 104 * barre},${-52 + 104 * barre}`} stroke="#fff" strokeWidth="21" /><path d={`M-52,-52 L${-52 + 104 * barre},${-52 + 104 * barre}`} stroke={C.jaune} strokeWidth="9.5" /></>}{i === 0 && <rect x="-43" y="-20" width="86" height="40" rx="4" fill="#fff" stroke="none" />}{i === 0 && <text y="13.5" textAnchor="middle" fontFamily={POLICE} fontWeight="700" fontSize="39" letterSpacing="1" fill={C.logo} stroke="none">PUB</text>}</g></g></svg>
+        <svg width={10} height={10} style={{ overflow: 'visible', position: 'absolute', left: 0, top: 0 }}><g transform={`scale(${a * (R / 153)}) `}><path d={forme(366, 244)} transform="translate(0,16)" fill="#1B2A33" opacity=".16" style={{ filter: 'blur(16px)' }} /><path d={forme(366, 244)} fill="#fff" />
+          <g transform="scale(1.62)" fill="none" stroke={C.encre} strokeWidth="8.5" strokeLinecap="round" strokeLinejoin="round"><path d={d} />{i === 2 && <circle cy="42" r="2.5" fill={C.encre} />}{barre > 0 && <><path d={`M-52,-52 L${-52 + 104 * barre},${-52 + 104 * barre}`} stroke="#fff" strokeWidth="21" /><path d={`M-52,-52 L${-52 + 104 * barre},${-52 + 104 * barre}`} stroke={C.jaune} strokeWidth="9.5" /></>}{i === 0 && <rect x="-43" y="-20" width="86" height="40" rx="4" fill="#fff" stroke="none" />}{i === 0 && <text y="13.5" textAnchor="middle" fontFamily={POLICE} fontWeight="700" fontSize="39" letterSpacing="1" fill={C.encre} stroke="none">PUB</text>}</g></g></svg>
         <div style={{ position: 'absolute', left: -300, width: 600, top: V ? 196 : 226, textAlign: 'center', fontFamily: POLICE, fontWeight: 700, fontSize: V ? 80 : 74, letterSpacing: '-0.022em', color: C.encre, transform: `translateY(${(1 - a) * 40}px)` }}>{m}</div></div>; })}</div>
     <Grain o={0.035} /></AbsoluteFill>;
 };

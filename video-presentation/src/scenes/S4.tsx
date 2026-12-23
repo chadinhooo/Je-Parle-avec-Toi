@@ -46,7 +46,7 @@ export const S4a: React.FC = () => {
       <BrasPlie epaule={[mx + 128, 236]} coude={[mx + 178, 348]} main={[mx + 40, 392]} {...M} angle={186} pouce={-1} />
       <BrasPlie epaule={[mx - 128, 236]} coude={cd} main={md} {...M} angle={mix(-6, mix(-128, -118 + ca * 0.4, prend), va)} />
       {/* la bulle n'est plus vide */}
-      <Parole t={t} t0={63.12} x={V ? 30 : 292} y={V ? -424 : -232} r={V ? 190 : 172} id="eau" l={['Je veux', "de l'eau."]} angle={V ? 32 : 44} />
+      <Parole t={t} t0={63.12} x={V ? 44 : 316} y={V ? -424 : -246} h={V ? 292 : 252} id="eau" l={['Je veux', "de l'eau."]} />
     </Plan><Rayons t={t} k={0.9} /></Monde>{bords}<AbsoluteFill style={{ background: '#F2F4F5', opacity: 1 - v(t, 61.5, 61.95, 0, 1, (x) => x) }} />
     <Legende t={t} de={61.85} a={65.8} l={['À la maison.']} x={V ? 540 : 110} y={V ? 1560 : 116} taille={V ? 62 : 58} centre={V} /><Grain /></AbsoluteFill>;
 };
@@ -67,7 +67,7 @@ export const S4b: React.FC = () => {
       <ellipse cx={tour + 8} cy="372" rx={V ? 52 : 92} ry="11" fill="#7A6A4A" opacity=".18" />{V ? <Cube x={tour} y={368} c={0} a={1} /> : <><Cube x={tour - 36} y={368} c={0} /><Cube x={tour + 34} y={368} c={1} /></>}<Cube x={tour} y={302} c={3} a={-2} /><Cube x={nx + 168} y={392} c={5} a={7} />
       <BrasPlie epaule={[nx + 94, 226]} coude={[nx + 136, 318]} main={[nx + 118, 376]} ep={52} {...N} angle={62} />
       <Cube x={tx} y={ty} c={2} a={mix(-8, 3, pose)} /><BrasPlie epaule={[nx - 92, 226]} coude={[nx - mix(92, 136, pose), mix(322, 296, pose)]} main={[tx + 42, ty - 28]} ep={52} {...N} angle={mix(186, 196, pose)} />
-      <Parole t={t} t0={67.62} x={V ? 10 : 22} y={V ? -424 : -318} r={V ? 190 : 162} id="jouer" l={['Je veux', 'jouer.']} angle={V ? 26 : 30} />
+      <Parole t={t} t0={67.62} x={V ? 34 : 52} y={V ? -424 : -320} h={V ? 292 : 244} id="jouer" l={['Je veux', 'jouer.']} />
     </Plan></Monde>{bords}
     <Legende t={t} de={66.3} a={70.3} l={["À l'école."]} x={V ? 540 : 110} y={V ? 1560 : 116} taille={V ? 62 : 58} centre={V} /><Grain /></AbsoluteFill>;
 };
@@ -95,7 +95,7 @@ export const S4c: React.FC = () => {
       <g transform={`translate(${bx},${by + souffle * 0.4}) rotate(${-3 + vie(t, 6, 0.5)}) scale(1.06)`}><Livre o={1 - ferme} /></g>
       <Doigts x={mg} y={by - 88} sens={-1} peau={PEAUX.papa.base} ombre={PEAUX.papa.ombre} s={1.25} />
       <Bras epaule={[px + 176, 246]} main={[bx + 158, by - 56]} l={[134, 138]} sens={-1} ep={80} {...F} angle={190} />
-      <Parole t={t} t0={73.27} a={76.1} x={V ? 40 : 212} y={V ? -442 : -262} r={V ? 172 : 148} id="encore" l={['Encore !']} angle={V ? 34 : 46} />
+      <Parole t={t} t0={73.27} a={76.1} x={V ? 74 : 208} y={V ? -430 : -288} h={V ? 262 : 216} id="encore" l={['Encore !']} />
     </Plan></Monde>
     {/* lumière du soir */}
     <AbsoluteFill style={{ background: V ? 'radial-gradient(130% 80% at 96% 46%, #FFF3DC 0%, #FFE0B0 28%, #A9ACCB 72%, #7C8BB8 100%)' : 'radial-gradient(95% 130% at 82% 40%, #FFF3DC 0%, #FFE0B0 26%, #A3AACB 66%, #7383B4 100%)', mixBlendMode: 'multiply' }} />

@@ -9,20 +9,28 @@ const PX = pictos as unknown as Record<string, string>;
 export const Picto: React.FC<{ id: string; x?: number; y?: number; t?: number; o?: number }> = ({ id, x = 0, y = 0, t = 64, o = 1 }) =>
   <svg x={x - t / 2} y={y - t / 2} width={t} height={t} viewBox="0 0 64 64" opacity={o} fill="none" stroke="#1F2329" strokeWidth={(pictos as any)._attrs['stroke-width'] || 2.4} strokeLinecap="round" strokeLinejoin="round" overflow="visible" dangerouslySetInnerHTML={{ __html: PX[id] }} />;
 
-/* La bulle de l'icône : cercle de rayon 153 et sa pointe. Repère : centre du cercle. visage 0..1 = le sourire du logo se dessine */
-export const BULLE = 'M-28.4,150.3 A153,153 0 1 1 11.6,152.6 L-9,216Z';
-export const Visage: React.FC<{ k: number; couleur?: string; cligne?: number }> = ({ k, couleur = C.logo, cligne = 0 }) => {
-  const y = Math.min(1, k * 2.2), s = Math.max(0, Math.min(1, (k - 0.3) / 0.7)), L = 158;
-  return <g>{[-56, 56].map((x) => <ellipse key={x} cx={x} cy={-71} rx={18 * y} ry={18 * y * (1 - 0.92 * cligne)} fill={couleur} />)}
-    {s > 0 && <path d="M-60.5,-23 C-36,14.5 36,14.5 60.5,-23" fill="none" stroke={couleur} strokeWidth="15.5" strokeDasharray={`${L * s} ${L * 2}`} />}</g>;
+/* La bulle blanche du logo (sources-ensemble/ui.js, LOGO), à la taille voulue : coins ronds et pointe en bas à gauche.
+   Repère : centre de la bulle. Dans le logo elle fait 42 × 28, coins de 10. */
+export const forme = (w: number, h: number) => { const u = h / 28, c = 10 * u, X = w / 2, Y = h / 2;
+  return `M${-X + c},${-Y} H${X - c} A${c},${c} 0 0 1 ${X},${-Y + c} V${Y - c} A${c},${c} 0 0 1 ${X - c},${Y} H${-X + 18 * u} L${-X + 9 * u},${Y + 7 * u} V${Y - 0.4 * u} A${c},${c} 0 0 1 ${-X},${Y - c} V${-Y + c} A${c},${c} 0 0 1 ${-X + c},${-Y}Z`; };
+export const Bulle: React.FC<{ x: number; y: number; h: number; w?: number; k?: number; ombre?: number; children?: React.ReactNode; o?: number }> = ({ x, y, h, w = h * 1.5, k = 1, ombre = 0.2, children, o = 1 }) => {
+  if (k <= 0.001) return null; const d = forme(w, h);
+  return <g transform={`translate(${x},${y}) scale(${k})`} opacity={o}>
+    {ombre > 0 && <path d={d} transform={`translate(0,${h * 0.055})`} fill="#1B2A33" opacity={ombre} style={{ filter: `blur(${h * 0.06}px)` }} />}
+    <path d={d} fill="#fff" />{children}</g>;
 };
-export const Bulle: React.FC<{ x: number; y: number; r?: number; k?: number; visage?: number; cligne?: number; miroir?: boolean; ombre?: number; angle?: number; children?: React.ReactNode; o?: number }> =
-  ({ x, y, r = 153, k = 1, visage = 0, cligne = 0, miroir = false, ombre = 0.2, angle = 0, children, o = 1 }) => {
-    const e = (r / 153) * k; if (k <= 0.001) return null;
-    return <g transform={`translate(${x},${y}) scale(${e}) rotate(${angle})`} opacity={o}>
-      {ombre > 0 && <path d={BULLE} transform={`${miroir ? 'scale(-1,1) ' : ''}translate(0,16)`} fill="#1B2A33" opacity={ombre} style={{ filter: 'blur(18px)' }} />}
-      <path d={BULLE} transform={miroir ? 'scale(-1,1)' : undefined} fill="#fff" />{visage > 0 && <Visage k={visage} cligne={cligne} />}{children}</g>;
-  };
+/* Le logo : la bulle blanche, la bulle jaune qui vient devant (jaune 0..1) et son sourire (sourire 0..1).
+   Repère : centre du logo complet ; s = taille d'une unité du dessin d'origine (64 × 64). seule = 1 centre la bulle blanche. */
+const JAUNE = 'M30 24h20a10 10 0 0 1 10 10v8a10 10 0 0 1-10 10v8l-9-8H30a10 10 0 0 1-10-10v-8a10 10 0 0 1 10-10z', BLANCHE = 'M14 8h22a10 10 0 0 1 10 10v8a10 10 0 0 1-10 10H22l-9 7v-7.6A10 10 0 0 1 4 26v-8A10 10 0 0 1 14 8z';
+export const Logo: React.FC<{ id: string; s: number; k?: number; jaune?: number; sourire?: number; seule?: number; ombre?: number }> = ({ id, s, k = 1, jaune = 1, sourire = 1, seule = 0, ombre = 0 }) => {
+  if (k <= 0.001) return null; const p = `translate(40,38) scale(${Math.max(0.0001, jaune)}) translate(-40,-38)`, B = <rect x="-40" y="-40" width="144" height="144" fill="#fff" />;
+  return <g transform={`scale(${s * k}) translate(${-(31.2 + (25 - 31.2) * seule)},${-(33.3 + (22 - 33.3) * seule)})`}>
+    <defs><mask id={`${id}-a`} maskUnits="userSpaceOnUse" x="-40" y="-40" width="144" height="144">{B}{jaune > 0.001 && <path d={JAUNE} transform={p} fill="#000" stroke="#000" strokeWidth="3" strokeLinejoin="round" />}</mask>
+      <mask id={`${id}-b`} maskUnits="userSpaceOnUse" x="-40" y="-40" width="144" height="144">{B}<path d={JAUNE} fill="none" stroke="#000" strokeWidth="3" strokeLinejoin="round" /></mask></defs>
+    {ombre > 0 && <path d={BLANCHE} transform="translate(0,1.6)" fill="#000" opacity={ombre} style={{ filter: 'blur(1.6px)' }} />}
+    <g mask={`url(#${id}-a)`}><path d={BLANCHE} fill="#fff" /></g>
+    {jaune > 0.001 && <g transform={p}><g mask={`url(#${id}-b)`}><path d={JAUNE} fill={C.jaune} /></g>{sourire > 0 && <path d="M31 38q9 7 18 0" fill="none" stroke={C.encre} strokeWidth="3.4" strokeLinecap="round" pathLength={1} strokeDasharray={`${sourire} 2`} />}</g>}</g>;
+};
 
 export const useT = () => useCurrentFrame() / useVideoConfig().fps;
 export const useVertical = () => { const { width, height } = useVideoConfig(); return height > width; };
