@@ -291,6 +291,9 @@ SIRET dans les pages, version « avec » abonnement essayée sur son téléphone
   compacts en paysage, écrans de 320 px et moins. tailles.js vérifie aussi fenêtres et réglages. Restent : pliable fermé tenu couché (280 px de haut),
   un titre de dossier raccourci à 320 px. GOOGLE-PLAY.zip refait (43302, images refaites). Il a un compte PERSONNEL (22/12) et veut publier avec, puis
   passer en entreprise ; prévenu que l'identifiant risque de rester bloqué sur le compte personnel.
+- 4.33.3 (23/12, « change les logos partout ») : les deux bulles (blanche et jaune sur fond noir) partout. `node app-mobile/logo.mjs` refait, depuis LOGO de ui.js, l'icône
+  iPhone, les écrans de démarrage Android et iPhone (c'était l'image d'origine de Capacitor) et les icônes de la racine. « Mon Monde » garde son propre logo (autre appli),
+  `versions/` aussi (archives). Pas essayé sur un vrai téléphone. Le .aab signé remis le 22/12 (43302) a encore l'ancien écran de démarrage.
 - Tests : `node tests/tout.js` (tout le projet, 3 en même temps, ~5 min 30) ; GitHub les lance à chaque envoi (onglet Actions). GitHub fabrique aussi
   l'APK de test : Releases › « Appli Android de test » (clé de test fixe dans app-mobile/android/app/).
   iOS : projet dans app-mobile/ios ; GitHub (Mac) construit pour le simulateur et fait des captures iPhone/iPad
