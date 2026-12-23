@@ -19,12 +19,15 @@ Il faut Node.js 20 ou plus (nodejs.org). Dans ce dossier :
 | les personnages, les décors | `src/perso/`, `src/scenes/Decor.tsx`, `src/scenes/Decor2.tsx` |
 | les écrans de l'appli | relancer `scripts/captures.js` après une nouvelle version de l'appli |
 | la musique, les sons, le mélange | `scripts/musique.py`, `scripts/effets.py`, `scripts/mixage.py` (Python) |
-| la voix | `scripts/voix.py` (modèle à télécharger : sherpa-onnx, « supertonic-3 »), ou enregistrer une vraie voix (ci-dessous) |
+| la voix | `scripts/voix.py` (modèle à télécharger : sherpa-onnx, « supertonic-3 »), ou une autre voix (ci-dessous) |
 
-## Remplacer la voix par une vraie voix
+## Remplacer la voix (ElevenLabs ou une vraie personne)
 
-`npm run rendu -- sans-voix` fabrique le film avec la musique, les sons et la voix de l'appli, sans la narration.
-Il reste à enregistrer le texte de `docs/SCRIPT-ET-STORYBOARD.pdf` (l'heure de chaque phrase y est notée) et à le poser dessus dans n'importe quel logiciel de montage.
+1. Faire lire `scripts/texte-voix.txt` d'un seul trait et l'enregistrer en MP3 ou WAV.
+2. `pip install numpy scipy soundfile pyloudnorm imageio-ffmpeg`, puis `python3 scripts/poser-la-voix.py ma-voix.mp3`.
+
+L'outil retrouve chaque phrase en comparant la nouvelle voix à la première (`scripts/repere-voix.flac`), la cale sur son image, baisse la musique dessous et refait les deux films, les versions sans voix et les sous-titres dans `out/nouvelle-voix/`. Les images ne sont pas recalculées.
+`controle.txt` signale les phrases à écouter. Pour en refaire une seule, nommer son fichier avec son numéro (`07.mp3`) et le donner aussi à l'outil.
 
 ## Ce qui est vrai dans le film
 
@@ -48,6 +51,7 @@ Il reste à enregistrer le texte de `docs/SCRIPT-ET-STORYBOARD.pdf` (l'heure de 
 | Notes de piano | Salamander Grand Piano, Alexander Holm (paquets npm audio-samples-piano) | CC BY 3.0, crédit obligatoire |
 | Autres instruments | MuseScore General | MIT |
 | Voix de synthèse | modèle Supertonic 3 | OpenRAIL-M : usage commercial permis, usages trompeurs interdits ; dire que la voix est synthétique |
+| Voix ElevenLabs (si tu la poses) | ton compte elevenlabs.io | usage commercial avec une offre payante seulement ; dire que la voix est synthétique |
 | Police | Atkinson Hyperlegible, Braille Institute | OFL |
 | Photo du doudou | Mockup Graphics, Unsplash (aUkYaG12Dgs) | licence Unsplash, gratuite, usage commercial permis |
 | Remotion | remotion.dev | gratuit pour une personne seule et les entreprises de 3 personnes au plus ; payant au-delà |

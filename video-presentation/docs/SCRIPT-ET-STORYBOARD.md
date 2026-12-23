@@ -2,7 +2,7 @@
 
 Durée : 90 secondes, 30 images par seconde. Format 16:9 (1920 × 1080) et format vertical recomposé 9:16 (1080 × 1920).
 
-Idée du film : le logo de l'appli est une bulle qui sourit. Au début, la bulle au-dessus de Lina est vide. À la fin, elle trouve son sourire : c'est le logo. Le jaune, couleur du bouton « Dire », est la couleur de la voix pendant tout le film.
+Idée du film : le logo de l'appli, ce sont deux bulles, une blanche et une jaune qui sourit. Au début, la bulle blanche au-dessus de Lina est vide. À la fin, la bulle jaune vient lui répondre : c'est le logo. Le jaune, couleur du bouton « Dire », est la couleur de la voix pendant tout le film.
 
 Lina, ses parents et Noé sont des personnages dessinés, pas de vraies personnes.
 
@@ -126,7 +126,7 @@ Lina, ses parents et Noé sont des personnages dessinés, pas de vraies personne
 
 ![](images/s5-1.jpg) ![](images/s5-2.jpg) ![](images/s5-3.jpg)
 
-**On voit.** Toutes les bulles du film se rassemblent en une seule. Elle est vide, comme au début, puis son sourire se dessine : c'est le logo. Le nom arrive, un mot par note.
+**On voit.** Un anneau jaune ouvre l'image. Toutes les bulles du film se rassemblent en une seule, blanche et vide, comme au début. Puis la bulle jaune, la voix, vient se poser devant et son sourire se dessine : c'est le logo. Le nom arrive, un mot par note.
 
 **On entend.** Les quatre notes du thème reviennent, puis s'éteignent naturellement.
 

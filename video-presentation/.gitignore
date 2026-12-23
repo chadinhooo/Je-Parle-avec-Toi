@@ -3,4 +3,6 @@ out/
 # pistes séparées (musique, effets, voix) : refaites par scripts/mixage.py
 public/audio/pistes/
 /ressources/
+public/audio/sources-son/
+public/audio/voix/e*.wav
 __pycache__/
