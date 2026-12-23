@@ -9,7 +9,7 @@ Objectif actuel : publier « Je Parle avec Toi » sur le Play Store, d'abord en 
 1. [ ] Créer le compte Google Play développeur (25 $, compte « Vous-même », vérification d'identité de quelques jours).
    Lui avoir dit (21/12) : pour un compte personnel, Google affiche son NOM LÉGAL, son pays et l'e-mail sur la fiche (adresse complète s'il vend).
 2. [x] E-mail de contact : contact.jeparleavectoi@gmail.com (donné par lui le 21/12, public, mis dans les 4 pages légales).
-3. [ ] Test INTERNE d'abord (100 personnes au plus) : importer le .aab signé 4.33.2 `com.jeparleavectoi.app` remis le 22/12
+3. [ ] Test INTERNE d'abord (100 personnes au plus) : importer le .aab signé 4.33.3 `com.jeparleavectoi.app` remis le 22/12
    (dossier GOOGLE-PLAY.zip, avec A-LIRE-PAR-CLAUDE.txt pour Cowork sur son PC : c'est là que ça se passe, pas dans le cloud). PAS celui du 21/12 (`app.jeparleavectoi`, refusé).
    22/12 : l'appli existe déjà dans la Play Console (créée avec une autre session, depuis son ordinateur). Une autre session pousse aussi sur main :
    toujours `git fetch origin main` et réunir AVANT de travailler ou d'envoyer ma branche (sinon la version « play-store-non-signe » de GitHub est écrasée).
@@ -293,7 +293,7 @@ SIRET dans les pages, version « avec » abonnement essayée sur son téléphone
   passer en entreprise ; prévenu que l'identifiant risque de rester bloqué sur le compte personnel.
 - 4.33.3 (23/12, « change les logos partout ») : les deux bulles (blanche et jaune sur fond noir) partout. `node app-mobile/logo.mjs` refait, depuis LOGO de ui.js, l'icône
   iPhone, les écrans de démarrage Android et iPhone (c'était l'image d'origine de Capacitor) et les icônes de la racine. « Mon Monde » garde son propre logo (autre appli),
-  `versions/` aussi (archives). Pas essayé sur un vrai téléphone. Le .aab signé remis le 22/12 (43302) a encore l'ancien écran de démarrage.
+  `versions/` aussi (archives). Pas essayé sur un vrai téléphone. Le 23/12, nouveau .aab signé 4.33.3 (43303) remis dans GOOGLE-PLAY.zip.
 - Tests : `node tests/tout.js` (tout le projet, 3 en même temps, ~5 min 30) ; GitHub les lance à chaque envoi (onglet Actions). GitHub fabrique aussi
   l'APK de test : Releases › « Appli Android de test » (clé de test fixe dans app-mobile/android/app/).
   iOS : projet dans app-mobile/ios ; GitHub (Mac) construit pour le simulateur et fait des captures iPhone/iPad
