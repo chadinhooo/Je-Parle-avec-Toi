@@ -32,7 +32,7 @@ AUSSI DANS L'APPLI
 
 RESPECT DE LA VIE PRIVÉE
 • Pas de publicité, pas de compte, pas de traceur.
-• Tout reste sur l'appareil, et l'appli marche sans Internet.
+• Vos données restent sur l'appareil, et l'appli marche sans Internet. Seul le micro de dictée, facultatif, peut passer par la reconnaissance vocale du téléphone.
 • Les réglages peuvent être protégés par un code parent.
 
 En français et en anglais.
@@ -73,7 +73,7 @@ ALSO IN THE APP
 
 PRIVACY
 • No ads, no account, no trackers.
-• Everything stays on the device, and the app works without the Internet.
+• Your data stays on the device, and the app works without the Internet. Only the optional dictation microphone may use the phone's speech recognition.
 • Settings can be protected with a parent code.
 
 In French and English.

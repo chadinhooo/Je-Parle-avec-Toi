@@ -43,6 +43,8 @@ const TESTS = [
   ['t429.js', [], 'Ne rien perdre : sauvegarde avec photos et voix, retour en arrière, données abîmées, vraie suppression, 2e copie (appli installée)'],
   ['t430.js', [], 'Appli installée : bouton Retour d’Android, voix du téléphone, écrire sans micro, partager le Bilan, sauvegarde piégée'],
   ['t432.js', [], 'Audit, lot 3 : date du téléphone, « Maintenant », Questions rapide, barre du bas retirée, journal des erreurs, deux onglets, horizontal'],
+  ['t433.js', [], 'Comme une vraie appli : rien ne se sélectionne ni ne se copie, sauf dans les champs'],
+  ['t434.js', [], 'Micro de l’appli installée (module imité) : accord, texte en direct, arrêt, erreurs, Questions, Android et iPhone'],
   ['t_fuzz_ui.js', ['7', '14'], 'Enfant simulé : phrases au hasard, mots grisés jamais ajoutés, jamais bloqué (5 profils)'],
   ['audit_ui.js', [], 'Tailles des boutons et débordements'],
   ['a11y.js', [], 'Contraste des textes'],

@@ -1,7 +1,7 @@
 # Réponses toutes prêtes pour Google Play et l'App Store
 
-Valables pour la version 4.33.0 (test gratuit, sans abonnement), **tant que les comptes (synchronisation) restent éteints** et sans module micro
-dans l'appli installée. Les intitulés exacts des consoles changent parfois : en cas de doute, demande-moi.
+Valables pour la version 4.34.0 (test gratuit, sans abonnement, avec le micro de dictée), **tant que les comptes (synchronisation) restent
+éteints**. Les intitulés exacts des consoles changent parfois : en cas de doute, demande-moi.
 
 Lien de la politique de confidentialité (les deux stores) :
 https://chadinhooo.github.io/Je-Parle-avec-Toi/ensemble/confidentialite.html
@@ -15,11 +15,19 @@ https://chadinhooo.github.io/Je-Parle-avec-Toi/ensemble/confidentialite.html
 Coller le lien ci-dessus.
 
 ### Contenu de l'appli › Sécurité des données
-- Votre appli collecte-t-elle ou partage-t-elle des données utilisateur ? → **Non**.
-  Raison : tout est traité sur l'appareil ; rien n'est envoyé à l'éditeur ni à un tiers par l'appli
-  (pour Google, « collecter » veut dire envoyer hors de l'appareil).
-- À revoir **avant** : l'ajout du module micro dans l'appli installée (la voix passe par le service de
-  reconnaissance de Google) ou l'activation des comptes (Firebase).
+- **À partir de la 4.34.0, la réponse change** (à modifier dans la console en même temps que l'envoi de cette version).
+- Votre appli collecte-t-elle ou partage-t-elle des données utilisateur ? → **Oui**, une seule : **Audio › Enregistrements vocaux ou sonores**.
+  Raison : pour Google, « collecter » veut dire envoyer hors de l'appareil, même par un module et même si l'éditeur ne reçoit rien. Avec le
+  micro de « Je parle » et de Questions, la voix peut être envoyée au service de reconnaissance vocale du téléphone (en général Google).
+  - Collectée : oui. Partagée : non (l'utilisateur appuie lui-même sur le micro, après un message d'explication et son accord : cas que
+    Google ne compte pas comme un partage).
+  - Traitée de façon éphémère : **non**, car on ne peut pas garantir ce que fait le service de reconnaissance vocale.
+  - Obligatoire ou facultative : **facultative** (on peut écrire la phrase, ou décocher « Bouton micro »).
+  - Pourquoi : **fonctionnalités de l'appli**, rien d'autre.
+  - Chiffrée pendant l'envoi : l'envoi est fait par le service du téléphone, pas par l'appli. À vérifier au moment de remplir.
+  - Suppression des données : l'éditeur n'en a aucune ; renvoyer vers la politique de confidentialité.
+  Pas certain : la partie lue de l'aide de Google (24/12/2026) ne parle pas du service de reconnaissance vocale du téléphone. On choisit la réponse prudente.
+- À revoir **avant** l'activation des comptes (Firebase).
 - Pendant le test gratuit, aucun achat n'est possible. Avec l'abonnement (plus tard) : vérifier dans l'aide de Google s'il faut déclarer
   « Historique des achats » pour les achats traités par Google Play.
 
@@ -58,7 +66,7 @@ Message à l'assistance (Play Console › icône « ? » › Contacter l'assista
 > Hello, I am about to publish “Je Parle avec Toi” (com.jeparleavectoi.app), a picture-based communication app (AAC) for children and adults
 > who speak little or not at all. Users tap pictures and the app says the sentence aloud. It also lets the user show where it hurts and how
 > they feel, and shows the adult a 7-day summary of what was said, stored on the device only. It gives no diagnosis, no treatment and no
-> medical advice, and collects no data. Similar apps on Google Play are listed under Education or Communication (PictoComm, Pic-A-Talk AAC,
+> medical advice. Data stays on the device; only the optional dictation microphone may use the phone's speech recognition service. Similar apps on Google Play are listed under Education or Communication (PictoComm, Pic-A-Talk AAC,
 > Choosy). Three questions: 1) Which answer should I select in the Health apps declaration for this app? 2) Can it be published from a
 > personal developer account, or is an organization account required? 3) I am a sole trader in France (micro-entreprise, with a SIRET and a
 > D-U-N-S number): can I open an organization account, and can an app that is still in testing be transferred to it later? Thank you.
@@ -82,7 +90,7 @@ Message à l'assistance (Play Console › icône « ? » › Contacter l'assista
 - Google affiche aussi, pour un compte personnel, **le nom légal et le pays** du développeur ; l'adresse complète s'il y a de la vente.
 
 ### Autorisations Android (pas de formulaire à remplir)
-- Déjà là : `INTERNET`, `RECORD_AUDIO` et `MODIFY_AUDIO_SETTINGS` (enregistrer une voix pour un mot), la facturation Google Play,
+- Déjà là : `INTERNET`, `RECORD_AUDIO` et `MODIFY_AUDIO_SETTINGS` (enregistrer une voix pour un mot, micro de dictée), la facturation Google Play,
   et la vibration.
 - Sauvegarde Google du téléphone : permise seulement quand elle est chiffrée (`data_extraction_rules.xml`). C'est une
   fonction du téléphone, l'éditeur ne reçoit rien ; expliqué dans la politique de confidentialité.
@@ -92,7 +100,8 @@ Message à l'assistance (Play Console › icône « ? » › Contacter l'assista
 ## App Store Connect (Apple)
 
 ### Confidentialité de l'app
-- Collecte de données → **« Données non collectées »** (Data Not Collected).
+- Collecte de données → **à revoir depuis la 4.34.0** : la dictée peut passer par les serveurs d'Apple. Vérifier dans l'aide d'Apple s'il faut
+  déclarer « Données audio » ; sinon « Données non collectées ».
   Abonnement : l'achat est traité par Apple (StoreKit) et l'appli n'envoie rien à l'éditeur. **À vérifier dans l'aide
   d'Apple au moment de remplir** si « Achats » doit être déclaré dans ce cas.
 - URL de la politique de confidentialité : le lien ci-dessus.
@@ -114,17 +123,14 @@ Apple les affiche quand l'appli demande l'accès. Sans elles, l'appli est refus�
 
 | Clé | Français | Anglais |
 |---|---|---|
-| `NSMicrophoneUsageDescription` | Le micro sert à enregistrer une voix pour un mot. | The microphone is used to record a voice for a word. |
+| `NSMicrophoneUsageDescription` | Le micro sert à enregistrer une voix pour un mot, et à montrer en images la phrase que vous dites. | The microphone is used to record a voice for a word, and to show the sentence you say in pictures. |
+| `NSSpeechRecognitionUsageDescription` | La phrase que vous dites est transformée en texte, puis en images. La reconnaissance vocale d’Apple peut passer par Internet. | The sentence you say is turned into text, then into pictures. Apple’s speech recognition may use the internet. |
 | `NSCameraUsageDescription` | L’appareil photo sert à prendre la photo d’un mot ou d’une personne. Elle reste sur l’appareil. | The camera is used to take a photo for a word or a person. It stays on the device. |
 | `NSPhotoLibraryUsageDescription` | Vos photos servent à illustrer un mot. Elles restent sur l’appareil. | Your photos are used to illustrate a word. They stay on the device. |
 
-Si le module micro est ajouté un jour : compléter la phrase du micro et ajouter `NSSpeechRecognitionUsageDescription`
-(« Votre phrase est transformée en images. La reconnaissance vocale d’Apple peut passer par Internet. » / “Your sentence is
-turned into pictures. Apple’s speech recognition may use the Internet.”).
-
 ### Notes pour l'examen par Apple (App Review)
-« Communication aid (AAC) for children and adults who speak little or not at all. No account, no ads, no data collected:
-everything stays on the device. Parent area: long press on the name at the top of the screen. The parent code is
+« Communication aid (AAC) for children and adults who speak little or not at all. No account, no ads. Data stays
+on the device; the optional dictation microphone uses Apple's speech recognition. Parent area: long press on the name at the top of the screen. The parent code is
 optional (“Continue without a code” at first launch). The app requires the monthly subscription `abonnement_mensuel`
 (2-month free introductory offer): the subscription screen appears right after the first setup. Subscription status
 is read on the device with StoreKit; there is no server. »

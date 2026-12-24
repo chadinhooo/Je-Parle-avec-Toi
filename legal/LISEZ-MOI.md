@@ -88,8 +88,8 @@ gratuites des CCI, des maisons de la justice et du droit, ou des incubateurs.
 
 - **Autorisations du téléphone** : en place (micro sur Android ; phrases micro, appareil photo et photos en français et en
   anglais sur iPhone). Reste à essayer sur un vrai téléphone : enregistrer une voix et prendre une photo.
-- **Micro de « Je parle » et de Questions** : absent de l'appli installée (l'adulte y écrit sa phrase). Il faudrait ajouter le module
-  `@capacitor-community/speech-recognition`, et alors revoir les réponses sur les données dans les stores (voir `reponses-stores.md`).
+- **Micro de « Je parle » et de Questions** : dans l'appli installée depuis la 4.34.0 (module `@capgo/capacitor-speech-recognition`).
+  Avant d'envoyer cette version à Google : revoir « Sécurité des données » (voir `reponses-stores.md`). Reste à essayer sur un vrai téléphone.
 - **Fiche du store** : mettre le lien de la politique de confidentialité, cocher « pas de publicité ».
 
 ## 6. Si un jour tu actives les comptes (synchronisation)

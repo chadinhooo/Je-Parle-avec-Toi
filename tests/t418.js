@@ -38,17 +38,9 @@ const FAKE = () => {
   window.SpeechRecognition = FakeRec; window.webkitSpeechRecognition = FakeRec;
   if (window.speechSynthesis) { const c = speechSynthesis.cancel.bind(speechSynthesis); speechSynthesis.cancel = () => { window.__cancels++; c(); }; }
 };
-async function start(b, vp, cs, lang, plugin) {
+async function start(b, vp, cs, lang) {
   const ctx = await b.newContext({ viewport: vp, colorScheme: cs, locale: 'fr-FR' });
   await ctx.addInitScript(FAKE);
-  if (plugin) await ctx.addInitScript(() => {
-    window.__pl = { calls: [], stops: 0, resolve: null };
-    window.Capacitor = { Plugins: { SpeechRecognition: {
-      requestPermissions: () => Promise.resolve({ speechRecognition: 'granted' }),
-      start: (o) => { window.__pl.calls.push(o); return new Promise((res) => { window.__pl.resolve = res; }); },
-      stop: () => { window.__pl.stops++; return Promise.resolve(); }
-    } } };
-  });
   const p = await ctx.newPage(), errs = [];
   p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
   await p.goto(URL); await p.waitForTimeout(250);
@@ -63,7 +55,7 @@ const tapMic = async (p) => { await p.click('.listen-mic', { force: true }); awa
 const last = (p) => p.evaluate(() => { const r = window.__recs[window.__recs.length - 1]; return r && { started: r.started, off: r.aborted || r.stopped, cont: r.continuous, interim: r.interimResults, alts: r.maxAlternatives, lang: r.lang }; });
 const nRecs = (p) => p.evaluate(() => window.__recs.length);
 const emit = (p, list) => p.evaluate((l) => window.__recs[window.__recs.length - 1].emit(l), list);
-const micOn = (p) => p.evaluate(() => !!(U.rec || U.recPl) || !!(U.listen && U.listen.on));
+const micOn = (p) => p.evaluate(() => !!U.rec || !!(U.listen && U.listen.on));
 const btnOn = (p) => p.evaluate(() => { const b = document.querySelector('.listen-mic'); return !!b && b.classList.contains('on'); });
 const tiles = (p) => p.$$eval('.lrow .cell .lbl', (a) => a.map((x) => x.textContent.trim()));
 const toastTxt = (p) => p.evaluate(() => { const t = document.querySelector('#toast'); return t && t.classList.contains('show') ? t.textContent : ''; });
@@ -326,19 +318,5 @@ async function auHasard(p, lang) {
   ok(!errs.length, 'aucune erreur (tablette, sombre, anglais)', errs);
   await p.context().close();
 
-  /* 14. Appli installée : module de reconnaissance (simulé), 5 versions, arrêt en quittant l'appli */
-  ({ p, errs } = await start(b, { width: 390, height: 844 }, 'light', 'en-GB', true));
-  await openHear(p); await tapMic(p); await p.waitForTimeout(50);
-  const call = await p.evaluate(() => window.__pl.calls[0]);
-  ok(call && call.maxResults === 5 && call.language === 'en-GB', 'appli installée : 5 versions, anglais (UK)', call);
-  await p.evaluate(() => window.__pl.resolve({ matches: ['we are going to the pork', 'we are going to the park'] })); await p.waitForTimeout(80);
-  tl = await tiles(p);
-  ok(tl.includes('park') && !(await micOn(p)), 'appli installée : meilleure version gardée, micro arrêté', tl);
-  await tapMic(p); await p.waitForTimeout(50);
-  await hide(p); await p.waitForTimeout(50);
-  ok(await p.evaluate(() => window.__pl.stops) >= 1 && !(await micOn(p)), 'appli installée quittée : le module micro est arrêté', await p.evaluate(() => window.__pl.stops));
-  await p.evaluate(() => window.__pl.resolve({ matches: ['too late'] })); await p.waitForTimeout(50);
-  ok(!(await tiles(p)).includes('late') && !(await p.inputValue('#listenIn')).includes('too late'), 'un résultat qui arrive après l’arrêt est ignoré');
-  ok(!errs.length, 'aucune erreur (appli installée simulée)', errs);
   await b.close();
 })();

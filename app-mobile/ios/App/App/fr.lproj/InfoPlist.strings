@@ -1,3 +1,4 @@
-NSMicrophoneUsageDescription = "Le micro sert à enregistrer une voix pour un mot.";
+NSMicrophoneUsageDescription = "Le micro sert à enregistrer une voix pour un mot, et à montrer en images la phrase que vous dites.";
+NSSpeechRecognitionUsageDescription = "La phrase que vous dites est transformée en texte, puis en images. La reconnaissance vocale d’Apple peut passer par Internet.";
 NSCameraUsageDescription = "L’appareil photo sert à prendre la photo d’un mot ou d’une personne. Elle reste sur l’appareil.";
 NSPhotoLibraryUsageDescription = "Vos photos servent à illustrer un mot. Elles restent sur l’appareil.";

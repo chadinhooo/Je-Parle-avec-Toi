@@ -111,7 +111,7 @@ SIRET dans les pages, version « avec » abonnement essayée sur son téléphone
 - 4.17.0 (branche, 18/12, fusion d'une autre session, d'abord numérotée 4.15.0) : « Je parle, l'appli montre » : bouton micro à côté de Chercher (réglage par personne p.listen).
   L'adulte parle ou écrit une phrase, elle s'affiche en pictogrammes (listenParse dans app.js, GRAMMAR.forms pour les formes
   conjuguées) ; mot inconnu = case écrite avec +, ajout direct (code parent). Micro : reconnaissance vocale du navigateur
-  (Chrome, Android, Safari) ; dans l'appli installée il faudra le module @capacitor-community/speech-recognition (pas encore installé).
+  (Chrome, Android, Safari) ; dans l'appli installée : depuis la 4.34.0.
   Micro jamais testé en vrai (seulement la phrase écrite, par script t417).
   Revue à la fusion : cases reconnues qui disent le mot au toucher, index des mots refait si un mot est renommé ou masqué,
   retour à « Je parle » seulement après un ajout (U.listenBack remis à zéro en fermant), textes raccourcis.
@@ -296,6 +296,14 @@ SIRET dans les pages, version « avec » abonnement essayée sur son téléphone
 - 4.33.3 (23/12, « change les logos partout ») : les deux bulles (blanche et jaune sur fond noir) partout. `node app-mobile/logo.mjs` refait, depuis LOGO de ui.js, l'icône
   iPhone, les écrans de démarrage Android et iPhone (c'était l'image d'origine de Capacitor) et les icônes de la racine. « Mon Monde » garde son propre logo (autre appli),
   `versions/` aussi (archives). Pas essayé sur un vrai téléphone. Le 23/12, nouveau .aab signé 4.33.3 (43303) remis dans GOOGLE-PLAY.zip.
+- 4.34.0 (24/12, « carte blanche : règle les soucis, regarde le micro, refais la version ») : contient aussi la 4.33.4 (rien ne se sélectionne ni ne se
+  copie, sauf dans les champs ; t433). Micro de « Je parle » et de Questions dans l'appli INSTALLÉE : module @capgo/capacitor-speech-recognition 8.6.0
+  (celui de capacitor-community cache les erreurs), classe NatRec dans app.js = même forme que le micro du navigateur, donc même code (MIC, micGo…).
+  <queries> RecognitionService ajouté au manifeste Android (le module ne l'a pas) ; iPhone : NSSpeechRecognitionUsageDescription. Avant la 1re fois :
+  explication (dict_why, S.dictOk) puis autorisation du téléphone (micAllow). Pas de service vocal sur le téléphone = « J'écris, l'appli montre ».
+  Pages légales, registre et réponses des stores mis à jour. Test t434 (module imité). PAS essayé avec un vrai micro ni un vrai téléphone.
+  AVANT d'envoyer la 4.34.0 à Google : changer « Sécurité des données » (legal/reponses-stores.md) et la phrase de la fiche (textes.md).
+  Depuis le 24/12, tout est sur son PC : Documents/JeParleAvecToi (app, cles, a-envoyer, anciennes-versions, documents, OU-EST-QUOI.txt).
 - Tests : `node tests/tout.js` (tout le projet, 3 en même temps, ~5 min 30) ; GitHub les lance à chaque envoi (onglet Actions). GitHub fabrique aussi
   l'APK de test : Releases › « Appli Android de test » (clé de test fixe dans app-mobile/android/app/).
   iOS : projet dans app-mobile/ios ; GitHub (Mac) construit pour le simulateur et fait des captures iPhone/iPad

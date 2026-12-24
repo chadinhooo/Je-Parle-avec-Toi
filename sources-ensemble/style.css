@@ -33,6 +33,10 @@ body {
   background: var(--bg); color: var(--ink); font: 400 16px/1.4 'Atkinson', system-ui, -apple-system, 'Segoe UI', sans-serif;
   -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; overscroll-behavior: none;
 }
+/* Comme une vraie appli : un appui long ne sélectionne et ne copie rien, sauf dans les champs où l'on écrit */
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+img { -webkit-user-drag: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
 button:disabled { opacity: .35; cursor: default; }

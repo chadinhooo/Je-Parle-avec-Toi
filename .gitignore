@@ -6,3 +6,5 @@ firebase/*.log
 *.jks
 upload*.keystore
 UPLOAD_*.txt
+
+tests/node_modules/

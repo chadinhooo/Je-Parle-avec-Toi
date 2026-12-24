@@ -57,7 +57,7 @@ async function essai() {
   if (apk) adb('install', '-r', '-g', apk);
   await start();
   info('Android ' + sh('getprop ro.build.version.release') + ', moteur ' + (await ev('(navigator.userAgent.match(/Chrome\\/[\\d.]+/)||[""])[0]')) + ', appli ' + (await ev('APP_VERSION')));
-  const pl = await ev('["App","Filesystem","Haptics","NativePurchases","Preferences","Share","SystemBars","TextToSpeech"].filter((x) => !window.Capacitor.isPluginAvailable(x))');
+  const pl = await ev('["App","Filesystem","Haptics","NativePurchases","Preferences","Share","SpeechRecognition","SystemBars","TextToSpeech"].filter((x) => !window.Capacitor.isPluginAvailable(x))');
   ok(!pl.length, 'tous les modules de l’appli sont là', pl);
   const attente = await affiche(); info('accueil affiché ' + attente + ' ms après l’ouverture de la page'); shot('1-accueil'); await premier();
   ok(await ev('!!S && P().name === "Léa" && !document.querySelector("#app").hidden'), 'premier lancement terminé, appli ouverte (abonnement de démonstration)');
@@ -91,6 +91,14 @@ async function essai() {
   info('phrase en français : ' + (await dit('fr-FR')) + ' ; en anglais : ' + (await dit('en-US')));
   const opts = await ev('(async () => { await loadNativeVoices(); openParent(); document.querySelector("[data-act=psec][data-k=voice]").click(); await new Promise((r) => setTimeout(r, 500)); const o = [...document.querySelectorAll("select[data-pset=voice] option")].map((x) => x.textContent); closeLayer(); return o; })()');
   info('liste proposée à l’adulte : ' + JSON.stringify(opts.slice(0, 8))); flush('Voix');
+
+  /* Micro de « Je parle » : l'émulateur n'entend rien ; on vérifie qu'il s'allume et s'éteint deux fois de suite sans rester bloqué */
+  info('reconnaissance vocale sur ce téléphone : ' + (await ev('window.Capacitor.Plugins.SpeechRecognition.available().then((r) => String(r.available), (e) => "refusée : " + e.message)')));
+  if (await ev('canListen()')) {
+    const mic = await ev('(async () => { const w = (x) => new Promise((r) => setTimeout(r, x)), o = []; S.dictOk = 1; ACT.hear(); await w(500); for (let i = 0; i < 2; i++) { ACT.listenMic(); await w(2500); const on = !!U.listen.on; if (on) ACT.listenMic(); for (let k = 0; k < 40 && (NAT.busy || U.recOld); k++) await w(100); o.push({ on, libre: !NAT.busy && !U.rec && !U.recOld }); await w(300); } closeLayer(); return { o, journal: MLOG.slice(-14) }; })()');
+    info('journal du micro : ' + JSON.stringify(mic.journal)); ok(front() && mic.o.every((x) => x.libre), 'micro allumé puis éteint deux fois : jamais bloqué, l’appli continue', mic.o);
+  } else ok(await ev('document.querySelector("[data-act=hear]").getAttribute("aria-label") === t("hear_w")'), 'pas de reconnaissance vocale ici : l’appli propose d’écrire la phrase');
+  flush('Micro');
 
   const photo = await ev(`(async () => { const c = document.createElement('canvas'); c.width = c.height = 64; c.getContext('2d').fillRect(0, 0, 40, 40); const b = await new Promise((r) => c.toBlob(r, 'image/png')); await setMedia('pomme', 'photo', b); P().favs.push('Essai de sauvegarde'); save(); await new Promise((r) => setTimeout(r, 1200)); return { k: P().media.pomme.photo, f: await MFILES.keys(), t: b.size }; })()`);
   ok(photo.f.includes(photo.k), 'une photo a bien deux copies', photo);

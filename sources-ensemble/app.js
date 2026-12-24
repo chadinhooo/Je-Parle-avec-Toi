@@ -1,5 +1,5 @@
 /* ---------- Ensemble : application ---------- */
-const APP_VERSION = '4.33.3';
+const APP_VERSION = '4.34.0';
 const STORE = 'ensemble-state-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -1179,10 +1179,84 @@ const LSYN = {
 };
 /* Autres façons de dire les mots essentiels (« bobo » → J'ai mal, « done » → Fini) */
 const CSYN = { mal: ['mal', 'bobo', 'douleur', 'hurt', 'hurts', 'pain', 'sore', 'ouch'], fini: ['fini', 'finie', 'termine', 'terminee', 'done', 'finished', 'all done'], encore: ['again', 'more'], aide: ['au secours'] };
-/* Appli installée : le navigateur intégré affiche parfois un micro qui n'entend rien ; il faut le module ci-dessous. */
-const recog = () => (isNative() ? null : window.SpeechRecognition || window.webkitSpeechRecognition || null);
+/* Appli installée : le navigateur intégré affiche parfois un micro qui n'entend rien ; on passe par le module
+   @capgo/capacitor-speech-recognition (service de reconnaissance vocale du téléphone). NatRec lui donne la même forme que
+   le micro du navigateur (start, stop, abort, onresult, onerror, onend) : tout le reste du code est commun. */
 const recogPlugin = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SpeechRecognition;
-const canListen = () => !!(recog() || recogPlugin());
+const recog = () => (isNative() ? (recogPlugin() && !NAT.none ? NatRec : null) : window.SpeechRecognition || window.webkitSpeechRecognition || null);
+const canListen = () => !!recog();
+/* cur : le micro en cours ; busy : le téléphone n'a pas fini d'éteindre le précédent ; none : pas de reconnaissance vocale sur ce téléphone */
+const NAT = { cur: null, busy: false, none: false, on: false };
+const NAT_ERR = { NETWORK: 'network', NETWORK_TIMEOUT: 'network', INSUFFICIENT_PERMISSIONS: 'not-allowed', MICROPHONE_PERMISSION_DENIED: 'not-allowed', NO_MATCH: 'no-speech', SPEECH_TIMEOUT: 'no-speech', KAFASSISTANTERRORDOMAIN_1110: 'no-speech', UNKNOWN_12: 'language-not-supported', UNKNOWN_13: 'language-not-supported', UNSUPPORTED_LOCALE: 'language-not-supported' };
+const natErr = (c) => NAT_ERR[c] || (navigator.onLine === false ? 'network' : String(c || 'err').toLowerCase());
+function natInit() {
+  const pl = recogPlugin();
+  if (NAT.on || !isNative() || !pl) return;
+  NAT.on = true;
+  /* chaque écoute a un numéro : les nouvelles d'une ancienne écoute ne touchent pas à la suivante */
+  const mine = (e) => { const c = NAT.cur; return c && e && c.sid != null && (e.sessionId === undefined || e.sessionId === c.sid) ? c : null; };
+  const on = (n, fn) => { try { pl.addListener(n, fn); } catch (e) { logErr(e, 'micro'); } };
+  on('listeningState', (e) => {
+    if (e.state === 'startingListening') { if (NAT.cur && NAT.cur.sid == null) NAT.cur.sid = e.sessionId; return; }
+    const c = mine(e); if (!c) return;
+    if (e.state === 'started' && c.onstart) c.onstart();
+    if (e.state === 'stopped') c.finish();
+  });
+  on('audioLevel', (e) => { const c = mine(e); if (c && !c.audio) { c.audio = true; if (c.onaudiostart) c.onaudiostart(); } });
+  on('partialResults', (e) => { const c = mine(e); if (c && Array.isArray(e.matches) && e.matches.some((x) => String(x || '').trim())) c.heard(e.matches); });
+  on('error', (e) => { const c = mine(e); if (c) c.fail(natErr(e.code)); });
+  /* Android sans service de reconnaissance vocale : pas de bouton micro, on écrit la phrase */
+  if (/Android/.test(navigator.userAgent) && pl.available) Promise.resolve().then(() => pl.available()).then((r) => { if (r && r.available === false) { NAT.none = true; if (S && !U.layer) render(); } }).catch(() => {});
+}
+class NatRec {
+  start() {
+    if (this.used) throw new Error('already started');
+    this.used = true;
+    const t0 = Date.now(), go = () => {
+      if (this.dead) return;
+      if (NAT.busy && Date.now() - t0 < 2000) { this.tm = setTimeout(go, 60); return; }
+      NAT.cur = this; NAT.busy = true; this.live = true; this.wait(MIC.quiet);
+      const no = (e) => { if (this.dead) return; micLog('module : ' + String((e && e.message) || e).slice(0, 60)); recogPlugin().forceStop({ timeout: 0 }).catch(() => {}); this.fail(/permission/i.test(String(e && e.message)) ? 'not-allowed' : natErr('START')); this.finish(); };
+      Promise.resolve().then(() => recogPlugin().start({ language: this.lang, maxResults: this.maxAlternatives || 1, partialResults: true, popup: false })).catch(no);
+    };
+    go();
+  }
+  /* Questions (pas de texte en direct) : sur iPhone le module écoute sans fin, c'est donc ici qu'on repère le silence.
+     Pour « Je parle », micGo s'en occupe. */
+  wait(ms) { if (this.interimResults) return; clearTimeout(this.tm); this.tm = setTimeout(() => this.stop(), ms); }
+  heard(alts) { this.last = alts; this.wait(MIC.pause); if (this.interimResults) this.emit(false); }
+  emit(fin) { const r = this.last.map((x) => ({ transcript: String(x || ''), confidence: 0 })); r.isFinal = fin; if (this.onresult) this.onresult({ results: [r], resultIndex: 0 }); }
+  fail(e) { if (!this.last && !this.err) { this.err = e; if (this.onerror) this.onerror({ error: e }); } }
+  finish() {
+    if (this.dead) return;
+    this.dead = true; clearTimeout(this.tm);
+    if (NAT.cur === this) { NAT.cur = null; NAT.busy = false; }
+    if (this.last) this.emit(true);
+    if (this.onend) this.onend();
+  }
+  /* déjà éteint (ou pas encore allumé) : on le dit tout de suite, sinon la phrase suivante attendrait pour rien */
+  off() { setTimeout(() => { if (!this.dead) this.finish(); else if (this.onend) this.onend(); }, 0); }
+  stop() { if (this.live && !this.dead) recogPlugin().stop().catch(() => {}); else this.off(); }
+  abort() { if (this.live && !this.dead) recogPlugin().forceStop({ timeout: 0 }).catch(() => {}); else this.off(); }
+}
+/* Avant la première écoute dans l'appli installée : dire ce que devient la voix, puis demander le micro au téléphone.
+   Sur le site, c'est le navigateur qui s'en charge. fn n'est lancé que si l'adulte a accepté et que l'écran est toujours là. */
+async function micAllow(fn) {
+  if (!isNative()) return fn();
+  if (NAT.ask) return;
+  NAT.ask = true;
+  const lay = U.layer, tab = U.tab;
+  try {
+    if (!S.dictOk) {
+      if (!(await ask(t('dict_why'), t('continue')))) return;
+      S.dictOk = 1; save();
+    }
+    const pl = recogPlugin(); let r = await pl.checkPermissions();
+    if (r.speechRecognition !== 'granted') r = await pl.requestPermissions();
+    if (r.speechRecognition !== 'granted') return toast(t('listen_deny'), true);
+    if (U.layer === lay && U.tab === tab && !document.hidden) fn();
+  } catch (e) { micLog('autorisation : ' + String((e && e.message) || e).slice(0, 60)); toast(t('listen_stuck'), true); } finally { NAT.ask = false; }
+}
 function listenIndex() {
   const p = P(), key = [LANG(), p.id, p.custom.map((w) => w.id + ':' + label(w)).join('|'), Object.keys(p.hidden).filter((k) => p.hidden[k]).join('|')].join('#');
   if (U.lidx && U.lidx.k === key) return U.lidx;
@@ -1351,7 +1425,6 @@ function micOff() {
   clearTimeout(U.recT1); clearTimeout(U.recT2); clearTimeout(U.recT3); clearTimeout(U.recT4); U.recT1 = U.recT2 = U.recT3 = U.recT4 = null;
   const r = U.rec; U.rec = null;
   if (r) micRelease(r);
-  if (U.recPl) { U.recPl = false; const pl = recogPlugin(); try { pl.stop().catch(() => {}); } catch (e) { /* déjà arrêté */ } }
   if (U.listening) { U.listening = false; const m = $('.mic'); if (m) m.classList.remove('on'); }
 }
 /* Fin de l'écoute : on coupe le micro et on montre ce qui a été entendu */
@@ -1368,30 +1441,21 @@ function micDone(err) {
   /* le code de l'erreur (audio-capture…) aide à comprendre ce qui se passe sur un téléphone précis */
   toast(t(k) + (k === 'listen_err' && err && err !== 'no-speech' ? ' (' + err + ')' : ''), true);
 }
-function micAway() { if (U.rec || U.recPl || U.listening || (U.listen && U.listen.on)) { micOff(); if (U.listen && U.listen.on) { U.listen.on = false; refreshSheet(); } } }
+function micAway() { if (U.rec || U.listening || (U.listen && U.listen.on)) { micOff(); if (U.listen && U.listen.on) { U.listen.on = false; refreshSheet(); } } }
 document.addEventListener('visibilitychange', () => { if (document.hidden) micAway(); });
 addEventListener('pagehide', micAway);
 document.addEventListener('pause', micAway); /* appli installée (Capacitor) mise en arrière-plan */
 function listenStart(auto) {
-  const L = U.listen, lang = ttsLang(LANG()), pl = recogPlugin();
+  const L = U.listen;
   if (L.on) return micDone();
-  if (!pl && !auto && U.micUsed && iosWeb() && micReload('hear')) return;
+  if (!auto && U.micUsed && iosWeb() && micReload('hear')) return;
   micOff();
   micLog(auto ? 'micro allumé tout seul' : 'appui sur le micro');
   /* la voix de l'appli et le micro ne vont pas ensemble (iPhone) : on coupe la voix, et on laisse un court temps si elle parlait */
-  const talking = 'speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending);
+  const talking = isNative() || ('speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending));
   stopSpeech();
   L.on = true; L.heard = ''; L.tries = 0; L.auto = !!auto; L.alive = false; L.logged = false; refreshSheet();
-  const id = (U.recId = (U.recId || 0) + 1);
   U.recT2 = setTimeout(() => micDone(), MIC.max);
-  if (pl) {
-    U.recPl = true;
-    Promise.resolve().then(() => pl.requestPermissions && pl.requestPermissions())
-      .then(() => pl.start({ language: lang, maxResults: 5, partialResults: false, popup: false }))
-      .then((r) => { if (id !== U.recId || !L.on) return; U.recPl = false; L.heard = listenBest((r && r.matches) || []); micDone(); },
-        () => { if (id === U.recId && L.on) { U.recPl = false; micDone('err'); } });
-    return;
-  }
   if (talking) U.recT3 = setTimeout(() => micReady(micGo), 250); else micReady(micGo);
 }
 function micGo() {
@@ -2303,7 +2367,7 @@ function setupHold() {
   });
   ['pointerup', 'pointercancel'].forEach((ev) => document.addEventListener(ev, cancel));
   document.addEventListener('pointerleave', cancel, true);
-  document.addEventListener('contextmenu', (e) => { if (e.target.closest('#who, [data-hold]')) e.preventDefault(); });
+  document.addEventListener('contextmenu', (e) => { if (!e.target.closest('input, textarea')) e.preventDefault(); });
   document.addEventListener('click', (e) => { const h = e.target.closest('#who, [data-hold]'); if (h && S) toast(h.id === 'who' ? t('hold_hint') : t('edit_hint')); });
   document.addEventListener('keydown', (e) => { const h = e.target.closest && e.target.closest('#who, [data-hold]'); if (h && e.key === 'Enter' && e.shiftKey) { if (h.id === 'who') askPin(); else startEdit(); } });
 }
@@ -2350,7 +2414,7 @@ const ACT = {
   search: () => { U.find = ''; openSheet(searchSheet); setTimeout(() => { const i = $('#findIn'); if (i) i.focus(); }, 50); },
   findPick: (el) => showWhere(el.dataset.id),
   hear: () => { U.listen = { text: '', on: false }; openSheet(listenSheet); },
-  listenMic: () => listenStart(),
+  listenMic: () => (U.listen.on ? listenStart() : micAllow(() => listenStart())),
   listenSay: () => { if (U.listen && U.listen.text) say(U.listen.text); },
   listenWord: (el) => { buzz(); say(el.dataset.say); },
   listenAdd: (el) => listenAdd(el.dataset.w),
@@ -2470,7 +2534,7 @@ const ACT = {
   tGo: () => startTimer(),
   tPause: () => { const T = U.tm; if (!T || T.done) return; if (T.paused) { T.paused = false; T.end = Date.now() + T.left; } else { T.paused = true; T.left = Math.max(0, T.end - Date.now()); } $('.l-timer').innerHTML = timerRunHTML(); timerTick(); },
   tPlus: () => { const T = U.tm; if (!T) return; T.total += 60000; if (T.paused) T.left += 60000; else T.end += 60000; if (T.done) { T.done = false; T.end = Date.now() + 60000; T.left = 60000; } $('.l-timer').innerHTML = timerRunHTML(); timerTick(); },
-  listen: () => listen(),
+  listen: () => (U.listening ? listen() : micAllow(() => listen())),
   wword: (el) => writeInsert(el.dataset.w, el.dataset.f),
   wsent: (el) => { const ta = $('#wText'); ta.value = el.dataset.s.charAt(0).toUpperCase() + el.dataset.s.slice(1); ta.dispatchEvent(new Event('input')); },
   wclear: () => { const ta = $('#wText'); ta.value = ''; ta.dispatchEvent(new Event('input')); ta.focus(); },
@@ -2515,7 +2579,7 @@ function tryOpen(s) {
   try { S = s; applyTheme(); render(); return true; } catch (e) { logErr(e, 'ouverture'); S = null; return false; }
 }
 function boot() {
-  setupHold(); backInit();
+  setupHold(); backInit(); natInit();
   const raw = ls.get(STORE), pf = prefsPlugin();
   if (tryOpen(readState(raw))) { lastJSON = raw; mirror(JSON.stringify(S)); return start(); }
   keepRaw(raw);

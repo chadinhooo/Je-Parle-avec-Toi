@@ -1,6 +1,6 @@
 # Registre des activités de traitement (RGPD, article 30)
 
-Éditeur : Je Parle avec Toi (particulier, test gratuit) · Contact : contact.jeparleavectoi@gmail.com · Tenu à jour le 21/12/2026 (appli 4.33.0).
+Éditeur : Je Parle avec Toi (particulier, test gratuit) · Contact : contact.jeparleavectoi@gmail.com · Tenu à jour le 24/12/2026 (appli 4.34.0).
 Document interne : à garder et à montrer à la CNIL si elle le demande. Ne pas le publier.
 
 Les données créées dans l'appli (profils, mots, photos, voix, historique, douleurs et émotions) sont traitées
@@ -49,7 +49,8 @@ L'appli elle-même lit l'état de l'abonnement **sur l'appareil** (auprès du st
 - **Hébergement de la version Web** : GitHub, Inc. (États-Unis). GitHub garde des journaux techniques (adresse IP)
   pour la sécurité ; l'éditeur n'y a pas accès.
 - **Reconnaissance vocale** (bouton micro, seulement quand un adulte le touche) : service du navigateur ou du
-  téléphone (Google, Apple, Microsoft), sous leur propre responsabilité ; l'appli ne reçoit que le texte.
+  téléphone (Google, Apple, Microsoft), sous leur propre responsabilité ; l'appli ne reçoit que le texte. Aussi dans
+  l'appli installée depuis la 4.34.0, après un message d'explication et un accord.
 - **Stores** : Google et Apple pour les comptes, achats, abonnements (essai, paiement, renouvellement, remboursements)
   et téléchargements.
 
